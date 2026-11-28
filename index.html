@@ -2748,7 +2748,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.41</span>
+    <span class="site-ver">Version 2.8.42</span>
   </div>
 </footer>
 
@@ -2883,6 +2883,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         <button type="button" id="s-edit"><strong>Edit details</strong><small>Name, date, venue, format and description</small></button>
         <button type="button" id="s-awards-row" class="awards-row"><strong id="s-awards">Add awards</strong><small>King of the Tournament, top scorer, best 5, best coach and best manager</small></button>
         <button type="button" id="s-spons-row"><strong>Sponsors</strong><small>Logos under the tournament name. Tap 👑 to pick the title sponsor.</small></button>
+        <button type="button" id="s-dup"><strong>Duplicate tournament</strong><small>Copies teams, players, sponsors and fixtures with no results. The copy starts hidden.</small></button>
         <button type="button" id="s-delete" class="danger"><strong>Delete tournament</strong><small>Removes its teams, players, matches and results</small></button>
         <div class="confirm" id="s-confirm" hidden>
           <strong>Delete this tournament?</strong>
@@ -4664,6 +4665,42 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
   document.getElementById('s-awards').addEventListener('click', function () {
     settings.hidden = true;
     openAwards(sTarget, settings.returnFocus);
+  });
+  // Duplicate: same teams, players, sponsors and fixtures, but no scores, picks, awards or quiz answers
+  function duplicateTournament(t) {
+    var c = JSON.parse(JSON.stringify(t)), ids = {};
+    c.id = Date.now().toString(36);
+    c.name = t.name + ' (copy)';
+    c.status = 'upcoming';
+    c.hidden = true;
+    if (c.created) c.created = Date.now();
+    delete c.predictions; delete c.bonus; delete c.answers; delete c.prizes;
+    (t.matches || []).forEach(function (m) { ids[m.id] = uid(); });
+    function slot(x) {
+      if (!x) return x;
+      var y = JSON.parse(JSON.stringify(x));
+      if (y.w && ids[y.w]) y.w = ids[y.w];
+      if (y.l && ids[y.l]) y.l = ids[y.l];
+      return y;
+    }
+    c.matches = (t.matches || []).map(function (m) {
+      var n = newMatch(m.homeSlot ? null : m.home, m.awaySlot ? null : m.away, m.stage, m.ko);
+      n.id = ids[m.id]; n.date = m.date || '';
+      ['group', 'round', 'venue', 'leg', 'label'].forEach(function (k) { if (m[k] != null) n[k] = m[k]; });
+      if (m.homeSlot) n.homeSlot = slot(m.homeSlot);
+      if (m.awaySlot) n.awaySlot = slot(m.awaySlot);
+      return n;
+    });
+    tournaments.unshift(c);
+    save(tournaments);
+    return c;
+  }
+  document.getElementById('s-dup').addEventListener('click', function () {
+    var c = duplicateTournament(sTarget);
+    settings.hidden = true;
+    render();
+    location.hash = 't-' + c.id;
+    toast('Copy made. It is hidden until you show it.');
   });
   document.getElementById('s-delete').addEventListener('click', function () {
     document.getElementById('s-delete').hidden = true;
