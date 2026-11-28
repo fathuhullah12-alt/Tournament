@@ -2246,6 +2246,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 .cropper-box p { margin: -6px 0 0; font-size: 13px; opacity: .7; }
 .crop-stage { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; touch-action: none; cursor: grab;
   background: repeating-conic-gradient(#e6e6e6 0 25%, #fafafa 0 50%) 0 0 / 20px 20px; }
+.nk-when { margin-top: 8px; text-align: center; font-weight: 700; font-size: 15px; color: var(--fg-muted); letter-spacing: .01em; }
 .crop-stage.crop-wide::after { border-radius: 10px; }
 .crop-stage img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; pointer-events: none; max-width: none; }
 .crop-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.28); outline: 2px dashed rgba(255,255,255,.9); outline-offset: -2px; pointer-events: none; }
@@ -2748,7 +2749,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.42</span>
+    <span class="site-ver">Version 2.8.43</span>
   </div>
 </footer>
 
@@ -3914,6 +3915,11 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     var lscore = live ? el('i', 'nk-live-score', (nk.m.lh || 0) + ' – ' + (nk.m.la || 0)) : el('i', null, 'vs');
     vs.appendChild(hs); vs.appendChild(lscore); vs.appendChild(as);
     box.appendChild(vs);
+    // Kick-off day and time under the teams until the match starts
+    if (!live && nk.at) {
+      var kd = new Date(nk.at), kh = kd.getHours();
+      box.appendChild(el('div', 'nk-when', 'Kick-off · ' + kd.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + kd.getDate() + ' ' + MONTHS[kd.getMonth()] + ', ' + ((kh % 12) || 12) + ':' + String(kd.getMinutes()).padStart(2, '0') + (kh < 12 ? ' am' : ' pm')));
+    }
     if (live) {
       var clk = liveClock(nk.m);
       if (clk) box.appendChild(el('div', 'nk-mclock' + (nk.m.half === 'ht' ? ' ht' : ''), clk));
