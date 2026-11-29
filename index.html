@@ -566,13 +566,19 @@ section.block { padding-block: 48px 8px; }
 .ts-state.live { color: var(--live); font-variant-numeric: tabular-nums; }
 .ts-state.live.ht { color: var(--gold); }
 .ts-last { font-size: 12px; font-weight: 600; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -2px; }
-.pred-nudge { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 12px 12px 14px; border-radius: 16px;
+.pred-nudge { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 6px 8px 14px; border-radius: 14px; cursor: pointer;
   background: color-mix(in srgb, var(--gold, #d9a93a) 14%, var(--bg-raised)); border: 1px solid color-mix(in srgb, var(--gold, #d9a93a) 45%, var(--line)); }
 .pred-nudge[hidden] { display: none; }
 .pn-icon { font-size: 22px; flex: none; }
 .pn-txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.pn-txt b, .pn-txt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pn-txt b { font-size: 15px; }
 .pn-txt span { font-size: 13px; color: var(--fg-muted); }
+/* The whole card is the button: the link stays for keyboards and screen readers, an arrow shows it opens */
+.pred-nudge .pn-go { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; }
+.pred-nudge .pn-arrow { flex: none; width: 18px; height: 18px; color: var(--fg-dim); }
+.pred-nudge:hover { border-color: var(--gold, #d9a93a); }
+.pn-icon { font-size: 20px; }
 .pred-nudge .pn-go { flex: none; background: var(--teal); color: var(--on-teal); font-weight: 700; padding: 8px 12px; font-size: 14px; text-decoration: none; }
 .pn-close { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--fg-muted); font-size: 20px; cursor: pointer; }
 .ts-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
@@ -2117,6 +2123,14 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 .lb-you small { color: var(--fg-muted); }
 .lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lb-list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-raised); }
+.yt-live { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-raised); color: var(--fg); text-decoration: none; box-shadow: 0 6px 18px -14px rgba(0, 0, 0, .5); }
+.yt-live[hidden] { display: none; }
+.yt-live:hover { border-color: #ff0000; }
+.yt-live .yt-ic { flex: none; width: 44px; height: 32px; }
+.yt-live span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.yt-live b { font-size: 17px; }
+.yt-live small { font-size: 13px; color: var(--fg-muted); }
+.yt-live > svg.i { flex: none; width: 18px; height: 18px; color: var(--fg-dim); }
 .lb-rank.lb-r1 { color: #c9971c; } .lb-rank.lb-r2 { color: #8e99a8; } .lb-rank.lb-r3 { color: #b0703a; }
 .lb-list li.is-me { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); }
 .lb-step.lb-tap, .lb-list li.lb-tap, .lb-you.lb-tap { cursor: pointer; transition: transform .14s ease, border-color .15s ease, background .15s ease; }
@@ -2369,6 +2383,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         <div class="ts-head"><h2 class="ts-title"><span class="ts-dot" aria-hidden="true"></span>Today's matches</h2><button class="ts-share" type="button" id="ts-share" hidden><svg class="i" aria-hidden="true"><use href="#ic-whatsapp"/></svg>Share results</button></div>
         <ul class="ts-list" id="ts-list"></ul>
       </div>
+      <a class="yt-live" id="yt-live" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="yt-ic" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b>Watch live on YouTube</b><small>Tap to open the live stream</small></span><svg class="i" aria-hidden="true"><use href="#ic-right"/></svg></a>
       <div class="fbar" id="fbar">
       <div class="tabs" role="tablist" aria-label="Tournament list">
         <button class="tab" type="button" role="tab" id="tab-current" data-tab="current" aria-selected="true">Current <span class="tab-count" id="count-current">0</span></button>
@@ -2523,6 +2538,10 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         <label class="pref-row field">
           <div><strong>Admin number</strong><small>Members who forget their password are asked to call or message this number.</small></div>
           <input id="p-phone" type="tel" maxlength="20" placeholder="e.g. 9912521" inputmode="tel">
+        </label>
+        <label class="pref-row field">
+          <div><strong>YouTube live link</strong><small>Shows a Watch live button on the home page. Leave empty to hide it.</small></div>
+          <input id="p-yt" type="url" maxlength="200" placeholder="https://youtube.com/live/..." inputmode="url">
         </label>
         <a class="pref-row pref-go" href="#feedback">
           <div><strong>Feedback</strong><small>Read what members send from the site.</small></div>
@@ -2751,7 +2770,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.46</span>
+    <span class="site-ver">Version 2.8.47</span>
   </div>
 </footer>
 
@@ -4210,6 +4229,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
   }
   // Today's matches across the current tournaments, soonest first, with live state and scores
   function renderToday() {
+    drawYt();
     var box = document.getElementById('today-strip'), list = document.getElementById('ts-list');
     if (!box) return;
     var now = new Date(), key = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()), items = [];
@@ -4294,7 +4314,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     if (!todo.length && pickT) {
       var pt = el('div', 'pn-txt');
       pt.appendChild(el('b', null, pickMine ? 'Finish your tournament picks' : 'Make your tournament picks'));
-      pt.appendChild(el('span', null, 'Up to 30 awards pts. Takes a minute.'));
+      pt.appendChild(el('span', null, 'Up to 30 awards pts · takes a minute'));
       box.appendChild(el('span', 'pn-icon', '🏆'));
       box.appendChild(pt);
       var pg = el('a', 'btn btn-sm pn-go', 'Pick now');
@@ -4303,7 +4323,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         var tt = pickT; openOnTab = 'Predictions';
         setTimeout(function () { needMember('Sign in to make your tournament picks.', function () { openBonus(tt, null); }); }, 350);
       });
-      box.appendChild(pg);
+      box.appendChild(pg); nudgeCard(box, pg);
       var px = el('button', 'pn-close', '×'); px.type = 'button'; px.setAttribute('aria-label', 'Hide this reminder');
       px.addEventListener('click', function () { nudgeClosed = true; renderNudge(); });
       box.appendChild(px);
@@ -4321,10 +4341,15 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     var go = el('a', 'btn btn-sm pn-go', 'Predict now');
     go.href = '#t-' + first.t.id;
     go.addEventListener('click', function () { openOnTab = 'Predictions'; });
-    box.appendChild(go);
+    box.appendChild(go); nudgeCard(box, go);
     var x = el('button', 'pn-close', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Hide this reminder');
     x.addEventListener('click', function () { nudgeClosed = true; renderNudge(); });
     box.appendChild(x);
+  }
+  // Tapping anywhere on the reminder (except ×) opens it
+  function nudgeCard(box, link) {
+    var ar = svgIcon('ic-right'); ar.classList.add('pn-arrow'); box.appendChild(ar);
+    box.onclick = function (e) { if (e.target.closest('.pn-close') || e.target.closest('.pn-go')) return; link.click(); };
   }
   setInterval(function () { if (!listSection.hidden) { renderToday(); renderNudge(); } }, 30000);
   function render() {
@@ -9129,6 +9154,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     });
     document.getElementById('p-name').value = prefs.name || '';
     document.getElementById('p-phone').value = prefs.phone || '';
+    document.getElementById('p-yt').value = prefs.yt || '';
     document.getElementById('p-type').value = prefs.type || 'Futsal';
     document.getElementById('p-teams').value = prefs.teams || 8;
     document.getElementById('p-logo-remove').hidden = !prefs.logo;
@@ -9147,6 +9173,17 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
   new MutationObserver(function () { if (!prefsSection.hidden) renderPrefs(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.getElementById('p-name').addEventListener('input', function (e) { prefs.name = e.target.value.trim(); savePrefs(); applyBrand(); });
   document.getElementById('p-phone').addEventListener('input', function (e) { prefs.phone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); });
+  document.getElementById('p-yt').addEventListener('input', function (e) { prefs.yt = e.target.value.trim(); savePrefs(); drawYt(); });
+  // Watch live button: only a real YouTube web link is shown
+  function ytLink() {
+    var u = (prefs.yt || '').trim();
+    if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(u) ? u : '';
+  }
+  function drawYt() {
+    var a = document.getElementById('yt-live'); if (!a) return;
+    var u = ytLink(); a.hidden = !u; if (u) a.href = u;
+  }
   document.getElementById('p-type').addEventListener('change', function (e) { prefs.type = e.target.value; savePrefs(); toast('Saved'); });
   document.getElementById('p-teams').addEventListener('change', function (e) {
     var v = parseInt(e.target.value, 10);
@@ -9958,7 +9995,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     if (!cloud || readOnly) return;
     clearTimeout(siteTimer);
     siteTimer = setTimeout(function () {
-      var body = { name: prefs.name || '', logo: prefs.logo || null, phone: prefs.phone || '' };
+      var body = { name: prefs.name || '', logo: prefs.logo || null, phone: prefs.phone || '', yt: prefs.yt || '' };
       var json = JSON.stringify(body);
       if (json === siteSynced) return;
       cloud.doc('site/settings').set(body).then(function () { siteSynced = json; }, cloudError);
@@ -9970,10 +10007,11 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
       return;
     }
     var d = snap.data();
-    siteSynced = JSON.stringify({ name: d.name || '', logo: d.logo || null, phone: d.phone || '' });
+    siteSynced = JSON.stringify({ name: d.name || '', logo: d.logo || null, phone: d.phone || '', yt: d.yt || '' });
     if (siteTimer && !snap.metadata.hasPendingWrites) return;
-    prefs.name = d.name || ''; prefs.logo = d.logo || null; prefs.phone = d.phone || '';
+    prefs.name = d.name || ''; prefs.logo = d.logo || null; prefs.phone = d.phone || ''; prefs.yt = d.yt || '';
     if (!prefs.logo) delete prefs.logo;
+    drawYt();
     try { localStorage.setItem('prefs', JSON.stringify(prefs)); } catch (e) {}
     applyBrand();
     var nameInput = document.getElementById('p-name');
