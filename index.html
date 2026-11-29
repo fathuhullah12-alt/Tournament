@@ -2770,7 +2770,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.47</span>
+    <span class="site-ver">Version 2.8.48</span>
   </div>
 </footer>
 
@@ -4074,8 +4074,8 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
   function liveEvents(m) {
     var out = { h: [], a: [] };
     function put(team, txt) { if (team === m.home) out.h.push(txt); else if (team === m.away) out.a.push(txt); }
-    (m.lgoals || []).forEach(function (q, i) { put(q.team, { k: 'g', name: q.player, min: q.min, ref: 'g|' + i }); });
-    (m.lcards || []).forEach(function (q, i) { put(q.team, { k: q.c === 'r' ? 'r' : 'y', name: q.player, min: q.min, ref: 'c|' + i }); });
+    (m.lgoals || []).forEach(function (q, i) { put(q.team, { k: 'g', name: q.player || 'Goal', min: q.min, ref: 'g|' + i }); });
+    (m.lcards || []).forEach(function (q, i) { put(q.team, { k: q.c === 'r' ? 'r' : 'y', name: q.player || (q.c === 'r' ? 'Red card' : 'Yellow card'), min: q.min, ref: 'c|' + i }); });
     function byMin(a, b) { return (a.min || 0) - (b.min || 0); }
     out.h.sort(byMin); out.a.sort(byMin);
     return out;
@@ -6593,7 +6593,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
       out.forEach(function (x) {
         var tm = teamById(t, x.team), row = el('span');
         row.appendChild(el('i', 'bk bk-r'));
-        row.appendChild(el('b', null, x.player));
+        row.appendChild(el('b', null, x.player || 'No name'));
         if (tm) row.appendChild(document.createTextNode(' · ' + tm.name));
         sp.appendChild(row);
       });
@@ -6640,7 +6640,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
       var side = x.team === m.away ? 'a' : 'h', ic;
       if (x.k === 'g') { ic = svgIcon('ic-futsal'); ic.classList.add('tl-ball'); }
       else ic = el('i', 'bk bk-' + x.k);
-      row(side, x.min ? x.min + "'" : '·', ic, num(x.team, x.player) + x.player, x.k === 'y' ? 'Yellow card' : x.k === 'r' ? 'Red card' : '');
+      row(side, x.min ? x.min + "'" : '·', ic, x.player ? num(x.team, x.player) + x.player : (x.k === 'g' ? 'Goal' : 'No name'), x.k === 'y' ? 'Yellow card' : x.k === 'r' ? 'Red card' : '');
     });
     return wrap;
   }
@@ -6779,7 +6779,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         var out = [];
         if (!team) return out;
         var order = [], n = {};
-        (m.goals || []).forEach(function (g) { if (g.team !== team.id) return; if (!n[g.player]) { n[g.player] = 0; order.push(g.player); } n[g.player]++; });
+        (m.goals || []).forEach(function (g) { if (g.team !== team.id || !g.player) return; if (!n[g.player]) { n[g.player] = 0; order.push(g.player); } n[g.player]++; });
         order.forEach(function (p) { out.push({ k: 'g', name: p + (n[p] > 1 ? '  ×' + n[p] : '') }); });
         ['y', 'r'].forEach(function (c) { (m.cards || []).forEach(function (x) { if (x.team === team.id && x.c === c) out.push({ k: c, name: x.player }); }); });
         return out;
@@ -7008,7 +7008,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
       function scorers(m, team) {
         if (!team) return [];
         var order = [], n = {};
-        (m.goals || []).forEach(function (g) { if (g.team !== team.id) return; if (!n[g.player]) { n[g.player] = 0; order.push(g.player); } n[g.player]++; });
+        (m.goals || []).forEach(function (g) { if (g.team !== team.id || !g.player) return; if (!n[g.player]) { n[g.player] = 0; order.push(g.player); } n[g.player]++; });
         return order.map(function (p) { return p + (n[p] > 1 ? ' ×' + n[p] : ''); });
       }
       // Fewer matches: bigger rows, so one result still fills the picture
@@ -7538,6 +7538,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     var tally = {};
     (t.matches || []).forEach(function (m) {
       (m.goals || []).forEach(function (g) {
+        if (!g.player) return; // goal saved by the referee panel with no player picked
         var key = g.team + '|' + g.player;
         if (!tally[key]) tally[key] = { team: teamById(t, g.team), player: g.player, goals: 0 };
         tally[key].goals++;
@@ -7552,6 +7553,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     var tally = {};
     (t.matches || []).forEach(function (m, mi) {
       (m.cards || []).forEach(function (c) {
+        if (!c.player) return;
         var key = c.team + '|' + c.player;
         if (!tally[key]) tally[key] = { team: teamById(t, c.team), player: c.player, y: 0, r: 0, ev: [] };
         tally[key][c.c === 'r' ? 'r' : 'y']++;
@@ -8349,7 +8351,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         if (!team || g.team !== team.id || seen[g.player]) return;
         var n = matchState.goals.filter(function (x) { return x.team === g.team && x.player === g.player; }).length;
         seen[g.player] = true;
-        var chip = el('span', null, g.player), x = el('button', null, '×');
+        var chip = el('span', null, g.player || 'No name'), x = el('button', null, '×');
         if (n > 1) chip.appendChild(el('b', 'goal-count', String(n)));
         x.type = 'button'; x.setAttribute('aria-label', n > 1 ? 'Remove one goal by ' + g.player : 'Remove goal by ' + g.player);
         x.addEventListener('click', function () {
