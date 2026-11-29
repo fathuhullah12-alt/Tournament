@@ -2770,7 +2770,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.48</span>
+    <span class="site-ver">Version 2.8.49</span>
   </div>
 </footer>
 
@@ -4010,6 +4010,14 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     }
     // Admin: run this match from the referee panel
     if (h && a) box.appendChild(refLink(t, nk.m, 'btn btn-sm btn-ghost nk-ref'));
+    // Admins and managers: this match as a picture for WhatsApp groups and status
+    if (h && a && !live && nk.at) {
+      var shb = el('button', 'btn btn-sm btn-ghost nk-ref nk-sharepic'); shb.type = 'button'; shb.setAttribute('data-admin', '');
+      shb.appendChild(icon('ic-whatsapp')); shb.appendChild(document.createTextNode('Share picture'));
+      var shLabel = t.format === 'single' ? 'Match day' : firstUp ? 'First match' : isFinal ? 'Final' : 'Next match', shM = nk.m, shAt = nk.at;
+      shb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openMatchShare(t, shM, shAt, shLabel, shb); });
+      box.appendChild(shb);
+    }
     if (!live && !waiting && !firstUp) {
       var clock = el('div', 'nk-clock');
       clock.setAttribute('aria-label', 'Starts in');
@@ -7117,6 +7125,110 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     shText = 'Results · ' + label + '\n' + items.map(function (it) { return (it.h ? it.h.name : '') + ' ' + it.m.hs + ' – ' + it.m.as + ' ' + (it.a ? it.a.name : ''); }).join('\n');
     shLink = 'https://noonuprc.com/';
     showSharePic(function (logos) { return dayPicture(items, label, logos); }, 'results-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.png', trigger, 'Share today\'s results', 'All of today\'s results in one picture, for WhatsApp groups and status.');
+  }
+  // Upcoming match as one picture: tournament logo, both teams, kick-off day, time and venue
+  function openMatchShare(t, m, at, label, trigger) {
+    var h = teamById(t, m.home), a = teamById(t, m.away), d = new Date(at), hr = d.getHours();
+    var day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+    var time = ((hr % 12) || 12) + ':' + pad2(d.getMinutes()) + (hr < 12 ? ' AM' : ' PM');
+    shText = label + ' · ' + t.name + '\n' + (h ? h.name : '') + ' vs ' + (a ? a.name : '') + '\n' + day + ', ' + time + (t.location ? ' · ' + t.location : '');
+    shLink = 'https://noonuprc.com/#t-' + t.id;
+    showSharePic(function (logos) { return matchPicture(t, m, h, a, label, day, time, logos, at); }, 'match-' + ((t.matches || []).indexOf(m) + 1) + '.png', trigger, 'Share this match', 'The match as one picture, for WhatsApp groups and status.');
+  }
+  function matchPicture(t, m, h, a, label, day, time, withLogos, at) {
+    var FD = '"Barlow Condensed", "Noto Sans Thaana", sans-serif', FB = '"Barlow", "Noto Sans Thaana", sans-serif';
+    var fonts = ['800 60px "Barlow Condensed"', '700 40px "Barlow Condensed"', '600 30px "Barlow"', '700 30px "Barlow"'].map(function (f) { return document.fonts ? document.fonts.load(f).catch(function () {}) : null; });
+    var srcs = [withLogos && t.logo, withLogos && h && h.logo, withLogos && a && a.logo, withLogos && prefs.logo];
+    return Promise.all(fonts.concat(srcs.map(loadImg))).then(function (res) {
+      var im = res.slice(fonts.length), tLogo = im[0], hLogo = im[1], aLogo = im[2], clubLogo = im[3];
+      function hex(c, dd) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : dd; }
+      // Tall enough for everything: logo, teams, kick-off box with countdown, footer
+      var cdOn = (at || 0) - Date.now() >= 60000, need = (tLogo ? 330 : 130) + 270 + 118 + 210 + (t.location ? 250 : 200) + (cdOn ? 96 : 0) + 52 + 60 + 250;
+      var W = 1080, H = Math.max(1350, need), accent = hex(t.color, '#e3b553');
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var x = cv.getContext('2d');
+      x.fillStyle = '#101615'; x.fillRect(0, 0, W, H);
+      function wash(cx, cy, rad, col) { var g = x.createRadialGradient(cx, cy, 30, cx, cy, rad); g.addColorStop(0, col + '60'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+      wash(160, 180, 720, accent); wash(960, H - 260, 760, '#3d8a89');
+      function fit(text, font, size, max) { do { x.font = font.replace('#', size); size -= 2; } while (x.measureText(text).width > max && size > 18); }
+      function rr(bx, by, bw, bh, rad) { x.beginPath(); if (x.roundRect) x.roundRect(bx, by, bw, bh, rad); else x.rect(bx, by, bw, bh); }
+      // A long team name goes on two lines, split nearest the middle
+      function lines(name, font, size, max) {
+        x.font = font.replace('#', size);
+        if (x.measureText(name).width <= max || name.indexOf(' ') < 0) { fit(name, font, size, max); return [name]; }
+        var w = name.split(' '), best = null;
+        for (var i = 1; i < w.length; i++) { var l1 = w.slice(0, i).join(' '), l2 = w.slice(i).join(' '), wd = Math.max(x.measureText(l1).width, x.measureText(l2).width); if (!best || wd < best[2]) best = [l1, l2, wd]; }
+        var sz = size; while (best[2] > max && sz > 24) { sz -= 2; x.font = font.replace('#', sz); best[2] = Math.max(x.measureText(best[0]).width, x.measureText(best[1]).width); }
+        return [best[0], best[1]];
+      }
+      function crestAt(team, logo, cx, cy, rad) {
+        x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 30; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.closePath();
+        x.fillStyle = logo ? '#ffffff' : hex(team && team.c1, '#346b4a'); x.fill(); x.restore();
+        x.save(); x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.closePath();
+        x.lineWidth = 8; x.strokeStyle = (team && team.c2) || '#ffffff'; x.stroke();
+        if (logo) { x.clip(); var sc = Math.max((rad * 2) / logo.width, (rad * 2) / logo.height) * .82; x.drawImage(logo, cx - logo.width * sc / 2, cy - logo.height * sc / 2, logo.width * sc, logo.height * sc); }
+        else { x.fillStyle = (team && team.c2) || '#ffffff'; x.font = '800 ' + Math.round(rad * 1.1) + 'px ' + FD; inkText(x, ((team && team.name) || 'T').trim().charAt(0).toUpperCase(), cx, cy); }
+        x.restore();
+      }
+      x.textAlign = 'center';
+      var y = 70;
+      if (tLogo) {
+        var ls = 190, pad = 18, lr = Math.min((ls - pad * 2) / tLogo.width, (ls - pad * 2) / tLogo.height), bx = (W - ls) / 2;
+        x.save(); x.shadowColor = 'rgba(227, 181, 83, .5)'; x.shadowBlur = 40; rr(bx, y, ls, ls, 34); x.fillStyle = '#ffffff'; x.fill(); x.restore();
+        x.save(); x.lineWidth = 7; x.strokeStyle = '#e3b553'; rr(bx, y, ls, ls, 34); x.stroke(); x.restore();
+        x.drawImage(tLogo, (W - tLogo.width * lr) / 2, y + (ls - tLogo.height * lr) / 2, tLogo.width * lr, tLogo.height * lr);
+        y += ls + 70;
+      } else y += 60;
+      x.fillStyle = '#e3b553'; x.font = '700 44px ' + FD;
+      if (x.letterSpacing !== undefined) x.letterSpacing = '10px';
+      x.fillText(label.toUpperCase(), W / 2, y);
+      if (x.letterSpacing !== undefined) x.letterSpacing = '0px';
+      x.fillStyle = '#b3bcb9'; fit(t.name, '600 #px ' + FB, 32, W - 160); x.fillText(t.name, W / 2, y + 56);
+      // Teams
+      var cy = y + 270, cr = 118, colX = 250;
+      crestAt(h, hLogo, colX, cy, cr); crestAt(a, aLogo, W - colX, cy, cr);
+      x.fillStyle = 'rgba(255,255,255,.10)'; x.beginPath(); x.arc(W / 2, cy, 62, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#ffffff'; x.font = '800 64px ' + FD; x.fillText('VS', W / 2, cy + 23);
+      x.fillStyle = '#f2f4f3';
+      [[h, colX], [a, W - colX]].forEach(function (p) {
+        var ln = lines(p[0] ? p[0].name.toUpperCase() : 'TBD', '800 #px ' + FD, 58, 400);
+        ln.forEach(function (l, i) { x.fillText(l, p[1], cy + cr + 78 + i * 60); });
+      });
+      // Countdown at the moment the picture is made: days, hours and minutes to kick-off
+      var left = Math.max(0, Math.floor(((at || 0) - Date.now()) / 60000)), cd = '';
+      if (left > 0) {
+        var dd = Math.floor(left / 1440), hh = Math.floor(left / 60) % 24, mm = left % 60;
+        cd = (dd ? dd + (dd === 1 ? ' day ' : ' days ') : '') + (dd || hh ? hh + (hh === 1 ? ' hr ' : ' hrs ') : '') + mm + ' min';
+      }
+      // Kick-off box
+      var by = cy + cr + 210, bh = (t.location ? 250 : 200) + (cd ? 96 : 0);
+      x.fillStyle = 'rgba(255,255,255,.06)'; x.strokeStyle = 'rgba(227,181,83,.45)'; x.lineWidth = 3; rr(110, by, W - 220, bh, 32); x.fill(); x.stroke();
+      x.fillStyle = '#e3b553'; x.font = '700 30px ' + FD; if (x.letterSpacing !== undefined) x.letterSpacing = '6px';
+      x.fillText('KICK-OFF', W / 2, by + 56); if (x.letterSpacing !== undefined) x.letterSpacing = '0px';
+      x.fillStyle = '#ffffff'; fit(day + ' · ' + time, '800 #px ' + FD, 70, W - 300); x.fillText(day + ' · ' + time, W / 2, by + 136);
+      if (t.location) { x.fillStyle = '#c9d0ce'; fit('📍 ' + t.location, '600 #px ' + FB, 34, W - 300); x.fillText('📍 ' + t.location, W / 2, by + 200); }
+      if (cd) {
+        var py = by + bh - 92, pw;
+        x.font = '700 40px ' + FD; pw = x.measureText('STARTS IN  ' + cd.toUpperCase()).width + 80;
+        x.fillStyle = accent === '#e3b553' ? 'rgba(227,181,83,.18)' : accent + '33'; rr((W - pw) / 2, py, pw, 64, 32); x.fill();
+        x.fillStyle = '#e3b553'; x.font = '700 28px ' + FD; if (x.letterSpacing !== undefined) x.letterSpacing = '4px';
+        var lbl = 'STARTS IN', lw = x.measureText(lbl + '  ').width; x.textAlign = 'left'; x.fillText(lbl, (W - pw) / 2 + 40, py + 43);
+        if (x.letterSpacing !== undefined) x.letterSpacing = '0px';
+        x.fillStyle = '#ffffff'; x.font = '800 40px ' + FD; x.fillText(cd.toUpperCase(), (W - pw) / 2 + 40 + lw, py + 45); x.textAlign = 'center';
+      }
+      x.fillStyle = '#9aa5a2'; x.font = '600 28px ' + FB;
+      x.fillText('Match ' + ((t.matches || []).indexOf(m) + 1) + ' · ' + m.stage + '  ·  Predict the score on noonuprc.com', W / 2, by + bh + 52);
+      // Footer: club logo, name and website
+      var footY = H - 250;
+      x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(120, footY, W - 240, 2);
+      if (clubLogo) {
+        x.save(); x.beginPath(); x.arc(W / 2, footY + 72, 46, 0, Math.PI * 2); x.closePath(); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#e3b553'; x.stroke(); x.clip();
+        var sc = Math.max(92 / clubLogo.width, 92 / clubLogo.height) * .9; x.drawImage(clubLogo, W / 2 - clubLogo.width * sc / 2, footY + 72 - clubLogo.height * sc / 2, clubLogo.width * sc, clubLogo.height * sc); x.restore();
+      }
+      x.fillStyle = '#eef1ef'; fit((prefs.name || 'Our club').toUpperCase(), '800 #px ' + FD, 42, W - 200); x.fillText((prefs.name || 'Our club').toUpperCase(), W / 2, H - 70);
+      x.fillStyle = '#e3b553'; x.font = '700 32px ' + FB; x.fillText('noonuprc.com', W / 2, H - 28);
+      return new Promise(function (ok, bad) { try { cv.toBlob(function (b) { b ? ok(b) : bad(new Error('blank')); }, 'image/png'); } catch (e) { bad(e); } });
+    });
   }
   // Standings or top scorers as one picture for WhatsApp groups and status
   function tablePicture(t, kind, withLogos) {
