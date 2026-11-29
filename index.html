@@ -2117,6 +2117,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 .lb-you small { color: var(--fg-muted); }
 .lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lb-list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-raised); }
+.lb-rank.lb-r1 { color: #c9971c; } .lb-rank.lb-r2 { color: #8e99a8; } .lb-rank.lb-r3 { color: #b0703a; }
 .lb-list li.is-me { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); }
 .lb-step.lb-tap, .lb-list li.lb-tap, .lb-you.lb-tap { cursor: pointer; transition: transform .14s ease, border-color .15s ease, background .15s ease; }
 .lb-step.lb-tap:hover { transform: translateY(-2px); }
@@ -2750,7 +2751,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.44</span>
+    <span class="site-ver">Version 2.8.45</span>
   </div>
 </footer>
 
@@ -9449,10 +9450,10 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
       root.appendChild(you);
     }
     var ul = el('ol', 'lb-list');
-    rows.forEach(function (rw, i) {
-      if (i < 3) return;
+    // The whole list, top three included (their rank number in gold, silver and bronze)
+    rows.forEach(function (rw) {
       var li = el('li', rw.key === me ? 'is-me' : null);
-      li.appendChild(el('span', 'lb-rank', String(rw.rank)));
+      li.appendChild(el('span', 'lb-rank' + (rw.rank <= 3 ? ' lb-r' + rw.rank : ''), String(rw.rank)));
       li.appendChild(avatar(rw, 'sm'));
       var tx = el('span', 'lb-tx');
       tx.appendChild(textDir(el('b', null, rw.name + (rw.key === me ? ' (You)' : '')), rw.name));
