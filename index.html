@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Noto+Sans+Thaana:wght@400;600;700&display=swap">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
 /* Layout: sticky header, card grid of tournaments, footer. Single dark look, matching the reference. */
 /* Dhivehi letters: Mv Eamaan XP for titles, Mv Amaan XP for questions, answers and other text; Noto Sans Thaana is the backup */
@@ -227,6 +228,9 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .theme-btn:hover { background: var(--card); }
 .theme-btn .ic-moon, :root.is-dark .theme-btn .ic-sun { display: none; }
 :root.is-dark .theme-btn .ic-moon { display: block; }
+.push-btn { position: relative; font-size: 16px; line-height: 1; display: inline-grid; place-items: center; min-width: 36px; min-height: 36px; padding: 6px 8px; }
+.push-btn.is-on { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 16%, transparent); }
+.push-btn.is-on::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
 .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 10px; padding: 8px; cursor: pointer; }
 
 @media (max-width: 820px) {
@@ -2366,6 +2370,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     </nav>
     <button class="btn" type="button" data-new data-admin><svg class="i"><use href="#ic-plus"/></svg>New tournament</button>
     <button class="account-btn signed-out" type="button" id="account-btn">Sign in</button>
+    <button class="theme-btn push-btn" id="push-btn" type="button" aria-label="Match notifications" title="Enable live match &amp; club notifications">🔔</button>
     <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg></button>
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#ic-menu"/></svg></button>
   </div>
@@ -2524,6 +2529,22 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
             <button type="button" data-theme-pick="system">System</button>
             <button type="button" data-theme-pick="light">Light</button>
             <button type="button" data-theme-pick="dark">Dark</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pref-group">
+        <h2>Notifications</h2>
+        <div class="pref-row">
+          <div><strong>Live Match &amp; Club Alerts</strong><small id="p-push-sub">Get notified for kick-offs, goals, full-time scores &amp; club announcements.</small></div>
+          <button class="btn btn-sm" type="button" id="p-push-btn">Enable</button>
+        </div>
+        <div class="pref-row" data-site style="display:grid;gap:8px;align-items:stretch;">
+          <div><strong>Send Announcement Push</strong><small>Broadcast a push notification to all subscribed members (Admin / Manager).</small></div>
+          <input class="input" id="p-ann-title" type="text" maxlength="80" placeholder="Notification title (e.g. Match Day Alert!)">
+          <input class="input" id="p-ann-body" type="text" maxlength="200" placeholder="Message (e.g. Semi-Final kicks off at 20:30 tonight)">
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-sm" type="button" id="p-ann-send">Send push</button>
           </div>
         </div>
       </div>
@@ -11339,6 +11360,122 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 
   render();
   route();
+
+  // ===== OneSignal Web Push Notifications & Admin Announcement Broadcast =====
+  (function initPush() {
+    var PUSH_WORKER = 'https://nprc-push.alippalheys-moviebox.workers.dev/';
+    var OS_APP_ID = '2becf4ab-999e-4696-8d01-5787eefaafb9';
+    var hdrBtn = document.getElementById('push-btn');
+    var prefBtn = document.getElementById('p-push-btn');
+    var prefSub = document.getElementById('p-push-sub');
+    var osInst = null;
+    var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+    function refreshPushUi(optedIn) {
+      if (hdrBtn) {
+        hdrBtn.classList.toggle('is-on', !!optedIn);
+        hdrBtn.title = optedIn ? 'Notifications enabled (tap to manage)' : 'Enable live match & club notifications';
+      }
+      if (prefBtn) {
+        prefBtn.textContent = optedIn ? 'Enabled ✓' : 'Enable';
+        prefBtn.className = optedIn ? 'btn btn-ghost btn-sm' : 'btn btn-sm';
+      }
+      if (prefSub) {
+        prefSub.textContent = optedIn
+          ? 'You will receive live goal, kick-off, full-time & club notifications.'
+          : 'Get notified for kick-offs, goals, full-time scores & club announcements.';
+      }
+    }
+
+    async function togglePush() {
+      if (isIos && !isStandalone) {
+        toast('On iPhone/iPad, tap Share → Add to Home Screen first, then open the app to enable notifications.');
+        return;
+      }
+      if (!('Notification' in window)) {
+        toast('Push notifications are not supported in this browser.');
+        return;
+      }
+      if (!osInst) {
+        toast('Notifications are still loading — try again in a moment.');
+        return;
+      }
+      try {
+        var optedIn = !!(osInst.User && osInst.User.PushSubscription && osInst.User.PushSubscription.optedIn);
+        if (optedIn) {
+          await osInst.User.PushSubscription.optOut();
+          refreshPushUi(false);
+          toast('Push notifications turned off.');
+        } else {
+          if (osInst.Notifications.permission !== true) {
+            await osInst.Notifications.requestPermission();
+          }
+          await osInst.User.PushSubscription.optIn();
+          var nowIn = !!(osInst.User && osInst.User.PushSubscription && osInst.User.PushSubscription.optedIn);
+          refreshPushUi(nowIn);
+          toast(nowIn ? 'Notifications enabled!' : 'Please allow notifications in your browser settings.');
+        }
+      } catch (e) {
+        toast('Could not update notification settings.');
+      }
+    }
+
+    if (hdrBtn) hdrBtn.addEventListener('click', togglePush);
+    if (prefBtn) prefBtn.addEventListener('click', togglePush);
+
+    if (/^https?:$/.test(location.protocol)) {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          await OneSignal.init({
+            appId: OS_APP_ID,
+            allowLocalhostAsSecureOrigin: true,
+            notifyButton: { enable: false }
+          });
+          osInst = OneSignal;
+          var sync = function () {
+            refreshPushUi(!!(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn));
+          };
+          sync();
+          if (OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.addEventListener) {
+            OneSignal.User.PushSubscription.addEventListener('change', sync);
+          }
+        } catch (e) {}
+      });
+    }
+
+    var annSend = document.getElementById('p-ann-send');
+    if (annSend) {
+      annSend.addEventListener('click', async function () {
+        var titleEl = document.getElementById('p-ann-title');
+        var bodyEl = document.getElementById('p-ann-body');
+        var title = (titleEl && titleEl.value || '').trim();
+        var body = (bodyEl && bodyEl.value || '').trim();
+        if (!title || !body) { toast('Enter both a title and a message.'); return; }
+        if (!fb || !fb.auth || !fb.auth.currentUser) { toast('Sign in as Admin or Manager first.'); return; }
+        annSend.disabled = true;
+        annSend.textContent = 'Sending…';
+        try {
+          var token = await fb.auth.currentUser.getIdToken();
+          var res = await fetch(PUSH_WORKER, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ title: title, body: body, url: 'https://noonuprc.com' })
+          });
+          if (!res.ok) throw new Error('Push failed (' + res.status + ')');
+          titleEl.value = '';
+          bodyEl.value = '';
+          toast('Push notification sent to subscribers!');
+        } catch (err) {
+          toast(err && err.message ? err.message : 'Failed to send push notification.');
+        } finally {
+          annSend.disabled = false;
+          annSend.textContent = 'Send push';
+        }
+      });
+    }
+  })();
 })();
 </script>
 
