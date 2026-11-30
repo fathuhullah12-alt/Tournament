@@ -11450,7 +11450,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     function isBannerDismissed() {
       try {
         var ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
-        return ts && (Date.now() - ts) < 3 * 24 * 3600 * 1000;
+        return ts && (Date.now() - ts) < 4 * 3600 * 1000;
       } catch (e) { return false; }
     }
 
