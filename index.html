@@ -244,6 +244,45 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 }
 #p-ann-title:focus, #p-ann-body:focus { outline: 2px solid var(--teal-ring); outline-offset: 1px; border-color: var(--teal); }
 #p-ann-title::placeholder, #p-ann-body::placeholder { color: var(--fg-muted); opacity: .75; }
+.push-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 14%, var(--bg-raised)), var(--bg-raised));
+  border: 1px solid color-mix(in srgb, var(--teal) 38%, var(--line));
+}
+.push-banner[hidden] { display: none; }
+.push-bn-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 220px; }
+.push-bn-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--teal) 18%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+  color: var(--teal);
+}
+.push-bn-tx { display: grid; gap: 2px; min-width: 0; }
+.push-bn-tx strong { font: 800 15px/1.15 var(--font-display); text-transform: uppercase; letter-spacing: .03em; color: var(--fg); }
+.push-bn-tx small { font-size: 12.5px; color: var(--fg-muted); line-height: 1.35; }
+.push-bn-acts { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+.push-bn-later {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg-muted);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+}
+.push-bn-later:hover { color: var(--fg); background: var(--card); }
 .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 10px; padding: 8px; cursor: pointer; }
 
 @media (max-width: 820px) {
@@ -2396,6 +2435,21 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
   <!-- Tournaments -->
   <section class="block" id="tournaments">
     <div class="wrap">
+      <div class="push-banner" id="push-banner" role="region" aria-label="Match notifications" hidden>
+        <div class="push-bn-left">
+          <span class="push-bn-ic" aria-hidden="true">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
+          <div class="push-bn-tx">
+            <strong>Live Match &amp; Goal Alerts</strong>
+            <small id="push-bn-sub">Enable notifications for kick-offs, goals, full-time scores &amp; club updates.</small>
+          </div>
+        </div>
+        <div class="push-bn-acts">
+          <button class="push-bn-later" type="button" id="push-bn-later">Later</button>
+          <button class="btn btn-sm push-cta" type="button" id="push-bn-go">Enable</button>
+        </div>
+      </div>
       <div class="pred-nudge" id="pred-nudge" role="status" hidden></div>
       <div class="today-strip" id="today-strip" hidden>
         <div class="ts-head"><h2 class="ts-title"><span class="ts-dot" aria-hidden="true"></span>Today's matches</h2><button class="ts-share" type="button" id="ts-share" hidden><svg class="i" aria-hidden="true"><use href="#ic-whatsapp"/></svg>Share results</button></div>
@@ -11381,12 +11435,24 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
     var hdrBtn = document.getElementById('push-btn');
     var prefBtn = document.getElementById('p-push-btn');
     var prefSub = document.getElementById('p-push-sub');
+    var bnEl = document.getElementById('push-banner');
+    var bnSub = document.getElementById('push-bn-sub');
+    var bnGo = document.getElementById('push-bn-go');
+    var bnLater = document.getElementById('push-bn-later');
+    var DISMISS_KEY = 'nprc.push.dismiss';
     var osInst = null;
     var osErr = null;
     var osReadyResolve = null;
     var osReady = new Promise(function (resolve) { osReadyResolve = resolve; });
     var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
     var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+    function isBannerDismissed() {
+      try {
+        var ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+        return ts && (Date.now() - ts) < 3 * 24 * 3600 * 1000;
+      } catch (e) { return false; }
+    }
 
     function refreshPushUi(optedIn) {
       if (hdrBtn) {
@@ -11401,6 +11467,13 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
         prefSub.textContent = optedIn
           ? 'You will receive live goal, kick-off, full-time & club notifications.'
           : 'Get notified for kick-offs, goals, full-time scores & club announcements.';
+      }
+      if (bnEl) {
+        var canShow = !optedIn && !isBannerDismissed() && (('Notification' in window) || isIos);
+        bnEl.hidden = !canShow;
+        if (bnSub && isIos && !isStandalone) {
+          bnSub.textContent = 'On iPhone/iPad: tap Share → Add to Home Screen, then open the app to enable alerts.';
+        }
       }
     }
 
@@ -11445,6 +11518,13 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 
     if (hdrBtn) hdrBtn.addEventListener('click', togglePush);
     if (prefBtn) prefBtn.addEventListener('click', togglePush);
+    if (bnGo) bnGo.addEventListener('click', togglePush);
+    if (bnLater) bnLater.addEventListener('click', function () {
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+      if (bnEl) bnEl.hidden = true;
+    });
+    // Show banner immediately for unsubscribed visitors on iOS Safari or supported browsers (hides as soon as OneSignal confirms optedIn)
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') refreshPushUi(false);
 
     if (/^https?:$/.test(location.protocol)) {
       window.OneSignalDeferred = window.OneSignalDeferred || [];
