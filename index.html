@@ -1656,6 +1656,8 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .lock-note[hidden] { display: none; }
 .lock-note svg.i { flex: none; width: 18px; height: 18px; }
 .ac-avatar.is-manager { background: #2f4f9f; color: #fff; }
+.ac-avatar.is-referee { background: #1f7a5a; color: #fff; }
+.tag.t-ref { background: color-mix(in srgb, #1f9a6e 16%, transparent); color: #1f9a6e; }
 .fx:disabled, .squad-grid button:disabled { cursor: default; color: var(--fg); opacity: 1; }
 .fx:disabled:hover, .squad-grid button:disabled:hover { border-color: var(--line); }
 .site-header .btn { white-space: nowrap; }
@@ -1686,6 +1688,7 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .m-head small { font-size: 13px; color: var(--fg-muted); }
 .m-tag { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--amber-bg); color: var(--amber-fg); }
 .m-tag.manager { background: color-mix(in srgb, #4a6cc4 16%, transparent); color: #4a6cc4; }
+.m-tag.referee { background: color-mix(in srgb, #1f9a6e 16%, transparent); color: #1f9a6e; }
 .m-body { display: grid; gap: 10px; padding: 0 18px 14px 70px; }
 .m-facts { display: grid; gap: 2px; font-size: 13px; color: var(--fg-muted); }
 .m-facts small.m-ask { color: var(--amber-fg); font-weight: 700; }
@@ -2905,7 +2908,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.55</span>
+    <span class="site-ver">Version 2.8.56</span>
   </div>
 </footer>
 
@@ -4037,7 +4040,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Opens referee.noonuprc.com with this match loaded (admins and managers only)
   function refLink(t, m, cls) {
     var a = el('a', cls); a.href = 'https://referee.noonuprc.com/?t=' + encodeURIComponent(t.id) + '&m=' + encodeURIComponent(m.id);
-    a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-admin', '');
+    a.target = '_blank'; a.rel = 'noopener'; if (roleOf() !== 'referee') a.setAttribute('data-admin', '');
     a.appendChild(icon('ic-whistle')); a.appendChild(document.createTextNode('Referee panel'));
     a.addEventListener('click', function (e) { e.stopPropagation(); });
     return a;
@@ -4161,7 +4164,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       box.appendChild(kb);
     }
     // Admin: run this match from the referee panel
-    if (h && a) box.appendChild(refLink(t, nk.m, 'btn btn-sm btn-ghost nk-ref'));
+    if (h && a && (isAdmin() || isReferee())) box.appendChild(refLink(t, nk.m, 'btn btn-sm btn-ghost nk-ref'));
     // Admins and managers: this match as a picture for WhatsApp groups and status
     if (h && a && !live && nk.at) {
       var shb = el('button', 'btn btn-sm btn-ghost nk-ref nk-sharepic'); shb.type = 'button'; shb.setAttribute('data-admin', '');
@@ -10493,7 +10496,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function lockedFor(t) { return !!t && statusOf(t) === 'completed' && !isSiteAdmin(); }
   function canEdit() { return isAdmin() && !detailLocked; }
   function isSiteAdmin() { return canAdmin() && !auth.viewAsVisitor; }
-  function roleOf() { return canAdmin() ? 'admin' : canManage() ? 'manager' : 'member'; }
+  function roleOf() { return canAdmin() ? 'admin' : canManage() ? 'manager' : isReferee() ? 'referee' : 'member'; }
+  // Referees: their own Member ID signs in to the referee panel only; on this site they are like members
+  function isReferee() { var m = accountMember(); return !!(m && m.role === 'referee'); }
   function member() { return auth.account; }
   function applyRole() {
     var admin = isAdmin();
@@ -10761,19 +10766,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     memberPhoto(av, auth.account ? auth.account.id : null);
     document.getElementById('ac-photo').hidden = !auth.account;
     photoButtons();
-    var r = roleOf(), adm = r !== 'member';
+    var r = roleOf(), adm = r === 'admin' || r === 'manager';
     av.classList.toggle('is-admin', r === 'admin');
     av.classList.toggle('is-manager', r === 'manager');
+    av.classList.toggle('is-referee', r === 'referee');
     document.getElementById('ac-name').textContent = who;
     document.getElementById('ac-email').textContent = auth.account ? 'Member ID ' + auth.account.id : 'You own this site';
     var role = document.getElementById('ac-role');
-    role.className = 'tag ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : 't-green');
-    role.textContent = r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : 'Member';
+    role.className = 'tag ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : r === 'referee' ? 't-ref' : 't-green');
+    role.textContent = r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : r === 'referee' ? 'Referee' : 'Member';
     document.getElementById('ac-role-text').textContent = r === 'admin'
       ? 'You run the whole site: tournaments, members and settings.'
       : r === 'manager'
         ? 'You can create and run every tournament: teams, fixtures, results and quizzes.'
-        : 'You can predict matches and play the daily quiz.';
+        : r === 'referee'
+          ? 'You can run matches in the referee panel, predict matches and play the daily quiz.'
+          : 'You can predict matches and play the daily quiz.';
     document.getElementById('ac-visitor-row').hidden = !adm;
     document.getElementById('ac-visitor').setAttribute('aria-checked', auth.viewAsVisitor ? 'true' : 'false');
     document.getElementById('ac-signin').hidden = !!auth.account;
@@ -10795,14 +10803,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var who = auth.account ? auth.account.name : auth.realAdmin ? 'Admin' : 'Visitor';
     var r = signed ? roleOf() : 'visitor';
     var head = el('div', 'pf-head');
-    var av = el('span', 'ac-avatar pf-av' + (r === 'admin' ? ' is-admin' : r === 'manager' ? ' is-manager' : ''), who.charAt(0));
+    var av = el('span', 'ac-avatar pf-av' + (r === 'admin' ? ' is-admin' : r === 'manager' ? ' is-manager' : r === 'referee' ? ' is-referee' : ''), who.charAt(0));
     if (auth.account) memberPhoto(av, auth.account.id);
     head.appendChild(av);
     var txt = el('div', 'pf-text');
     txt.appendChild(el('strong', null, who));
     txt.appendChild(el('small', null, auth.account ? 'Member ID ' + auth.account.id : auth.realAdmin ? 'You own this site' : 'Sign in to make picks and play the quiz'));
     head.appendChild(txt);
-    if (signed) head.appendChild(el('span', 'tag ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : 't-green'), r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : 'Member'));
+    if (signed) head.appendChild(el('span', 'tag ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : r === 'referee' ? 't-ref' : 't-green'), r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : r === 'referee' ? 'Referee' : 'Member'));
     box.appendChild(head);
     var acts = el('div', 'pf-acts');
     function act(label, ic, cls, fn) {
@@ -10959,11 +10967,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function renderMembers() {
     var list = document.getElementById('m-list'), staffList = document.getElementById('m-staff');
     list.textContent = ''; staffList.textContent = '';
-    function isStaff(m) { return m.role === 'admin' || m.role === 'manager'; }
+    function isStaff(m) { return m.role === 'admin' || m.role === 'manager' || m.role === 'referee'; }
     var q = memberSearch.toLowerCase();
     // Password requests on top, then admins, managers and members, each A to Z by name
-    var rank = { admin: 0, manager: 1 };
-    function rankOf(m) { return m.role in rank ? rank[m.role] : 2; }
+    var rank = { admin: 0, manager: 1, referee: 2 };
+    function rankOf(m) { return m.role in rank ? rank[m.role] : 3; }
     var shown = members.slice().sort(function (a, b) {
       return (b.resetAsked ? 1 : 0) - (a.resetAsked ? 1 : 0) || rankOf(a) - rankOf(b)
         || (a.name || a.id).localeCompare(b.name || b.id, undefined, { sensitivity: 'base', numeric: true })
@@ -10971,7 +10979,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     })
       .filter(function (m) { return !q || m.id.toLowerCase().indexOf(q) !== -1 || (m.name || '').toLowerCase().indexOf(q) !== -1; })
       .filter(function (m) {
-        return memberFilter === 'all' || (memberFilter === 'joined' && m.joined) || (memberFilter === 'waiting' && !m.joined) || (memberFilter === 'staff' && (m.role === 'admin' || m.role === 'manager'));
+        return memberFilter === 'all' || (memberFilter === 'joined' && m.joined) || (memberFilter === 'waiting' && !m.joined) || (memberFilter === 'staff' && isStaff(m));
       });
     var joined = members.filter(function (m) { return m.joined; }).length;
     var admins = members.filter(function (m) { return m.role === 'admin'; }).length;
@@ -10999,7 +11007,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       // Each member is one short row; tap it to open the name, role and password controls
       var head = el('button', 'm-head'); head.type = 'button';
       head.setAttribute('aria-expanded', openMember === m.id ? 'true' : 'false');
-      head.appendChild(el('span', 'ac-avatar m-av' + (m.role === 'admin' ? ' is-admin' : m.role === 'manager' ? ' is-manager' : '') + (m.joined ? '' : ' waiting'), (m.name || m.id).charAt(0)));
+      head.appendChild(el('span', 'ac-avatar m-av' + (m.role === 'admin' ? ' is-admin' : m.role === 'manager' ? ' is-manager' : m.role === 'referee' ? ' is-referee' : '') + (m.joined ? '' : ' waiting'), (m.name || m.id).charAt(0)));
       memberPhoto(head.lastChild, m.id);
       var info = el('span', 'm-info');
       var top = el('span', 'm-top');
@@ -11009,7 +11017,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       info.appendChild(m.resetAsked ? el('small', 'm-ask', 'Wants a new password')
         : el('small', m.joined ? 'm-joined' : null, m.joined ? 'Joined' : 'Pending'));
       head.appendChild(info);
-      if (m.role === 'admin' || m.role === 'manager') head.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : 'Manager'));
+      if (isStaff(m)) head.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : m.role === 'manager' ? 'Manager' : 'Referee'));
       head.appendChild(icon('ic-down'));
       head.addEventListener('click', function () {
         openMember = openMember === m.id ? null : m.id;
@@ -11036,11 +11044,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var ctrls = el('div', 'm-ctrls');
       var role = el('select', 'm-role');
       role.setAttribute('aria-label', 'Role for ' + m.id);
-      [['member', 'Member'], ['manager', 'Manager'], ['admin', 'Admin']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; role.appendChild(op); });
-      role.value = m.role === 'admin' || m.role === 'manager' ? m.role : 'member';
+      [['member', 'Member'], ['referee', 'Referee'], ['manager', 'Manager'], ['admin', 'Admin']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; role.appendChild(op); });
+      role.value = isStaff(m) ? m.role : 'member';
       role.addEventListener('change', function () {
         m.role = role.value; writeMember(m);
-        toast(m.id + (m.role === 'admin' ? ' is now an admin' : m.role === 'manager' ? ' is now a manager' : ' is now a member'));
+        toast(m.id + (m.role === 'admin' ? ' is now an admin' : m.role === 'manager' ? ' is now a manager' : m.role === 'referee' ? ' is now a referee (referee panel only)' : ' is now a member'));
         renderMembers(); applyRole();
       });
       ctrls.appendChild(role);
