@@ -1484,6 +1484,12 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .tp-hon .tp-gold b { color: #b8860b; }
 .tp-hon .tp-silver .tp-cup { background: linear-gradient(135deg, #e3e6ea, #8d96a0); }
 .tp-hon .tp-silver b { color: var(--fg-muted); }
+.yr-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.yr-chip { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: 700 16px var(--font-body, inherit); color: var(--fg); cursor: pointer; }
+.yr-chip .i { width: 16px; height: 16px; color: var(--fg-muted); }
+.yr-chip span { display: grid; place-items: center; width: 26px; height: 26px; }
+.yr-add { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--line); color: var(--teal); font-weight: 700; font-size: 15px; }
+.yr-add select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .tp-empty { color: var(--fg-muted); margin: 6px 0 0; }
 .standings tbody tr.st-tap { cursor: pointer; }
 .standings tbody tr.st-tap:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 24%, transparent), transparent 70%); }
@@ -2888,7 +2894,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.53</span>
+    <span class="site-ver">Version 2.8.54</span>
   </div>
 </footer>
 
@@ -3066,10 +3072,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <small class="hint" id="tm-logo-hint">Optional. Without a logo the badge uses the team colours.</small>
         </div>
       </div>
-      <div class="field-row">
-        <label class="field"><span>Champions years</span><input id="tm-champ" type="text" inputmode="numeric" maxlength="80" placeholder="e.g. 2023, 2019" autocomplete="off"></label>
-        <label class="field"><span>Runner-up years</span><input id="tm-ru" type="text" inputmode="numeric" maxlength="80" placeholder="e.g. 2022" autocomplete="off"></label>
-      </div>
+      <div class="field"><span>Champions years</span><div class="yr-pick" id="tm-champ" data-kind="c"></div></div>
+      <div class="field"><span>Runner-up years</span><div class="yr-pick" id="tm-ru" data-kind="r"></div></div>
       <small class="hint tm-hon-hint">Past titles from before this site. They show on the team page under the name.</small>
       <label class="field" id="tm-group-row">
         <span>Group</span>
@@ -5815,8 +5819,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     tm.name.value = team ? team.name : '';
     var pt = team && team.titles || {};
-    document.getElementById('tm-champ').value = (pt.c || []).join(', ');
-    document.getElementById('tm-ru').value = (pt.r || []).join(', ');
+    teamState.titles = { c: (pt.c || []).map(String), r: (pt.r || []).map(String) };
+    drawYears();
     tm.group.value = team && team.group ? team.group : '';
     tm.c1.value = team ? team.c1 : '#346b4a';
     tm.c2.value = team ? team.c2 : '#ffffff';
@@ -5899,6 +5903,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return (String(v || '').match(/\d{4}/g) || []).filter(function (y) { if (seen[y]) return false; seen[y] = true; return true; })
       .sort(function (a, b) { return b - a; }).slice(0, 20);
   }
+  // Past title years: tap "Add year" to pick from a list, tap a year to remove it
+  function drawYears() {
+    ['tm-champ', 'tm-ru'].forEach(function (id) {
+      var box = document.getElementById(id), k = box.dataset.kind, list = teamState.titles[k];
+      box.textContent = '';
+      list.slice().sort(function (a, b) { return b - a; }).forEach(function (y) {
+        var c = el('button', 'yr-chip'); c.type = 'button'; c.appendChild(document.createTextNode(y));
+        var x = el('span'); x.appendChild(icon('ic-close')); c.appendChild(x);
+        c.setAttribute('aria-label', 'Remove ' + y);
+        c.addEventListener('click', function () { teamState.titles[k] = list.filter(function (z) { return z !== y; }); drawYears(); });
+        box.appendChild(c);
+      });
+      var add = el('label', 'yr-add'); add.appendChild(document.createTextNode('+ Add year'));
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Add a year');
+      var o0 = el('option', null, 'Pick a year'); o0.value = ''; sel.appendChild(o0);
+      for (var y = new Date().getFullYear(); y >= 1990; y--) {
+        if (list.indexOf(String(y)) !== -1) continue;
+        var o = el('option', null, String(y)); o.value = String(y); sel.appendChild(o);
+      }
+      sel.addEventListener('change', function () { if (sel.value) { teamState.titles[k] = list.concat(sel.value); drawYears(); } });
+      add.appendChild(sel); box.appendChild(add);
+    });
+  }
   document.getElementById('team-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = tm.name.value.trim();
@@ -5908,7 +5935,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       group: tm.group.value,
       c1: tm.c1.value, c2: tm.c2.value,
       logo: teamState.logo,
-      titles: { c: yearList(document.getElementById('tm-champ').value), r: yearList(document.getElementById('tm-ru').value) },
+      titles: { c: yearList(teamState.titles.c.join(' ')), r: yearList(teamState.titles.r.join(' ')) },
       players: teamState.players,
       officials: teamState.officials
         .map(function (o) { return { role: o.role || 'Team official', name: (o.name || '').trim() }; })
