@@ -1473,6 +1473,17 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 #tp-hero .crest-lg { width: 96px; height: 96px; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .5); margin-bottom: 6px; }
 #tp-body .team-sum { margin: 0; }
 #tp-body .squad-grid { margin-top: 4px; }
+.tp-hon { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 6px; justify-items: center; }
+.tp-hon[hidden] { display: none; }
+.tp-hon li { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 12px -8px rgba(0, 0, 0, .35); }
+.tp-hon li > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-hon .tp-cup { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.tp-hon .tp-cup .i { width: 16px; height: 16px; }
+.tp-hon .tp-gold .tp-cup { background: linear-gradient(135deg, #f7d774, #c8961e); }
+.tp-hon .tp-gold b { color: #b8860b; }
+.tp-hon .tp-silver .tp-cup { background: linear-gradient(135deg, #e3e6ea, #8d96a0); }
+.tp-hon .tp-silver b { color: var(--fg-muted); }
 .tp-empty { color: var(--fg-muted); margin: 6px 0 0; }
 .standings tbody tr.st-tap { cursor: pointer; }
 .standings tbody tr.st-tap:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 24%, transparent), transparent 70%); }
@@ -2877,7 +2888,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.52</span>
+    <span class="site-ver">Version 2.8.53</span>
   </div>
 </footer>
 
@@ -3055,6 +3066,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <small class="hint" id="tm-logo-hint">Optional. Without a logo the badge uses the team colours.</small>
         </div>
       </div>
+      <div class="field-row">
+        <label class="field"><span>Champions years</span><input id="tm-champ" type="text" inputmode="numeric" maxlength="80" placeholder="e.g. 2023, 2019" autocomplete="off"></label>
+        <label class="field"><span>Runner-up years</span><input id="tm-ru" type="text" inputmode="numeric" maxlength="80" placeholder="e.g. 2022" autocomplete="off"></label>
+      </div>
+      <small class="hint tm-hon-hint">Past titles from before this site. They show on the team page under the name.</small>
       <label class="field" id="tm-group-row">
         <span>Group</span>
         <select id="tm-group"></select>
@@ -3397,6 +3413,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
       <span id="tp-crest"></span>
       <h2 id="tp-name"></h2>
+      <ul class="tp-hon" id="tp-hon" hidden></ul>
       <p class="pp-tags" id="tp-tags"></p>
     </div>
     <div class="sheet-body" id="tp-body"></div>
@@ -5797,6 +5814,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var o = el('option', null, g); o.value = i ? g : ''; tm.group.appendChild(o);
     });
     tm.name.value = team ? team.name : '';
+    var pt = team && team.titles || {};
+    document.getElementById('tm-champ').value = (pt.c || []).join(', ');
+    document.getElementById('tm-ru').value = (pt.r || []).join(', ');
     tm.group.value = team && team.group ? team.group : '';
     tm.c1.value = team ? team.c1 : '#346b4a';
     tm.c2.value = team ? team.c2 : '#ffffff';
@@ -5873,6 +5893,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (extra) msg += '. ' + extra + ' did not fit: raise the number of teams in Edit details';
     toast(msg);
   });
+  // "2023, 2019 2018" -> ['2023', '2019', '2018'], newest first, no repeats
+  function yearList(v) {
+    var seen = {};
+    return (String(v || '').match(/\d{4}/g) || []).filter(function (y) { if (seen[y]) return false; seen[y] = true; return true; })
+      .sort(function (a, b) { return b - a; }).slice(0, 20);
+  }
   document.getElementById('team-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = tm.name.value.trim();
@@ -5882,6 +5908,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       group: tm.group.value,
       c1: tm.c1.value, c2: tm.c2.value,
       logo: teamState.logo,
+      titles: { c: yearList(document.getElementById('tm-champ').value), r: yearList(document.getElementById('tm-ru').value) },
       players: teamState.players,
       officials: teamState.officials
         .map(function (o) { return { role: o.role || 'Team official', name: (o.name || '').trim() }; })
@@ -5929,12 +5956,56 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   var ppModal = document.getElementById('pp-modal'), ppEditFn = null;
   // A full page for one team: crest, record, form, results, next match, squad and officials
   var tpModal = document.getElementById('tp-modal');
+  // Champion and runner-up finishes of this team (matched by name) in finished tournaments, newest first
+  function teamHonours(team) {
+    var key = (team.name || '').trim().toLowerCase(), out = [];
+    if (!key) return out;
+    tournaments.forEach(function (tt) {
+      if (!visibleTo(tt) || typeOf(tt.category).quiz || statusOf(tt) !== 'completed') return;
+      var champ = championOf(tt);
+      if (!champ) return;
+      var ru = null, fin = (tt.matches || []).filter(function (m) { return m.ko && m.stage === 'Final' && played(m); }).pop();
+      if (fin) ru = teamById(tt, fin.home === champ.id ? fin.away : fin.home);
+      else if (tt.format === 'league') { var tb = tableFor(tt, tt.squads || []); ru = tb[1] ? tb[1].team : null; }
+      var d = tt.date ? +new Date(tt.date) : 0;
+      if (champ.name.trim().toLowerCase() === key) out.push({ t: tt, champ: true, d: d });
+      else if (ru && ru.name.trim().toLowerCase() === key) out.push({ t: tt, champ: false, d: d });
+    });
+    return out.sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
+  }
   function openTeamPage(t, team, trigger) {
     tpModal.returnFocus = trigger || null;
     document.getElementById('tp-hero').style.setProperty('--tc', team.c1 || '#346b4a');
     var cr = crest(team, 'lg'); cr.id = 'tp-crest';
     document.getElementById('tp-crest').replaceWith(cr);
     document.getElementById('tp-name').textContent = team.name;
+    var hon = document.getElementById('tp-hon'); hon.textContent = '';
+    // One line for titles, one for runner-up finishes, with the years: Champions 2025 · 2023
+    var hs = teamHonours(team), hkey = (team.name || '').trim().toLowerCase();
+    // Years typed in by hand on any team with this name, in any tournament
+    var manual = { c: [], r: [] };
+    tournaments.forEach(function (tt) {
+      (tt.squads || []).forEach(function (sq) {
+        if ((sq.name || '').trim().toLowerCase() !== hkey || !sq.titles) return;
+        ['c', 'r'].forEach(function (k) { (sq.titles[k] || []).forEach(function (y) { manual[k].push(String(y)); }); });
+      });
+    });
+    [true, false].forEach(function (kind) {
+      var years = hs.filter(function (h) { return h.champ === kind; }).map(function (h) {
+        var y = (h.t.name.match(/\b(19|20)\d\d\b/) || [])[0] || (h.d ? String(new Date(h.d).getFullYear()) : '');
+        return y || h.t.name;
+      }).concat(manual[kind ? 'c' : 'r']);
+      years = years.filter(function (y, i) { return years.indexOf(y) === i; })
+        .sort(function (a, b) { var x = /^\d{4}$/.test(a), z = /^\d{4}$/.test(b); return x && z ? b - a : x ? -1 : z ? 1 : 0; });
+      if (!years.length) return;
+      var li = el('li', kind ? 'tp-gold' : 'tp-silver');
+      var cup = el('span', 'tp-cup'); cup.appendChild(icon(kind ? 'ic-trophy' : 'ic-trophy')); li.appendChild(cup);
+      var tx = el('span'); tx.appendChild(el('b', null, kind ? 'Champions' : 'Runner-up'));
+      tx.appendChild(document.createTextNode(' ' + years.join(' · '))); li.appendChild(tx);
+      li.title = hs.filter(function (h) { return h.champ === kind; }).map(function (h) { return h.t.name; }).join(', ');
+      hon.appendChild(li);
+    });
+    hon.hidden = !hon.childNodes.length;
     var tags = document.getElementById('tp-tags'); tags.textContent = '';
     if (team.group && groupNames(t).length) tags.appendChild(el('span', null, team.group));
     var n = (team.players || []).length;
