@@ -1470,6 +1470,13 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .pw-eye:hover { color: var(--fg); background: var(--card); }
 .pw-eye .i { width: 22px; height: 22px; }
 .pp-sheet { overflow: hidden; }
+#tp-hero .crest-lg { width: 96px; height: 96px; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .5); margin-bottom: 6px; }
+#tp-body .team-sum { margin: 0; }
+#tp-body .squad-grid { margin-top: 4px; }
+.tp-empty { color: var(--fg-muted); margin: 6px 0 0; }
+.standings tbody tr.st-tap { cursor: pointer; }
+.standings tbody tr.st-tap:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 24%, transparent), transparent 70%); }
+.standings tbody tr.st-tap:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 .pp-hero { position: relative; display: grid; justify-items: center; gap: 4px; padding: 28px 20px 18px; text-align: center;
   background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 30%, transparent), transparent); border-bottom: 1px solid var(--line); }
 .pp-hero .sheet-close { position: absolute; top: 14px; right: 14px; }
@@ -2189,6 +2196,15 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 .yt-live > svg.i { flex: none; width: 18px; height: 18px; color: var(--fg-dim); }
 /* No iPhone hold-to-preview or drag on photos and logos (the share picture keeps it, so it can be saved) */
 img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.skel-card { display: grid; gap: 14px; padding: 22px; pointer-events: none; }
+.skel { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 7%, transparent) 0%, color-mix(in srgb, var(--fg) 13%, transparent) 50%, color-mix(in srgb, var(--fg) 7%, transparent) 100%); background-size: 200% 100%; animation: skel 1.3s ease-in-out infinite; }
+.skel-chip { width: 90px; height: 28px; border-radius: 10px; }
+.skel-title { width: 80%; height: 30px; }
+.skel-line { width: 55%; }
+.skel-line.short { width: 35%; }
+.skel-box { height: 96px; border-radius: 16px; }
+@keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 .lb-wait { margin: 4px 2px 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); color: var(--fg-muted); font-size: 14.5px; text-align: center; }
 .lb-rank.lb-r1 { color: #c9971c; } .lb-rank.lb-r2 { color: #8e99a8; } .lb-rank.lb-r3 { color: #b0703a; }
 .lb-list li.is-me { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); }
@@ -2861,7 +2877,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.51</span>
+    <span class="site-ver">Version 2.8.52</span>
   </div>
 </footer>
 
@@ -3371,6 +3387,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="m-stats pp-stats" id="lbp-stats"></div>
       <div id="lbp-body" style="display:grid;gap:14px;margin-top:12px;"></div>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="tp-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet pp-sheet" role="dialog" aria-modal="true" aria-labelledby="tp-name">
+    <div class="pp-hero" id="tp-hero">
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+      <span id="tp-crest"></span>
+      <h2 id="tp-name"></h2>
+      <p class="pp-tags" id="tp-tags"></p>
+    </div>
+    <div class="sheet-body" id="tp-body"></div>
   </div>
 </div>
 
@@ -4492,6 +4521,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       grid.appendChild(cardFor(t));
     });
     empty.hidden = shown.length > 0;
+    // First visit, data still on its way: soft placeholder cards instead of "No tournaments yet"
+    if (!shown.length && !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol) && !cloudReady && !skelDone) {
+      empty.hidden = true;
+      for (var sk = 0; sk < 2; sk++) {
+        var sc = el('div', 'card skel-card'); sc.setAttribute('aria-hidden', 'true');
+        ['skel-chip', 'skel-title', 'skel-line', 'skel-line short', 'skel-box'].forEach(function (c) { sc.appendChild(el('span', 'skel ' + c)); });
+        grid.appendChild(sc);
+      }
+    }
     var kind = view.type === 'all' ? 'tournaments' : view.type.toLowerCase() + ' tournaments';
     document.getElementById('empty-signin').hidden = !(view.tab === 'archive' && archLocked);
     if (view.tab === 'archive' && archLocked) {
@@ -5447,6 +5485,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (fm) nm.appendChild(fm);
       span.appendChild(nm);
       td.appendChild(span); tr.appendChild(td);
+      tr.classList.add('st-tap'); tr.tabIndex = 0;
+      tr.setAttribute('aria-label', 'Open ' + team.name + ' team page');
+      tr.addEventListener('click', function () { openTeamPage(t, team, tr); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTeamPage(t, team, tr); } });
       var gd = r.gf - r.ga;
       [[r.p], [r.w, r.w ? 'st-w' : ''], [r.d], [r.l, r.l ? 'st-l' : ''], [(gd > 0 ? '+' : '') + gd, gd > 0 ? 'st-w' : gd < 0 ? 'st-l' : ''], [r.pts, 'st-pts']].forEach(function (c) {
         var cell = el('td', c[1] || null);
@@ -5565,7 +5607,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           var team = r.team, li = el('li', 'gc-row' + (started && gi >= 0 && i < 2 ? ' gc-through' : ''));
           li.style.setProperty('--tc', team.c1 || '#346b4a');
           var b = el('button', 'gc-team'); b.type = 'button';
-          b.setAttribute('aria-label', team.name + ': show squad');
+          b.setAttribute('aria-label', 'Open ' + team.name + ' team page');
           b.appendChild(crest(team));
           var info = el('span', 'gc-info');
           var nm = el('strong', null, team.name);
@@ -5576,11 +5618,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           info.appendChild(sub);
           b.appendChild(info);
           if (started && gi >= 0 && i < 2) b.appendChild(el('span', 'gc-q', '\u2191 Qualify'));
-          b.addEventListener('click', function () {
-            openTeams[team.id] = true; detail.tab = 'Teams'; renderDetail();
-            var row = document.querySelector('#detail [data-team="' + team.id + '"]');
-            if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' });
-          });
+          b.addEventListener('click', function () { openTeamPage(t, team, b); });
           li.appendChild(b); list.appendChild(li);
         });
         card.appendChild(list); grid.appendChild(card);
@@ -5889,6 +5927,49 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   // Player profile: photo, team, totals and what they did in each match
   var ppModal = document.getElementById('pp-modal'), ppEditFn = null;
+  // A full page for one team: crest, record, form, results, next match, squad and officials
+  var tpModal = document.getElementById('tp-modal');
+  function openTeamPage(t, team, trigger) {
+    tpModal.returnFocus = trigger || null;
+    document.getElementById('tp-hero').style.setProperty('--tc', team.c1 || '#346b4a');
+    var cr = crest(team, 'lg'); cr.id = 'tp-crest';
+    document.getElementById('tp-crest').replaceWith(cr);
+    document.getElementById('tp-name').textContent = team.name;
+    var tags = document.getElementById('tp-tags'); tags.textContent = '';
+    if (team.group && groupNames(t).length) tags.appendChild(el('span', null, team.group));
+    var n = (team.players || []).length;
+    tags.appendChild(el('span', null, n + (n === 1 ? ' player' : ' players')));
+    var body = document.getElementById('tp-body'); body.textContent = '';
+    var tally = {};
+    scorerRows(t).forEach(function (r) { tally[r.team.id + '|' + r.player] = r.goals; });
+    var sum = teamSummary(t, team, tally);
+    if (sum) body.appendChild(sum);
+    body.appendChild(el('h3', 'pp-h', 'Squad'));
+    if (!n) body.appendChild(el('p', 'tp-empty', 'No players yet.'));
+    else {
+      var grid = el('ul', 'squad-grid'), banned = suspendedSet(t);
+      sortedPlayers(team.players).forEach(function (p) {
+        var item = el('li'), b = playerButton(team, p, tally[team.id + '|' + p.name]);
+        if (banned[team.id + '|' + p.name]) b.querySelector('.p-info').appendChild(el('span', 'p-susp', 'Suspended · misses next match'));
+        b.setAttribute('aria-label', 'Open ' + p.name + "'s profile");
+        b.addEventListener('click', function () { openProfile(t, team, p, b); });
+        item.appendChild(b); grid.appendChild(item);
+      });
+      body.appendChild(grid);
+    }
+    if ((team.officials || []).length) {
+      var ob = el('div', 'squad-off');
+      ob.appendChild(el('h4', null, 'Officials'));
+      var ul = el('ul');
+      sortedOfficials(team.officials).forEach(function (o) {
+        var li = el('li'); li.appendChild(el('small', null, o.role));
+        li.appendChild(textDir(el('span', null, o.name), o.name)); ul.appendChild(li);
+      });
+      ob.appendChild(ul); body.appendChild(ob);
+    }
+    tpModal.hidden = false;
+    var sh = tpModal.querySelector('.sheet'); if (sh) sh.scrollTop = 0;
+  }
   function openProfile(t, team, p, trigger, onEdit) {
     ppModal.returnFocus = trigger || null;
     var hero = document.getElementById('pp-hero');
@@ -9918,6 +9999,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     messagingSenderId: '511407905467',
     appId: '1:511407905467:web:08ccc8fe934ff7c2c3e79e'
   };
+  var skelDone = false;
   var FB_MODE = !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol);
   var fb = { ready: Promise.reject(), db: null, auth: null, user: null, busy: false, ownerMissing: false, ids: {}, looked: {} };
   fb.ready.catch(function () {});
@@ -10093,6 +10175,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Online saving: tournaments and site settings live in the artifact's shared
   // database; this browser keeps a copy so the page draws before it connects
   var cloud = null, assetStore = null, readOnly = false, cloudReady = false;
+  // Placeholders give up after 8 seconds (no connection), so the normal empty message shows
+  setTimeout(function () { skelDone = true; if (!cloudReady) render(); }, 8000);
   var synced = {};   // id -> JSON last confirmed by the store
   var pending = {};  // ids with a write in flight
   // Tournaments deleted on this device: kept until the store confirms, so a slow or failed delete can't bring them back
@@ -10191,7 +10275,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         return true;
       });
     }
-    if (firstDefinitive) cloudReady = true;
+    if (firstDefinitive) { cloudReady = true; changed = true; }
     if (firstDefinitive && FB_MODE) { tournaments.forEach(mergeEntries); changed = true; }
     if (changed) {
       tournaments.sort(function (a, b) { return a.id < b.id ? 1 : a.id > b.id ? -1 : 0; });
