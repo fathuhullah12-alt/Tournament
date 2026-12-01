@@ -1490,6 +1490,17 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .yr-chip span { display: grid; place-items: center; width: 26px; height: 26px; }
 .yr-add { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--line); color: var(--teal); font-weight: 700; font-size: 15px; }
 .yr-add select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.squad-team .chev-go { transform: none !important; }
+.tp-sqhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 8px; }
+.tp-sqhead .pp-h { margin: 0; }
+.tp-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.tp-seg button { border: 0; background: none; color: var(--fg-muted); font: 700 14px var(--font-body); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.tp-seg button[aria-pressed="true"] { background: var(--bg-raised); color: var(--fg); box-shadow: 0 2px 6px -3px rgba(0, 0, 0, .35); }
+.squad-grid.sq-cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.squad-grid.sq-cards button { flex-direction: column; justify-content: flex-start; text-align: center; gap: 8px; padding: 16px 10px 14px; height: 100%; }
+.squad-grid.sq-cards .avatar { width: 92px; height: 92px; font-size: 34px; }
+.squad-grid.sq-cards .p-info { justify-items: center; flex: none; width: 100%; }
+.squad-grid.sq-cards .p-info strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 .tp-empty { color: var(--fg-muted); margin: 6px 0 0; }
 .standings tbody tr.st-tap { cursor: pointer; }
 .standings tbody tr.st-tap:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 24%, transparent), transparent 70%); }
@@ -2894,7 +2905,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.54</span>
+    <span class="site-ver">Version 2.8.55</span>
   </div>
 </footer>
 
@@ -5548,17 +5559,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (on) bits.push(on + (on === 1 ? ' official' : ' officials'));
         info.appendChild(el('small', null, bits.join(' · ')));
         tb.appendChild(info);
-        var isOpen = !!openTeams[team.id];
-        var chev = el('span', 'chev'); chev.appendChild(icon('ic-down'));
+        // Tapping a team opens its full team page
+        var isOpen = false;
+        var chev = el('span', 'chev chev-go'); chev.appendChild(icon('ic-right'));
         tb.appendChild(chev);
-        tb.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        tb.setAttribute('aria-label', (isOpen ? 'Hide ' : 'Show ') + team.name + ' players');
-        tb.addEventListener('click', function () {
-          openTeams[team.id] = !openTeams[team.id];
-          renderDetail();
-          var again = document.querySelector('[data-team-toggle="' + team.id + '"]');
-          if (again) again.focus();
-        });
+        tb.setAttribute('aria-label', 'Open ' + team.name + ' team page');
+        tb.addEventListener('click', function () { openTeamPage(t, team, tb); });
         tb.dataset.teamToggle = team.id;
         head.appendChild(tb);
         var edit = el('button', 'add-player'); edit.type = 'button'; edit.setAttribute('data-admin', '');
@@ -5570,7 +5576,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         add.appendChild(icon('ic-user-plus')); add.title = 'Add player';
         add.setAttribute('aria-label', 'Add player to ' + team.name);
         add.addEventListener('click', function () {
-          openPlayer(team, team.players, null, add, function () { openTeams[team.id] = true; save(tournaments); renderDetail(); });
+          openPlayer(team, team.players, null, add, function () { save(tournaments); renderDetail(); openTeamPage(t, team, add); });
         });
         head.appendChild(add);
         li.appendChild(head);
@@ -6042,15 +6048,37 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     scorerRows(t).forEach(function (r) { tally[r.team.id + '|' + r.player] = r.goals; });
     var sum = teamSummary(t, team, tally);
     if (sum) body.appendChild(sum);
-    body.appendChild(el('h3', 'pp-h', 'Squad'));
+    // Squad as a list or as picture cards; the choice is remembered on this device
+    var sqView = 'list';
+    try { sqView = localStorage.getItem('squadView') === 'cards' ? 'cards' : 'list'; } catch (e) {}
+    var sqHead = el('div', 'tp-sqhead');
+    sqHead.appendChild(el('h3', 'pp-h', 'Squad'));
+    if (n) {
+      var seg = el('div', 'tp-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Squad view');
+      [['list', 'List'], ['cards', 'Cards']].forEach(function (v) {
+        var sb = el('button', null, v[1]); sb.type = 'button';
+        sb.setAttribute('aria-pressed', sqView === v[0] ? 'true' : 'false');
+        sb.addEventListener('click', function () {
+          try { localStorage.setItem('squadView', v[0]); } catch (e) {}
+          var g = body.querySelector('.squad-grid'); if (g) g.classList.toggle('sq-cards', v[0] === 'cards');
+          Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute('aria-pressed', x === sb ? 'true' : 'false'); });
+        });
+        seg.appendChild(sb);
+      });
+      sqHead.appendChild(seg);
+    }
+    body.appendChild(sqHead);
     if (!n) body.appendChild(el('p', 'tp-empty', 'No players yet.'));
     else {
-      var grid = el('ul', 'squad-grid'), banned = suspendedSet(t);
+      var grid = el('ul', 'squad-grid' + (sqView === 'cards' ? ' sq-cards' : '')), banned = suspendedSet(t);
       sortedPlayers(team.players).forEach(function (p) {
         var item = el('li'), b = playerButton(team, p, tally[team.id + '|' + p.name]);
         if (banned[team.id + '|' + p.name]) b.querySelector('.p-info').appendChild(el('span', 'p-susp', 'Suspended · misses next match'));
-        b.setAttribute('aria-label', 'Open ' + p.name + "'s profile");
-        b.addEventListener('click', function () { openProfile(t, team, p, b); });
+        if (!canEdit()) b.setAttribute('aria-label', 'Open ' + p.name + "'s profile");
+        b.addEventListener('click', function () {
+          if (canEdit()) { tpModal.hidden = true; openPlayer(team, team.players, p, trigger, function () { save(tournaments); renderDetail(); openTeamPage(t, team, trigger); }); }
+          else openProfile(t, team, p, b);
+        });
         item.appendChild(b); grid.appendChild(item);
       });
       body.appendChild(grid);
