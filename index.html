@@ -232,7 +232,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .push-cta:hover { background: var(--teal-hover) !important; }
 .push-cta.is-on { background: transparent !important; color: var(--teal) !important; border: 1px solid var(--teal) !important; }
 #onesignal-slidedown-container, .onesignal-slidedown-container { display: none !important; }
-#p-ann-title, #p-ann-body {
+#p-ann-title, #p-ann-body, #p-ann-when {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
@@ -242,7 +242,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
   color: var(--fg);
   font: 500 14px/1.3 var(--font-body);
 }
-#p-ann-title:focus, #p-ann-body:focus { outline: 2px solid var(--teal-ring); outline-offset: 1px; border-color: var(--teal); }
+#p-ann-title:focus, #p-ann-body:focus, #p-ann-when:focus { outline: 2px solid var(--teal-ring); outline-offset: 1px; border-color: var(--teal); }
 #p-ann-title::placeholder, #p-ann-body::placeholder { color: var(--fg-muted); opacity: .75; }
 .push-banner {
   display: flex;
@@ -2899,10 +2899,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button class="btn btn-sm push-cta" type="button" id="p-push-btn">Enable</button>
         </div>
         <div class="pref-row" data-site style="display:grid;gap:8px;align-items:stretch;">
-          <div><strong>Send Announcement Push</strong><small>Broadcast a push notification to all subscribed members (Admin / Manager).</small></div>
+          <div><strong>Send Announcement Push</strong><small>Broadcast now or schedule a push notification in Maldives Time (MVT · UTC+5).</small></div>
           <input class="input" id="p-ann-title" type="text" maxlength="80" placeholder="Notification title (e.g. Match Day Alert!)">
           <input class="input" id="p-ann-body" type="text" maxlength="200" placeholder="Message (e.g. Semi-Final kicks off at 20:30 tonight)">
-          <div style="display:flex;justify-content:flex-end;">
+          <label style="display:grid;gap:4px;">
+            <small style="color:var(--fg-muted);">Schedule (Maldives Time · MVT — leave empty to send now)</small>
+            <input class="input" id="p-ann-when" type="datetime-local" aria-label="Schedule date and time in Maldives time">
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;">
+            <button class="btn btn-ghost btn-sm" type="button" id="p-ann-clear-time" hidden>Send now instead</button>
             <button class="btn btn-sm push-cta" type="button" id="p-ann-send">Send push</button>
           </div>
         </div>
@@ -12113,22 +12118,47 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
 
     var annSend = document.getElementById('p-ann-send');
+    var annWhen = document.getElementById('p-ann-when');
+    var annClearTime = document.getElementById('p-ann-clear-time');
+    function syncAnnBtn() {
+      var hasTime = !!(annWhen && annWhen.value);
+      if (annSend && !annSend.disabled) annSend.textContent = hasTime ? 'Schedule push (MVT)' : 'Send push';
+      if (annClearTime) annClearTime.hidden = !hasTime;
+    }
+    if (annWhen) annWhen.addEventListener('input', syncAnnBtn);
+    if (annClearTime) annClearTime.addEventListener('click', function () {
+      if (annWhen) annWhen.value = '';
+      syncAnnBtn();
+    });
     if (annSend) {
       annSend.addEventListener('click', async function () {
         var titleEl = document.getElementById('p-ann-title');
         var bodyEl = document.getElementById('p-ann-body');
         var title = (titleEl && titleEl.value || '').trim();
         var body = (bodyEl && bodyEl.value || '').trim();
+        var whenRaw = (annWhen && annWhen.value || '').trim();
         if (!title || !body) { toast('Enter both a title and a message.'); return; }
         if (!fb || !fb.auth || !fb.auth.currentUser) { toast('Sign in as Admin or Manager first.'); return; }
+
+        var payload = { title: title, body: body, url: 'https://noonuprc.com' };
+        if (whenRaw) {
+          // Always interpret picker value as Maldives Time (MVT = UTC+05:00)
+          var mvtIso = whenRaw.length === 16 ? (whenRaw + ':00+05:00') : (whenRaw + '+05:00');
+          var targetMs = Date.parse(mvtIso);
+          if (isNaN(targetMs)) { toast('Invalid schedule date/time.'); return; }
+          if (targetMs <= Date.now() + 30000) { toast('Schedule time must be in the future (Maldives Time).'); return; }
+          if (targetMs > Date.now() + 30 * 24 * 3600 * 1000) { toast('Can only schedule up to 30 days ahead.'); return; }
+          payload.send_after = mvtIso;
+        }
+
         annSend.disabled = true;
-        annSend.textContent = 'Sending…';
+        annSend.textContent = payload.send_after ? 'Scheduling…' : 'Sending…';
         try {
           var token = await fb.auth.currentUser.getIdToken();
           var res = await fetch(PUSH_WORKER, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ title: title, body: body, url: 'https://noonuprc.com' })
+            body: JSON.stringify(payload)
           });
           var data = null;
           try { data = await res.json(); } catch (e) {}
@@ -12141,12 +12171,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           }
           titleEl.value = '';
           bodyEl.value = '';
-          toast('Push sent!' + (data && data.id ? '' : ' (0 subscribers yet)'));
+          if (annWhen) annWhen.value = '';
+          toast(payload.send_after
+            ? ('Push scheduled for ' + whenRaw.replace('T', ' ') + ' MVT!')
+            : ('Push sent!' + (data && data.id ? '' : ' (0 subscribers yet)')));
         } catch (err) {
           toast(err && err.message ? err.message : 'Failed to send push notification.');
         } finally {
           annSend.disabled = false;
-          annSend.textContent = 'Send push';
+          syncAnnBtn();
         }
       });
     }
