@@ -2318,21 +2318,70 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-soon b { font: 800 28px/1 var(--font-display); text-transform: uppercase; }
 .club-soon p { margin: 0; max-width: 32ch; color: var(--fg-muted); }
 .club-grid { display: grid; gap: 16px; }
-.club-hero { display: grid; gap: 14px; padding: 24px 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg-raised); text-align: center; justify-items: center; }
-.club-hero .logo-mark { width: 88px; height: 88px; border-radius: 50%; }
+.club-hero { display: grid; gap: 10px; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg-raised); text-align: center; justify-items: center; }
+.club-hero .logo-mark { width: 68px; height: 68px; border-radius: 50%; }
 .club-hero .logo-mark img { border-radius: 50%; }
-.club-hero h2 { margin: 0; font: 800 30px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
-.club-hero .club-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 14%, transparent); border: 1px solid color-mix(in srgb, var(--teal) 38%, var(--line)); color: var(--teal); font: 700 11.5px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
-.club-hero p { margin: 0; max-width: 60ch; color: var(--fg-muted); font-size: 14.5px; line-height: 1.6; }
-.club-pillars { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
-.club-pillars span { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; font-weight: 600; color: var(--fg); }
-.club-exco { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg-raised); }
-.club-exco-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-.club-exco-head h3 { margin: 0; font: 800 24px/1.05 var(--font-display); text-transform: uppercase; }
-.club-exco-date { font: 700 11.5px/1.2 var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--teal); }
-.club-exco-photo { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.club-hero h2 { margin: 0; font: 800 24px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.club-hero .club-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 14%, transparent); border: 1px solid color-mix(in srgb, var(--teal) 38%, var(--line)); color: var(--teal); font: 700 11px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.club-hero p { margin: 0; max-width: 60ch; color: var(--fg-muted); font-size: 13.5px; line-height: 1.55; }
+.club-hero:not(.is-open) p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.club-hero:not(.is-open) .club-pillars { display: none; }
+.club-pillars { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+.club-pillars span { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 12px; font-weight: 600; color: var(--fg); }
+.club-more-btn {
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+  font: 700 12.5px/1.2 var(--font-body);
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.club-more-btn:hover { background: color-mix(in srgb, var(--teal) 12%, transparent); }
+.club-exco { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.club-exco-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+.club-exco-thumb {
+  width: 64px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+  display: block;
+}
+.club-exco.is-open .club-exco-thumb { display: none; }
+.club-exco-head { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.club-exco-head h3 { margin: 0; font: 800 18px/1.1 var(--font-display); text-transform: uppercase; color: var(--fg); }
+.club-exco-date { font: 700 11px/1.2 var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--teal); }
+.club-exco-chev {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--teal) 12%, transparent);
+  white-space: nowrap;
+}
+.club-exco-body { display: grid; gap: 10px; }
+.club-exco:not(.is-open) .club-exco-body { display: none; }
+.club-exco-photo { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
 .club-exco-photo img { display: block; width: 100%; height: auto; object-fit: cover; }
-.club-exco p { margin: 0; color: var(--fg-muted); font-size: 14px; line-height: 1.55; }
+.club-exco p { margin: 0; color: var(--fg-muted); font-size: 13.5px; line-height: 1.55; }
 .club-player {
   display: grid;
   gap: 14px;
@@ -2744,7 +2793,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
       <h1 class="detail-title">Club</h1>
       <div class="club-grid">
-        <article class="club-hero">
+        <article class="club-hero" id="club-hero">
           <span class="logo-mark" data-logo>LOGO</span>
           <span class="club-pill">Maldives Police Service · Noonu Atoll</span>
           <h2>Noonu Police Recreation Club</h2>
@@ -2753,6 +2802,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <span>Sports &amp; Tournaments</span>
             <span>Teamwork &amp; Welfare</span>
             <span>Community Engagement</span>
+          </div>
+          <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false">Read more ⌄</button>
+        </article>
+
+        <article class="club-exco" id="club-exco">
+          <button class="club-exco-toggle" type="button" id="club-exco-toggle" aria-expanded="false">
+            <img class="club-exco-thumb" src="icons/exco-2024.jpg" alt="" loading="lazy">
+            <div class="club-exco-head">
+              <h3>First Elected Executive Committee</h3>
+              <span class="club-exco-date">Elected · 07 March 2024</span>
+            </div>
+            <span class="club-exco-chev" id="club-exco-chev">View ⌄</span>
+          </button>
+          <div class="club-exco-body">
+            <figure class="club-exco-photo">
+              <img src="icons/exco-2024.jpg" alt="First elected Executive Committee members of Noonu Police Recreation Club — 07 March 2024" loading="lazy">
+            </figure>
+            <p>The inaugural elected Executive Committee (ExCo) of the Noonu Police Recreation Club, elected on 07 March 2024 — marking the beginning of a new chapter of organized sports, recreation, and club leadership in Noonu Atoll.</p>
           </div>
         </article>
 
@@ -2789,17 +2856,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               <button class="cp-ic-btn" type="button" id="cp-mute" title="Mute / Unmute" aria-label="Mute or unmute" aria-pressed="false">🔊</button>
             </div>
           </div>
-        </article>
-
-        <article class="club-exco">
-          <div class="club-exco-head">
-            <h3>First Elected Executive Committee</h3>
-            <span class="club-exco-date">Elected · 07 March 2024</span>
-          </div>
-          <figure class="club-exco-photo">
-            <img src="icons/exco-2024.jpg" alt="First elected Executive Committee members of Noonu Police Recreation Club — 07 March 2024" loading="lazy">
-          </figure>
-          <p>The inaugural elected Executive Committee (ExCo) of the Noonu Police Recreation Club, elected on 07 March 2024 — marking the beginning of a new chapter of organized sports, recreation, and club leadership in Noonu Atoll.</p>
         </article>
       </div>
     </div>
@@ -12096,8 +12152,28 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
   })();
 
-  // ===== Club Anthem Music Player =====
+  // ===== Club Tab Expandable Cards & Anthem Music Player =====
   (function initClubPlayer() {
+    var heroCard = document.getElementById('club-hero');
+    var heroBtn = document.getElementById('club-hero-toggle');
+    if (heroCard && heroBtn) {
+      heroBtn.addEventListener('click', function () {
+        var open = heroCard.classList.toggle('is-open');
+        heroBtn.setAttribute('aria-expanded', String(open));
+        heroBtn.textContent = open ? 'Show less ⌃' : 'Read more ⌄';
+      });
+    }
+    var excoCard = document.getElementById('club-exco');
+    var excoBtn = document.getElementById('club-exco-toggle');
+    var excoChev = document.getElementById('club-exco-chev');
+    if (excoCard && excoBtn) {
+      excoBtn.addEventListener('click', function () {
+        var open = excoCard.classList.toggle('is-open');
+        excoBtn.setAttribute('aria-expanded', String(open));
+        if (excoChev) excoChev.textContent = open ? 'Hide ⌃' : 'View ⌄';
+      });
+    }
+
     var box = document.getElementById('club-player');
     var audio = document.getElementById('club-audio');
     var playBtn = document.getElementById('cp-play');
