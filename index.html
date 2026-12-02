@@ -838,6 +838,42 @@ html { -webkit-tap-highlight-color: transparent; }
 #detail .detail-kick, #detail .d-remind { margin-left: auto; margin-right: auto; }
 #detail .d-remind:not([hidden]) { display: flex; }
 #detail .next-kick.nk-sib { max-width: 520px; margin-left: auto; margin-right: auto; margin-top: 14px; }
+/* Predictions mode: only a compact title stays on top, so picks fill the screen */
+#detail.pred-mode #d-tabs { display: none !important; }
+/* Countdown as one slim row */
+#detail.pred-mode .nk-sib { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; margin: 8px auto 0; }
+#detail.pred-mode .nk-sib .nk-label { font-size: 11px; }
+#detail.pred-mode .nk-sib .nk-clock { font-size: 20px; margin: 0; }
+#detail.pred-mode .d-head { gap: 12px; margin: 6px 0 6px; }
+#detail.pred-mode .t-logo-lg { width: 48px; height: 48px; border-radius: 12px; padding: 3px; }
+#detail.pred-mode .d-head .detail-title { font-size: clamp(20px, 5.4vw, 28px); line-height: 1; }
+#detail.pred-mode .detail-sub { font-size: 13px; margin-bottom: 4px; }
+.pd-back { display: none; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 14px 8px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg); font: 700 15px var(--font-body); cursor: pointer; }
+.pd-back .i { width: 18px; height: 18px; }
+#detail.pred-mode .pd-back { display: inline-flex; }
+/* Three quick pages inside Predictions */
+.pd-pages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; margin-top: 14px; border-radius: 16px; background: var(--chip); }
+.pd-pages button { display: grid; justify-items: center; gap: 3px; border: 0; background: none; cursor: pointer; border-radius: 12px; padding: 9px 4px; font: 700 14px var(--font-body); color: var(--fg-muted); line-height: 1.15; }
+.pd-pages button[aria-selected="true"] { background: var(--seg-on); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.pd-pages small { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg-muted); }
+.pd-pages small.on { background: color-mix(in srgb, #e3b553 22%, transparent); color: #a87a0a; }
+.pd-pages small.ok { background: color-mix(in srgb, #2e9d5b 16%, transparent); color: #1f7a45; }
+#d-content[data-pgsel="picks"] [data-pg]:not([data-pg="picks"]), #d-content[data-pgsel="match"] [data-pg]:not([data-pg="match"]), #d-content[data-pgsel="board"] [data-pg]:not([data-pg="board"]) { display: none !important; }
+#d-content[data-pgsel] .pd { margin-top: 12px; }
+/* Dot on the Predictions button while this member still has picks to make */
+.pred-dot { position: absolute; top: 5px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px #fff; animation: pred-dot 1.6s ease-in-out infinite; }
+@keyframes pred-dot { 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .pred-dot { animation: none; } }
+/* Predictions view: the title sponsor becomes a slim strip (logo, label and name in one row); other sponsors step aside */
+#detail.pred-mode .spons { display: block; padding: 8px 12px; margin: 8px 0 0; }
+#detail.pred-mode .spons > :not(.sp-card.sp-title) { display: none !important; }
+#detail.pred-mode .spons:not(.has-title) { display: none !important; }
+#detail.pred-mode .spons .sp-card.sp-title { flex-direction: row; justify-content: flex-start; gap: 12px; margin: 0; padding: 0; border: 0; }
+#detail.pred-mode .spons .sp-title .sp-logo { width: 80px; height: 40px; border-radius: 9px; font-size: 16px; }
+#detail.pred-mode .spons .sp-title .sp-text { text-align: left; justify-items: start; gap: 1px; }
+#detail.pred-mode .spons .sp-title .sp-text::before { content: "Title sponsor"; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #b8860b; }
+#detail.pred-mode .spons .sp-title .sp-text b { font-size: 17px; }
+#detail.pred-mode .spons .sp-title .sp-text small { display: none; }
 #detail.pred-mode #d-awards, #detail.pred-mode #d-kick, #detail.pred-mode #d-remind, #detail.pred-mode #d-invite, #detail.pred-mode #d-desc, #detail.pred-mode #d-teambar { display: none !important; }
 .hi-bar { position: relative; }
 .hi-bar[hidden] { display: none; }
@@ -2568,6 +2604,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="detail-tabs" role="tablist" aria-label="Tournament sections" id="d-tabs"></div>
+      <button class="pd-back" type="button" id="d-predback"><svg class="i"><use href="#ic-left"/></svg>Back to tournament</button>
       <div class="team-bar" id="d-teambar" hidden>
         <span id="d-team-count"></span>
         <span class="team-btns">
@@ -2912,7 +2949,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.57</span>
+    <span class="site-ver">Version 2.8.58</span>
   </div>
 </footer>
 
@@ -5131,6 +5168,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     save(tournaments); renderDetail(); render();
     toast(t.predOff ? 'Predictions turned off' : 'Predictions are open');
   });
+  document.getElementById('d-predback').addEventListener('click', function () {
+    detail.tab = (current() || {}).format === 'single' ? 'Fixtures' : 'Standings';
+    fxConfirm = false; renderDetail();
+    var dt = document.getElementById('detail'); window.scrollTo({ top: Math.max(0, dt.getBoundingClientRect().top + window.pageYOffset - 70), behavior: 'smooth' });
+  });
+  // What this person still has to do in Predictions: tournament picks (filled of 4, null when closed) and open matches not yet picked
+  function predTodo(t) {
+    var me = (auth.account ? auth.account.name : prefs.predName || '').toLowerCase(), id = auth.account ? auth.account.id : null;
+    var ms = (t.matches || []).filter(function (m) { return m.away && predOpen(m); });
+    var mine = function (p) { return (id && p.member === id) || (me && (p.name || '').toLowerCase() === me); };
+    var open = ms.filter(function (m) { return !(t.predictions || []).some(function (p) { return p.match === m.id && mine(p); }); }).length;
+    var picks = null;
+    if (t.format !== 'single' && !bonusLocked(t)) {
+      var b = (t.bonus || []).filter(mine)[0] || {};
+      picks = [b.champion, b.scorer, b.player, (b.best5 || []).filter(Boolean).length === 5].filter(Boolean).length;
+    }
+    return { open: open, total: ms.length, picks: picks };
+  }
   // Predictions sits on its own button in the header; tapping it again goes back to the table
   document.getElementById('d-pred').addEventListener('click', function () {
     detail.tab = detail.tab === 'Predictions' ? ((current() || {}).format === 'single' ? 'Fixtures' : 'Standings') : 'Predictions';
@@ -5377,7 +5432,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     Array.prototype.forEach.call(dTabs.children, function (b) {
       b.setAttribute('aria-selected', b.textContent === detail.tab ? 'true' : 'false');
     });
-    document.getElementById('d-pred').setAttribute('aria-pressed', detail.tab === 'Predictions' ? 'true' : 'false');
+    var dpb = document.getElementById('d-pred');
+    dpb.setAttribute('aria-pressed', detail.tab === 'Predictions' ? 'true' : 'false');
+    var oldDot = dpb.querySelector('.pred-dot'); if (oldDot) oldDot.remove();
+    if (detail.tab !== 'Predictions' && !t.predOff && !typeOf(t.category).quiz) {
+      var td = predTodo(t);
+      if (td.open || (td.picks != null && td.picks < 4)) { var dot = el('span', 'pred-dot'); dot.setAttribute('aria-hidden', 'true'); dpb.appendChild(dot); }
+    }
     document.getElementById('detail').classList.toggle('pred-mode', detail.tab === 'Predictions');
     var teams = t.squads || [];
     var teamTab = ['Teams', 'Standings', 'Groups'].indexOf(detail.tab) !== -1;
@@ -8483,7 +8544,42 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     toast('Tournament picks saved');
   });
 
+  // Predictions in three quick pages: Tournament picks, Match picks and the Board
+  var predPage = null;
   function renderPredictions(t, root) {
+    var ok = renderPredictionsAll(t, root);
+    if (!ok) return ok;
+    var dash = root.querySelector('.pd');
+    Array.prototype.forEach.call(root.children, function (c) { if (c !== dash) c.setAttribute('data-pg', 'match'); });
+    if (dash) Array.prototype.forEach.call(dash.children, function (c) {
+      c.setAttribute('data-pg', c.classList.contains('pd-bonus') ? 'picks' : c.classList.contains('pd-mine') || c.classList.contains('pd-mine-title') ? 'match' : 'board');
+    });
+    var td = predTodo(t), hasPicks = !!(dash && dash.querySelector('.pd-bonus'));
+    var pages = [];
+    if (hasPicks) pages.push(['picks', '🏆 Tournament', td.picks == null ? 'Closed' : td.picks >= 4 ? 'Done ✓' : td.picks + '/4', td.picks == null ? '' : td.picks >= 4 ? 'ok' : 'on']);
+    pages.push(['match', '⚽ Matches', td.total ? (td.open ? td.open + ' open' : 'Done ✓') : 'None open', td.open ? 'on' : td.total ? 'ok' : '']);
+    pages.push(['board', '📊 Board', '', '']);
+    var rows = dash ? dash.querySelectorAll('.pd-list > li.pd-row').length : 0;
+    pages[pages.length - 1][2] = rows + (rows === 1 ? ' player' : ' players');
+    var ids = pages.map(function (p) { return p[0]; });
+    if (ids.indexOf(predPage) === -1) predPage = hasPicks && td.picks != null && td.picks < 4 && !td.open ? 'picks' : 'match';
+    var bar = el('div', 'pd-pages'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Predictions');
+    pages.forEach(function (p) {
+      var b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', predPage === p[0] ? 'true' : 'false');
+      b.appendChild(document.createTextNode(p[1]));
+      if (p[2]) b.appendChild(el('small', p[3] || null, p[2]));
+      b.addEventListener('click', function () {
+        predPage = p[0]; root.setAttribute('data-pgsel', predPage);
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      });
+      bar.appendChild(b);
+    });
+    root.insertBefore(bar, root.firstChild);
+    root.setAttribute('data-pgsel', predPage);
+    return ok;
+  }
+  function renderPredictionsAll(t, root) {
     var ms = (t.matches || []).filter(function (m) { return m.away; });
     if (!ms.length && !(t.squads || []).length) return false;
     var preds = t.predictions || [];
