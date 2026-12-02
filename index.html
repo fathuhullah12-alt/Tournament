@@ -318,6 +318,9 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 /* Section heads */
 section.block { padding-block: 48px 8px; }
 .sec-head { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.sec-head:has(> .home-pred:not([hidden])) { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.home-pred { margin-left: auto; gap: 6px; border-radius: 999px; color: var(--teal); font-weight: 700; }
+.home-pred .i { width: 18px; height: 18px; }
 .sec-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(38px, 7vw, 54px); line-height: .92; margin: 0; text-wrap: balance; }
 
 /* Current / Archive tabs */
@@ -343,7 +346,7 @@ section.block { padding-block: 48px 8px; }
 .arch-link { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised); color: var(--fg-muted); font: 600 15px var(--font-body); cursor: pointer; }
 .arch-link:hover { color: var(--fg); }
 .arch-link[hidden], .arch-link { display: none !important; }
-:root.role-visitor #tournaments .sec-head { display: none; } /* only holds the hidden title and the New tournament button */
+:root.role-visitor #tournaments .sec-head:not(:has(> .home-pred:not([hidden]))) { display: none; } /* only holds the hidden title and the New tournament button */
 .fbar .tabs { gap: 2px; border: 0; margin: 0; }
 .fbar .tab { flex: none; gap: 6px; padding: 8px 12px; margin: 0; border: 0; border-radius: 999px; font-size: 15px; white-space: nowrap; }
 .fbar .tab[aria-selected="true"] { background: var(--teal); color: var(--on-teal); }
@@ -2523,6 +2526,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="sec-head">
         <h2 id="list-title" class="sr-only">Tournaments</h2>
         <div data-admin><button class="btn" type="button" data-new><svg class="i"><use href="#ic-plus"/></svg>New tournament</button></div>
+        <a class="btn btn-sm btn-ghost home-pred" id="home-pred" href="#" hidden><svg class="i"><use href="#ic-target"/></svg>Predictions</a>
       </div>
 
       <div class="grid" id="grid" aria-live="polite"></div>
@@ -2908,7 +2912,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.56</span>
+    <span class="site-ver">Version 2.8.57</span>
   </div>
 </footer>
 
@@ -4515,9 +4519,25 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     box.onclick = function (e) { if (e.target.closest('.pn-close') || e.target.closest('.pn-go')) return; link.click(); };
   }
   setInterval(function () { if (!listSection.hidden) { renderToday(); renderNudge(); } }, 30000);
+  // Signed-in members: a small Predictions button opens the running tournament on its Predictions tab
+  function renderHomePred() {
+    var a = document.getElementById('home-pred');
+    if (!a) return;
+    var t = auth.account ? tournaments.filter(function (x) {
+      return visibleTo(x) && !isArchived(x) && !typeOf(x.category).quiz && !x.predOff && (x.matches || []).length;
+    }).sort(function (x, y) {
+      var o = { live: 0, ongoing: 0, upcoming: 1, completed: 2 };
+      return ((o[statusOf(x)] != null ? o[statusOf(x)] : 1) - (o[statusOf(y)] != null ? o[statusOf(y)] : 1));
+    })[0] : null;
+    a.hidden = !t;
+    if (!t) return;
+    a.href = '#t-' + t.id;
+    a.onclick = function () { openOnTab = 'Predictions'; };
+  }
   function render() {
     renderToday();
     renderNudge();
+    renderHomePred();
     var seen = tournaments.filter(visibleTo);
     var current = seen.filter(function (t) { return !isArchived(t); });
     var archived = seen.filter(isArchived);
