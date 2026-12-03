@@ -914,8 +914,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .pf-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
   .pf-text strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf-text small { color: var(--fg-muted); font-size: 14px; }
-  .pf-chev { flex: none; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; color: var(--fg-muted); background: var(--chip); font-size: 13px; transition: transform .2s ease, background .15s ease, color .15s ease; }
-  .pf-card.is-open .pf-chev { transform: rotate(180deg); color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); }
+  .pf-chev { flex: none; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; color: var(--fg-muted); background: var(--chip); transition: background .15s ease, color .15s ease; }
+  .pf-card.is-open .pf-chev { color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); }
   .pf-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .pf-card.is-collapsible .pf-acts { padding-top: 12px; border-top: 1px solid var(--line-soft); }
   .pf-card.is-collapsible:not(.is-open) .pf-acts { display: none; }
@@ -2334,17 +2334,21 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-hero:not(.is-open) .club-pillars { display: none; }
 .club-pillars { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
 .club-pillars span { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 12px; font-weight: 600; color: var(--fg); }
+.chev-ic { flex: none; display: block; transition: transform .22s ease; }
+.club-hero.is-open .club-more-btn .chev-ic,
+.club-exco.is-open .club-exco-chev .chev-ic,
+.pf-card.is-open .pf-chev .chev-ic { transform: rotate(180deg); }
 .club-more-btn {
   border: 0;
   background: transparent;
   color: var(--teal);
   font: 700 12.5px/1.2 var(--font-body);
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 .club-more-btn:hover { background: color-mix(in srgb, var(--teal) 12%, transparent); }
 .club-exco { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
@@ -2375,10 +2379,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-exco-date { font: 700 11px/1.2 var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--teal); }
 .club-exco-chev {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1;
   color: var(--teal);
-  padding: 5px 10px;
+  padding: 6px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--teal) 12%, transparent);
   white-space: nowrap;
@@ -2890,7 +2898,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <span>Teamwork &amp; Welfare</span>
             <span>Community Engagement</span>
           </div>
-          <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false">Read more ⌄</button>
+          <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false"><span id="club-hero-lbl">Read more</span><svg class="chev-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </article>
 
         <article class="club-exco" id="club-exco">
@@ -2900,7 +2908,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               <h3>First Elected Executive Committee</h3>
               <span class="club-exco-date">Elected · 07 March 2024</span>
             </div>
-            <span class="club-exco-chev" id="club-exco-chev">View ⌄</span>
+            <span class="club-exco-chev" id="club-exco-chev"><span id="club-exco-lbl">View</span><svg class="chev-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
           </button>
           <div class="club-exco-body">
             <figure class="club-exco-photo">
@@ -3073,7 +3081,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
 
-      <div class="prefs-actions">
+      <div class="prefs-actions" data-site>
         <p>Changes save as you make them.</p>
         <a class="btn" href="#tournaments" id="p-done">Done</a>
       </div>
@@ -11229,8 +11237,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (signed) head.appendChild(el('span', 'tag ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : r === 'referee' ? 't-ref' : 't-green'), r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : r === 'referee' ? 'Referee' : 'Member'));
     if (collapsible) {
       box.classList.add('is-collapsible');
-      var chev = el('span', 'pf-chev', '⌄');
+      var chev = el('span', 'pf-chev');
       chev.setAttribute('aria-hidden', 'true');
+      chev.innerHTML = '<svg class="chev-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
       head.appendChild(chev);
       head.setAttribute('role', 'button');
       head.setAttribute('tabindex', '0');
@@ -12301,21 +12310,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   (function initClubPlayer() {
     var heroCard = document.getElementById('club-hero');
     var heroBtn = document.getElementById('club-hero-toggle');
+    var heroLbl = document.getElementById('club-hero-lbl');
     if (heroCard && heroBtn) {
       heroBtn.addEventListener('click', function () {
         var open = heroCard.classList.toggle('is-open');
         heroBtn.setAttribute('aria-expanded', String(open));
-        heroBtn.textContent = open ? 'Show less ⌃' : 'Read more ⌄';
+        if (heroLbl) heroLbl.textContent = open ? 'Show less' : 'Read more';
       });
     }
     var excoCard = document.getElementById('club-exco');
     var excoBtn = document.getElementById('club-exco-toggle');
-    var excoChev = document.getElementById('club-exco-chev');
+    var excoLbl = document.getElementById('club-exco-lbl');
     if (excoCard && excoBtn) {
       excoBtn.addEventListener('click', function () {
         var open = excoCard.classList.toggle('is-open');
         excoBtn.setAttribute('aria-expanded', String(open));
-        if (excoChev) excoChev.textContent = open ? 'Hide ⌃' : 'View ⌄';
+        if (excoLbl) excoLbl.textContent = open ? 'Hide' : 'View';
       });
     }
 
