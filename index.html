@@ -2897,7 +2897,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="wrap">
       <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
       <h1 class="detail-title">Leaderboard</h1>
-      <p class="hf-sub">Top predictors across every tournament. Exact score 3 points, right result 1 point, plus tournament picks.</p>
+      <p class="hf-sub">Top predictors across every tournament. Exact score 3 points, right result or reversed score 1 point, plus tournament picks.</p>
       <div id="lb-body"></div>
     </div>
   </section>
@@ -3277,7 +3277,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.62</span>
+    <span class="site-ver">Version 2.8.63</span>
   </div>
 </footer>
 
@@ -4016,7 +4016,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <span>:</span>
         <label class="field"><span id="pf-as-label">Away</span><input id="pf-as" type="number" min="0" max="99" inputmode="numeric"></label>
       </div>
-      <small class="hint">Exact score earns 3 points. The right result earns 1.</small>
+      <small class="hint">Exact score earns 3 points. The right result, or the exact score reversed (2–1 for 1–2), earns 1.</small>
       <em class="err" id="pf-err" hidden>Add your name and both scores.</em>
     </div>
     <div class="sheet-actions">
@@ -8574,6 +8574,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!played(m)) return null;
     if (isLate('p|' + p.match + '|' + whoKey(p))) return 0;
     if (p.hs === m.hs && p.as === m.as) return 3;
+    // Reversed score (picked 2–1, ended 1–2) also earns 1
+    if (p.hs === m.as && p.as === m.hs) return 1;
     return Math.sign(p.hs - p.as) === Math.sign(m.hs - m.as) ? 1 : 0;
   }
   // Tournament-wide picks: champion, top scorer, best player and best 5
@@ -9088,7 +9090,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       }
     }
     root.appendChild(dash);
-    root.appendChild(el('p', 'table-note', 'Exact score earns 3 points. The right result earns 1.'));
+    root.appendChild(el('p', 'table-note', 'Exact score earns 3 points. The right result, or the exact score reversed (2–1 for 1–2), earns 1.'));
     if (!ms.length) return true;
     var open = ms.filter(predOpen);
     var sec = el('section', 'fx-stage');
@@ -9160,7 +9162,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var pts = predPoints(mp, m);
         row.classList.add('fx-mine');
         var tag = el('span', 'fx-done fx-pts fx-pts' + pts); tag.appendChild(document.createTextNode('+' + pts + (pts === 1 ? ' pt' : ' pts'))); row.appendChild(tag);
-        meta.textContent = 'Your pick ' + mp.hs + '–' + mp.as + (pts === 3 ? ' · Spot on!' : pts === 1 ? ' · Right result' : '');
+        meta.textContent = 'Your pick ' + mp.hs + '–' + mp.as + (pts === 3 ? ' · Spot on!' : pts === 1 ? (mp.hs === m.as && mp.as === m.hs && mp.hs !== mp.as ? ' · Reversed score' : ' · Right result') : '');
       } else meta.textContent = (me ? 'You did not predict this match' : 'Predictions closed');
       // Goals and Man of the Match fold away; tap the card to open or close them
       var evs = row.querySelector('.fx-events');
