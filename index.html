@@ -860,6 +860,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .pd-pages small.ok { background: color-mix(in srgb, #2e9d5b 16%, transparent); color: #1f7a45; }
 #d-content[data-pgsel="picks"] [data-pg]:not([data-pg="picks"]), #d-content[data-pgsel="match"] [data-pg]:not([data-pg="match"]), #d-content[data-pgsel="board"] [data-pg]:not([data-pg="board"]) { display: none !important; }
 #d-content[data-pgsel] .pd { margin-top: 12px; }
+.fx-donepick .fx-events[hidden] { display: none !important; }
+.fx-fold { grid-column: 1 / -1; justify-self: center; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--teal); }
 .fx-pts { background: #8a948f !important; }
 .fx-pts.fx-pts1 { background: #2e9d5b !important; }
 .fx-pts.fx-pts3 { background: linear-gradient(135deg, #e3b553, #b8860b) !important; }
@@ -3275,7 +3277,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.61</span>
+    <span class="site-ver">Version 2.8.62</span>
   </div>
 </footer>
 
@@ -9155,7 +9157,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var tag = el('span', 'fx-done fx-pts fx-pts' + pts); tag.appendChild(document.createTextNode('+' + pts + (pts === 1 ? ' pt' : ' pts'))); row.appendChild(tag);
         meta.textContent = 'Your pick ' + mp.hs + '–' + mp.as + (pts === 3 ? ' · Spot on!' : pts === 1 ? ' · Right result' : '');
       } else meta.textContent = (me ? 'You did not predict this match' : 'Predictions closed');
-      row.tabIndex = -1; row.disabled = true;
+      // Goals and Man of the Match fold away; tap the card to open or close them
+      var evs = row.querySelector('.fx-events');
+      if (evs) {
+        evs.hidden = true;
+        var tg = el('span', 'fx-fold', 'Goals & details ▾'); row.appendChild(tg);
+        row.setAttribute('aria-expanded', 'false');
+        row.addEventListener('click', function () {
+          var open = evs.hidden; evs.hidden = !open;
+          row.setAttribute('aria-expanded', open ? 'true' : 'false');
+          tg.textContent = open ? 'Hide details ▴' : 'Goals & details ▾';
+        });
+      } else { row.tabIndex = -1; row.disabled = true; }
       li.appendChild(row); items.push(li);
     });
     if (items.length) {
