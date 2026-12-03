@@ -6529,7 +6529,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (m.home !== team.id && m.away !== team.id) return;
       if (!played(m) || isBye(m)) return;
       tot.games++;
-      var g = (m.goals || []).filter(function (x) { return x.team === team.id && x.player === p.name; }).length;
+      var g = (m.goals || []).filter(function (x) { return !x.og && x.team === team.id && x.player === p.name; }).length;
       var cs = (m.cards || []).filter(function (x) { return x.team === team.id && x.player === p.name; });
       var star = m.potm && m.potm.team === team.id && m.potm.player === p.name;
       tot.goals += g; if (star) tot.potm++;
@@ -6575,7 +6575,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         (t.matches || []).forEach(function (m) {
           if ((m.home !== team.id && m.away !== team.id) || !played(m) || isBye(m)) return;
           r.games++;
-          (m.goals || []).forEach(function (g) { if (g.team === team.id && g.player.trim().toLowerCase() === key) r.goals++; });
+          (m.goals || []).forEach(function (g) { if (!g.og && g.team === team.id && g.player.trim().toLowerCase() === key) r.goals++; });
           (m.cards || []).forEach(function (c) { if (c.team === team.id && c.player.trim().toLowerCase() === key) r[c.c === 'r' ? 'r' : 'y']++; });
           if (m.potm && m.potm.team === team.id && m.potm.player.trim().toLowerCase() === key) r.potm++;
         });
@@ -7329,7 +7329,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var lg = m.lgoals || [], lc = m.lcards || [];
     var useG = lg.length && sameSet(lg, goals) ? lg : goals, useC = lc.length && sameSet(lc, cards) ? lc : cards;
     var items = [];
-    useG.forEach(function (g, i) { items.push({ k: 'g', team: g.team, player: g.player, min: g.min, o: i }); });
+    useG.forEach(function (g, i) { items.push({ k: 'g', team: g.team, player: g.player, min: g.min, og: !!g.og, o: i }); });
     useC.forEach(function (c, i) { items.push({ k: c.c, team: c.team, player: c.player, min: c.min, o: 100 + i }); });
     if (!items.length && !m.potm) return null;
     items.sort(function (x, y) { return ((y.min || 0) - (x.min || 0)) || (y.o - x.o); });
@@ -7358,7 +7358,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var side = x.team === m.away ? 'a' : 'h', ic;
       if (x.k === 'g') { ic = svgIcon('ic-futsal'); ic.classList.add('tl-ball'); }
       else ic = el('i', 'bk bk-' + x.k);
-      row(side, x.min ? x.min + "'" : '·', ic, x.player ? num(x.team, x.player) + x.player : (x.k === 'g' ? 'Goal' : 'No name'), x.k === 'y' ? 'Yellow card' : x.k === 'r' ? 'Red card' : '');
+      var numTeam = x.og ? (x.team === m.away ? m.home : m.away) : x.team;
+      var label = x.og
+        ? (x.player ? num(numTeam, x.player) + x.player + ' (OG)' : 'Own Goal')
+        : (x.player ? num(x.team, x.player) + x.player : (x.k === 'g' ? 'Goal' : 'No name'));
+      var sub = x.og ? 'Own goal' : x.k === 'y' ? 'Yellow card' : x.k === 'r' ? 'Red card' : '';
+      row(side, x.min ? x.min + "'" : '·', ic, label, sub);
     });
     return wrap;
   }
@@ -8360,7 +8365,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var tally = {};
     (t.matches || []).forEach(function (m) {
       (m.goals || []).forEach(function (g) {
-        if (!g.player) return; // goal saved by the referee panel with no player picked
+        if (!g.player || g.og) return; // goal saved with no player picked, or own goal
         var key = g.team + '|' + g.player;
         if (!tally[key]) tally[key] = { team: teamById(t, g.team), player: g.player, goals: 0 };
         tally[key].goals++;
@@ -8476,7 +8481,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var dc = el('td'); dc.colSpan = 3;
       var ul = el('ul', 'sc-matches');
       (t.matches || []).forEach(function (m, mi) {
-        var n = (m.goals || []).filter(function (x) { return x.team === r.team.id && x.player === r.player; }).length;
+        var n = (m.goals || []).filter(function (x) { return !x.og && x.team === r.team.id && x.player === r.player; }).length;
         if (!n) return;
         var h = teamById(t, m.home), a = teamById(t, m.away);
         var li = el('li');
