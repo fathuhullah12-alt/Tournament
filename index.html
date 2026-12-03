@@ -3275,7 +3275,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.60</span>
+    <span class="site-ver">Version 2.8.61</span>
   </div>
 </footer>
 
@@ -4821,7 +4821,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           if (!m.home || !m.away || isBye(m) || !predOpen(m) || !m.date) return;
           var at = new Date(m.date).getTime();
           if (isNaN(at) || at - now > DAY) return;
-          var mine = (t.predictions || []).some(function (p) { return p.match === m.id && ((p.member && p.member === acc.id) || (myName && (p.name || '').trim().toLowerCase() === myName)); });
+          var mine = (t.predictions || []).some(function (p) { return p.match === m.id && isMine(p); });
           if (!mine) todo.push({ t: t, m: m, at: at });
         });
       });
@@ -4834,7 +4834,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var nm = (acc.name || '').trim().toLowerCase();
       tournaments.some(function (t) {
         if (!visibleTo(t) || isArchived(t) || typeOf(t.category).quiz || t.format === 'single' || !(t.squads || []).length || bonusLocked(t)) return false;
-        var b = (t.bonus || []).filter(function (x) { return (x.member && x.member === acc.id) || (nm && (x.name || '').trim().toLowerCase() === nm); })[0];
+        var b = (t.bonus || []).filter(isMine)[0];
         var full = b && b.champion && b.scorer && b.player && (b.best5 || []).filter(Boolean).length === 5;
         if (full) return false;
         pickT = t; pickMine = b; return true;
@@ -5503,7 +5503,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function predTodo(t) {
     var me = (auth.account ? auth.account.name : prefs.predName || '').toLowerCase(), id = auth.account ? auth.account.id : null;
     var ms = (t.matches || []).filter(function (m) { return m.away && predOpen(m); });
-    var mine = function (p) { return (id && p.member === id) || (me && (p.name || '').toLowerCase() === me); };
+    var mine = isMine;
     var open = ms.filter(function (m) { return !(t.predictions || []).some(function (p) { return p.match === m.id && mine(p); }); }).length;
     var picks = null;
     if (t.format !== 'single' && !bonusLocked(t)) {
@@ -8535,13 +8535,21 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     (t.matches || []).forEach(function (m) { byId[m.id] = m; });
     (e.predictions || []).forEach(function (p) {
       var m = byId[p.match];
-      if (m && late(stampMs(st['p_' + p.match]), lockOfMatch(m))) box['p|' + p.match + '|' + (p.name || '').toLowerCase()] = true;
+      if (m && late(stampMs(st['p_' + p.match]), lockOfMatch(m))) box['p|' + p.match + '|' + whoKey({ member: e.member, name: p.name })] = true;
     });
     var f = finalMatch(t);
-    if (f && late(stampMs(st.b), lockOfMatch(f, true))) (e.bonus || []).forEach(function (b) { box['b|' + (b.name || '').toLowerCase()] = true; });
+    if (f && late(stampMs(st.b), lockOfMatch(f, true))) (e.bonus || []).forEach(function (b) { box['b|' + whoKey({ member: e.member, name: b.name })] = true; });
     (e.answers || []).forEach(function (a) {
       if (late(stampMs(st['q_' + a.day]), lockOfQuiz(t, a.day))) box['q|' + a.member + '|' + a.day] = true;
     });
+  }
+  // Who a pick belongs to: the Member ID when there is one, so two members with the same name never mix
+  function whoKey(x) { return x && x.member ? 'm:' + x.member : 'n:' + ((x && x.name) || '').trim().toLowerCase(); }
+  function myKey() { return auth.account ? 'm:' + auth.account.id : 'n:' + (prefs.predName || '').trim().toLowerCase(); }
+  function isMine(x) {
+    if (!x) return false;
+    if (auth.account) return x.member ? x.member === auth.account.id : sameName(x.name, auth.account.name);
+    return !x.member && sameName(x.name, prefs.predName);
   }
   function isLate(key) {
     for (var k in latePick) if (latePick[k][key]) return true;
@@ -8557,7 +8565,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function predPoints(p, m) {
     if (!played(m)) return null;
-    if (isLate('p|' + p.match + '|' + (p.name || '').toLowerCase())) return 0;
+    if (isLate('p|' + p.match + '|' + whoKey(p))) return 0;
     if (p.hs === m.hs && p.as === m.as) return 3;
     return Math.sign(p.hs - p.as) === Math.sign(m.hs - m.as) ? 1 : 0;
   }
@@ -8583,13 +8591,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     (t.matches || []).forEach(function (m) { byId[m.id] = m; });
     (t.predictions || []).forEach(function (p) {
       var m = byId[p.match]; if (!m || !p.name) return;
-      var k = p.name.toLowerCase(), pts = predPoints(p, m);
+      var k = whoKey(p), pts = predPoints(p, m);
       if (!board[k]) board[k] = { name: p.name, pts: 0 };
       if (pts) board[k].pts += pts;
     });
     (t.bonus || []).forEach(function (b) {
       if (!b.name) return;
-      var k = b.name.toLowerCase();
+      var k = whoKey(b);
       if (!board[k]) board[k] = { name: b.name, pts: 0 };
       board[k].pts += bonusScore(t, b).pts;
     });
@@ -8609,7 +8617,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       { label: 'Best 5', pick: (b.best5 || []).filter(Boolean).join(', '), done: !!five.length,
         pts: 2 * five.filter(function (f) { return (b.best5 || []).some(function (n) { return sameName(f, n); }); }).length, answer: five.join(', ') }
     ];
-    var lateB = latePick[t.id] && latePick[t.id]['b|' + (b.name || '').toLowerCase()];
+    var lateB = latePick[t.id] && latePick[t.id]['b|' + whoKey(b)];
     items.forEach(function (it) { if (!it.done || !it.pick || lateB) it.pts = 0; });
     return { items: items, pts: items.reduce(function (s, it) { return s + it.pts; }, 0) };
   }
@@ -8656,7 +8664,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return any ? box : null;
   }
   function bonusCard(t, me) {
-    var mine = (t.bonus || []).filter(function (b) { return b.name.toLowerCase() === me; })[0];
+    var mine = (t.bonus || []).filter(isMine)[0];
     var locked = bonusLocked(t);
     var card = el('div', 'pd-board pd-bonus');
     var head = el('div', 'pd-bonus-head');
@@ -8817,7 +8825,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('awards-form'), function () { return aTarget; }, 'Already in Best 5', aScIn);
   function fillBonus() {
     var name = document.getElementById('bp-name').value.trim().toLowerCase();
-    var b = (bonusTarget.bonus || []).filter(function (x) { return x.name.toLowerCase() === name; })[0] || {};
+    var b = (bonusTarget.bonus || []).filter(function (x) { return auth.account ? isMine(x) : !x.member && x.name.toLowerCase() === name; })[0] || {};
     document.getElementById('bp-champ').value = b.champion || '';
     document.getElementById('bp-scorer').value = b.scorer || '';
     document.getElementById('bp-player').value = b.player || '';
@@ -8864,7 +8872,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     if (bonusLocked(t)) { document.getElementById('bp-err').textContent = 'Picks closed when the final started.'; document.getElementById('bp-err').hidden = false; return; }
     if (auth.account) pick.member = auth.account.id;
-    t.bonus = (t.bonus || []).filter(function (b) { return b.name.toLowerCase() !== name.toLowerCase(); }).concat(pick);
+    t.bonus = (t.bonus || []).filter(function (b) { return !(auth.account ? isMine(b) : !b.member && b.name.toLowerCase() === name.toLowerCase()); }).concat(pick);
     prefs.predName = name; savePrefs();
     save(tournaments);
     bonusModal.hidden = true;
@@ -8919,7 +8927,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var m = byId[p.match];
       if (!m) return;
       made++;
-      var key = p.name.toLowerCase();
+      var key = whoKey(p);
       if (!board[key]) board[key] = { key: key, name: p.name, n: 0, settled: 0, pts: 0, exact: 0, right: 0, bonus: 0, picks: [] };
       var r = board[key], pts = predPoints(p, m);
       if (p.member) r.mid = p.member;
@@ -8932,7 +8940,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (pts) r.right++;
     });
     (t.bonus || []).forEach(function (b) {
-      var key = b.name.toLowerCase();
+      var key = whoKey(b);
       if (!board[key]) board[key] = { key: key, name: b.name, n: 0, settled: 0, pts: 0, exact: 0, right: 0, bonus: 0, picks: [] };
       var got = bonusScore(t, b).pts;
       board[key].bonus = got; board[key].pts += got; board[key].b = b;
@@ -8955,7 +8963,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     dash.appendChild(stats);
 
-    var mine = rows.filter(function (r) { return r.key === me; })[0];
+    var meK = myKey();
+    var mine = rows.filter(function (r) { return r.key === meK; })[0];
     if (mine) {
       var you = el('div', 'pd-you');
       var yl = el('div');
@@ -8969,7 +8978,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     // Personal tiles for whoever is signed in (or has predicted on this device)
     if (me) {
-      var myPreds = preds.filter(function (p) { return p.name.toLowerCase() === me; });
+      var myPreds = preds.filter(isMine);
       var done = {}; myPreds.forEach(function (p) { done[p.match] = true; });
       var missed = ms.filter(function (m) { return !done[m.id] && !predOpen(m); }).length;
       var todo = ms.filter(function (m) { return !done[m.id] && predOpen(m); }).length;
@@ -8992,12 +9001,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var top = rows.length ? rows[0].pts : 0;
     var ol = el('ol', 'pd-list');
     rows.forEach(function (r) {
-      var li = el('li', 'pd-row' + (r.rank <= 3 && r.pts ? ' pd-top' + r.rank : '') + (r.key === me ? ' pd-me' : ''));
+      var li = el('li', 'pd-row' + (r.rank <= 3 && r.pts ? ' pd-top' + r.rank : '') + (r.key === meK ? ' pd-me' : ''));
       li.appendChild(el('span', 'pd-pos', String(r.rank)));
       li.appendChild(memberPhoto(el('span', 'pd-av', r.name.trim().charAt(0).toUpperCase()), r.mid));
       var mid = el('div', 'pd-mid');
       var nm = el('b', null, r.name);
-      if (r.key === me) nm.appendChild(el('em', null, 'You'));
+      if (r.key === meK) nm.appendChild(el('em', null, 'You'));
       mid.appendChild(nm);
       mid.appendChild(el('span', null, r.n + (r.n === 1 ? ' pick' : ' picks') + ' · ' + r.exact + ' exact · ' + r.right + ' right' + awTxt(r)));
       var bar = el('i', 'pd-bar'), fill = el('i');
@@ -9006,7 +9015,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       li.appendChild(mid);
       var pts = el('span', 'pd-pts'); pts.appendChild(el('strong', null, String(r.pts))); pts.appendChild(el('small', null, 'pts'));
       li.appendChild(pts);
-      var more = howEarned(t, r, r.key === me);
+      var more = howEarned(t, r, r.key === meK);
       if (more) {
         var openKey = t.id + '|' + r.key;
         li.classList.add('pd-tap'); li.tabIndex = 0; li.setAttribute('role', 'button');
@@ -9050,7 +9059,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           var li = el('li', 'yr-card yr-' + kind);
           var top = el('div', 'yr-top');
           var tag = el('span', 'yr-tag');
-          var tooLate = isLate('p|' + x.p.match + '|' + (x.p.name || '').toLowerCase());
+          var tooLate = isLate('p|' + x.p.match + '|' + whoKey(x.p));
           tag.appendChild(icon(tooLate ? 'ic-miss' : kind === 'exact' ? 'ic-target' : kind === 'right' ? 'ic-check' : off <= 1 ? 'ic-near' : 'ic-miss'));
           tag.appendChild(document.createTextNode(tooLate ? 'Saved after kick-off' : kind === 'exact' ? 'Spot on!' : kind === 'right' ? 'Nice call' : off <= 1 ? 'So close!' : 'Not this time'));
           top.appendChild(tag);
@@ -9080,7 +9089,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     // The signed-in member's own pick for a match, if they made one
     var myId = auth.account ? auth.account.id : null;
     function myPick(m) {
-      return preds.filter(function (p) { return p.match === m.id && ((myId && p.member === myId) || (me && (p.name || '').toLowerCase() === me)); })[0] || null;
+      return preds.filter(function (p) { return p.match === m.id && isMine(p); })[0] || null;
     }
     var doneN = open.filter(myPick).length;
     if (open.length) sec.appendChild(el('p', 'table-note', 'Predictions for a match close when it kicks off.' + (me ? ' You have predicted ' + doneN + ' of ' + open.length + '.' : '')));
@@ -9528,7 +9537,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var live = livePredTarget();
     if (!live.t || !live.m) return;
     var name = document.getElementById('pf-name').value.trim().toLowerCase();
-    var mine = (live.t.predictions || []).filter(function (p) { return p.match === live.m.id && p.name.toLowerCase() === name; })[0];
+    var mine = (live.t.predictions || []).filter(function (p) { return p.match === live.m.id && (auth.account ? isMine(p) : !p.member && p.name.toLowerCase() === name); })[0];
     document.getElementById('pf-hs').value = mine ? mine.hs : '';
     document.getElementById('pf-as').value = mine ? mine.as : '';
   }
@@ -9545,8 +9554,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       pe.hidden = false;
       return;
     }
-    t.predictions = (t.predictions || []).filter(function (p) { return !(p.match === m.id && p.name.toLowerCase() === name.toLowerCase()); });
-    t.predictions.push({ id: uid(), match: m.id, name: name, hs: Math.max(0, Math.floor(+hs)), as: Math.max(0, Math.floor(+as)) });
+    t.predictions = (t.predictions || []).filter(function (p) { return !(p.match === m.id && (auth.account ? isMine(p) : !p.member && p.name.toLowerCase() === name.toLowerCase())); });
+    var np = { id: uid(), match: m.id, name: name, hs: Math.max(0, Math.floor(+hs)), as: Math.max(0, Math.floor(+as)) };
+    if (auth.account) np.member = auth.account.id;
+    t.predictions.push(np);
     prefs.predName = name; savePrefs();
     save(tournaments);
     predModal.hidden = true;
@@ -10185,20 +10196,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (only && t.id !== only) return;
       var byId = {}, seen = {};
       (t.matches || []).forEach(function (m) { byId[m.id] = m; });
-      function row(name) {
-        var k = name.trim().toLowerCase();
+      function row(name, x) {
+        var k = whoKey(x);
         if (!board[k]) board[k] = { key: k, name: name.trim(), pts: 0, exact: 0, right: 0, n: 0, tours: 0, bonus: 0 };
         if (!seen[k]) { seen[k] = 1; board[k].tours++; }
         return board[k];
       }
       (t.predictions || []).forEach(function (p) {
         var m = byId[p.match]; if (!m || !p.name) return;
-        var rw = row(p.name), pts = predPoints(p, m);
+        var rw = row(p.name, p), pts = predPoints(p, m);
         rw.n++; if (p.member && !rw.mid) rw.mid = p.member;
         if (pts == null) return;
         rw.pts += pts; if (pts === 3) rw.exact++; if (pts) rw.right++;
       });
-      (t.bonus || []).forEach(function (b) { if (!b.name) return; var rb = row(b.name); var bs = bonusScore(t, b).pts; rb.pts += bs; rb.bonus = (rb.bonus || 0) + bs; if (b.member && !rb.mid) rb.mid = b.member; });
+      (t.bonus || []).forEach(function (b) { if (!b.name) return; var rb = row(b.name, b); var bs = bonusScore(t, b).pts; rb.pts += bs; rb.bonus = (rb.bonus || 0) + bs; if (b.member && !rb.mid) rb.mid = b.member; });
     });
     var rows = Object.keys(board).map(function (k) { return board[k]; })
       .sort(function (a, b) { return b.pts - a.pts || b.exact - a.exact || a.name.localeCompare(b.name); });
@@ -10218,7 +10229,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (lbPick && !list.some(function (t) { return t.id === lbPick; })) lbPick = '';
     var pickT = lbPick ? list.filter(function (t) { return t.id === lbPick; })[0] : null;
     var root = document.getElementById('lb-body'), rows = allTimePredictors(lbPick);
-    var me = (auth.account ? auth.account.name : prefs.predName || '').trim().toLowerCase();
+    var me = myKey();
     root.textContent = '';
     // Pick one tournament, or all of them (custom themed dropdown)
     var bar = el('div', 'lb-bar');
@@ -10287,14 +10298,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (auth.account) byName[(auth.account.name || '').trim().toLowerCase()] = auth.account.id;
     function avatar(rw, cls) {
       var a = el('span', 'lb-av' + (cls ? ' ' + cls : ''), (rw.name || '?').trim().charAt(0).toUpperCase());
-      return memberPhoto(a, rw.mid || byName[rw.key] || null);
+      return memberPhoto(a, rw.mid || byName[rw.key.slice(2)] || null);
     }
     function openPredictorProfile(rw, onlyT, trigger) {
       var modal = document.getElementById('lb-prof-modal');
       modal.returnFocus = trigger || null;
       var av = el('span', 'lb-av' + (rw.rank === 1 && rw.pts ? '' : ''), (rw.name || '?').trim().charAt(0).toUpperCase());
       av.style.width = '76px'; av.style.height = '76px'; av.style.fontSize = '32px';
-      memberPhoto(av, rw.mid || byName[rw.key] || null);
+      memberPhoto(av, rw.mid || byName[rw.key.slice(2)] || null);
       av.id = 'lbp-av';
       document.getElementById('lbp-av').replaceWith(av);
       document.getElementById('lbp-name').textContent = rw.name + (rw.key === me ? ' (You)' : '');
@@ -10311,13 +10322,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var picks = [];
         var tPts = 0;
         (t.predictions || []).forEach(function (p) {
-          if (!p.name || p.name.trim().toLowerCase() !== rw.key) return;
+          if (!p.name || whoKey(p) !== rw.key) return;
           var m = byId[p.match]; if (!m) return;
           var pts = predPoints(p, m);
           if (pts != null) tPts += pts;
           picks.push({ p: p, m: m, pts: pts });
         });
-        var b = (t.bonus || []).filter(function (x) { return x.name && x.name.trim().toLowerCase() === rw.key; })[0] || null;
+        var b = (t.bonus || []).filter(function (x) { return x.name && whoKey(x) === rw.key; })[0] || null;
         var bPts = b ? bonusScore(t, b).pts : 0;
         bonusTotal += bPts;
         tPts += bPts;
@@ -12070,7 +12081,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (e.t !== t.id) return;
       markLate(t, e);
       function tag(x) { if (!x || !e.member || x.member) return x; var c = {}; for (var k in x) c[k] = x[k]; c.member = e.member; return c; }
-      p = p.concat((e.predictions || []).map(tag)); b = b.concat(e.bonus || []); a = a.concat(e.answers || []);
+      // One pick per match (and one set of tournament picks) per member
+      var perM = {}; (e.predictions || []).forEach(function (x) { if (x && x.match) perM[x.match] = x; });
+      var ownP = (e.predictions || []).filter(function (x) { return x && perM[x.match] === x; });
+      var ownB = (e.bonus || []).slice(-1);
+      p = p.concat(ownP.map(tag)); b = b.concat(ownB.map(tag)); a = a.concat(e.answers || []);
     });
     t.predictions = p; t.bonus = b; t.answers = a;
   }
@@ -12093,9 +12108,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var eid = t.id + '__' + me.id;
       var body = {
         t: t.id, member: me.id, uid: fb.user.uid, name: me.name,
-        predictions: (t.predictions || []).filter(function (p) { return (p.name || '').toLowerCase() === low; })
+        predictions: (t.predictions || []).filter(function (p) { return p.member ? p.member === me.id : (p.name || '').toLowerCase() === low; })
           .map(function (p) { if (!('member' in p)) return p; var c = {}; for (var k in p) if (k !== 'member') c[k] = p[k]; return c; }),
-        bonus: (t.bonus || []).filter(function (b) { return (b.name || '').toLowerCase() === low; }),
+        bonus: (t.bonus || []).filter(function (b) { return b.member ? b.member === me.id : (b.name || '').toLowerCase() === low; })
+          .map(function (b) { if (!('member' in b)) return b; var c = {}; for (var k in b) if (k !== 'member') c[k] = b[k]; return c; }),
         answers: (t.answers || []).filter(function (a) { return a.member === me.id; })
       };
       var had = entries[eid];
