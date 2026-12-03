@@ -860,6 +860,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .pd-pages small.ok { background: color-mix(in srgb, #2e9d5b 16%, transparent); color: #1f7a45; }
 #d-content[data-pgsel="picks"] [data-pg]:not([data-pg="picks"]), #d-content[data-pgsel="match"] [data-pg]:not([data-pg="match"]), #d-content[data-pgsel="board"] [data-pg]:not([data-pg="board"]) { display: none !important; }
 #d-content[data-pgsel] .pd { margin-top: 12px; }
+.fx-pts { background: #8a948f !important; }
+.fx-pts.fx-pts1 { background: #2e9d5b !important; }
+.fx-pts.fx-pts3 { background: linear-gradient(135deg, #e3b553, #b8860b) !important; }
 /* Dot on the Predictions button while this member still has picks to make */
 .pred-dot { position: absolute; top: 5px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px #fff; animation: pred-dot 1.6s ease-in-out infinite; }
 @keyframes pred-dot { 50% { transform: scale(1.35); } }
@@ -3272,7 +3275,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.59</span>
+    <span class="site-ver">Version 2.8.60</span>
   </div>
 </footer>
 
@@ -9084,6 +9087,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var ul = el('ul', 'fx-list');
     open.forEach(function (m) {
       var li = el('li', 'fx-predict'), row = matchRow(t, m);
+      li.dataset.mi = (t.matches || []).indexOf(m);
       var n = preds.filter(function (p) { return p.match === m.id; }).length;
       row.querySelector('.meta').textContent = formatKickoff(m.date) + ' · ' + n + (n === 1 ? ' prediction' : ' predictions');
       var mp = myPick(m);
@@ -9111,6 +9115,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var ul3 = el('ul', 'fx-list');
       later.forEach(function (m) {
         var li = el('li'), row = matchRow(t, m);
+        li.dataset.mi = (t.matches || []).indexOf(m);
         // Two reasons a match can't be picked: its teams aren't known yet, or it has kicked off
         var tbd = !m.home || !m.away;
         var why = tbd ? 'Teams not decided yet · predictions open once both teams are known'
@@ -9126,6 +9131,34 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         li.appendChild(row); ul3.appendChild(li);
       });
       ls.appendChild(ul3); root.appendChild(ls);
+    }
+    // Every match in one list, in match order: finished ones show your pick, the final score and your points
+    var items = [];
+    [sec, ls].forEach(function (s0) { if (s0) Array.prototype.forEach.call(s0.querySelectorAll('ul.fx-list > li'), function (x) { items.push(x); }); });
+    (t.matches || []).forEach(function (m, mi) {
+      if (!played(m) || isBye(m)) return;
+      var li = el('li', 'fx-donepick'), row = matchRow(t, m); li.dataset.mi = mi;
+      var mp = myPick(m), meta = row.querySelector('.meta');
+      if (!meta) { meta = el('span', 'meta'); row.appendChild(meta); }
+      if (mp) {
+        var pts = predPoints(mp, m);
+        row.classList.add('fx-mine');
+        var tag = el('span', 'fx-done fx-pts fx-pts' + pts); tag.appendChild(document.createTextNode('+' + pts + (pts === 1 ? ' pt' : ' pts'))); row.appendChild(tag);
+        meta.textContent = 'Your pick ' + mp.hs + '–' + mp.as + (pts === 3 ? ' · Spot on!' : pts === 1 ? ' · Right result' : '');
+      } else meta.textContent = (me ? 'You did not predict this match' : 'Predictions closed');
+      row.tabIndex = -1; row.disabled = true;
+      li.appendChild(row); items.push(li);
+    });
+    if (items.length) {
+      items.sort(function (a, b) { return a.dataset.mi - b.dataset.mi; });
+      if (sec.parentNode) sec.parentNode.removeChild(sec);
+      if (ls && ls.parentNode) ls.parentNode.removeChild(ls);
+      var all = el('section', 'fx-stage fx-all');
+      all.appendChild(el('h3', null, 'All matches'));
+      all.appendChild(el('p', 'table-note', 'Predictions for a match close when it kicks off.' + (me && open.length ? ' You have predicted ' + doneN + ' of ' + open.length + ' open matches.' : '')));
+      var ula = el('ul', 'fx-list');
+      items.forEach(function (x) { ula.appendChild(x); });
+      all.appendChild(ula); root.appendChild(all);
     }
     return true;
   }
