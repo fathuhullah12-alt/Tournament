@@ -2587,6 +2587,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 }
 .cp-ic-btn:hover { color: var(--fg); border-color: var(--teal); }
 .cp-ic-btn.is-on { color: var(--teal); border-color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, var(--bg)); }
+.cp-ic-btn svg { display: block; width: 17px; height: 17px; }
+.cp-ic-btn.is-spin svg { animation: cpIcSpin .42s cubic-bezier(.22, 1.25, .36, 1); }
+.cp-ic-btn.is-pop svg { animation: cpIcPop .28s cubic-bezier(.22, 1.35, .36, 1); }
+@keyframes cpIcSpin {
+  0% { transform: rotate(0deg) scale(.84); }
+  65% { transform: rotate(210deg) scale(1.14); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes cpIcPop {
+  0% { transform: scale(.78); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
 @media (max-width: 820px) {
   .bnav { display: flex; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 6px max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-bottom, 0px));
     border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0; background: color-mix(in srgb, var(--bg-raised) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -2952,8 +2965,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               <button class="cp-ic-btn" type="button" id="cp-fwd" title="Forward 10 seconds" aria-label="Forward 10 seconds">+10</button>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <button class="cp-ic-btn" type="button" id="cp-loop" title="Repeat song" aria-label="Repeat song" aria-pressed="false" style="font-size:15px;">🔁</button>
-              <button class="cp-ic-btn" type="button" id="cp-mute" title="Mute / Unmute" aria-label="Mute or unmute" aria-pressed="false" style="font-size:15px;">🔊</button>
+              <button class="cp-ic-btn" type="button" id="cp-loop" title="Repeat song" aria-label="Repeat song" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </button>
+              <button class="cp-ic-btn" type="button" id="cp-mute" title="Mute / Unmute" aria-label="Mute or unmute" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
             </div>
           </div>
         </article>
@@ -12546,18 +12563,32 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       audio.currentTime = Math.min(dur, (audio.currentTime || 0) + 10);
     });
 
+    var IC_LOOP_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+    var IC_LOOP_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>';
+    var IC_VOL_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    var IC_VOL_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+    function animBtn(btn, cls) {
+      btn.classList.remove(cls);
+      void btn.offsetWidth;
+      btn.classList.add(cls);
+    }
+
     if (loopBtn) loopBtn.addEventListener('click', function () {
       audio.loop = !audio.loop;
+      loopBtn.innerHTML = audio.loop ? IC_LOOP_ON : IC_LOOP_OFF;
       loopBtn.classList.toggle('is-on', audio.loop);
       loopBtn.setAttribute('aria-pressed', String(audio.loop));
+      animBtn(loopBtn, 'is-spin');
       toast(audio.loop ? 'Repeat ON' : 'Repeat OFF');
     });
 
     if (muteBtn) muteBtn.addEventListener('click', function () {
       audio.muted = !audio.muted;
-      muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+      muteBtn.innerHTML = audio.muted ? IC_VOL_MUTE : IC_VOL_ON;
       muteBtn.classList.toggle('is-on', audio.muted);
       muteBtn.setAttribute('aria-pressed', String(audio.muted));
+      animBtn(muteBtn, 'is-pop');
     });
 
     var dragging = false;
