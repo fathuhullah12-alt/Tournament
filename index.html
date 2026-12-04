@@ -456,7 +456,7 @@ section.block { padding-block: 48px 8px; }
 .sp-card.in { opacity: 1; transform: none; pointer-events: auto; }
 .sp-card.out { opacity: 0; transform: translateX(-40px); }
 .sp-logo { flex: none; width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; color: #fff; font: 800 16px var(--font-display); letter-spacing: .03em; }
-.sp-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sp-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
 #spm-logo-prev { width: 84px; background-color: #fff; box-shadow: 0 0 0 1px var(--line); }
 .sp-text { display: grid; gap: 1px; min-width: 0; }
 .sp-text b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -470,10 +470,10 @@ section.block { padding-block: 48px 8px; }
 .spons { gap: 6px; margin-bottom: 14px; padding: 16px 12px 12px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
 .spons .sp-stage { height: 84px; }
 .spons .sp-card { gap: 14px; }
-.spons .sp-logo { width: 60px; height: 60px; border-radius: 14px; font-size: 20px; }
+.spons .sp-logo { width: 84px; height: 46px; padding: 4px; border-radius: 12px; font-size: 18px; background: var(--bg-raised); border: 1px solid var(--line); }
 .spons .sp-text b { font-size: 19px; }
 .spons .sp-text small { font-size: 14px; }
-.spons .sp-title .sp-logo { width: 200px; height: 100px; border-radius: 20px; font-size: 30px; background-color: #fff; box-shadow: 0 0 0 1px var(--line); }
+.spons .sp-title .sp-logo { width: 200px; height: 100px; padding: 6px; border-radius: 20px; font-size: 30px; background: var(--bg-raised); border: 1px solid var(--line); box-shadow: 0 0 0 1px var(--line); }
 .spons .sp-card.sp-title { flex-direction: column; gap: 12px; }
 .spons .sp-title .sp-text { gap: 4px; text-align: center; justify-items: center; }
 .spons .sp-title .sp-text b { overflow-wrap: anywhere; font: 800 clamp(22px, 7vw, 30px)/1.05 var(--font-display); letter-spacing: .02em; text-transform: uppercase; white-space: normal; }
@@ -515,7 +515,7 @@ section.block { padding-block: 48px 8px; }
   .spons.has-list .sp-stage .sp-card { position: relative; inset: auto; opacity: 1 !important; transform: none !important; pointer-events: auto; justify-content: flex-start;
     padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); transition: border-color .2s, box-shadow .2s; }
   .spons.has-list .sp-stage a.sp-card:hover { border-color: var(--teal); box-shadow: 0 6px 18px -12px rgba(0, 0, 0, .45); }
-  .spons.has-list .sp-stage .sp-logo { width: 52px; height: 52px; }
+  .spons.has-list .sp-stage .sp-logo { width: 76px; height: 42px; }
   .spons.has-list .sp-stage .sp-text b { font-size: 17px; }
   .spons.has-list .sp-dots { display: none; }
 }
@@ -5337,12 +5337,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('spm-logo').addEventListener('change', function (e) {
     var file = e.target.files[0]; e.target.value = '';
     if (!file) return;
-    // Sponsor logos are wide (2:1); WebP/JPEG keeps file size ~6x smaller than PNG
+    // Sponsor logos are wide (2:1); transparent WebP keeps transparency & ~6x smaller file size
     cropImage(file, 280, 'image/webp', function (url, cancelled) {
       if (cancelled) return;
       if (!url) { var er = document.getElementById('spm-err'); er.textContent = 'That image could not be read. Try another one.'; er.hidden = false; return; }
       spEd.logo = url; drawLogoPreview();
-    }, '#fff', 2);
+    }, null, 2);
   });
   document.getElementById('spm-logo-clear').addEventListener('click', function () { spEd.logo = null; drawLogoPreview(); });
   document.getElementById('spm-cancel').addEventListener('click', resetSponsorForm);
@@ -11034,16 +11034,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function compactTournamentImages(t) {
     var tasks = [];
     if (t.logo && t.logo.length > 14000) {
-      tasks.push(recompressDataUrl(t.logo, 200, 0.78, '#fff').then(function (u) { t.logo = u; }));
+      tasks.push(recompressDataUrl(t.logo, 200, 0.78, null).then(function (u) { t.logo = u; }));
     }
     (t.sponsors || []).forEach(function (s) {
       if (s && s.logo && s.logo.length > 12000) {
-        tasks.push(recompressDataUrl(s.logo, 260, 0.78, '#fff').then(function (u) { s.logo = u; }));
+        tasks.push(recompressDataUrl(s.logo, 260, 0.78, null).then(function (u) { s.logo = u; }));
       }
     });
     (t.squads || []).forEach(function (sq) {
       if (sq && sq.logo && sq.logo.length > 12000) {
-        tasks.push(recompressDataUrl(sq.logo, 160, 0.76, '#fff').then(function (u) { sq.logo = u; }));
+        tasks.push(recompressDataUrl(sq.logo, 160, 0.76, null).then(function (u) { sq.logo = u; }));
       }
       (sq && sq.players || []).forEach(function (p) {
         if (p && p.photo && p.photo.length > 9000) {
