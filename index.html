@@ -5172,12 +5172,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('spm-logo').addEventListener('change', function (e) {
     var file = e.target.files[0]; e.target.value = '';
     if (!file) return;
-    // Sponsor logos are wide (2:1) so long logos fit whole
-    cropImage(file, 400, 'image/png', function (url, cancelled) {
+    // Sponsor logos are wide (2:1); WebP/JPEG keeps file size ~6x smaller than PNG
+    cropImage(file, 280, 'image/webp', function (url, cancelled) {
       if (cancelled) return;
       if (!url) { var er = document.getElementById('spm-err'); er.textContent = 'That image could not be read. Try another one.'; er.hidden = false; return; }
       spEd.logo = url; drawLogoPreview();
-    }, null, 2);
+    }, '#fff', 2);
   });
   document.getElementById('spm-logo-clear').addEventListener('click', function () { spEd.logo = null; drawLogoPreview(); });
   document.getElementById('spm-cancel').addEventListener('click', resetSponsorForm);
@@ -6831,10 +6831,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var w = size(), out = Math.min(max, Math.max(64, Math.round(Math.max(iw, ih)))), k = out / w, oh = Math.round(out / ratio);
         var c = document.createElement('canvas'); c.width = out; c.height = oh;
         var cx = c.getContext('2d');
-        if (bg || type !== 'image/png') { cx.fillStyle = bg || '#fff'; cx.fillRect(0, 0, out, oh); }
+        if (bg || (type !== 'image/png' && type !== 'image/webp')) { cx.fillStyle = bg || '#fff'; cx.fillRect(0, 0, out, oh); }
         cx.imageSmoothingQuality = 'high';
         cx.drawImage(img, x * k, y * k, iw * S * k, ih * S * k);
-        var data = type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL(type, 0.82);
+        var data = type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL(type, 0.80);
+        if (type === 'image/webp' && data.indexOf('data:image/webp') !== 0) data = c.toDataURL('image/jpeg', 0.80);
         close(); done(data);
       });
     };
@@ -6842,7 +6843,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     img.src = url;
   }
   // Square-crops and shrinks a photo so it fits in browser storage
-  function shrinkPhoto(file, done) { shrinkImage(file, 240, 'image/jpeg', done); }
+  function shrinkPhoto(file, done) { shrinkImage(file, 180, 'image/jpeg', done); }
   function shrinkImage(file, max, type, done) {
     if (typeof cropImage === 'function') return cropImage(file, max, type, function (d, cancelled) { if (!cancelled) done(d); });
     var reader = new FileReader();
@@ -10838,6 +10839,55 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (FB_MODE && cloud && cloudReady) syncing = syncing.then(pushEntries);
     if (cloud && cloudReady && !readOnly && (!FB_MODE || canManage())) syncing = syncing.then(pushChanges);
   }
+  // Automatically re-compresses oversized base64 images when a tournament approaches Firestore's 1 MB doc limit
+  function recompressDataUrl(url, maxW, quality, bg) {
+    return new Promise(function (resolve) {
+      if (!url || typeof url !== 'string' || url.indexOf('data:image/') !== 0 || url.length < 10000) return resolve(url);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, maxW / Math.max(img.width || 1, img.height || 1));
+          var w = Math.max(32, Math.round((img.width || maxW) * scale));
+          var h = Math.max(32, Math.round((img.height || maxW) * scale));
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var cx = c.getContext('2d');
+          if (bg) { cx.fillStyle = bg; cx.fillRect(0, 0, w, h); }
+          cx.imageSmoothingQuality = 'high';
+          cx.drawImage(img, 0, 0, w, h);
+          var out = c.toDataURL('image/webp', quality);
+          if (out.indexOf('data:image/webp') !== 0) {
+            if (!bg) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h); }
+            out = c.toDataURL('image/jpeg', quality);
+          }
+          resolve(out.length < url.length ? out : url);
+        } catch (e) { resolve(url); }
+      };
+      img.onerror = function () { resolve(url); };
+      img.src = url;
+    });
+  }
+  function compactTournamentImages(t) {
+    var tasks = [];
+    if (t.logo && t.logo.length > 14000) {
+      tasks.push(recompressDataUrl(t.logo, 200, 0.78, '#fff').then(function (u) { t.logo = u; }));
+    }
+    (t.sponsors || []).forEach(function (s) {
+      if (s && s.logo && s.logo.length > 12000) {
+        tasks.push(recompressDataUrl(s.logo, 260, 0.78, '#fff').then(function (u) { s.logo = u; }));
+      }
+    });
+    (t.squads || []).forEach(function (sq) {
+      if (sq && sq.logo && sq.logo.length > 12000) {
+        tasks.push(recompressDataUrl(sq.logo, 160, 0.76, '#fff').then(function (u) { sq.logo = u; }));
+      }
+      (sq && sq.players || []).forEach(function (p) {
+        if (p && p.photo && p.photo.length > 9000) {
+          tasks.push(recompressDataUrl(p.photo, 140, 0.70, '#fff').then(function (u) { p.photo = u; }));
+        }
+      });
+    });
+    return Promise.all(tasks);
+  }
   function pushChanges() {
     var col = cloud.collection('tournaments'), jobs = [], ids = {};
     tournaments.forEach(function (t) {
@@ -10848,8 +10898,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (synced[t.id] === json) return;
       jobs.push(function () {
         pending[t.id] = true;
-        return col.doc(t.id).set(JSON.parse(json)).then(function () { synced[t.id] = json; })
-          .finally(function () { delete pending[t.id]; });
+        var prep = json.length > 750000
+          ? compactTournamentImages(t).then(function () {
+              json = JSON.stringify(stripT(t));
+              try { localStorage.setItem(KEY, JSON.stringify(tournaments)); } catch (e) {}
+            })
+          : Promise.resolve();
+        return prep.then(function () {
+          return col.doc(t.id).set(JSON.parse(json)).then(function () { synced[t.id] = json; });
+        }).finally(function () { delete pending[t.id]; });
       });
     });
     Object.keys(synced).forEach(function (id) {
