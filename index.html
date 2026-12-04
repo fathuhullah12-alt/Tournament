@@ -2940,7 +2940,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song">
         <audio id="tour-audio" preload="metadata" loop src="audio/tournament-song.mp3"></audio>
         <div class="tsong-left">
-          <div class="tsong-disc" aria-hidden="true"><img src="icons/icon-192.png?v=2" alt=""></div>
+          <div class="tsong-disc" aria-hidden="true"><img id="tsong-disc-img" src="icons/icon-192.png?v=2" alt=""></div>
           <div class="tsong-tx">
             <strong>Tournament Official Song</strong>
             <small id="tsong-sub">North Region Commander Futsal Challenge</small>
@@ -5064,6 +5064,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var seen = tournaments.filter(visibleTo);
     var current = seen.filter(function (t) { return !isArchived(t); });
     var archived = seen.filter(isArchived);
+    // Keep the Tournament Official Song spinning disc synced with the active tournament's logo
+    var discImg = document.getElementById('tsong-disc-img');
+    if (discImg) {
+      var logoT = current.filter(function (t) { return t.logo; })[0] || seen.filter(function (t) { return t.logo; })[0];
+      var wantSrc = (logoT && logoT.logo) || 'icons/icon-192.png?v=2';
+      if (discImg.getAttribute('src') !== wantSrc) discImg.src = wantSrc;
+    }
     // Members don't get a type tab (like Quiz) when nothing of that type is in the list they're looking at
     var inTab = view.tab === 'archive' ? (!auth.account && !isAdmin() ? [] : archived) : current;
     document.querySelectorAll('[data-type]').forEach(function (b) {
