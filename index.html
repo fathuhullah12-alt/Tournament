@@ -2605,6 +2605,131 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   60% { transform: scale(1.18); }
   100% { transform: scale(1); }
 }
+/* Home screen Tournament Official Song bar + Floating Tournament BGM pill */
+.tsong-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--teal) 32%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 10%, var(--bg-raised)), var(--bg-raised));
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.tsong-bar.is-playing {
+  border-color: color-mix(in srgb, var(--teal) 65%, var(--line));
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--teal) 45%, transparent);
+}
+.tsong-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 200px; }
+.tsong-disc {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  padding: 2px;
+  background: conic-gradient(from 0deg, var(--teal), #38bdf8, #f59e0b, var(--teal));
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px -4px rgba(0,0,0,.35);
+}
+.tsong-disc img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; display: block; }
+.tsong-bar.is-playing .tsong-disc { animation: cpSpin 8s linear infinite; }
+.tsong-tx { display: grid; gap: 1px; min-width: 0; }
+.tsong-tx strong { font: 800 14px/1.15 var(--font-body); color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsong-tx small { font-size: 11.5px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsong-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.tsong-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 15px; }
+.tsong-eq i { display: block; width: 2.5px; height: 4px; border-radius: 99px; background: var(--teal); opacity: .4; transition: height .2s, opacity .2s; }
+.is-playing .tsong-eq i { opacity: 1; animation: tsongEq .85s ease-in-out infinite alternate; }
+.is-playing .tsong-eq i:nth-child(2) { animation-duration: .65s; animation-delay: .12s; }
+.is-playing .tsong-eq i:nth-child(3) { animation-duration: .95s; animation-delay: .22s; }
+.is-playing .tsong-eq i:nth-child(4) { animation-duration: .72s; animation-delay: .06s; }
+@keyframes tsongEq { 0% { height: 4px; } 100% { height: 15px; } }
+.tsong-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--teal);
+  color: var(--on-teal);
+  font: 700 12.5px/1 var(--font-body);
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease;
+}
+.tsong-play:hover { background: var(--teal-hover); }
+.tsong-play:active { transform: scale(.96); }
+.tsong-vol-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.tsong-vol {
+  width: 66px;
+  height: 5px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
+  outline: none;
+  cursor: pointer;
+}
+.tsong-vol::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid var(--bg-raised);
+  cursor: pointer;
+}
+.tsong-vol::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid var(--bg-raised);
+  cursor: pointer;
+}
+.tsong-sm-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.tsong-sm-btn:hover { color: var(--fg); border-color: var(--teal); }
+.tsong-sm-btn.is-on { color: var(--teal); border-color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, var(--bg)); }
+.tsong-sm-btn svg { display: block; width: 15px; height: 15px; }
+.tsong-float {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 28;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--teal) 45%, var(--line));
+  background: color-mix(in srgb, var(--bg-raised) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .45);
+}
+.tsong-float[hidden] { display: none; }
+.tsong-float .tsong-vol { width: 58px; }
+@media (max-width: 820px) {
+  .tsong-bar { padding: 9px 12px; gap: 8px; }
+  .tsong-bar .tsong-vol { width: 54px; }
+  .tsong-float { right: 12px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+}
 @media (max-width: 820px) {
   .bnav { display: flex; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 6px max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-bottom, 0px));
     border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0; background: color-mix(in srgb, var(--bg-raised) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -2812,6 +2937,39 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
       <div class="pred-nudge" id="pred-nudge" role="status" hidden></div>
+      <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song">
+        <audio id="tour-audio" preload="metadata" loop src="audio/tournament-song.mp3"></audio>
+        <div class="tsong-left">
+          <div class="tsong-disc" aria-hidden="true"><img src="icons/icon-192.png?v=2" alt=""></div>
+          <div class="tsong-tx">
+            <strong>Tournament Official Song</strong>
+            <small id="tsong-sub">North Region Commander Futsal Challenge</small>
+          </div>
+        </div>
+        <div class="tsong-acts">
+          <span class="tsong-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <button class="tsong-play" type="button" id="ts-play" aria-label="Play Tournament Official Song">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="ts-play-ic"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="ts-play-txt">Play</span>
+          </button>
+          <div class="tsong-vol-wrap">
+            <button class="tsong-sm-btn" type="button" id="ts-mute" title="Mute / Unmute" aria-label="Mute or unmute" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <input class="tsong-vol" id="ts-vol" type="range" min="0" max="100" value="75" aria-label="Song volume">
+          </div>
+        </div>
+      </div>
+      <div class="tsong-float" id="tsong-float" role="region" aria-label="Background music controls" hidden>
+        <span class="tsong-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <button class="tsong-sm-btn" type="button" id="tsf-play" title="Play / Pause background music" aria-label="Play or pause background music">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="tsf-play-ic"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <button class="tsong-sm-btn" type="button" id="tsf-mute" title="Mute / Unmute" aria-label="Mute or unmute background music" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <input class="tsong-vol" id="tsf-vol" type="range" min="0" max="100" value="20" aria-label="Background music volume">
+      </div>
       <div class="today-strip" id="today-strip" hidden>
         <div class="ts-head"><h2 class="ts-title"><span class="ts-dot" aria-hidden="true"></span>Today's matches</h2><button class="ts-share" type="button" id="ts-share" hidden><svg class="i" aria-hidden="true"><use href="#ic-whatsapp"/></svg>Share results</button></div>
         <ul class="ts-list" id="ts-list"></ul>
@@ -12770,6 +12928,192 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         setTimeout(function () { drawFrame(performance.now(), true); }, 60);
       }
     });
+  })();
+
+  // ===== Home Screen Tournament Song & Auto Tournament Background Music =====
+  (function initTournamentSong() {
+    var audio = document.getElementById('tour-audio');
+    var bar = document.getElementById('tsong-bar');
+    var flt = document.getElementById('tsong-float');
+    var playBtn = document.getElementById('ts-play');
+    var playIc = document.getElementById('ts-play-ic');
+    var playTxt = document.getElementById('ts-play-txt');
+    var muteBtn = document.getElementById('ts-mute');
+    var volEl = document.getElementById('ts-vol');
+    var subEl = document.getElementById('tsong-sub');
+    var fPlayBtn = document.getElementById('tsf-play');
+    var fPlayIc = document.getElementById('tsf-play-ic');
+    var fMuteBtn = document.getElementById('tsf-mute');
+    var fVolEl = document.getElementById('tsf-vol');
+    var clubAudio = document.getElementById('club-audio');
+    if (!audio || !bar) return;
+
+    var IC_PLAY = '<polygon points="6 4 20 12 6 20 6 4"/>';
+    var IC_PAUSE = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+    var IC_VOL_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    var IC_VOL_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+    var manualVol = 0.75;
+    var bgVol = 0.20;
+    try {
+      var sv = parseFloat(localStorage.getItem('nprc.tsong.vol'));
+      if (isFinite(sv) && sv >= 0 && sv <= 1) manualVol = sv;
+      var sb = parseFloat(localStorage.getItem('nprc.tsong.bgVol'));
+      if (isFinite(sb) && sb >= 0 && sb <= 1) bgVol = sb;
+    } catch (e) {}
+
+    var manualPlaying = false;   // true if user manually pressed Play on Home
+    var userPausedBgm = false;   // true if user explicitly paused BGM inside a tournament
+    var autoStarted = false;     // true if started automatically on entering a tournament
+    var gestureHooked = false;
+
+    function inTournamentView() {
+      return /^#t-/.test(location.hash || '');
+    }
+
+    function paintSlider(el, pct) {
+      if (!el) return;
+      var p = Math.max(0, Math.min(100, pct));
+      el.style.background = 'linear-gradient(90deg, var(--teal) ' + p + '%, color-mix(in srgb, var(--fg) 16%, transparent) ' + p + '%)';
+    }
+
+    function syncUI() {
+      var playing = !audio.paused && !audio.ended;
+      bar.classList.toggle('is-playing', playing);
+      if (flt) {
+        flt.hidden = !inTournamentView();
+        flt.classList.toggle('is-playing', playing);
+      }
+      if (playIc) playIc.innerHTML = playing ? IC_PAUSE : IC_PLAY;
+      if (playTxt) playTxt.textContent = playing ? 'Pause' : 'Play';
+      if (fPlayIc) fPlayIc.innerHTML = playing ? IC_PAUSE : IC_PLAY;
+      if (subEl) subEl.textContent = playing ? 'Now Playing · North Region Commander Futsal Challenge' : 'North Region Commander Futsal Challenge';
+      var muted = audio.muted || audio.volume === 0;
+      if (muteBtn) { muteBtn.innerHTML = muted ? IC_VOL_MUTE : IC_VOL_ON; muteBtn.classList.toggle('is-on', muted); muteBtn.setAttribute('aria-pressed', String(muted)); }
+      if (fMuteBtn) { fMuteBtn.innerHTML = muted ? IC_VOL_MUTE : IC_VOL_ON; fMuteBtn.classList.toggle('is-on', muted); fMuteBtn.setAttribute('aria-pressed', String(muted)); }
+      if (volEl) { volEl.value = String(Math.round(manualVol * 100)); paintSlider(volEl, manualVol * 100); }
+      if (fVolEl) { fVolEl.value = String(Math.round(bgVol * 100)); paintSlider(fVolEl, bgVol * 100); }
+    }
+
+    function startBgmIfAllowed() {
+      if (!inTournamentView() || userPausedBgm) return;
+      if (clubAudio && !clubAudio.paused) return;
+      audio.volume = bgVol;
+      if (audio.paused) {
+        autoStarted = !manualPlaying;
+        var pr = audio.play();
+        if (pr && pr.catch) {
+          pr.catch(function () {
+            // Browser blocked cold autoplay without gesture; start on first tap inside tournament
+            if (gestureHooked) return;
+            gestureHooked = true;
+            var unlock = function () {
+              gestureHooked = false;
+              document.removeEventListener('pointerdown', unlock, true);
+              document.removeEventListener('keydown', unlock, true);
+              if (inTournamentView() && !userPausedBgm && audio.paused) {
+                audio.volume = bgVol;
+                var p2 = audio.play();
+                if (p2 && p2.catch) p2.catch(function () {});
+              }
+            };
+            document.addEventListener('pointerdown', unlock, true);
+            document.addEventListener('keydown', unlock, true);
+          });
+        }
+      }
+      syncUI();
+    }
+
+    function onRouteChange() {
+      if (inTournamentView()) {
+        // Entering a tournament -> gentle background volume & autoplay
+        audio.volume = bgVol;
+        startBgmIfAllowed();
+      } else {
+        // Leaving a tournament -> pause if it was auto-started as BGM; restore manual volume if user started it on Home
+        if (autoStarted && !manualPlaying && !audio.paused) {
+          audio.pause();
+        } else if (manualPlaying) {
+          audio.volume = manualVol;
+        }
+        autoStarted = false;
+      }
+      syncUI();
+    }
+
+    // Home screen manual Play/Pause
+    if (playBtn) playBtn.addEventListener('click', function () {
+      if (audio.paused) {
+        if (clubAudio && !clubAudio.paused) clubAudio.pause();
+        manualPlaying = true;
+        autoStarted = false;
+        userPausedBgm = false;
+        audio.volume = manualVol;
+        var pr = audio.play();
+        if (pr && pr.catch) pr.catch(function () { toast('Tap Play again to start audio.'); });
+      } else {
+        manualPlaying = false;
+        autoStarted = false;
+        audio.pause();
+      }
+    });
+
+    // Tournament floating mini-player Play/Pause
+    if (fPlayBtn) fPlayBtn.addEventListener('click', function () {
+      if (audio.paused) {
+        if (clubAudio && !clubAudio.paused) clubAudio.pause();
+        userPausedBgm = false;
+        autoStarted = true;
+        audio.volume = bgVol;
+        var pr = audio.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } else {
+        userPausedBgm = true;
+        manualPlaying = false;
+        audio.pause();
+      }
+    });
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      syncUI();
+    }
+    if (muteBtn) muteBtn.addEventListener('click', toggleMute);
+    if (fMuteBtn) fMuteBtn.addEventListener('click', toggleMute);
+
+    if (volEl) volEl.addEventListener('input', function () {
+      manualVol = Math.max(0, Math.min(1, Number(volEl.value) / 100));
+      if (!inTournamentView()) audio.volume = manualVol;
+      if (manualVol > 0 && audio.muted) audio.muted = false;
+      try { localStorage.setItem('nprc.tsong.vol', String(manualVol)); } catch (e) {}
+      syncUI();
+    });
+
+    if (fVolEl) fVolEl.addEventListener('input', function () {
+      bgVol = Math.max(0, Math.min(1, Number(fVolEl.value) / 100));
+      if (inTournamentView()) audio.volume = bgVol;
+      if (bgVol > 0 && audio.muted) audio.muted = false;
+      try { localStorage.setItem('nprc.tsong.bgVol', String(bgVol)); } catch (e) {}
+      syncUI();
+    });
+
+    // Never play both Club Song and Tournament Song at the same time
+    if (clubAudio) {
+      clubAudio.addEventListener('play', function () {
+        if (!audio.paused) { manualPlaying = false; audio.pause(); }
+      });
+    }
+    audio.addEventListener('play', function () {
+      if (clubAudio && !clubAudio.paused) clubAudio.pause();
+      syncUI();
+    });
+    audio.addEventListener('pause', syncUI);
+    audio.addEventListener('ended', syncUI);
+    window.addEventListener('hashchange', onRouteChange);
+    // Run on initial load too
+    setTimeout(onRouteChange, 120);
+    syncUI();
   })();
 })();
 </script>
