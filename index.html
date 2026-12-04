@@ -12961,18 +12961,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var IC_VOL_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
     var manualVol = 0.75;
-    var bgVol = 0.20;
     try {
       var sv = parseFloat(localStorage.getItem('nprc.tsong.vol'));
       if (isFinite(sv) && sv >= 0 && sv <= 1) manualVol = sv;
-      var sb = parseFloat(localStorage.getItem('nprc.tsong.bgVol'));
-      if (isFinite(sb) && sb >= 0 && sb <= 1) bgVol = sb;
     } catch (e) {}
-
-    var manualPlaying = false;   // true if user manually pressed Play on Home
-    var userPausedBgm = false;   // true if user explicitly paused BGM inside a tournament
-    var autoStarted = false;     // true if started automatically on entering a tournament
-    var gestureHooked = false;
 
     function inTournamentView() {
       return /^#t-/.test(location.hash || '');
@@ -12988,7 +12980,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var playing = !audio.paused && !audio.ended;
       bar.classList.toggle('is-playing', playing);
       if (flt) {
-        flt.hidden = !inTournamentView();
+        flt.hidden = !(inTournamentView() && playing);
         flt.classList.toggle('is-playing', playing);
       }
       if (playIc) playIc.innerHTML = playing ? IC_PAUSE : IC_PLAY;
@@ -12999,88 +12991,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (muteBtn) { muteBtn.innerHTML = muted ? IC_VOL_MUTE : IC_VOL_ON; muteBtn.classList.toggle('is-on', muted); muteBtn.setAttribute('aria-pressed', String(muted)); }
       if (fMuteBtn) { fMuteBtn.innerHTML = muted ? IC_VOL_MUTE : IC_VOL_ON; fMuteBtn.classList.toggle('is-on', muted); fMuteBtn.setAttribute('aria-pressed', String(muted)); }
       if (volEl) { volEl.value = String(Math.round(manualVol * 100)); paintSlider(volEl, manualVol * 100); }
-      if (fVolEl) { fVolEl.value = String(Math.round(bgVol * 100)); paintSlider(fVolEl, bgVol * 100); }
+      if (fVolEl) { fVolEl.value = String(Math.round(manualVol * 100)); paintSlider(fVolEl, manualVol * 100); }
     }
 
-    function startBgmIfAllowed() {
-      if (!inTournamentView() || userPausedBgm) return;
-      if (clubAudio && !clubAudio.paused) return;
-      audio.volume = bgVol;
-      if (audio.paused) {
-        autoStarted = !manualPlaying;
-        var pr = audio.play();
-        if (pr && pr.catch) {
-          pr.catch(function () {
-            // Browser blocked cold autoplay without gesture; start on first tap inside tournament
-            if (gestureHooked) return;
-            gestureHooked = true;
-            var unlock = function () {
-              gestureHooked = false;
-              document.removeEventListener('pointerdown', unlock, true);
-              document.removeEventListener('keydown', unlock, true);
-              if (inTournamentView() && !userPausedBgm && audio.paused) {
-                audio.volume = bgVol;
-                var p2 = audio.play();
-                if (p2 && p2.catch) p2.catch(function () {});
-              }
-            };
-            document.addEventListener('pointerdown', unlock, true);
-            document.addEventListener('keydown', unlock, true);
-          });
-        }
-      }
-      syncUI();
-    }
-
-    function onRouteChange() {
-      if (inTournamentView()) {
-        // Entering a tournament -> gentle background volume & autoplay
-        audio.volume = bgVol;
-        startBgmIfAllowed();
-      } else {
-        // Leaving a tournament -> pause if it was auto-started as BGM; restore manual volume if user started it on Home
-        if (autoStarted && !manualPlaying && !audio.paused) {
-          audio.pause();
-        } else if (manualPlaying) {
-          audio.volume = manualVol;
-        }
-        autoStarted = false;
-      }
-      syncUI();
-    }
-
-    // Home screen manual Play/Pause
-    if (playBtn) playBtn.addEventListener('click', function () {
+    function togglePlay() {
       if (audio.paused) {
         if (clubAudio && !clubAudio.paused) clubAudio.pause();
-        manualPlaying = true;
-        autoStarted = false;
-        userPausedBgm = false;
         audio.volume = manualVol;
         var pr = audio.play();
         if (pr && pr.catch) pr.catch(function () { toast('Tap Play again to start audio.'); });
       } else {
-        manualPlaying = false;
-        autoStarted = false;
         audio.pause();
       }
-    });
+    }
 
-    // Tournament floating mini-player Play/Pause
-    if (fPlayBtn) fPlayBtn.addEventListener('click', function () {
-      if (audio.paused) {
-        if (clubAudio && !clubAudio.paused) clubAudio.pause();
-        userPausedBgm = false;
-        autoStarted = true;
-        audio.volume = bgVol;
-        var pr = audio.play();
-        if (pr && pr.catch) pr.catch(function () {});
-      } else {
-        userPausedBgm = true;
-        manualPlaying = false;
-        audio.pause();
-      }
-    });
+    if (playBtn) playBtn.addEventListener('click', togglePlay);
+    if (fPlayBtn) fPlayBtn.addEventListener('click', togglePlay);
 
     function toggleMute() {
       audio.muted = !audio.muted;
@@ -13089,26 +13015,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (muteBtn) muteBtn.addEventListener('click', toggleMute);
     if (fMuteBtn) fMuteBtn.addEventListener('click', toggleMute);
 
-    if (volEl) volEl.addEventListener('input', function () {
-      manualVol = Math.max(0, Math.min(1, Number(volEl.value) / 100));
-      if (!inTournamentView()) audio.volume = manualVol;
+    function setVol(val) {
+      manualVol = Math.max(0, Math.min(1, Number(val) / 100));
+      audio.volume = manualVol;
       if (manualVol > 0 && audio.muted) audio.muted = false;
       try { localStorage.setItem('nprc.tsong.vol', String(manualVol)); } catch (e) {}
       syncUI();
-    });
-
-    if (fVolEl) fVolEl.addEventListener('input', function () {
-      bgVol = Math.max(0, Math.min(1, Number(fVolEl.value) / 100));
-      if (inTournamentView()) audio.volume = bgVol;
-      if (bgVol > 0 && audio.muted) audio.muted = false;
-      try { localStorage.setItem('nprc.tsong.bgVol', String(bgVol)); } catch (e) {}
-      syncUI();
-    });
+    }
+    if (volEl) volEl.addEventListener('input', function () { setVol(volEl.value); });
+    if (fVolEl) fVolEl.addEventListener('input', function () { setVol(fVolEl.value); });
 
     // Never play both Club Song and Tournament Song at the same time
     if (clubAudio) {
       clubAudio.addEventListener('play', function () {
-        if (!audio.paused) { manualPlaying = false; audio.pause(); }
+        if (!audio.paused) audio.pause();
       });
     }
     audio.addEventListener('play', function () {
@@ -13117,9 +13037,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     audio.addEventListener('pause', syncUI);
     audio.addEventListener('ended', syncUI);
-    window.addEventListener('hashchange', onRouteChange);
-    // Run on initial load too
-    setTimeout(onRouteChange, 120);
+    window.addEventListener('hashchange', syncUI);
     syncUI();
   })();
 })();
