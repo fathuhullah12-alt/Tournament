@@ -3448,7 +3448,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.64</span>
+    <span class="site-ver">Version 2.8.65</span>
   </div>
 </footer>
 
@@ -12266,7 +12266,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function replyBox(f) {
     var box = el('div', 'fb-reply' + (f.replySeen ? '' : ' is-unseen'));
-    box.appendChild(el('small', null, 'Reply from ' + (f.replyBy || 'Admin') + (f.replyAt ? ' · ' + formatKickoff(f.replyAt) : '')));
+    // Members always see one club name; admins also see which admin replied
+    box.appendChild(el('small', null, 'Reply from NPRC Admin' + (f.replyAt ? ' · ' + formatKickoff(f.replyAt) : '')));
     box.appendChild(el('p', null, f.reply));
     return box;
   }
@@ -12402,7 +12403,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (f.reply && fbReplying !== f.id) {
         var rb = replyBox(f);
         rb.classList.remove('is-unseen');
-        rb.querySelector('small').textContent += f.replySeen ? ' · Seen' : ' · Not seen yet';
+        rb.querySelector('small').textContent += (f.replyBy ? ' · by ' + f.replyBy : '') + (f.replySeen ? ' · Seen' : ' · Not seen yet');
         li.appendChild(rb);
       }
       if (fbReplying === f.id) {
