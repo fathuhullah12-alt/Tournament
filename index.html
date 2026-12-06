@@ -2810,6 +2810,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .fb-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
 .fb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .fb-reply { padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--teal); background: color-mix(in srgb, var(--teal) 9%, transparent); display: grid; gap: 4px; }
+.pd-id { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--chip); color: var(--fg-muted); font: 700 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; vertical-align: 1px; }
 .pm-at { display: block; font-size: 11.5px; font-weight: 600; color: var(--fg-muted); opacity: .85; font-variant-numeric: tabular-nums; }
 .fb-reply small { color: var(--fg-muted); font-size: 12.5px; font-weight: 600; }
 .fb-reply p { margin: 0; }
@@ -3494,7 +3495,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.69</span>
+    <span class="site-ver">Version 2.8.70</span>
   </div>
 </footer>
 
@@ -9259,6 +9260,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var mid = el('div', 'pd-mid');
       var nm = el('b', null, r.name);
       if (r.key === meK) nm.appendChild(el('em', null, 'You'));
+      // Admins also see the Member ID, to tell people with the same name apart
+      if (r.mid && isSiteAdmin()) nm.appendChild(el('small', 'pd-id', r.mid));
       mid.appendChild(nm);
       mid.appendChild(el('span', null, r.n + (r.n === 1 ? ' pick' : ' picks') + ' · ' + r.exact + ' exact · ' + r.right + ' right' + awTxt(r)));
       var bar = el('i', 'pd-bar'), fill = el('i');
