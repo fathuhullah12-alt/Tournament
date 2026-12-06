@@ -3495,7 +3495,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.70</span>
+    <span class="site-ver">Version 2.8.71</span>
   </div>
 </footer>
 
@@ -9197,6 +9197,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!board[key]) board[key] = { key: key, name: b.name, n: 0, settled: 0, pts: 0, exact: 0, right: 0, bonus: 0, picks: [] };
       var got = bonusScore(t, b).pts;
       board[key].bonus = got; board[key].pts += got; board[key].b = b;
+      if (b.member && !board[key].mid) board[key].mid = b.member;
     });
     var rows = Object.keys(board).map(function (k) { return board[k]; })
       .sort(function (a, b) { return b.pts - a.pts || b.exact - a.exact || a.name.localeCompare(b.name); });
@@ -9261,7 +9262,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var nm = el('b', null, r.name);
       if (r.key === meK) nm.appendChild(el('em', null, 'You'));
       // Admins also see the Member ID, to tell people with the same name apart
-      if (r.mid && isSiteAdmin()) nm.appendChild(el('small', 'pd-id', r.mid));
+      lbIdChip(nm, r);
       mid.appendChild(nm);
       mid.appendChild(el('span', null, r.n + (r.n === 1 ? ' pick' : ' picks') + ' · ' + r.exact + ' exact · ' + r.right + ' right' + awTxt(r)));
       var bar = el('i', 'pd-bar'), fill = el('i');
@@ -10490,6 +10491,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     x.fillText(ch, cx - (R - L) / 2, cy + (up - dn) / 2);
     x.textAlign = a; x.textBaseline = bl;
   }
+  // Admins see the Member ID next to each name on the leaderboards
+  function lbIdChip(b, rw) {
+    var id = rw && rw.key && rw.key.indexOf('m:') === 0 ? rw.key.slice(2) : rw && rw.mid;
+    if (id && isSiteAdmin()) b.appendChild(el('small', 'pd-id', id));
+    return b;
+  }
   function renderLeaderboard() {
     var list = lbTournaments();
     if (lbPick && !list.some(function (t) { return t.id === lbPick; })) lbPick = '';
@@ -10655,7 +10662,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         li.appendChild(el('span', 'lb-rank', '–'));
         li.appendChild(avatar(rw, 'sm'));
         var tx = el('span', 'lb-tx');
-        tx.appendChild(textDir(el('b', null, rw.name + (rw.key === me ? ' (You)' : '')), rw.name));
+        tx.appendChild(lbIdChip(textDir(el('b', null, rw.name + (rw.key === me ? ' (You)' : '')), rw.name), rw));
         tx.appendChild(el('small', null, pickT ? 'Picks in' : rw.tours + (rw.tours === 1 ? ' tournament' : ' tournaments')));
         li.appendChild(tx);
         wl.appendChild(li);
@@ -10694,7 +10701,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       li.appendChild(el('span', 'lb-rank' + (rw.rank <= 3 ? ' lb-r' + rw.rank : ''), String(rw.rank)));
       li.appendChild(avatar(rw, 'sm'));
       var tx = el('span', 'lb-tx');
-      tx.appendChild(textDir(el('b', null, rw.name + (rw.key === me ? ' (You)' : '')), rw.name));
+      tx.appendChild(lbIdChip(textDir(el('b', null, rw.name + (rw.key === me ? ' (You)' : '')), rw.name), rw));
       tx.appendChild(el('small', null, rw.exact + ' exact · ' + rw.right + ' right' + awTxt(rw) + (pickT ? '' : ' · ' + rw.tours + (rw.tours === 1 ? ' tournament' : ' tournaments'))));
       li.appendChild(tx);
       li.appendChild(el('strong', 'lb-p', String(rw.pts)));
