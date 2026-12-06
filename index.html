@@ -1632,6 +1632,19 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .hf-champ b { font-size: 18px; }
 .hf-champ svg.i { width: 20px; height: 20px; color: #c8960c; }
 .hf-empty { color: var(--fg-muted); }
+.hf-ppl { display: grid; gap: 10px; min-width: 0; }
+.hf-pl { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar-hf { flex: none; width: 44px; height: 44px; font-size: 17px; box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px color-mix(in srgb, var(--tc, var(--teal)) 55%, transparent); }
+.hf-pt { display: grid; gap: 3px; min-width: 0; }
+.hf-pn { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.hf-pn b { font-weight: 800; font-size: 16.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.hf-pteam { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; color: var(--fg-muted); font-size: 13px; font-weight: 600; }
+.hf-pteam .crest-sm { width: 18px; height: 18px; font-size: 8px; border-width: 1px; }
+.hf-pteam em { font-style: normal; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--amber-bg); color: var(--amber-fg); }
+.hf-king > small::before { content: '👑 '; }
+.hf-boot > small::before { content: '⚽ '; }
+.hf-staff > small::before { content: '📋 '; }
+.hf-king .avatar-hf { box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px #d4a017; }
 /* Hall of Fame card heading */
 .hf-card { border-radius: 22px; box-shadow: 0 10px 28px -18px rgba(0, 0, 0, .35); }
 .hf-head { padding: 16px 18px; }
@@ -3495,7 +3508,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.71</span>
+    <span class="site-ver">Version 2.8.72</span>
   </div>
 </footer>
 
@@ -10737,11 +10750,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           }
         }
         var p = prizesOf(t), sc = scorerRows(t)[0];
-        if (p.player) rows.push(['', 'King of the Tournament', p.player, '']);
-        if (p.scorers.length) rows.push(['', p.scorers.length > 1 ? 'Top scorers' : 'Top scorer', p.scorers.join(', '), '']);
-        else if (sc) rows.push(['', 'Top scorer', sc.player, sc.goals + (sc.goals === 1 ? ' goal' : ' goals') + ' · ' + sc.team.name]);
-        if (p.coach) rows.push(['', 'Best coach', p.coach, '']);
-        if (p.manager) rows.push(['', 'Best manager', p.manager, '']);
+        // Each award winner shows with their team and jersey number, found in the squads by name
+        var hfWho = function (name, staff) {
+          var hit = null;
+          (t.squads || []).forEach(function (team) {
+            if (hit) return;
+            (staff ? team.officials || [] : team.players || []).forEach(function (x) { if (!hit && x && sameName(x.name, name)) hit = { p: x, team: team }; });
+          });
+          return hit || { p: { name: name, number: '' }, team: null };
+        };
+        var goalsOf = function (name) { return (scorerRows(t).filter(function (x) { return sameName(x.player, name); })[0] || {}).goals; };
+        var gTxt = function (g) { return g ? g + (g === 1 ? ' goal' : ' goals') : ''; };
+        if (p.player) rows.push(['king', 'King of the Tournament', p.player, '', null, [hfWho(p.player)]]);
+        if (p.scorers.length) rows.push(['boot', p.scorers.length > 1 ? 'Top scorers' : 'Top scorer', p.scorers.join(', '), '', null,
+          p.scorers.map(function (n) { var w = hfWho(n); w.note = gTxt(goalsOf(n)); return w; })]);
+        else if (sc) rows.push(['boot', 'Top scorer', sc.player, '', null, [(function () { var w = hfWho(sc.player); if (!w.team) w.team = sc.team; w.note = gTxt(sc.goals); return w; })()]]);
+        if (p.coach) rows.push(['staff', 'Best coach', p.coach, '', null, [hfWho(p.coach, true)]]);
+        if (p.manager) rows.push(['staff', 'Best manager', p.manager, '', null, [hfWho(p.manager, true)]]);
       }
       if (!rows.length) return;
       count++;
@@ -10777,6 +10802,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         x.rows.forEach(function (r) {
           var li = el('li', r[0] ? 'hf-' + r[0] : null);
           li.appendChild(el('small', null, r[1]));
+          if (r[5]) {
+            // Award winners: name with jersey number, team crest and name underneath
+            var ppl = el('div', 'hf-ppl');
+            r[5].forEach(function (w) {
+              var row = el('div', 'hf-pl');
+              if (w.team) row.style.setProperty('--tc', w.team.c1 || 'var(--teal)');
+              var tx = el('div', 'hf-pt'), nm = el('div', 'hf-pn');
+              nm.appendChild(textDir(el('b', null, w.p.name), w.p.name));
+              if (r[0] !== 'staff' && w.p.number !== '' && w.p.number != null) nm.appendChild(el('span', 'aw-no', '#' + w.p.number));
+              tx.appendChild(nm);
+              if (w.team || w.note) {
+                var tm = el('span', 'hf-pteam');
+                if (w.team) { tm.appendChild(crest(w.team, 'sm')); tm.appendChild(el('span', null, w.team.name)); }
+                if (w.note) tm.appendChild(el('em', null, w.note));
+                tx.appendChild(tm);
+              }
+              row.appendChild(tx); ppl.appendChild(row);
+            });
+            li.appendChild(ppl); ul.appendChild(li);
+            return;
+          }
           var who = el('span', 'hf-who');
           if (r[4]) who.appendChild(crest(r[4], 'sm'));
           else if (r[0] === 'champ') who.appendChild(svgIcon('ic-trophy'));
