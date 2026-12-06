@@ -2824,6 +2824,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .fb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .fb-reply { padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--teal); background: color-mix(in srgb, var(--teal) 9%, transparent); display: grid; gap: 4px; }
 .pd-id { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--chip); color: var(--fg-muted); font: 700 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; vertical-align: 1px; }
+.pm-admin { display: flex; justify-content: flex-end; padding-top: 4px; }
 .pm-at { display: block; font-size: 11.5px; font-weight: 600; color: var(--fg-muted); opacity: .85; font-variant-numeric: tabular-nums; }
 .fb-reply small { color: var(--fg-muted); font-size: 12.5px; font-weight: 600; }
 .fb-reply p { margin: 0; }
@@ -3508,7 +3509,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.72</span>
+    <span class="site-ver">Version 2.8.73</span>
   </div>
 </footer>
 
@@ -8885,6 +8886,39 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     return el('small', 'pm-at', 'Picked at ' + day + ', ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()));
   }
+  function askRemoveFromBoard(t, r, trigger) {
+    var n = (t.predictions || []).filter(function (p) { return whoKey(p) === r.key; }).length;
+    var hasB = (t.bonus || []).some(function (b) { return whoKey(b) === r.key; });
+    confirmModal.returnFocus = trigger;
+    document.getElementById('cf-title').textContent = 'Remove from the leaderboard?';
+    document.getElementById('cf-who').textContent = r.name + (r.mid ? ' · ' + r.mid : '');
+    document.getElementById('cf-av').textContent = (r.name || '?').trim().charAt(0).toUpperCase();
+    document.getElementById('cf-text').textContent = 'Deletes their ' + n + (n === 1 ? ' match pick' : ' match picks') + (hasB ? ' and tournament picks' : '')
+      + ' in ' + (t.name || 'this tournament') + '. This can\'t be undone. If their member ID stays, they can still make new picks; remove the ID on the Members page to stop that.';
+    confirmAction = function () { removeFromBoard(t, r); };
+    confirmModal.hidden = false;
+    setTimeout(function () { document.getElementById('cf-no').focus(); }, 0);
+  }
+  function removeFromBoard(t, r) {
+    if (FB_MODE) {
+      // Every saved entry of this person in this tournament (by Member ID, or by name for picks saved without one)
+      var ks = Object.keys(entries).filter(function (k) {
+        var e = entries[k]; if (!e || e.t !== t.id) return false;
+        return r.key.indexOf('m:') === 0 ? e.member === r.key.slice(2) : !e.member && sameName(e.name, r.key.slice(2));
+      });
+      if (!ks.length) { toast('Nothing to remove for ' + r.name); return; }
+      Promise.all(ks.map(function (k) { return fb.db.collection('entries').doc(k).delete(); })).then(function () {
+        ks.forEach(function (k) { delete entries[k]; });
+        mergeEntries(t); refreshPage();
+        toast(r.name + ' was removed from the leaderboard');
+      }, function (e) { cloudError(e); });
+    } else {
+      t.predictions = (t.predictions || []).filter(function (p) { return whoKey(p) !== r.key; });
+      t.bonus = (t.bonus || []).filter(function (b) { return whoKey(b) !== r.key; });
+      save(tournaments); refreshPage();
+      toast(r.name + ' was removed from the leaderboard');
+    }
+  }
   // Rows left open on the prediction board stay open when it redraws
   var pdOpen = {};
   // How one person earned their points: for other users, only completed matches and decided tournament awards
@@ -8926,6 +8960,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         sec2.appendChild(row); any = true;
       });
       box.appendChild(sec2);
+    }
+    // Admins can take a player off this tournament's leaderboard (all their picks here are deleted)
+    if (isSiteAdmin()) {
+      var rmRow = el('div', 'pm-admin');
+      var rmB = el('button', 'btn btn-ghost btn-sm danger-text', 'Remove from leaderboard'); rmB.type = 'button';
+      rmB.addEventListener('click', function (e) { e.stopPropagation(); askRemoveFromBoard(t, r, rmB); });
+      rmRow.appendChild(rmB); box.appendChild(rmRow); any = true;
     }
     return any ? box : null;
   }
