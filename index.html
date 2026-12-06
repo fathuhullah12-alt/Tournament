@@ -1739,6 +1739,16 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .m-head small { font-size: 13px; color: var(--fg-muted); }
 .m-tag { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--amber-bg); color: var(--amber-fg); }
 .m-tag.manager { background: color-mix(in srgb, #4a6cc4 16%, transparent); color: #4a6cc4; }
+.m-tag.shared { background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
+.dv-group[hidden] { display: none; }
+.dv-sub { margin: -4px 18px 10px; font-size: 13.5px; color: var(--fg-muted); line-height: 1.4; }
+.dv-list { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
+.dv-item { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--live) 35%, var(--line)); border-radius: 12px; display: grid; gap: 6px; }
+.dv-item > small { font-size: 12.5px; color: var(--fg-muted); font-weight: 600; }
+.dv-ids { display: flex; flex-wrap: wrap; gap: 6px; }
+.dv-ids button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 5px 10px; font: 600 13px var(--font-body); cursor: pointer; }
+.dv-ids button b { font-weight: 800; margin-right: 4px; }
+.m-facts small.m-dev { color: var(--live); font-weight: 700; }
 .m-tag.referee { background: color-mix(in srgb, #1f9a6e 16%, transparent); color: #1f9a6e; }
 .m-body { display: grid; gap: 10px; padding: 0 18px 14px 70px; }
 .m-facts { display: grid; gap: 2px; font-size: 13px; color: var(--fg-muted); }
@@ -3327,6 +3337,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
 
+      <div class="pref-group dv-group" id="dv-group" hidden>
+        <h2>Shared phones <b class="fb-badge" id="dv-count"></b></h2>
+        <p class="dv-sub">These phones were used to sign in with more than one member ID. It can be family sharing a phone, or one person with extra IDs for predictions. Tap an ID to open it.</p>
+        <ul class="dv-list" id="dv-list"></ul>
+      </div>
+
       <div class="pref-group">
         <h2>All members</h2>
         <div class="member-tools">
@@ -3462,7 +3478,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.67</span>
+    <span class="site-ver">Version 2.8.68</span>
   </div>
 </footer>
 
@@ -11766,6 +11782,89 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       node.appendChild(pill);
     });
   }
+  // Device check: each phone or browser keeps a random code, and signing in records which member IDs used it.
+  // Only admins can read the list (Members page), to spot one person with several IDs.
+  var devices = [];
+  if (!FB_MODE) { try { var dl = JSON.parse(localStorage.getItem('devices.v1')) || {}; devices = Object.keys(dl).map(function (k) { dl[k].id = k; return dl[k]; }); } catch (e) {} }
+  function deviceCode() {
+    var c = null;
+    try { c = localStorage.getItem('nprcDev'); } catch (e) {}
+    if (!c || !/^[a-z0-9]{20}$/.test(c)) {
+      c = ''; var abc = 'abcdefghijklmnopqrstuvwxyz0123456789', rnd = new Uint8Array(20);
+      (window.crypto || window.msCrypto).getRandomValues(rnd);
+      for (var i = 0; i < 20; i++) c += abc[rnd[i] % 36];
+      try { localStorage.setItem('nprcDev', c); } catch (e) {}
+    }
+    return c;
+  }
+  function deviceLabel() {
+    var u = navigator.userAgent || '', kind = /iPad/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Other';
+    var m = /Android[^;]*;\s*([^;)]+?)(?:\sBuild|\))/.exec(u);
+    if (kind === 'Android' && m && m[1] && m[1].length < 30 && m[1] !== 'K') kind += ' ' + m[1];
+    var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    var br = app ? 'app' : /CriOS|Chrome/.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'browser';
+    return (kind + ' · ' + br).slice(0, 60);
+  }
+  function deviceSeen(m) {
+    if (!m || !m.id) return;
+    var dev = deviceCode(), key = 'devSeen.' + m.id, last = 0;
+    try { last = +localStorage.getItem(key) || 0; } catch (e) {}
+    if (Date.now() - last < 6 * 3600 * 1000) return;
+    function ok() { try { localStorage.setItem(key, String(Date.now())); } catch (e) {} }
+    if (FB_MODE) {
+      if (!fb.db || !fb.user) return;
+      var TS = firebase.firestore.FieldValue.serverTimestamp(), ids = {}; ids[m.id] = TS;
+      fb.db.collection('devices').doc(dev).set({ ids: ids, ua: deviceLabel(), at: TS }, { merge: true }).then(ok, function () {});
+    } else {
+      var d = devices.filter(function (x) { return x.id === dev; })[0];
+      if (!d) { d = { id: dev, ids: {} }; devices.push(d); }
+      d.ids[m.id] = new Date().toISOString(); d.ua = deviceLabel(); d.at = d.ids[m.id];
+      var o = {}; devices.forEach(function (x) { o[x.id] = { ids: x.ids, ua: x.ua, at: x.at }; });
+      try { localStorage.setItem('devices.v1', JSON.stringify(o)); } catch (e) {}
+      ok();
+    }
+  }
+  function devMs(v) { return typeof v === 'string' ? Date.parse(v) : stampMs(v); }
+  function sharedDevices() {
+    return devices.filter(function (d) { return d.ids && Object.keys(d.ids).length > 1; })
+      .sort(function (a, b) { return (devMs(b.at) || 0) - (devMs(a.at) || 0); });
+  }
+  // Other member IDs that signed in on the same phone as this one
+  function phoneMates(id) {
+    var out = {};
+    devices.forEach(function (d) {
+      if (!d.ids || !d.ids[id]) return;
+      Object.keys(d.ids).forEach(function (k) { if (k !== id) out[k] = true; });
+    });
+    return Object.keys(out);
+  }
+  function devicesOf(id) { return devices.filter(function (d) { return d.ids && d.ids[id]; }); }
+  function memberLabel(id) { var m = members.filter(function (x) { return x.id === id; })[0]; return m && m.name ? m.name : 'Unknown'; }
+  function renderSharedPhones() {
+    var grp = document.getElementById('dv-group'), ul = document.getElementById('dv-list'), sh = sharedDevices();
+    grp.hidden = !sh.length || !isSiteAdmin();
+    document.getElementById('dv-count').textContent = sh.length;
+    ul.textContent = '';
+    sh.forEach(function (d) {
+      var li = el('li', 'dv-item'), ids = Object.keys(d.ids).sort(function (a, b) { return (devMs(d.ids[b]) || 0) - (devMs(d.ids[a]) || 0); });
+      var at = devMs(d.at);
+      li.appendChild(el('small', null, (d.ua || 'Phone') + ' · ' + ids.length + ' IDs' + (at ? ' · last ' + joinedText(new Date(at).toISOString()) : '')));
+      var row = el('div', 'dv-ids');
+      ids.forEach(function (id) {
+        var b = el('button'); b.type = 'button';
+        b.appendChild(el('b', null, id)); b.appendChild(document.createTextNode(memberLabel(id)));
+        b.addEventListener('click', function () {
+          openMember = id; memberSearch = id;
+          var srch = document.getElementById('m-search'); if (srch) srch.value = id;
+          renderMembers();
+          var li2 = document.querySelector('.m-item.open'); if (li2) li2.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
+        row.appendChild(b);
+      });
+      li.appendChild(row);
+      ul.appendChild(li);
+    });
+  }
   function joinedText(iso) {
     var d = new Date(iso);
     if (isNaN(d)) return '';
@@ -11773,6 +11872,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + ((h % 12) || 12) + ':' + mm + (h < 12 ? ' am' : ' pm');
   }
   function renderMembers() {
+    renderSharedPhones();
     var list = document.getElementById('m-list'), staffList = document.getElementById('m-staff');
     list.textContent = ''; staffList.textContent = '';
     function isStaff(m) { return m.role === 'admin' || m.role === 'manager' || m.role === 'referee'; }
@@ -11826,6 +11926,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         : el('small', m.joined ? 'm-joined' : null, m.joined ? 'Joined' : 'Pending'));
       head.appendChild(info);
       if (isStaff(m)) head.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : m.role === 'manager' ? 'Manager' : 'Referee'));
+      if (phoneMates(m.id).length) head.appendChild(el('span', 'm-tag shared', 'Shared phone'));
       head.appendChild(icon('ic-down'));
       head.addEventListener('click', function () {
         openMember = openMember === m.id ? null : m.id;
@@ -11846,6 +11947,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var facts = el('div', 'm-facts');
       facts.appendChild(el('small', m.joined ? 'm-joined' : null, m.joined ? 'Joined' + (m.joinedAt ? ' · ' + joinedText(m.joinedAt) : '') : 'Pending: no account yet'));
       if (m.joined) facts.appendChild(el('small', null, m.lastSeen ? 'Last seen · ' + joinedText(m.lastSeen) : 'Not seen yet'));
+      var devs = devicesOf(m.id), mates = phoneMates(m.id);
+      if (devs.length) facts.appendChild(el('small', null, 'Phones used · ' + devs.map(function (d) { return d.ua || 'Phone'; }).join(', ')));
+      if (mates.length) facts.appendChild(el('small', 'm-dev', 'Same phone as ' + mates.map(function (k) { return k + ' ' + memberLabel(k); }).join(', ')));
       if (m.resetAsked) facts.appendChild(el('small', 'm-ask', 'Wants a new password'));
       else if (m.reset) facts.appendChild(el('small', 'm-ask done', 'Password reset'));
       body.appendChild(facts);
@@ -12205,6 +12309,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     } else if (!on && fb.unsubAll) {
       fb.unsubAll(); fb.unsubAll = null; membersDb = null; membersLoaded = false;
     }
+    // Admins also follow which phones signed in with which IDs
+    if (on && !fb.unsubDev) {
+      fb.unsubDev = fb.db.collection('devices').onSnapshot(function (snap) {
+        devices = snap.docs.map(function (d) { var x = JSON.parse(JSON.stringify(d.data())); x.id = d.id; return x; });
+        if (!membersSection.hidden && !document.getElementById('members-page').querySelector('.member-list:focus-within')) renderMembers();
+      }, function () {});
+    } else if (!on && fb.unsubDev) {
+      fb.unsubDev(); fb.unsubDev = null; devices = [];
+    }
     // Admins also follow the feedback inbox
     if (on && !fb.unsubFeedback) {
       fb.unsubFeedback = fb.db.collection('feedback').onSnapshot(function (snap) {
@@ -12231,6 +12344,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     fb.user = fb.auth.currentUser;
     auth.account = { id: m.id, name: m.name }; saveAccount();
     followMyFeedback(m.id);
+    deviceSeen(m);
     members = [m]; cacheMembers();
     applyRole();
     // Follow this member's own record: a new role, a reset or removal shows up at once
