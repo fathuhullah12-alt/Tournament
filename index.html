@@ -3230,6 +3230,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group" data-site>
+        <h2>Download data</h2>
+        <div class="pref-row">
+          <div><strong>Predictions</strong><small>Every pick with its points, for all tournaments. Opens in Excel or Numbers.</small></div>
+          <button class="btn btn-ghost btn-sm" type="button" id="dl-preds">Download</button>
+        </div>
+        <div class="pref-row">
+          <div><strong>Full backup</strong><small>All tournaments, matches, teams, predictions, members and feedback in one file.</small></div>
+          <button class="btn btn-ghost btn-sm" type="button" id="dl-all">Download</button>
+        </div>
+      </div>
+
+      <div class="pref-group" data-site>
         <h2>Brand</h2>
         <label class="pref-row field">
           <div><strong>Site name</strong><small>Shown in the header and footer.</small></div>
@@ -3449,7 +3461,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.65</span>
+    <span class="site-ver">Version 2.8.66</span>
   </div>
 </footer>
 
@@ -12447,6 +12459,70 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ul.appendChild(li);
     });
   }
+
+  // Admins download the site's data: predictions as a spreadsheet, everything as a backup file
+  function saveFile(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var file = window.File ? new File([blob], name, { type: type }) : null;
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // On iPhone the share list saves it to Files, AirDrop or WhatsApp
+    if (ios && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast('Saved ' + name);
+  }
+  function stampName(base, ext) { return base + '-' + new Date().toISOString().slice(0, 10) + '.' + ext; }
+  function csvCell(v) {
+    v = v == null ? '' : String(v);
+    if (/^[=+@]/.test(v)) v = "'" + v; // never run as a formula
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function predictionsCsv() {
+    var rows = [['Tournament', 'Match', 'Stage', 'Date', 'Home', 'Away', 'Result', 'Member ID', 'Name', 'Pick', 'Points']];
+    tournaments.forEach(function (t) {
+      var ms = t.matches || [], byId = {};
+      ms.forEach(function (m) { byId[m.id] = m; });
+      var preds = (t.predictions || []).filter(function (p) { return byId[p.match]; }).slice().sort(function (a, b) {
+        return ms.indexOf(byId[a.match]) - ms.indexOf(byId[b.match]) || (a.name || '').localeCompare(b.name || '');
+      });
+      preds.forEach(function (p) {
+        var m = byId[p.match], h = teamById(t, m.home), w = teamById(t, m.away), pts = predPoints(p, m);
+        rows.push([t.name, 'Match ' + (ms.indexOf(m) + 1), m.stage || '', m.date ? m.date.replace('T', ' ') : '',
+          h ? h.name : '', w ? w.name : '', played(m) ? m.hs + ' – ' + m.as : '', p.member || '', p.name || '',
+          p.hs + ' – ' + p.as, pts == null ? '' : pts]);
+      });
+      (t.bonus || []).forEach(function (b) {
+        if (!b.name) return;
+        bonusScore(t, b).items.forEach(function (it) {
+          if (!it.pick) return;
+          rows.push([t.name, it.label, 'Tournament pick', '', '', '', it.done ? it.answer || '' : '', b.member || '', b.name, it.pick, it.done ? it.pts : '']);
+        });
+      });
+    });
+    // The byte-order mark lets Excel show Dhivehi names correctly
+    return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  document.getElementById('dl-preds').addEventListener('click', function () {
+    if (!isSiteAdmin()) return;
+    saveFile(stampName('nprc-predictions', 'csv'), predictionsCsv(), 'text/csv');
+  });
+  document.getElementById('dl-all').addEventListener('click', function () {
+    if (!isSiteAdmin()) return;
+    var data = {
+      exported: new Date().toISOString(),
+      version: (document.querySelector('.site-ver') || {}).textContent || '',
+      tournaments: tournaments,
+      entries: Object.keys(entries).map(function (k) { return entries[k]; }),
+      members: members,
+      feedback: feedback
+    };
+    saveFile(stampName('nprc-backup', 'json'), JSON.stringify(data, null, 1), 'application/json');
+  });
 
   // Predictions, picks and quiz answers: one record per member per tournament
   var entries = {};
