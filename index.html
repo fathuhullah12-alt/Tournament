@@ -2791,6 +2791,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .fb-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
 .fb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .fb-reply { padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--teal); background: color-mix(in srgb, var(--teal) 9%, transparent); display: grid; gap: 4px; }
+.pm-at { display: block; font-size: 11.5px; font-weight: 600; color: var(--fg-muted); opacity: .85; font-variant-numeric: tabular-nums; }
 .fb-reply small { color: var(--fg-muted); font-size: 12.5px; font-weight: 600; }
 .fb-reply p { margin: 0; }
 .fb-reply.is-unseen { border-left-color: var(--live); }
@@ -3461,7 +3462,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.66</span>
+    <span class="site-ver">Version 2.8.67</span>
   </div>
 </footer>
 
@@ -8826,6 +8827,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     items.forEach(function (it) { if (!it.done || !it.pick || lateB) it.pts = 0; });
     return { items: items, pts: items.reduce(function (s, it) { return s + it.pts; }, 0) };
   }
+  // When a pick was last saved (server time stamp on the member's entry); shown to admins only
+  function pickStamp(t, member, key) {
+    var e = member && entries[t.id + '__' + member], ms = e && e.stamps ? stampMs(e.stamps[key]) : null;
+    return ms == null || isNaN(ms) ? null : ms;
+  }
+  function pickAtLine(t, member, key) {
+    if (!isSiteAdmin()) return null;
+    var ms = pickStamp(t, member, key); if (ms == null) return null;
+    var d = new Date(ms); function z(n) { return (n < 10 ? '0' : '') + n; }
+    var day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return el('small', 'pm-at', 'Picked at ' + day + ', ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()));
+  }
   // Rows left open on the prediction board stay open when it redraws
   var pdOpen = {};
   // How one person earned their points: for other users, only completed matches and decided tournament awards
@@ -8834,6 +8847,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (r.b && (isSelf || bonusLocked(t) || statusOf(t) === 'completed' || championOf(t) || prizesOf(t).player || prizesOf(t).scorer || prizesOf(t).best5.some(Boolean))) {
       var res = bonusScore(t, r.b), sec = el('div', 'pm-sec');
       sec.appendChild(el('h4', null, 'Tournament picks'));
+      var ba = pickAtLine(t, r.b.member, 'b'); if (ba) sec.appendChild(ba);
       res.items.forEach(function (it) {
         if (!it.pick) return;
         if (!isSelf && !it.done) return;
@@ -8860,6 +8874,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var tx = el('div', 'pm-tx');
         tx.appendChild(el('b', null, (h ? h.name : 'Home') + ' v ' + (a ? a.name : 'Away')));
         tx.appendChild(el('span', null, 'Picked ' + x.p.hs + '–' + x.p.as + (done ? ' · Final ' + x.m.hs + '–' + x.m.as : hasStarted(x.m) ? ' · Playing now' : ' · Upcoming')));
+        var pa = pickAtLine(t, x.p.member, 'p_' + x.m.id); if (pa) tx.appendChild(pa);
         row.appendChild(tx);
         row.appendChild(el('span', 'pm-pts', !done ? (hasStarted(x.m) ? 'Live' : 'Pending') : '+' + x.pts));
         sec2.appendChild(row); any = true;
@@ -12483,7 +12498,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }
   function predictionsCsv() {
-    var rows = [['Tournament', 'Match', 'Stage', 'Date', 'Home', 'Away', 'Result', 'Member ID', 'Name', 'Pick', 'Points']];
+    var rows = [['Tournament', 'Match', 'Stage', 'Date', 'Home', 'Away', 'Result', 'Member ID', 'Name', 'Pick', 'Picked at', 'Late', 'Points']];
+    // When the pick was last saved, from the server's time stamp on the member's entry
+    function pickedAt(t, member, key) {
+      var e = member && entries[t.id + '__' + member], ms = e && e.stamps ? stampMs(e.stamps[key]) : null;
+      if (ms == null || isNaN(ms)) return '';
+      var d = new Date(ms); function z(n) { return (n < 10 ? '0' : '') + n; }
+      return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+    }
     tournaments.forEach(function (t) {
       var ms = t.matches || [], byId = {};
       ms.forEach(function (m) { byId[m.id] = m; });
@@ -12494,13 +12516,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var m = byId[p.match], h = teamById(t, m.home), w = teamById(t, m.away), pts = predPoints(p, m);
         rows.push([t.name, 'Match ' + (ms.indexOf(m) + 1), m.stage || '', m.date ? m.date.replace('T', ' ') : '',
           h ? h.name : '', w ? w.name : '', played(m) ? m.hs + ' – ' + m.as : '', p.member || '', p.name || '',
-          p.hs + ' – ' + p.as, pts == null ? '' : pts]);
+          p.hs + ' – ' + p.as, pickedAt(t, p.member, 'p_' + p.match), isLate('p|' + p.match + '|' + whoKey(p)) ? 'Late' : '', pts == null ? '' : pts]);
       });
       (t.bonus || []).forEach(function (b) {
         if (!b.name) return;
+        var bAt = pickedAt(t, b.member, 'b'), bLate = latePick[t.id] && latePick[t.id]['b|' + whoKey(b)] ? 'Late' : '';
         bonusScore(t, b).items.forEach(function (it) {
           if (!it.pick) return;
-          rows.push([t.name, it.label, 'Tournament pick', '', '', '', it.done ? it.answer || '' : '', b.member || '', b.name, it.pick, it.done ? it.pts : '']);
+          rows.push([t.name, it.label, 'Tournament pick', '', '', '', it.done ? it.answer || '' : '', b.member || '', b.name, it.pick, bAt, bLate, it.done ? it.pts : '']);
         });
       });
     });
