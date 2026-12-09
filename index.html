@@ -1813,7 +1813,7 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .ev-acc-go { flex: none; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg); font: 700 13.5px var(--font-body); cursor: pointer; }
 .ev-acc-go.edit { background: var(--teal); border-color: transparent; color: var(--on-teal); }
 .ev-acc-go:active { transform: scale(.95); }
-.ev-pick { margin: 6px 0 0; max-height: 264px; overflow-y: auto; }
+.ev-pick { flex: none; margin: 6px 0 0; }
 .ev-pick li { padding: 0; }
 .ev-pick-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
 .ev-pick-row:active { background: var(--chip); }
@@ -1851,6 +1851,59 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .ev-role-sel.ev-role-money { background: var(--amber-bg); color: var(--amber-fg); }
 .ev-role-sel.ev-role-create { background: var(--blue-bg); color: var(--blue-fg); }
 #evp-role-other { margin-top: 8px; }
+/* Task cards */
+.ev-tasks-all { gap: 10px; }
+.ev-tcard { display: grid; gap: 10px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--card-shadow); }
+.ev-tcard.ev-has-sub { border-left: 4px solid var(--c); }
+.ev-tc-head { display: flex; align-items: center; gap: 10px; }
+.ev-tc-title { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ev-tc-title b { font-weight: 800; font-size: 16.5px; overflow-wrap: anywhere; }
+.ev-t-done .ev-tc-title b { text-decoration: line-through; color: var(--fg-muted); }
+.ev-t-done.ev-tcard .ev-tick { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.ev-tc-st { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--chip); color: var(--fg-muted); }
+.ev-tc-doing { background: var(--amber-bg); color: var(--amber-fg); }
+.ev-tc-late { background: var(--rose-bg); color: var(--rose-fg); }
+.ev-tc-done { background: var(--green-bg); color: var(--green-fg); }
+.ev-tc-prog { display: flex; align-items: center; gap: 10px; }
+.ev-tc-prog .ev-bar { flex: 1; }
+.ev-tc-prog b { font: 800 18px/1 var(--font-display); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.ev-tc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ev-tc-steps button { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 6px 4px; border: 0; background: none; color: inherit; font: 15px var(--font-body); text-align: left; cursor: pointer; border-radius: 10px; }
+.ev-tc-steps button:active { background: var(--chip); }
+.ev-tc-steps button.done span:last-child { text-decoration: line-through; color: var(--fg-muted); }
+.ev-tc-box { flex: none; width: 22px; height: 22px; margin-top: -1px; border-radius: 7px; border: 2px solid var(--line-hover); display: grid; place-items: center; color: var(--on-teal); }
+.ev-tc-box svg.i { width: 14px; height: 14px; }
+.ev-tc-steps button.done .ev-tc-box { background: var(--c, var(--teal)); border-color: var(--c, var(--teal)); }
+.ev-tc-ppl { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--bg-raised); }
+.ev-tc-ppl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.ev-tc-ppl small { color: var(--fg-muted); font-size: 12px; font-weight: 700; }
+.ev-tc-ppl b { font-weight: 700; font-size: 14.5px; }
+.ev-tc-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ev-tc-chips span { padding: 2px 9px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.ev-tc-chips em { color: var(--fg-muted); font-size: 13.5px; }
+.ev-tc-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--fg-muted); font-size: 13px; }
+.ev-pct { color: var(--teal); font-weight: 700; }
+.ev-ro #ev-body .ev-tcard button { pointer-events: none; }
+.evts-ro .ev-tcard button { pointer-events: none; }
+/* Task form */
+.evt-small { color: var(--fg-muted); font-weight: 500; font-size: 12px; margin-left: 4px; }
+.evt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.evt-chip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 11px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 14%, var(--card)); font-weight: 700; font-size: 14px; }
+.evt-chip button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--fg-muted); font-size: 17px; line-height: 1; cursor: pointer; }
+#evt-prog-wrap > span { display: flex; justify-content: space-between; }
+#evt-prog { width: 100%; accent-color: var(--teal); height: 28px; }
+.ev-tc-money { display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--line); }
+.ev-tc-mh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ev-tc-mh small { color: var(--fg-muted); font-size: 12px; font-weight: 700; }
+.ev-tc-mh b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ev-tc-mh b.over { color: var(--live); }
+.ev-bar-over > span { background: var(--live) !important; }
+.ev-tc-bills { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ev-tc-bills button { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; color: inherit; font: 14px var(--font-body); text-align: left; cursor: pointer; }
+.ev-tc-bills button b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ev-tc-miss { margin: 0; color: var(--amber-fg); font-size: 12.5px; font-weight: 700; }
+.ev-tc-addbill { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg); font: 700 13px var(--font-body); cursor: pointer; }
+.ev-tc-addbill svg.i { width: 15px; height: 15px; }
 .ev-acc-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
 .ev-acc-add input, .ev-acc-add select { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--fg); font: 15px var(--font-body); padding: 0 10px; min-width: 0; }
 .ev-ro-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--amber-bg); color: var(--amber-fg); font-weight: 700; font-size: 14px; }
@@ -3913,7 +3966,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.78</span>
+    <span class="site-ver">Version 2.8.79</span>
   </div>
 </footer>
 
@@ -4097,6 +4150,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
       <label class="field"><span>What for</span><input id="evl-label" type="text" maxlength="80" placeholder="e.g. Trophies and medals"></label>
       <label class="field"><span>Category</span><select id="evl-cat"></select></label>
+      <label class="field" id="evl-task-wrap"><span>For task</span><select id="evl-task"></select></label>
       <div class="field-row">
         <label class="field"><span>Planned (MVR)</span><input id="evl-plan" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
         <label class="field"><span id="evl-act-label">Paid so far (MVR)</span><input id="evl-act" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
@@ -4133,11 +4187,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </div>
     <div class="sheet-body">
       <label class="field"><span>Task</span><input id="evt-name" type="text" maxlength="100" placeholder="e.g. Book the futsal court"></label>
+      <label class="field"><span>Work to do <small class="evt-small">one step per line</small></span><textarea id="evt-steps" rows="3" maxlength="1500" placeholder="Call the court owner&#10;Pay the deposit&#10;Get the receipt"></textarea></label>
+      <div class="field"><span>Working staff</span><div class="evt-chips" id="evt-staff"></div><input id="evt-who" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Add a person: name or member ID" aria-label="Add working staff"></div>
       <div class="field-row">
-        <label class="field"><span>Who</span><input id="evt-who" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Name"></label>
-        <label class="field"><span>Due</span><input id="evt-due" type="date"></label>
+        <label class="field"><span>Manager</span><input id="evt-mgr" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Who oversees it"></label>
+        <label class="field"><span>Reports to</span><input id="evt-rep" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Who gets the report"></label>
       </div>
-      <label class="field" id="evt-sub-wrap"><span>Sub-team</span><select id="evt-sub"></select></label>
+      <label class="field"><span>Budget for this work (MVR)</span><input id="evt-budget" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+      <div class="field-row">
+        <label class="field"><span>Due</span><input id="evt-due" type="date"></label>
+        <label class="field" id="evt-sub-wrap"><span>Sub-team</span><select id="evt-sub"></select></label>
+      </div>
       <div class="field">
         <span>Status</span>
         <div class="segmented evt-status" role="group" aria-label="Status">
@@ -4146,6 +4206,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button type="button" data-evt-status="done" aria-pressed="false">Done</button>
         </div>
       </div>
+      <label class="field" id="evt-prog-wrap"><span>Progress <b id="evt-prog-v">0%</b></span><input id="evt-prog" type="range" min="0" max="100" step="10" value="0"></label>
+      <small class="hint" id="evt-prog-note" hidden>Progress follows the work steps. Tick them on the task card.</small>
       <em class="err" id="evt-err" hidden></em>
       <button class="btn btn-ghost danger-text" type="button" id="evt-delete" hidden>Delete task</button>
     </div>
@@ -11518,11 +11580,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     r.balance = r.inAct - r.outAct; r.planBalance = r.inPlan - r.outPlan;
     return r;
   }
+  function evStaff(x) { return x.staff && x.staff.length ? x.staff : (x.who ? [x.who] : []); }
+  function evTaskPct(x) {
+    if (x.status === 'done') return 100;
+    var st = x.steps || [];
+    if (st.length) return Math.round(st.filter(function (y) { return y.done; }).length / st.length * 100);
+    return Math.max(0, Math.min(100, +x.progress || 0));
+  }
+  function evAvgPct(list) { return list.length ? Math.round(list.reduce(function (a, x) { return a + evTaskPct(x); }, 0) / list.length) : 0; }
   function evTasks(e) {
     var t = e.tasks || [], today = todayKey();
     var done = t.filter(function (x) { return x.status === 'done'; }).length;
     var late = t.filter(function (x) { return x.status !== 'done' && x.due && x.due < today; }).length;
-    return { all: t.length, done: done, open: t.length - done, late: late, pct: t.length ? Math.round(done / t.length * 100) : 0 };
+    return { all: t.length, done: done, open: t.length - done, late: late, pct: evAvgPct(t) };
   }
   function evSort(list) {
     var R = { running: 0, approved: 1, planning: 2, done: 3, cancelled: 4 };
@@ -11540,7 +11610,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var t = (e.tasks || []).filter(function (x) { return evTaskSub(e, x) === id; }), today = todayKey();
     var done = t.filter(function (x) { return x.status === 'done'; }).length;
     return { all: t.length, done: done, open: t.length - done, doing: t.filter(function (x) { return x.status === 'doing'; }).length,
-      late: t.filter(function (x) { return x.status !== 'done' && x.due && x.due < today; }).length, pct: t.length ? Math.round(done / t.length * 100) : 0 };
+      late: t.filter(function (x) { return x.status !== 'done' && x.due && x.due < today; }).length, pct: evAvgPct(t) };
   }
   function evDaysTo(e) {
     if (!e.start) return null;
@@ -11885,7 +11955,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var li = el('li'), btn = el('button', 'ev-line'); btn.type = 'button';
         var l = el('span', 'ev-line-main'); var lb = el('b', null, b.label);
         if (b.receipt) { var rk = el('span', 'ev-rc-mark', '🧾'); rk.title = 'Receipt attached'; rk.setAttribute('aria-label', 'Receipt attached'); lb.appendChild(rk); }
-        l.appendChild(lb); l.appendChild(el('small', null, b.cat + (b.note ? ' · ' + b.note : ''))); btn.appendChild(l);
+        var bt2 = b.task && (e.tasks || []).find(function (x) { return x.id === b.task; });
+        l.appendChild(lb); l.appendChild(el('small', null, b.cat + (bt2 ? ' · for ' + bt2.title : '') + (b.note ? ' · ' + b.note : ''))); btn.appendChild(l);
         var r = el('span', 'ev-line-amt');
         r.appendChild(el('b', null, money(b.plan)));
         var full = (+b.act || 0) >= (+b.plan || 0) && +b.plan > 0;
@@ -11916,12 +11987,98 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     b.appendChild(el('b', null, x.title));
     var meta = el('small');
     if (x.status === 'doing') meta.appendChild(el('span', 'ev-doing', 'Doing'));
-    if (x.who) meta.appendChild(el('span', null, x.who));
+    var stf = evStaff(x); if (stf.length) meta.appendChild(el('span', null, stf.join(', ')));
+    if (x.status !== 'done' && evTaskPct(x) > 0) meta.appendChild(el('span', 'ev-pct', evTaskPct(x) + '%'));
     if (xs) { var sn = (e.subteams || []).find(function (s) { return s.id === xs; }); if (sn) meta.appendChild(el('span', 'ev-subtag', sn.name)); }
     if (x.due) meta.appendChild(el('span', x.status !== 'done' && x.due < today ? 'ev-late' : x.due === today && x.status !== 'done' ? 'ev-today' : null, (x.status !== 'done' && x.due < today ? 'Late · ' : x.due === today ? 'Today · ' : '') + evDate(x.due)));
     if (meta.childNodes.length) b.appendChild(meta);
     b.addEventListener('click', function () { openEvTask(e, x, b); });
     li.appendChild(b);
+    return li;
+  }
+  // A task as a card: the work steps, who does it, who manages it, who gets the report, and how far along it is
+  function evTaskCard(e, x) {
+    var today = todayKey(), xs = evTaskSub(e, x), pct = evTaskPct(x);
+    var late = x.status !== 'done' && x.due && x.due < today;
+    var li = el('li', 'ev-tcard ev-t-' + x.status + (late ? ' is-late' : ''));
+    if (xs) { li.classList.add('ev-has-sub'); li.style.setProperty('--c', evSubCol(e, xs)); }
+    var head = el('div', 'ev-tc-head');
+    var tick = el('button', 'ev-tick'); tick.type = 'button';
+    tick.setAttribute('aria-label', x.status === 'done' ? 'Mark ' + x.title + ' as not done' : 'Mark ' + x.title + ' as done');
+    tick.appendChild(svgIcon('ic-check'));
+    tick.addEventListener('click', function () {
+      x.status = x.status === 'done' ? 'todo' : 'done'; e.updated = new Date().toISOString();
+      if (x.status === 'done') { x.doneAt = e.updated; toast('Done ✓ ' + x.title); } else delete x.doneAt;
+      saveEvents(); renderEvent();
+    });
+    head.appendChild(tick);
+    var tb = el('button', 'ev-tc-title'); tb.type = 'button'; tb.appendChild(el('b', null, x.title));
+    tb.addEventListener('click', function () { openEvTask(e, x, tb); });
+    head.appendChild(tb);
+    var stName = x.status === 'done' ? 'Done' : late ? 'Late' : x.status === 'doing' ? 'Doing' : 'To do';
+    head.appendChild(el('span', 'ev-tc-st ev-tc-' + stName.toLowerCase().replace(' ', ''), stName));
+    li.appendChild(head);
+    // Progress
+    var pr = el('div', 'ev-tc-prog'); pr.appendChild(bar(pct, xs ? 'ev-bar-sub' : null)); pr.appendChild(el('b', null, pct + '%')); li.appendChild(pr);
+    // Work steps
+    var steps = x.steps || [];
+    if (steps.length) {
+      var su = el('ul', 'ev-tc-steps');
+      steps.forEach(function (sp) {
+        var sl = el('li'), sb2 = el('button', sp.done ? 'done' : null); sb2.type = 'button';
+        sb2.setAttribute('aria-pressed', sp.done ? 'true' : 'false');
+        var bx = el('span', 'ev-tc-box'); if (sp.done) bx.appendChild(svgIcon('ic-check')); sb2.appendChild(bx);
+        sb2.appendChild(el('span', null, sp.t));
+        sb2.addEventListener('click', function () {
+          sp.done = !sp.done;
+          var dn = steps.filter(function (y) { return y.done; }).length;
+          if (dn === steps.length) { if (x.status !== 'done') { x.status = 'done'; x.doneAt = new Date().toISOString(); toast('All work done ✓ ' + x.title); } }
+          else if (x.status === 'done' || (dn && x.status === 'todo')) { x.status = 'doing'; delete x.doneAt; }
+          e.updated = new Date().toISOString(); saveEvents(); renderEvent();
+        });
+        sl.appendChild(sb2); su.appendChild(sl);
+      });
+      li.appendChild(su);
+    }
+    // People
+    var stf = evStaff(x), ppl = el('div', 'ev-tc-ppl');
+    function row(k, v) { var d = el('div'); d.appendChild(el('small', null, k)); d.appendChild(v); ppl.appendChild(d); }
+    var chips = el('span', 'ev-tc-chips');
+    if (stf.length) stf.forEach(function (n) { chips.appendChild(el('span', null, n)); }); else chips.appendChild(el('em', null, 'No one yet'));
+    row('Working staff', chips);
+    if (x.manager) row('Manager', el('b', null, x.manager));
+    if (x.reportTo) row('Reports to', el('b', null, x.reportTo));
+    li.appendChild(ppl);
+    // Money for this work: its budget and every bill paid for it
+    var bills = (e.budget || []).filter(function (b) { return b.task === x.id && b.type === 'out'; });
+    var spent = bills.reduce(function (a, b) { return a + (+b.act || 0); }, 0), planned = +x.budget || bills.reduce(function (a, b) { return a + (+b.plan || 0); }, 0);
+    var mon = el('div', 'ev-tc-money');
+    var mh = el('div', 'ev-tc-mh'); mh.appendChild(el('small', null, 'Money'));
+    mh.appendChild(el('b', spent > planned && planned ? 'over' : null, planned || spent ? 'Spent ' + money(spent) + (planned ? ' of ' + money(planned) : '') : 'No budget yet'));
+    mon.appendChild(mh);
+    if (planned) { var mb2 = bar(Math.min(100, Math.round(spent / planned * 100)), 'out'); if (spent > planned) mb2.classList.add('ev-bar-over'); mon.appendChild(mb2); }
+    if (bills.length) {
+      var bl = el('ul', 'ev-tc-bills');
+      bills.forEach(function (b) {
+        var bli = el('li'), bb = el('button'); bb.type = 'button';
+        var bt = el('span'); bt.appendChild(document.createTextNode(b.label)); if (b.receipt) bt.appendChild(el('span', 'ev-rc-mark', ' 🧾'));
+        bb.appendChild(bt); bb.appendChild(el('b', null, money(+b.act || +b.plan || 0) + (+b.act ? '' : ' (not paid)')));
+        bb.addEventListener('click', function () { openEvLine(e, b, 'out', bb); });
+        bli.appendChild(bb); bl.appendChild(bli);
+      });
+      mon.appendChild(bl);
+      var miss = bills.filter(function (b) { return +b.act > 0 && !b.receipt; }).length;
+      if (miss) mon.appendChild(el('p', 'ev-tc-miss', '🧾 ' + miss + (miss === 1 ? ' bill has' : ' bills have') + ' no receipt photo yet'));
+    }
+    var ab = el('button', 'ev-tc-addbill'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add bill'));
+    ab.addEventListener('click', function () { openEvLine(e, null, 'out', ab, x.id); });
+    mon.appendChild(ab);
+    li.appendChild(mon);
+    // Due and team
+    var ft = el('div', 'ev-tc-foot');
+    if (x.due) ft.appendChild(el('span', late ? 'ev-late' : x.due === today && x.status !== 'done' ? 'ev-today' : null, (late ? 'Late · ' : x.due === today ? 'Today · ' : 'Due ') + evDate(x.due)));
+    if (xs) { var sn = (e.subteams || []).find(function (y) { return y.id === xs; }); if (sn) ft.appendChild(el('span', 'ev-subtag', sn.name)); }
+    if (ft.childNodes.length) li.appendChild(ft);
     return li;
   }
   function evTaskList(e, body) {
@@ -11960,9 +12117,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     // Group by person
     if (!list.length) { body.appendChild(el('p', 'ev-none', (e.tasks || []).length ? 'Nothing here.' : 'No tasks yet. Add what needs doing, who does it and by when.')); return; }
     var ul = el('ul', 'ev-tasks ev-tasks-all');
-    list.forEach(function (x) { ul.appendChild(evTaskRow(e, x)); });
+    list.forEach(function (x) { ul.appendChild(evTaskCard(e, x)); });
     body.appendChild(ul);
-    if (list.some(function (x) { return x.status !== 'done'; })) body.appendChild(el('p', 'ev-tip', 'Tap the circle when a task is done. Tap the task to change it.'));
+    if (list.some(function (x) { return x.status !== 'done'; })) body.appendChild(el('p', 'ev-tip', 'Tick the work steps as they get done. Tap the task name to change it.'));
   }
 
 
@@ -12322,7 +12479,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!list.length) pad.appendChild(el('p', 'hint', 'Add the people running this event and give each a role: chair, manager, finance officer, designer, workers… Their names come up when you give out tasks.'));
     var ul = el('ul', 'ev-team');
     list.forEach(function (p) {
-      var li = el('li'), open = (e.tasks || []).filter(function (x) { return x.who === p.name && x.status !== 'done'; }).length;
+      var li = el('li'), open = (e.tasks || []).filter(function (x) { return evStaff(x).indexOf(p.name) !== -1 && x.status !== 'done'; }).length;
       var b = el('button', 'ev-person'); b.type = 'button';
       b.appendChild(el('span', 'ev-av', (p.name || '?').trim().charAt(0).toUpperCase()));
       var t = el('span', 'ev-person-t'); t.appendChild(el('b', null, p.name));
@@ -12486,7 +12643,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var av = el('span', 'ev-acc-av', q.name.charAt(0).toUpperCase());
       if (mid && typeof memberPhoto === 'function') { try { memberPhoto(av, mid); } catch (er) {} }
       li.appendChild(av);
-      var open = (e.tasks || []).filter(function (x) { return x.who === q.name && x.status !== 'done'; }).length;
+      var open = (e.tasks || []).filter(function (x) { return evStaff(x).indexOf(q.name) !== -1 && x.status !== 'done'; }).length;
       var t = el('span', 'ev-acc-t'); t.appendChild(el('b', null, (q.name === sb.lead ? '★ ' : '') + q.name));
       t.appendChild(el('small', null, [q.name === sb.lead ? 'Team leader' : '', mid, open ? open + ' open' : ''].filter(Boolean).join(' · ') || ' '));
       li.appendChild(t);
@@ -12557,7 +12714,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       .sort(function (a, b) { var R = { doing: 0, todo: 1, done: 2 }; return (R[a.status] - R[b.status]) || (a.due || '9').localeCompare(b.due || '9'); });
     var wh = el('h3', 'evts-h'); wh.appendChild(el('span', null, 'Work')); wh.appendChild(el('small', null, st.open + ' open · ' + st.done + ' done')); body.appendChild(wh);
     if (!work.length) body.appendChild(el('p', 'ev-none evts-none', can ? 'No work yet. Add what this team needs to do.' : 'No work yet.'));
-    else { var wl = el('ul', 'ev-tasks ev-tasks-all evts-work' + (can ? '' : ' evts-ro')); work.forEach(function (x) { wl.appendChild(evTaskRow(e, x)); }); body.appendChild(wl); }
+    else { var wl = el('ul', 'ev-tasks ev-tasks-all evts-work' + (can ? '' : ' evts-ro')); work.forEach(function (x) { wl.appendChild(evTaskCard(e, x)); }); body.appendChild(wl); }
     if (can) {
       var aw = el('button', 'btn btn-sm ev-solid evts-addw'); aw.type = 'button'; aw.appendChild(icon('ic-plus')); aw.appendChild(document.createTextNode('Add work'));
       aw.addEventListener('click', function () { openEvTask(e, null, aw, sb.id); });
@@ -12696,7 +12853,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       });
       pad.appendChild(sr);
     }
-    var load = {}; (e.tasks || []).forEach(function (x) { if (x.status !== 'done' && x.who) load[x.who] = (load[x.who] || 0) + 1; });
+    var load = {}; (e.tasks || []).forEach(function (x) { if (x.status !== 'done') evStaff(x).forEach(function (n) { load[n] = (load[n] || 0) + 1; }); });
     var lk = Object.keys(load).sort(function (a, b) { return load[b] - load[a]; }).slice(0, 5);
     if (lk.length) {
       pad.appendChild(el('small', 'ev-lbl', 'Open tasks by person'));
@@ -12755,7 +12912,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (evp.p) {
       // Tasks follow the person when their name is corrected
       var old = evp.p.name;
-      if (old !== name) (evp.e.tasks || []).forEach(function (x) { if (x.who === old) x.who = name; });
+      if (old !== name) (evp.e.tasks || []).forEach(function (x) { if (x.who === old) x.who = name; if (x.staff) x.staff = x.staff.map(function (n) { return n === old ? name : n; }); if (x.manager === old) x.manager = name; if (x.reportTo === old) x.reportTo = name; });
       Object.assign(evp.p, data);
     } else { data.id = uid(); evp.e.team = (evp.e.team || []).concat(data); }
     if (data.role === 'Chair' && !evp.e.lead) evp.e.lead = name;
@@ -12848,11 +13005,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Names for the "who" boxes: club members, plus anyone already given a task
   // Name boxes: type a few letters, then tap the person in the list under the box
   function evPickList(inp) {
-    var e = inp.id === 'evp-name' ? evp.e : inp.id === 'evt-who' ? evt.e : evCurrent();
+    var e = inp.id === 'evp-name' ? evp.e : inp.id.indexOf('evt-') === 0 ? evt.e : evCurrent();
     var seen = {}, out = [];
     function add(name, id, note) { if (!name || seen[name.toLowerCase()]) return; seen[name.toLowerCase()] = true; out.push({ name: name, id: id || '', note: note || '' }); }
     var skip = {};
     if (inp.id === 'evp-name' && e) (e.team || []).forEach(function (q) { if (q !== evp.p) skip[q.name.toLowerCase()] = true; });
+    if (inp.id === 'evt-who') (evt.staff || []).forEach(function (n) { skip[n.toLowerCase()] = true; });
     (e && e.team || []).forEach(function (q) { if (!skip[q.name.toLowerCase()]) add(q.name, '', q.role); });
     (members || []).forEach(function (m) { if (m && m.name && !skip[m.name.toLowerCase()]) add(m.name, m.id, ''); });
     var q = inp.value.trim().toLowerCase();
@@ -13053,8 +13211,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('evl-label').placeholder = type === 'in' ? 'e.g. Island Fresh Mart sponsorship' : 'e.g. Trophies and medals';
   }
   document.querySelectorAll('[data-evl-type]').forEach(function (b) { b.addEventListener('click', function () { evlSetType(b.dataset.evlType); }); });
-  function openEvLine(e, b, type, trigger) {
+  function openEvLine(e, b, type, trigger, taskId) {
     evl.e = e; evl.b = b || null;
+    var ts = document.getElementById('evl-task'); ts.textContent = '';
+    var t0 = el('option', null, 'Not for a task'); t0.value = ''; ts.appendChild(t0);
+    (e.tasks || []).forEach(function (x) { var o = el('option', null, x.title); o.value = x.id; ts.appendChild(o); });
+    ts.value = b ? b.task || '' : taskId || '';
+    document.getElementById('evl-task-wrap').hidden = !(e.tasks || []).length;
     evlModal.returnFocus = trigger || null;
     document.getElementById('evl-title').textContent = b ? 'Budget line' : type === 'in' ? 'Add money in' : 'Add a cost';
     document.getElementById('evl-cat').value = '';
@@ -13076,7 +13239,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var plan = Math.max(0, +document.getElementById('evl-plan').value || 0), act = Math.max(0, +document.getElementById('evl-act').value || 0);
     if (!label) { err.textContent = 'Say what this money is for.'; err.hidden = false; return; }
     if (!plan && !act) { err.textContent = 'Enter the planned amount, or what is paid so far.'; err.hidden = false; return; }
-    var data = { type: evl.type, label: label, cat: document.getElementById('evl-cat').value, plan: plan || act, act: act, note: document.getElementById('evl-note').value.trim() };
+    var data = { type: evl.type, label: label, cat: document.getElementById('evl-cat').value, plan: plan || act, act: act, note: document.getElementById('evl-note').value.trim(), task: document.getElementById('evl-task').value || '' };
     var line = evl.b;
     if (data.act && (!line || +line.act !== data.act)) data.at = new Date().toISOString();
     if (line) Object.assign(line, data);
@@ -13112,7 +13275,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     evtModal.returnFocus = trigger || null;
     document.getElementById('evt-title').textContent = x ? 'Task' : 'New task';
     document.getElementById('evt-name').value = x ? x.title : '';
-    document.getElementById('evt-who').value = x ? x.who || '' : '';
+    evt.staff = x ? evStaff(x).slice() : []; evtDrawStaff();
+    document.getElementById('evt-who').value = '';
+    document.getElementById('evt-mgr').value = x ? x.manager || '' : '';
+    document.getElementById('evt-rep').value = x ? x.reportTo || '' : '';
+    document.getElementById('evt-steps').value = x ? (x.steps || []).map(function (y) { return y.t; }).join('\n') : '';
+    evtSetProg(x ? evTaskPct(x) : 0, true);
+    document.getElementById('evt-budget').value = x && +x.budget ? x.budget : '';
     document.getElementById('evt-due').value = x ? x.due || '' : '';
     evtSetStatus(x ? x.status : 'todo');
     document.getElementById('evt-err').hidden = true;
@@ -13124,7 +13293,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ev.preventDefault();
     var title = document.getElementById('evt-name').value.trim(), err = document.getElementById('evt-err');
     if (!title) { err.textContent = 'Write what needs doing.'; err.hidden = false; return; }
-    var data = { title: title, who: document.getElementById('evt-who').value.trim(), due: document.getElementById('evt-due').value, status: evt.status, sub: document.getElementById('evt-sub').value };
+    var pend = document.getElementById('evt-who').value.trim(); if (pend && evt.staff.indexOf(pend) === -1) evt.staff.push(pend);
+    var oldSteps = evt.x && evt.x.steps || [];
+    var steps = document.getElementById('evt-steps').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 30)
+      .map(function (t) { var o = oldSteps.find(function (y) { return y.t === t; }); return { t: t, done: !!(o && o.done) }; });
+    var data = { title: title, who: evt.staff[0] || '', staff: evt.staff.slice(), manager: document.getElementById('evt-mgr').value.trim(), reportTo: document.getElementById('evt-rep').value.trim(),
+      steps: steps, progress: steps.length ? 0 : evt.prog, budget: Math.max(0, +document.getElementById('evt-budget').value || 0), due: document.getElementById('evt-due').value, status: evt.status, sub: document.getElementById('evt-sub').value };
+    if (steps.length && steps.every(function (y) { return y.done; }) && data.status !== 'done') data.status = 'done';
     if (evt.status === 'done') data.doneAt = evt.x && evt.x.status === 'done' && evt.x.doneAt ? evt.x.doneAt : new Date().toISOString();
     else if (evt.x) delete evt.x.doneAt;
     if (evt.x) Object.assign(evt.x, data);
@@ -13134,12 +13309,45 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     toast(evt.x ? 'Task saved' : 'Task added');
   });
   // Picking who does it fills in their sub-team
-  document.getElementById('evt-who').addEventListener('change', function () {
-    var ss = document.getElementById('evt-sub'), p = evt.e && (evt.e.team || []).find(function (q) { return q.name === document.getElementById('evt-who').value.trim(); });
+  function evtAddStaff() {
+    var w = document.getElementById('evt-who'), n = w.value.trim(); if (!n) return;
+    var ss = document.getElementById('evt-sub'), p = evt.e && (evt.e.team || []).find(function (q) { return q.name === n; });
     if (p && p.sub && !ss.value) ss.value = p.sub;
-  });
+    if (evt.staff.indexOf(n) === -1) evt.staff.push(n);
+    w.value = ''; evtDrawStaff();
+  }
+  function evtDrawStaff() {
+    var box = document.getElementById('evt-staff'); box.textContent = '';
+    (evt.staff || []).forEach(function (n) {
+      var c = el('span', 'evt-chip'); c.appendChild(el('span', null, n));
+      var x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + n);
+      x.addEventListener('click', function () { evt.staff = evt.staff.filter(function (y) { return y !== n; }); evtDrawStaff(); });
+      c.appendChild(x); box.appendChild(c);
+    });
+    box.hidden = !(evt.staff || []).length;
+  }
+  document.getElementById('evt-who').addEventListener('change', evtAddStaff);
+  document.getElementById('evt-who').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); evtAddStaff(); } });
+  function evtSetProg(v, fromOpen) {
+    evt.prog = Math.max(0, Math.min(100, Math.round(+v / 10) * 10 || 0));
+    var r = document.getElementById('evt-prog'); r.value = evt.prog; document.getElementById('evt-prog-v').textContent = evt.prog + '%';
+    r.style.setProperty('--p', evt.prog + '%');
+    if (!fromOpen) evtSetStatus(evt.prog >= 100 ? 'done' : evt.prog > 0 ? 'doing' : 'todo');
+    evtStepsMode();
+  }
+  function evtStepsMode() {
+    var has = !!document.getElementById('evt-steps').value.trim();
+    document.getElementById('evt-prog-wrap').hidden = has; document.getElementById('evt-prog-note').hidden = !has;
+  }
+  document.getElementById('evt-prog').addEventListener('input', function (ev) { evtSetProg(ev.target.value); });
+  document.getElementById('evt-steps').addEventListener('input', evtStepsMode);
+  document.querySelectorAll('[data-evt-status]').forEach(function (b) { b.addEventListener('click', function () {
+    var s2 = b.dataset.evtStatus, v = s2 === 'done' ? 100 : s2 === 'todo' ? 0 : (evt.prog > 0 && evt.prog < 100 ? evt.prog : 50);
+    evt.prog = v; var r = document.getElementById('evt-prog'); r.value = v; r.style.setProperty('--p', v + '%'); document.getElementById('evt-prog-v').textContent = v + '%';
+  }); });
   document.getElementById('evt-delete').addEventListener('click', function () {
     evt.e.tasks = evt.e.tasks.filter(function (x) { return x !== evt.x; });
+    (evt.e.budget || []).forEach(function (b) { if (b.task === evt.x.id) delete b.task; });
     saveEvents(); evtModal.hidden = true; renderEvent(); toast('Task deleted');
   });
 
