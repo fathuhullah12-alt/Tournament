@@ -1823,6 +1823,17 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .ev-feed li { display: flex; gap: 8px; }
 .ev-feed li small { color: var(--fg-muted); white-space: nowrap; margin-left: auto; }
 @media (max-width: 480px) { .segmented.ev-tabs button { font-size: 14px; } }
+/* Event tabs: icon over label on phones, so all seven fit without sideways scrolling */
+.evtab-ic { display: none; }
+@media (max-width: 600px) {
+  .segmented.ev-tabs { padding: 4px; gap: 0; }
+  .segmented.ev-tabs button { flex: 1 0 auto; display: grid; justify-items: center; gap: 3px; padding: 7px 3px 6px; font-size: 11px !important; font-weight: 700; letter-spacing: -.01em; border-radius: 12px; }
+  .segmented.ev-tabs button span { white-space: nowrap; }
+  .evtab-ic { display: block; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .segmented.ev-tabs button[aria-pressed="true"] { color: var(--teal); }
+}
+@media (max-width: 370px) { .segmented.ev-tabs button { font-size: 10px !important; padding-inline: 2px; } .evtab-ic { width: 19px; height: 19px; } }
+
 .ev-team { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ev-team li { display: flex; align-items: center; gap: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); padding: 4px 6px 4px 4px; }
 .ev-person { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -3746,13 +3757,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
       <div class="segmented ev-tabs" role="tablist" aria-label="Event sections">
-        <button type="button" role="tab" data-evtab="overview" aria-pressed="true">Overview</button>
-        <button type="button" role="tab" data-evtab="budget" aria-pressed="false">Budget</button>
-        <button type="button" role="tab" data-evtab="tasks" aria-pressed="false">Tasks</button>
-        <button type="button" role="tab" data-evtab="proposal" aria-pressed="false">Proposal</button>
-        <button type="button" role="tab" data-evtab="notes" aria-pressed="false">Notes</button>
-        <button type="button" role="tab" data-evtab="team" aria-pressed="false">Team</button>
-        <button type="button" role="tab" data-evtab="insights" aria-pressed="false">Insights</button>
+        <button type="button" role="tab" data-evtab="overview" aria-pressed="true"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"/></svg><span>Overview</span></button>
+        <button type="button" role="tab" data-evtab="budget" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2"/></svg><span>Budget</span></button>
+        <button type="button" role="tab" data-evtab="tasks" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>Tasks</span></button>
+        <button type="button" role="tab" data-evtab="proposal" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Proposal</span></button>
+        <button type="button" role="tab" data-evtab="notes" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8.5 9h7M8.5 13h4"/></svg><span>Notes</span></button>
+        <button type="button" role="tab" data-evtab="team" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3 0 4 1.5 4.5 4.3"/></svg><span>Team</span></button>
+        <button type="button" role="tab" data-evtab="insights" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button>
       </div>
       <p class="ev-ro-note" id="ev-ro-note" hidden>👁 View only. You can see this event but not change it.</p>
       <div id="ev-body"></div>
@@ -3848,7 +3859,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.74</span>
+    <span class="site-ver">Version 2.8.75</span>
   </div>
 </footer>
 
