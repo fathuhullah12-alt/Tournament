@@ -1817,11 +1817,45 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .ev-pick li { padding: 0; }
 .ev-pick-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
 .ev-pick-row:active { background: var(--chip); }
+/* Sub-team page */
+.evts-sheet .sheet-body { display: grid; gap: 10px; }
+.evts-top { display: grid; gap: 8px; padding: 14px; border-radius: 18px; border: 1px solid var(--line); border-top: 4px solid var(--c, var(--teal)); background: var(--bg-raised); }
+.evts-lead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.evts-lead-k { color: var(--fg-muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.evts-lead b { font-weight: 800; }
+.evts-prog { display: flex; align-items: baseline; gap: 10px; }
+.evts-prog strong { font: 800 34px/1 var(--font-display); color: var(--c, var(--teal)); }
+.evts-prog span { color: var(--fg-muted); font-size: 14px; }
+.evts-edit { justify-self: start; border-radius: 999px; }
+.evts-you { margin: 0; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c, var(--teal)) 14%, transparent); font-weight: 700; font-size: 13.5px; }
+.evts-h { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 2px 0; font: 800 13px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.evts-h small { letter-spacing: 0; text-transform: none; font-weight: 600; font-size: 13px; }
+.evts-ppl li { gap: 10px; }
+.evts-ppl .ev-acc-x { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg-muted); cursor: pointer; font-size: 18px; line-height: 1; }
+a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; }
+.evts-sheet .ev-acc-search { margin: 0; }
+.evts-sheet .ev-acc-res { margin: 0; }
+.evts-none { margin: 0; }
+.evts-ro .ev-tick, .evts-ro .ev-task-main { pointer-events: none; }
+.evts-addw { justify-self: start; }
+.evts-work .ev-subtag { display: none; }
+.ev-ro-note.lead { background: color-mix(in srgb, var(--teal) 14%, var(--card)); color: var(--fg); }
+.ev-sub { cursor: pointer; }
+/* Roles */
+.ev-role { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--chip); color: var(--fg); white-space: nowrap; }
+.ev-role-lead { background: color-mix(in srgb, var(--teal) 18%, transparent); color: var(--teal); }
+.ev-role-money { background: var(--amber-bg); color: var(--amber-fg); }
+.ev-role-create { background: var(--blue-bg); color: var(--blue-fg); }
+.ev-role-sel { flex: none; max-width: 128px; min-height: 32px; border-radius: 999px; border: 1px solid transparent; padding: 0 8px; font: 700 12.5px var(--font-body); background: var(--chip); color: var(--fg); }
+.ev-role-sel.ev-role-lead { background: color-mix(in srgb, var(--teal) 18%, transparent); color: var(--teal); }
+.ev-role-sel.ev-role-money { background: var(--amber-bg); color: var(--amber-fg); }
+.ev-role-sel.ev-role-create { background: var(--blue-bg); color: var(--blue-fg); }
+#evp-role-other { margin-top: 8px; }
 .ev-acc-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
 .ev-acc-add input, .ev-acc-add select { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--fg); font: 15px var(--font-body); padding: 0 10px; min-width: 0; }
 .ev-ro-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--amber-bg); color: var(--amber-fg); font-weight: 700; font-size: 14px; }
 .ev-ro #ev-body .btn, .ev-ro #ev-edit, .ev-ro .ev-quick, .ev-ro .ev-acc-add, .ev-ro .ev-acc-x { display: none !important; }
-.ev-ro #ev-body input, .ev-ro #ev-body select, .ev-ro #ev-body textarea, .ev-ro #ev-body .ev-tick, .ev-ro #ev-body .ev-status-seg, .ev-ro #ev-body .ev-person, .ev-ro #ev-body .ev-sub { pointer-events: none; }
+.ev-ro #ev-body input, .ev-ro #ev-body select, .ev-ro #ev-body textarea, .ev-ro #ev-body .ev-tick, .ev-ro #ev-body .ev-status-seg, .ev-ro #ev-body .ev-person { pointer-events: none; }
 /* Insights */
 .ev-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ev-kpi { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); display: grid; gap: 2px; }
@@ -3879,7 +3913,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.77</span>
+    <span class="site-ver">Version 2.8.78</span>
   </div>
 </footer>
 
@@ -3992,6 +4026,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
 
 <!-- Events: details, budget line, task -->
+<div class="modal" id="ev-team-sheet" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet evts-sheet" role="dialog" aria-modal="true" aria-labelledby="evts-head">
+    <div class="sheet-head">
+      <h2 id="evts-head">Team</h2>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="evts-body"></div>
+  </div>
+</div>
 <div class="modal" id="ev-more" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="sheet evm-sheet" role="dialog" aria-modal="true" aria-labelledby="evm-title">
@@ -4153,7 +4197,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="sheet-body">
       <label class="field"><span>Name</span><input id="evp-name" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Pick a member or type a name"></label>
       <div class="field-row">
-        <label class="field"><span>Role</span><select id="evp-role"></select></label>
+        <label class="field"><span>Role</span><select id="evp-role"></select><input id="evp-role-other" type="text" maxlength="30" placeholder="Type the role" hidden></label>
         <label class="field"><span>Phone</span><input id="evp-phone" type="tel" maxlength="20" placeholder="e.g. 777 1234"></label>
       </div>
       <label class="field"><span>Sub-team</span><select id="evp-sub"></select></label>
@@ -11519,6 +11563,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   // Saving: on this phone straight away, and online for the other admins and managers
   function saveEvents() {
+    if (canEvents()) events.forEach(function (e) { if (e.subteams && e.subteams.length) evSyncLeads(e); });
     try { localStorage.setItem('events.v1', JSON.stringify(events)); } catch (e) {}
     if (!evDb || !evCloudReady) return;
     var col = evDb.collection('events'), ids = {};
@@ -11662,7 +11707,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     else evOverview(e, body);
     var ro = !evCanEdit(e);
     evOneSection.classList.toggle('ev-ro', ro);
-    document.getElementById('ev-ro-note').hidden = !ro;
+    var rn = document.getElementById('ev-ro-note'); rn.hidden = !ro;
+    var mine = ro ? evMyLeadSubs(e) : [];
+    rn.textContent = mine.length ? '★ You lead ' + mine.map(function (id) { var x = (e.subteams || []).find(function (y) { return y.id === id; }); return x ? x.name : ''; }).join(', ') + '. Open your team in the Team tab to add people and work.' : '👁 View only. You can see this event but not change it.';
+    rn.classList.toggle('lead', !!mine.length);
+    if (typeof evtsModal !== 'undefined' && evtsModal && !evtsModal.hidden) drawTeamSheet();
   }
   document.querySelectorAll('[data-evtab]').forEach(function (b) {
     b.addEventListener('click', function () { evView.tab = b.dataset.evtab; renderEvent(); });
@@ -11767,7 +11816,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (r[2]) meta.appendChild(el('span', null, '★ ' + r[2]));
       b.appendChild(meta);
       b.setAttribute('aria-label', r[1] + ', ' + (st.all ? st.pct + ' percent done' : 'no tasks') + '. Open its tasks');
-      b.addEventListener('click', function () { evView.tab = 'tasks'; evView.taskSub = r[0] || '-'; evView.taskFilter = 'all'; renderEvent(); evTabsIntoView(); });
+      b.addEventListener('click', function () { var sbx = r[0] && (e.subteams || []).find(function (x) { return x.id === r[0]; }); if (sbx) { openTeamSheet(e, sbx, b); return; } evView.tab = 'tasks'; evView.taskSub = '-'; evView.taskFilter = 'all'; renderEvent(); evTabsIntoView(); });
       li.appendChild(b); ul.appendChild(li);
     });
     pad.appendChild(ul); g.appendChild(pad); body.appendChild(g);
@@ -12256,13 +12305,21 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
 
   // Committee: who runs the event, their role and phone number
-  var EV_ROLES = ['Chair', 'Vice chair', 'Secretary', 'Treasurer', 'Coordinator', 'Sponsorship', 'Media', 'Logistics', 'Member'];
+  var EV_ROLES = ['Chair', 'Vice chair', 'Manager', 'Secretary', 'Treasurer', 'Finance officer', 'Coordinator', 'Team leader', 'Designer', 'Media', 'Photographer', 'Sponsorship', 'Logistics', 'Referee', 'Worker', 'Volunteer', 'Member'];
+  // Role colours: leaders, money, creative, everyone else
+  function evRoleKind(role) {
+    if (/chair|manager|coordinator|leader|secretary/i.test(role || '')) return 'lead';
+    if (/treasurer|finance/i.test(role || '')) return 'money';
+    if (/design|media|photo/i.test(role || '')) return 'create';
+    return 'crew';
+  }
+  function evRoleOrder(role) { var i = EV_ROLES.indexOf(role); return i < 0 ? EV_ROLES.length - 1.5 : i; }
   function evTeamPanel(e, body) {
     var g = el('div', 'pref-group ev-panel');
     var h = el('h2', 'ev-h-row'); h.appendChild(el('span', null, 'Committee')); h.appendChild(el('span', null, (e.team || []).length ? (e.team || []).length + '' : '')); g.appendChild(h);
     var pad = el('div', 'ev-pad');
-    var list = (e.team || []).slice().sort(function (a, b) { return EV_ROLES.indexOf(a.role) - EV_ROLES.indexOf(b.role); });
-    if (!list.length) pad.appendChild(el('p', 'hint', 'Add the people running this event: chair, treasurer, secretary and helpers. Their names come up when you give out tasks.'));
+    var list = (e.team || []).slice().sort(function (a, b) { return evRoleOrder(a.role) - evRoleOrder(b.role) || a.name.localeCompare(b.name); });
+    if (!list.length) pad.appendChild(el('p', 'hint', 'Add the people running this event and give each a role: chair, manager, finance officer, designer, workers… Their names come up when you give out tasks.'));
     var ul = el('ul', 'ev-team');
     list.forEach(function (p) {
       var li = el('li'), open = (e.tasks || []).filter(function (x) { return x.who === p.name && x.status !== 'done'; }).length;
@@ -12270,7 +12327,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       b.appendChild(el('span', 'ev-av', (p.name || '?').trim().charAt(0).toUpperCase()));
       var t = el('span', 'ev-person-t'); t.appendChild(el('b', null, p.name));
       var sbn = (e.subteams || []).filter(function (x) { return x.id === p.sub; })[0];
-      t.appendChild(el('small', null, p.role + (sbn ? ' · ' + sbn.name : '') + (open ? ' · ' + open + (open === 1 ? ' open task' : ' open tasks') : ''))); b.appendChild(t);
+      var sm = el('small'); sm.appendChild(el('span', 'ev-role ev-role-' + evRoleKind(p.role), p.role || 'Member'));
+      var rest = (sbn ? sbn.name : '') + (open ? (sbn ? ' · ' : '') + open + (open === 1 ? ' open task' : ' open tasks') : ''); if (rest) sm.appendChild(document.createTextNode(' ' + rest));
+      t.appendChild(sm); b.appendChild(t);
       b.addEventListener('click', function () { openEvPerson(e, p, b); });
       li.appendChild(b);
       if (p.phone) {
@@ -12308,7 +12367,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ppl.forEach(function (p) { if (p.name !== sb.lead) chips.appendChild(el('span', null, p.name)); });
       if (!sb.lead && !ppl.length) chips.appendChild(el('span', null, 'No one yet'));
       b.appendChild(chips);
-      b.addEventListener('click', function () { openEvSub(e, sb, b); });
+      b.addEventListener('click', function () { openTeamSheet(e, sb, b); });
       li.appendChild(b); ul.appendChild(li);
     });
     if (subs.length) pad.appendChild(ul);
@@ -12318,7 +12377,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var q = el('div', 'ev-quick');
       ideas.slice(0, subs.length ? 4 : 8).forEach(function (n) {
         var qb = el('button', null, '+ ' + n); qb.type = 'button';
-        qb.addEventListener('click', function () { e.subteams = (e.subteams || []).concat({ id: uid(), name: n, lead: '' }); e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast('Added ' + n); });
+        qb.addEventListener('click', function () { if ((e.subteams || []).some(function (x) { return x.name.toLowerCase() === n.toLowerCase(); })) { renderEvent(); return; } e.subteams = (e.subteams || []).concat({ id: uid(), name: n, lead: '' }); e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast('Added ' + n); });
         q.appendChild(qb);
       });
       pad.appendChild(q);
@@ -12347,6 +12406,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ev.preventDefault();
     var name = document.getElementById('evs-name').value.trim();
     if (!name) { var er = document.getElementById('evs-err'); er.textContent = 'Give the sub-team a name.'; er.hidden = false; return; }
+    if ((evs.e.subteams || []).some(function (x) { return x !== evs.s && x.name.toLowerCase() === name.toLowerCase(); })) { var er2 = document.getElementById('evs-err'); er2.textContent = 'There is already a sub-team called ' + name + '.'; er2.hidden = false; return; }
     var lead = document.getElementById('evs-lead').value;
     if (evs.s) { evs.s.name = name; evs.s.lead = lead; }
     else { evs.s = { id: uid(), name: name, lead: lead }; evs.e.subteams = (evs.e.subteams || []).concat(evs.s); }
@@ -12364,6 +12424,146 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     evs.e.updated = new Date().toISOString();
     saveEvents(); evsModal.hidden = true; renderEvent(); toast('Sub-team deleted');
   });
+
+
+  // A sub-team's own page: its people and its work. Its leader can add both.
+  function evMyLeadSubs(e) { var me = evMe(); return me ? (e.subteams || []).filter(function (x) { return x.leadId === me; }).map(function (x) { return x.id; }) : []; }
+  function evCanTeam(e, id) { return evCanEdit(e) || evMyLeadSubs(e).indexOf(id) !== -1; }
+  function evMemberByName(n) { n = (n || '').trim().toLowerCase(); return n ? (members || []).filter(function (m) { return m && (m.name || '').trim().toLowerCase() === n; })[0] || null : null; }
+  function evSyncLeads(e) {
+    var ids = [];
+    (e.subteams || []).forEach(function (sb) {
+      var p = sb.lead && (e.team || []).find(function (q) { return q.name === sb.lead; });
+      var mid = p && p.mid ? p.mid : ((evMemberByName(sb.lead) || {}).id || '');
+      sb.leadId = sb.lead ? mid : '';
+      if (sb.leadId && ids.indexOf(sb.leadId) === -1) ids.push(sb.leadId);
+    });
+    e.leads = ids;
+    ids.forEach(function (id) { if ((e.viewers || []).indexOf(id) === -1) e.viewers = (e.viewers || []).concat(id); });
+  }
+  var evtsModal = document.getElementById('ev-team-sheet'), evts = { e: null, id: null, q: '' };
+  function openTeamSheet(e, sb, trigger) {
+    evts.e = e; evts.id = sb.id; evts.q = '';
+    evtsModal.returnFocus = trigger || null;
+    drawTeamSheet();
+    evtsModal.hidden = false;
+  }
+  function drawTeamSheet() {
+    var e = evCurrent() || evts.e; if (!e) { evtsModal.hidden = true; return; }
+    var sb = (e.subteams || []).find(function (x) { return x.id === evts.id; });
+    if (!sb) { evtsModal.hidden = true; return; }
+    evts.e = e;
+    var hadFocus = document.activeElement && document.activeElement.id === 'evts-q';
+    var can = evCanTeam(e, sb.id), full = evCanEdit(e), col = evSubCol(e, sb.id), me = evMe();
+    document.getElementById('evts-head').textContent = sb.name;
+    var body = document.getElementById('evts-body'); body.textContent = ''; body.style.setProperty('--c', col);
+    // Top: leader and progress
+    var st = evSubStats(e, sb.id);
+    var top = el('div', 'evts-top');
+    var lr = el('div', 'evts-lead');
+    lr.appendChild(el('span', 'evts-lead-k', 'Leader'));
+    lr.appendChild(el('b', null, sb.lead ? '★ ' + sb.lead + (sb.leadId && sb.leadId === me ? ' (you)' : '') : 'No leader yet'));
+    top.appendChild(lr);
+    var pr = el('div', 'evts-prog'); pr.appendChild(el('strong', null, st.pct + '%'));
+    pr.appendChild(el('span', null, st.all ? st.done + ' of ' + st.all + ' done' + (st.late ? ' · ' + st.late + ' late' : '') : 'No work yet'));
+    top.appendChild(pr); top.appendChild(bar(st.pct, 'ev-bar-sub ev-bar-lg'));
+    if (full) {
+      var ed = el('button', 'btn btn-ghost btn-sm evts-edit'); ed.type = 'button'; ed.appendChild(icon('ic-edit')); ed.appendChild(document.createTextNode('Name and leader'));
+      ed.addEventListener('click', function () { openEvSub(e, sb, ed); });
+      top.appendChild(ed);
+    }
+    if (can && !full) top.appendChild(el('p', 'evts-you', 'You lead this team. You can add people and work here.'));
+    body.appendChild(top);
+
+    // People
+    var ppl = (e.team || []).filter(function (q) { return q.sub === sb.id; })
+      .sort(function (a, b) { return (b.name === sb.lead) - (a.name === sb.lead) || a.name.localeCompare(b.name); });
+    var ph = el('h3', 'evts-h'); ph.appendChild(el('span', null, 'People')); ph.appendChild(el('small', null, String(ppl.length))); body.appendChild(ph);
+    var ul = el('ul', 'ev-acc-res evts-ppl');
+    if (!ppl.length) ul.appendChild(el('li', 'ev-acc-none', can ? 'No one yet. Add people below.' : 'No one yet.'));
+    ppl.forEach(function (q) {
+      var li = el('li'), mid = q.mid || ((evMemberByName(q.name) || {}).id || '');
+      var av = el('span', 'ev-acc-av', q.name.charAt(0).toUpperCase());
+      if (mid && typeof memberPhoto === 'function') { try { memberPhoto(av, mid); } catch (er) {} }
+      li.appendChild(av);
+      var open = (e.tasks || []).filter(function (x) { return x.who === q.name && x.status !== 'done'; }).length;
+      var t = el('span', 'ev-acc-t'); t.appendChild(el('b', null, (q.name === sb.lead ? '★ ' : '') + q.name));
+      t.appendChild(el('small', null, [q.name === sb.lead ? 'Team leader' : '', mid, open ? open + ' open' : ''].filter(Boolean).join(' · ') || ' '));
+      li.appendChild(t);
+      if (can) {
+        var rs = el('select', 'ev-role-sel ev-role-' + evRoleKind(q.role)); rs.setAttribute('aria-label', 'Role of ' + q.name);
+        EV_ROLES.concat(EV_ROLES.indexOf(q.role) === -1 && q.role ? [q.role] : []).forEach(function (x) { var o = el('option', null, x); o.value = x; rs.appendChild(o); });
+        rs.value = q.role || 'Worker';
+        rs.addEventListener('change', function () { q.role = rs.value; e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast(q.name + ': ' + q.role); });
+        li.appendChild(rs);
+      } else li.appendChild(el('span', 'ev-role ev-role-' + evRoleKind(q.role), q.role || 'Worker'));
+      if (q.phone) { var call = el('a', 'ev-acc-go', 'Call'); call.href = 'tel:' + q.phone.replace(/[^0-9+]/g, ''); li.appendChild(call); }
+      if (can && q.name !== sb.lead) {
+        var x = el('button', 'ev-acc-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Take ' + q.name + ' out of ' + sb.name);
+        x.addEventListener('click', function () { q.sub = ''; e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast(q.name + ' taken out of ' + sb.name); });
+        li.appendChild(x);
+      }
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    if (can) {
+      var sbx = el('label', 'ev-acc-search');
+      var si = el('span', 'ev-acc-si'); si.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'; sbx.appendChild(si);
+      var inp = el('input'); inp.type = 'search'; inp.id = 'evts-q'; inp.placeholder = 'Add a person: name or member ID'; inp.autocomplete = 'off'; inp.autocapitalize = 'words'; inp.spellcheck = false; inp.value = evts.q;
+      inp.setAttribute('aria-label', 'Add a person to ' + sb.name);
+      sbx.appendChild(inp); body.appendChild(sbx);
+      var res = el('ul', 'ev-acc-res'); body.appendChild(res);
+      var addPerson = function (name, m) {
+        var q = (e.team || []).find(function (y) { return y.name.toLowerCase() === name.toLowerCase(); });
+        if (q) { q.sub = sb.id; if (m && !q.mid) q.mid = m.id; }
+        else e.team = (e.team || []).concat({ id: uid(), name: name, role: 'Worker', phone: '', sub: sb.id, mid: m ? m.id : '' });
+        // Members added to a team can open the event and see the team's work
+        if (m && m.id !== me && (e.viewers || []).indexOf(m.id) === -1) e.viewers = (e.viewers || []).concat(m.id);
+        evts.q = ''; e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast(name + ' added to ' + sb.name);
+        setTimeout(function () { var f = document.getElementById('evts-q'); if (f) f.focus(); }, 0);
+      };
+      var drawRes = function () {
+        res.textContent = ''; evts.q = inp.value;
+        var q = inp.value.trim(), ql = q.toLowerCase(); if (!q) return;
+        var inTeam = {}; ppl.forEach(function (y) { inTeam[y.name.toLowerCase()] = true; });
+        var list = [], seen = {};
+        (e.team || []).forEach(function (y) { if (!inTeam[y.name.toLowerCase()] && y.name.toLowerCase().indexOf(ql) !== -1) { seen[y.name.toLowerCase()] = true; list.push({ name: y.name, m: y.mid ? { id: y.mid } : evMemberByName(y.name), note: y.sub ? 'in ' + (((e.subteams || []).find(function (z) { return z.id === y.sub; }) || {}).name || 'another team') : 'Committee' }); } });
+        (members || []).forEach(function (m) {
+          if (!m || !m.name || inTeam[m.name.toLowerCase()] || seen[m.name.toLowerCase()]) return;
+          if (m.name.toLowerCase().indexOf(ql) !== -1 || m.id.toLowerCase().indexOf(ql) !== -1) { seen[m.name.toLowerCase()] = true; list.push({ name: m.name, m: m, note: m.id }); }
+        });
+        list.slice(0, 6).forEach(function (x) {
+          var li = el('li'), b = el('button', 'ev-pick-row'); b.type = 'button';
+          var av = el('span', 'ev-acc-av', x.name.charAt(0).toUpperCase()); if (x.m && typeof memberPhoto === 'function') { try { memberPhoto(av, x.m.id); } catch (er) {} } b.appendChild(av);
+          var t = el('span', 'ev-acc-t'); t.appendChild(el('b', null, x.name)); t.appendChild(el('small', null, x.note)); b.appendChild(t);
+          b.appendChild(el('span', 'ev-acc-go edit', 'Add'));
+          b.addEventListener('click', function () { addPerson(x.name, x.m); });
+          li.appendChild(b); res.appendChild(li);
+        });
+        if (!seen[ql] && !inTeam[ql]) {
+          var li2 = el('li'), b2 = el('button', 'ev-pick-row'); b2.type = 'button';
+          b2.appendChild(el('span', 'ev-acc-av', '+'));
+          var t2 = el('span', 'ev-acc-t'); t2.appendChild(el('b', null, 'Add “' + q + '”')); t2.appendChild(el('small', null, 'Not a member: name only')); b2.appendChild(t2);
+          b2.addEventListener('click', function () { addPerson(q, null); });
+          li2.appendChild(b2); res.appendChild(li2);
+        }
+      };
+      inp.addEventListener('input', drawRes); drawRes();
+      if (hadFocus) setTimeout(function () { inp.focus(); }, 0);
+    }
+
+    // Work
+    var work = (e.tasks || []).filter(function (x) { return evTaskSub(e, x) === sb.id; })
+      .sort(function (a, b) { var R = { doing: 0, todo: 1, done: 2 }; return (R[a.status] - R[b.status]) || (a.due || '9').localeCompare(b.due || '9'); });
+    var wh = el('h3', 'evts-h'); wh.appendChild(el('span', null, 'Work')); wh.appendChild(el('small', null, st.open + ' open · ' + st.done + ' done')); body.appendChild(wh);
+    if (!work.length) body.appendChild(el('p', 'ev-none evts-none', can ? 'No work yet. Add what this team needs to do.' : 'No work yet.'));
+    else { var wl = el('ul', 'ev-tasks ev-tasks-all evts-work' + (can ? '' : ' evts-ro')); work.forEach(function (x) { wl.appendChild(evTaskRow(e, x)); }); body.appendChild(wl); }
+    if (can) {
+      var aw = el('button', 'btn btn-sm ev-solid evts-addw'); aw.type = 'button'; aw.appendChild(icon('ic-plus')); aw.appendChild(document.createTextNode('Add work'));
+      aw.addEventListener('click', function () { openEvTask(e, null, aw, sb.id); });
+      body.appendChild(aw);
+    }
+  }
 
   // Access: admins and event managers see every event; other members only the events shared with them
   function evMe() { return auth.account ? auth.account.id : null; }
@@ -12518,13 +12718,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     g.appendChild(pad); body.appendChild(g);
   }
   var evpModal = document.getElementById('ev-person-modal'), evp = { e: null, p: null };
-  (function () { var r = document.getElementById('evp-role'); EV_ROLES.forEach(function (x) { var o = el('option', null, x); o.value = x; r.appendChild(o); }); })();
+  (function () {
+    var r = document.getElementById('evp-role'), oth = document.getElementById('evp-role-other');
+    EV_ROLES.forEach(function (x) { var o = el('option', null, x); o.value = x; r.appendChild(o); });
+    var o2 = el('option', null, 'Other role…'); o2.value = '__other'; r.appendChild(o2);
+    r.addEventListener('change', function () { oth.hidden = r.value !== '__other'; if (!oth.hidden) oth.focus(); });
+  })();
+  function evpSetRole(role) {
+    var r = document.getElementById('evp-role'), oth = document.getElementById('evp-role-other');
+    if (EV_ROLES.indexOf(role) !== -1) { r.value = role; oth.hidden = true; oth.value = ''; }
+    else { r.value = '__other'; oth.hidden = false; oth.value = role || ''; }
+  }
+  function evpGetRole() { var r = document.getElementById('evp-role').value; return r === '__other' ? (document.getElementById('evp-role-other').value.trim() || 'Member') : r; }
   function openEvPerson(e, p, trigger) {
     evp.e = e; evp.p = p || null; fillPeople(e);
     evpModal.returnFocus = trigger || null;
     document.getElementById('evp-head').textContent = p ? 'Committee member' : 'Add person';
     document.getElementById('evp-name').value = p ? p.name : '';
-    document.getElementById('evp-role').value = p ? p.role : ((e.team || []).length ? 'Member' : 'Chair');
+    evpSetRole(p ? p.role : ((e.team || []).length ? 'Worker' : 'Chair'));
     document.getElementById('evp-phone').value = p ? p.phone || '' : '';
     var sel = document.getElementById('evp-sub'); sel.textContent = '';
     var o0 = el('option', null, 'No sub-team'); o0.value = ''; sel.appendChild(o0);
@@ -12540,7 +12751,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ev.preventDefault();
     var name = document.getElementById('evp-name').value.trim();
     if (!name) { var er = document.getElementById('evp-err'); er.textContent = 'Write the person\'s name.'; er.hidden = false; return; }
-    var data = { name: name, role: document.getElementById('evp-role').value, phone: document.getElementById('evp-phone').value.trim(), sub: document.getElementById('evp-sub').value || '' };
+    var data = { name: name, role: evpGetRole(), phone: document.getElementById('evp-phone').value.trim(), sub: document.getElementById('evp-sub').value || '' };
     if (evp.p) {
       // Tasks follow the person when their name is corrected
       var old = evp.p.name;
