@@ -1813,6 +1813,10 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .ev-acc-go { flex: none; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg); font: 700 13.5px var(--font-body); cursor: pointer; }
 .ev-acc-go.edit { background: var(--teal); border-color: transparent; color: var(--on-teal); }
 .ev-acc-go:active { transform: scale(.95); }
+.ev-pick { margin: 6px 0 0; max-height: 264px; overflow-y: auto; }
+.ev-pick li { padding: 0; }
+.ev-pick-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
+.ev-pick-row:active { background: var(--chip); }
 .ev-acc-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
 .ev-acc-add input, .ev-acc-add select { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--fg); font: 15px var(--font-body); padding: 0 10px; min-width: 0; }
 .ev-ro-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--amber-bg); color: var(--amber-fg); font-weight: 700; font-size: 14px; }
@@ -3875,7 +3879,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.76</span>
+    <span class="site-ver">Version 2.8.77</span>
   </div>
 </footer>
 
@@ -4021,7 +4025,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
       <div class="field-row">
         <label class="field"><span>Place</span><input id="evf-place" type="text" maxlength="60" placeholder="e.g. Manadhoo"></label>
-        <label class="field"><span>Organiser</span><input id="evf-lead" type="text" maxlength="60" list="ev-people" placeholder="Who is in charge"></label>
+        <label class="field"><span>Organiser</span><input id="evf-lead" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Who is in charge"></label>
       </div>
       <label class="field"><span>Goal (MVR to raise, optional)</span><input id="evf-goal" type="number" min="0" inputmode="numeric" placeholder="e.g. 25000"></label>
       <label class="field"><span>About</span><textarea id="evf-about" maxlength="2000" placeholder="What the event is for, who it is for, and anything the team should know"></textarea></label>
@@ -4086,7 +4090,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="sheet-body">
       <label class="field"><span>Task</span><input id="evt-name" type="text" maxlength="100" placeholder="e.g. Book the futsal court"></label>
       <div class="field-row">
-        <label class="field"><span>Who</span><input id="evt-who" type="text" maxlength="60" list="ev-people" placeholder="Name"></label>
+        <label class="field"><span>Who</span><input id="evt-who" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Name"></label>
         <label class="field"><span>Due</span><input id="evt-due" type="date"></label>
       </div>
       <label class="field" id="evt-sub-wrap"><span>Sub-team</span><select id="evt-sub"></select></label>
@@ -4147,7 +4151,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
     </div>
     <div class="sheet-body">
-      <label class="field"><span>Name</span><input id="evp-name" type="text" maxlength="60" list="ev-people" placeholder="Pick a member or type a name"></label>
+      <label class="field"><span>Name</span><input id="evp-name" type="text" maxlength="60" autocomplete="off" autocorrect="off" data-pick placeholder="Pick a member or type a name"></label>
       <div class="field-row">
         <label class="field"><span>Role</span><select id="evp-role"></select></label>
         <label class="field"><span>Phone</span><input id="evp-phone" type="tel" maxlength="20" placeholder="e.g. 777 1234"></label>
@@ -12631,6 +12635,43 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('evl-rc-img').addEventListener('click', function (ev) { if (evlRc.img) showReceipt(evlRc.img, document.getElementById('evl-label').value || 'Receipt', ev.currentTarget); });
 
   // Names for the "who" boxes: club members, plus anyone already given a task
+  // Name boxes: type a few letters, then tap the person in the list under the box
+  function evPickList(inp) {
+    var e = inp.id === 'evp-name' ? evp.e : inp.id === 'evt-who' ? evt.e : evCurrent();
+    var seen = {}, out = [];
+    function add(name, id, note) { if (!name || seen[name.toLowerCase()]) return; seen[name.toLowerCase()] = true; out.push({ name: name, id: id || '', note: note || '' }); }
+    var skip = {};
+    if (inp.id === 'evp-name' && e) (e.team || []).forEach(function (q) { if (q !== evp.p) skip[q.name.toLowerCase()] = true; });
+    (e && e.team || []).forEach(function (q) { if (!skip[q.name.toLowerCase()]) add(q.name, '', q.role); });
+    (members || []).forEach(function (m) { if (m && m.name && !skip[m.name.toLowerCase()]) add(m.name, m.id, ''); });
+    var q = inp.value.trim().toLowerCase();
+    return out.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) !== -1 || x.id.toLowerCase().indexOf(q) !== -1; })
+      .filter(function (x) { return x.name.toLowerCase() !== q; });
+  }
+  document.querySelectorAll('input[data-pick]').forEach(function (inp) {
+    var res = el('ul', 'ev-acc-res ev-pick'); res.hidden = true; res.setAttribute('role', 'listbox');
+    var host = inp.closest('.field'); if (host.parentNode.classList.contains('field-row')) host = host.parentNode;
+    host.parentNode.insertBefore(res, host.nextSibling);
+    function draw() {
+      res.textContent = '';
+      var list = evPickList(inp), q = inp.value.trim();
+      if (!list.length || (!q && list.length > 6 && inp.id !== 'evt-who' && inp.id !== 'evf-lead')) { res.hidden = !list.length; if (list.length) res.appendChild(el('li', 'ev-acc-none', 'Type a name or member ID to find a member.')); return; }
+      list.slice(0, 6).forEach(function (x) {
+        var li = el('li'), b = el('button', 'ev-pick-row'); b.type = 'button'; b.setAttribute('role', 'option');
+        var av = el('span', 'ev-acc-av', x.name.charAt(0).toUpperCase());
+        if (x.id && typeof memberPhoto === 'function') { try { memberPhoto(av, x.id); } catch (er) {} }
+        b.appendChild(av);
+        var t = el('span', 'ev-acc-t'); t.appendChild(el('b', null, x.name)); t.appendChild(el('small', null, [x.id, x.note].filter(Boolean).join(' · ') || 'Name')); b.appendChild(t);
+        b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); });
+        b.addEventListener('click', function () { inp.value = x.name; res.hidden = true; inp.dispatchEvent(new Event('change')); inp.blur(); });
+        li.appendChild(b); res.appendChild(li);
+      });
+      res.hidden = false;
+    }
+    inp.addEventListener('input', draw);
+    inp.addEventListener('focus', draw);
+    inp.addEventListener('blur', function () { setTimeout(function () { res.hidden = true; }, 150); });
+  });
   function fillPeople(e) {
     var dl = document.getElementById('ev-people'); dl.textContent = '';
     var seen = {};
