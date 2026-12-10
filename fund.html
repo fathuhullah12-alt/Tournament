@@ -155,6 +155,7 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .kp b{font-size:clamp(18px,2.2vw,24px);font-weight:600;letter-spacing:-.01em}
 .mtr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.mtr i{display:block;height:100%;border-radius:5px;background:var(--aqua)}
 [hidden]{display:none!important}
+.drop.need{border-color:var(--coral);animation:shk .4s}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tabs{display:none!important}
 body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -386,13 +387,38 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 </section>
 
 <style>
-.slips{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.slips{display:grid;gap:0;grid-template-columns:1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.slips:has(.empty){border:0;background:none}
+.srow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .im{width:40px;height:48px;border-radius:8px;background:var(--soft) center/cover;border:1px solid var(--line);padding:0;display:grid;place-items:center;color:var(--mut);cursor:zoom-in}
+.srow .im .ic{width:16px;height:16px}.srow .im:disabled{cursor:default}
+.sx{min-width:0}
+.s1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.s1 b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .num{font-size:14px;font-weight:600;white-space:nowrap}
+.s2{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp.received{color:var(--inc);font-weight:500}.sp.rejected{color:var(--exp);font-weight:500}
+.srow .acts{display:flex;gap:6px;margin:0}
+.srow .acts:has(input){grid-column:1/-1;flex-wrap:wrap}
+.srow .acts:has(input) input{min-height:38px}
+.sb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;background:var(--card);padding:0}
+.sb .ic{width:17px;height:17px}
+.sb.ok{background:var(--inc);border-color:var(--inc);color:#fff}.sb.no{color:var(--exp)}
+.srow.st-received,.srow.st-rejected{opacity:.85}
 .slip{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .slip .im{width:92px;height:118px;border-radius:12px;background:var(--soft) center/cover;border:1px solid var(--line);padding:0;font-size:12.5px;color:var(--mut);font-weight:500;cursor:zoom-in;display:grid;place-items:center}
 .slip .im:disabled{cursor:default}
 .slip .hd{display:flex;align-items:center;gap:8px;margin:8px 0 2px}.slip .hd b{font-weight:600}
 .slip .amt{font-size:24px;font-weight:600;letter-spacing:-.01em}
 .slip .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.slip{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px;border-radius:16px}
+.slip .im{width:64px;height:80px;border-radius:10px;font-size:11px}
+.slip .pill{font-size:11.5px;padding:2px 8px}.slip .pill .ic{width:13px;height:13px}
+.slip .hd{margin:6px 0 0;gap:6px}.slip .hd .av{width:24px;height:24px;font-size:10px}.slip .hd b{font-size:14px}
+.slip .amt{font-size:18px}
+.slip .muted{font-size:12.5px;line-height:1.4}
+.slip .acts{flex-wrap:nowrap;gap:6px;margin-top:8px}.slip .acts .btn{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}.slip .acts .btn .ic{width:15px;height:15px}
 .msg{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft);margin-bottom:8px}
 .msg .mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--mut)}
 .msg.good .mi{background:var(--inc);color:#fff}.msg.bad .mi{background:var(--exp);color:#fff}.msg.wait .mi{background:var(--sand);color:#6b4500}
@@ -454,7 +480,11 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row label:first-child{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1f24;color:#fff;padding:8px 8px 8px 18px;border-radius:16px;display:none;gap:12px;align-items:center;z-index:60;max-width:calc(100% - 24px);box-shadow:0 12px 30px -10px rgb(0 0 0/.5);font-weight:600;font-size:15px}
 .toast.on{display:flex;animation:rise .2s}.toast button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:rgb(255 255 255/.12);color:var(--aqua);font-weight:600;cursor:pointer}
-@media(max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){.toast{bottom:calc(20px + env(safe-area-inset-bottom))}}
+.toast{left:16px;right:16px;transform:none;width:auto;max-width:520px;margin:0 auto;padding:10px 10px 10px 16px;font-weight:500;font-size:14px;line-height:1.35;border-radius:14px}
+.toast #tMsg{flex:1;min-width:0}
+.toast button{flex:none;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 <section class="view" id="v-setup">
   <div class="vh"><div><h2>Setup</h2><p>Categories, export and backup.</p></div></div>
@@ -758,6 +788,7 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:Math.min(24,Math.max(1,+$('sN').value||1)),amt:Math.round(+$('sAmt').value*100)/100,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:'pending',at:stamp()};
   if(!s.from||!s.date||!(s.amt>0)){$('slipMsg').textContent='Fill in the month, date and amount.';return}
   const f=$('sImg').files[0];
+  if(!f){$('slipMsg').textContent='Add the slip photo or screenshot first.';$('sImg').closest('.drop').classList.add('need');setTimeout(()=>$('sImg').closest('.drop').classList.remove('need'),1600);return}
   if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
   if(CLOUD){
     s.name=mem.name;
@@ -785,14 +816,12 @@ function renderSlips(){
   if(unread)$('msgs').insertAdjacentHTML('beforeend','<button class="btn sm" id="mRead">Mark as read</button>');
   const who=$('rWho').value,stf=$('rSt').value,lab={pending:'Waiting',received:'Received',rejected:'Not received'};
   const list=S.slips.filter(s=>(who==='*'||s.to===who)&&(!stf||s.status===stf)).slice().reverse();
-  $('slipList').innerHTML=list.map(s=>`<div class="slip">
-    <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled'}>${s.img?'':'No image'}</button>
-    <div><span class="pill ${esc(s.status)}">${ic(s.status==='received'?'check':s.status==='rejected'?'x':'clock')}${lab[s.status]||''}</span>
-      <div class="hd">${av(memName(s.member),1)}<b>${esc(memName(s.member))}</b></div>
-      <div class="amt num">${money(s.amt)}</div>
-      <div class="muted">${esc(slipLabel(s))} · ${esc(s.date)} · to ${esc(toName(s.to))}${s.note?'<br>“'+esc(s.note)+'”':''}${s.reason?'<br>Reason: '+esc(s.reason):''}</div>
-      ${s.status==='pending'?`<div class="acts"><button class="btn ok sm" data-ok="${esc(s.id)}">${ic('check')}Received</button><button class="btn sm" data-no="${esc(s.id)}">Not received</button></div>`:''}
-    </div></div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
+  $('slipList').innerHTML=list.map(s=>`<div class="srow st-${esc(s.status)}">
+    <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
+    <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
+      <div class="s2">${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
+    ${s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
+    </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
 }
 ['rWho','rSt','mWho'].forEach(id=>$(id).addEventListener('change',renderSlips));
 $('msgs').onclick=e=>{if(!e.target.closest('#mRead'))return;if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
@@ -806,7 +835,7 @@ $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     S.tx.push(...added);s.status='received';s.done=stamp();s.by=ME?ME.name:'';
     sendMsg(s.member,'Fund received',`${toName(s.to)} confirmed ${money(s.amt)} for ${slipLabel(s)}. Thank you!`);
     save();slipPut(s);fillPeriod();render();
-    toast(`Received · “Fund received” sent to ${memName(s.member)}`,()=>{S.tx=S.tx.filter(t=>t.slip!==s.id);if(!CLOUD)S.msgs.pop();s.status='pending';delete s.done;save();slipPut(s);render()})}
+    toast(`Received. ${memName(s.member)} has been told.`,()=>{S.tx=S.tx.filter(t=>t.slip!==s.id);if(!CLOUD)S.msgs.pop();s.status='pending';delete s.done;save();slipPut(s);render()})}
   if(b.dataset.no){const s=S.slips.find(x=>x.id===b.dataset.no);if(!s)return;
     b.closest('.acts').innerHTML=`<input id="why" placeholder="Reason (e.g. not in my account yet)" style="flex:1 1 200px"><button class="btn pri sm" data-noyes="${esc(s.id)}">Send</button>`;$('why').focus()}
   if(b.dataset.noyes){const s=S.slips.find(x=>x.id===b.dataset.noyes);if(!s)return;
