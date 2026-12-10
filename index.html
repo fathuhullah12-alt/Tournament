@@ -2159,6 +2159,23 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 :root.role-visitor [data-admin], :root:not(.role-site) [data-site] { display: none !important; }
 :root:not(.can-events) a[href="#events"], :root:not(.can-events) .pref-events { display: none !important; }
 :root:not(.has-acct) .pref-fund { display: none !important; }
+/* Club committee and positions */
+.pf-pos { justify-self: start; display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
+.pf-pos .i { width: 13px; height: 13px; }
+.pf-pos.top { background: linear-gradient(135deg, #f4cf6a, #d9a03a); color: #3b2a06; }
+@media (max-width: 820px) { .pf-card .pf-pos { background: rgba(255,255,255,.2); color: #fff; } .pf-card .pf-pos.top { background: linear-gradient(135deg, #f4cf6a, #d9a03a); color: #3b2a06; } }
+.com-list { list-style: none; margin: 0; padding: 4px 10px 10px; display: grid; gap: 2px; }
+.com-row { display: flex; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 14px; }
+.com-row.me { background: color-mix(in srgb, var(--teal) 10%, transparent); }
+.com-av { flex: none; width: 40px; height: 40px; font-size: 15px; }
+.com-row.top .com-av { box-shadow: 0 0 0 2px #e0b04a; }
+.com-t { flex: 1; min-width: 0; display: grid; }
+.com-t strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.com-t small { font-size: 13px; color: var(--fg-muted); }
+.com-row.top .com-t small { color: #b9862a; font-weight: 700; }
+.com-you { flex: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--teal); color: #fff; }
+.m-tag.pos { background: color-mix(in srgb, #d9a03a 18%, transparent); color: #a8761c; }
+.m-pos { max-width: 200px; }
 .m-key.m-fund { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; }
 .m-key.m-fund.on { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
 :root:not(.ev-full) #ev-new { display: none !important; }
@@ -3666,6 +3683,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <a class="pf-tile" href="#feedback" data-site><span class="pf-ti ti-fb"><svg class="i" aria-hidden="true"><use href="#ic-chat"/></svg></span><strong>Feedback</strong><small>What members say</small><b class="fb-badge fb-badge-b" hidden></b></a>
       </nav>
 
+      <div class="pref-group pf-com" id="pf-com" hidden>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-crown"/></svg></span>Club committee</h2>
+        <ul class="com-list" id="com-list"></ul>
+      </div>
+
       <h2 class="pf-sub t-phone">Settings</h2>
 
       <div class="pref-group">
@@ -4014,7 +4036,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.81</span>
+    <span class="site-ver">Version 2.8.82</span>
   </div>
 </footer>
 
@@ -13925,6 +13947,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
+      setTimeout(followCommittee, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -13953,6 +13976,42 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Referees: their own Member ID signs in to the referee panel only; on this site they are like members
   function isReferee() { var m = accountMember(); return !!(m && m.role === 'referee'); }
   function member() { return auth.account; }
+  // Club committee: positions like President, shown to signed-in members
+  var POSITIONS = ['President', 'Vice President', 'Secretary General', 'Secretary', 'Treasurer', 'Assistant Treasurer', 'Sports Secretary', 'Events Secretary', 'Media Secretary', 'Committee Member'];
+  var committee = [], comUnsub = null, comFor = null;
+  function titleOf(id) { for (var i = 0; i < committee.length; i++) if (committee[i].id === id) return committee[i].title; var mm = (members || []).filter(function (x) { return x.id === id; })[0]; return (mm && mm.title) || ''; }
+  function posRank(t) { var i = POSITIONS.indexOf(t); return i < 0 ? 50 : i; }
+  function followCommittee() {
+    var who = member() ? member().id : null;
+    if (!cloud || !who) { if (!who && comUnsub) { comUnsub(); comUnsub = null; comFor = null; committee = []; renderCommittee(); } return; }
+    if (comUnsub && comFor === who) return;
+    if (comUnsub) comUnsub();
+    comFor = who;
+    comUnsub = cloud.doc('site/committee').onSnapshot(function (d) {
+      committee = (d.exists && d.data() && d.data().list) || [];
+      renderCommittee(); renderProfile();
+    }, function () { comUnsub = null; comFor = null; });
+  }
+  function syncCommittee() {
+    if (!cloud) return;
+    var list = members.filter(function (m) { return m.title; }).map(function (m) { return { id: m.id, name: m.name || m.id, title: m.title }; })
+      .sort(function (a, b) { return posRank(a.title) - posRank(b.title) || a.name.localeCompare(b.name); });
+    committee = list; renderCommittee(); renderProfile();
+    cloud.doc('site/committee').set({ list: list }).catch(function () {});
+  }
+  function renderCommittee() {
+    var box = document.getElementById('pf-com'), ul = document.getElementById('com-list'); if (!box || !ul) return;
+    var me = member() ? member().id : null;
+    box.hidden = !me || !committee.length;
+    ul.textContent = '';
+    committee.forEach(function (c) {
+      var li = el('li', 'com-row' + (c.id === me ? ' me' : '') + (/president/i.test(c.title) && !/vice/i.test(c.title) ? ' top' : ''));
+      var av = el('span', 'ac-avatar com-av', (c.name || c.id).charAt(0)); memberPhoto(av, c.id); li.appendChild(av);
+      var t = el('div', 'com-t'); t.appendChild(el('strong', null, c.name || c.id)); t.appendChild(el('small', null, c.title)); li.appendChild(t);
+      if (c.id === me) li.appendChild(el('span', 'com-you', 'You'));
+      ul.appendChild(li);
+    });
+  }
   function applyRole() {
     var admin = isAdmin();
     followQuizKeys(canManage());
@@ -13961,6 +14020,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     root.classList.toggle('role-site', isSiteAdmin());
     root.classList.toggle('can-events', canEventsAny());
     root.classList.toggle('has-acct', !!member());
+    followCommittee();
     root.classList.toggle('ev-full', canEvents());
     root.classList.toggle('viewing-as-visitor', canManage() && auth.viewAsVisitor);
     var btn = document.getElementById('account-btn');
@@ -14287,6 +14347,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     head.appendChild(av);
     var txt = el('div', 'pf-text');
     txt.appendChild(el('strong', null, who));
+    if (auth.account && titleOf(auth.account.id)) { var pos = el('span', 'pf-pos' + (/president/i.test(titleOf(auth.account.id)) && !/vice/i.test(titleOf(auth.account.id)) ? ' top' : '')); pos.appendChild(icon('ic-crown')); pos.appendChild(document.createTextNode(titleOf(auth.account.id))); txt.appendChild(pos); }
     txt.appendChild(el('small', null, auth.account ? 'Member ID ' + auth.account.id : auth.realAdmin ? 'You own this site' : 'Sign in to make picks and play the quiz'));
     head.appendChild(txt);
     if (signed) txt.appendChild(el('span', 'tag pf-role ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : r === 'referee' ? 't-ref' : 't-green'), r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : r === 'referee' ? 'Referee' : 'Member'));
@@ -14410,6 +14471,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (m.v) body.v = m.v;
     if (m.events) body.events = true;
     if (m.fund) body.fund = true;
+    if (m.title) body.title = m.title;
     if (m.joinedAt) body.joinedAt = m.joinedAt;
     if (m.lastSeen) body.lastSeen = m.lastSeen;
     memberWrites = memberWrites.then(function () { return membersDb.collection('members').doc(m.id).set(body); }).catch(cloudError);
@@ -14665,6 +14727,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         : el('small', m.joined ? 'm-joined' : null, m.joined ? 'Joined' : 'Pending'));
       head.appendChild(info);
       if (isStaff(m)) head.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : m.role === 'manager' ? 'Manager' : 'Referee'));
+      if (m.title) head.appendChild(el('span', 'm-tag pos', m.title));
       if (phoneMates(m.id).length) head.appendChild(el('span', 'm-tag shared', 'Shared phone'));
       head.appendChild(icon('ic-down'));
       head.addEventListener('click', function () {
@@ -14708,6 +14771,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         renderMembers(); applyRole();
       });
       ctrls.appendChild(role);
+      var ps = el('select', 'm-role m-pos');
+      ps.setAttribute('aria-label', 'Club position for ' + m.id);
+      [''].concat(POSITIONS).concat(m.title && POSITIONS.indexOf(m.title) < 0 ? [m.title] : []).forEach(function (t) { var op = el('option', null, t || 'No position'); op.value = t; ps.appendChild(op); });
+      var po = el('option', null, 'Other position…'); po.value = '__other'; ps.appendChild(po);
+      ps.value = m.title || '';
+      ps.addEventListener('change', function () {
+        var v = ps.value;
+        if (v === '__other') { v = (window.prompt('Position name', '') || '').trim().slice(0, 30); if (!v) { ps.value = m.title || ''; return; } }
+        if (v) m.title = v; else delete m.title;
+        writeMember(m); syncCommittee(); renderMembers();
+        toast(v ? (m.name || m.id) + ' is now ' + v : (m.name || m.id) + ' has no club position');
+      });
+      ctrls.appendChild(ps);
       if (m.role !== 'admin' && m.role !== 'referee') {
         var fd = el('button', 'm-key m-fund' + (m.fund ? ' on' : '')); fd.type = 'button'; fd.appendChild(icon('ic-key')); fd.appendChild(document.createTextNode('Fund'));
         fd.title = m.fund ? 'Can manage the club fund (tap to remove)' : 'Give club fund access (treasurer or collector)';
@@ -15527,6 +15603,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
+      setTimeout(followCommittee, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
