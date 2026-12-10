@@ -155,6 +155,32 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .kp b{font-size:clamp(20px,2.6vw,28px);font-weight:800;letter-spacing:-.01em}
 .mtr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.mtr i{display:block;height:100%;border-radius:5px;background:var(--aqua)}
 [hidden]{display:none!important}
+.payto{grid-column:1/-1;display:grid;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.pt-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.pt>div{min-width:0;display:grid}.pt b{font-size:17px;letter-spacing:.03em;overflow-wrap:anywhere}.pt small{font-size:12.5px;color:var(--mut)}
+.pt .btn{flex:none}
+#memList{display:grid;margin-top:4px}
+#memList .mem{display:block;padding:0;border-bottom:1px solid var(--line)}
+#memList .mem:last-child{border-bottom:0}
+.mem-h{display:flex;gap:10px;align-items:center;min-width:0;padding:10px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mem-h .av{margin:0;flex:none;width:36px;height:36px;font-size:13px}
+.mem-n{flex:1;min-width:0;display:grid}
+.mem-n b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem-n small{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem-h>.ic{flex:none;width:18px;height:18px;color:var(--mut);transition:transform .2s}
+.mem.open .mem-h>.ic{transform:rotate(180deg)}
+.mem-chip{flex:none;position:relative;cursor:pointer}
+.mem-chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.mem-chip span{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mut);background:var(--soft)}
+.mem-chip input:checked+span{background:var(--sea2);border-color:var(--sea2);color:#fff}
+.mem-chip input:focus-visible+span{box-shadow:0 0 0 3px rgb(46 196 182/.3)}
+.mem-f{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:0 0 12px 46px}
+.mem.open .mem-f{display:grid}
+.mem-f label{min-width:0;font-size:12.5px}
+.mem-f label:first-child{grid-column:1/-1}
+.mem-f input{min-width:0;width:100%;min-height:40px;padding:8px 10px}
+.mem-x{grid-column:1/-1;justify-self:start;color:var(--exp)}
 .me-from{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .me-from .mf-av{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--aqua);color:#06323a}
 .me-from b{display:block;font-size:16px}.me-from small{color:var(--mut);font-size:13px}
@@ -258,7 +284,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
       <label>Amount<input type="number" id="fAmt" min="0" step="0.01" inputmode="decimal" required></label>
       <label class="w2">Description<input id="fDesc" required placeholder="e.g. Pitch hire for March"></label>
       <label>Category<select id="fCat"></select></label>
-      <label>Method<select id="fMeth"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Cheque</option><option>Other</option></select></label>
+      <label>Method<select id="fMeth"><option>Bank transfer</option><option>Cash</option></select></label>
       <label class="w2">Paid to / received from<input id="fWho" placeholder="Member, supplier or sponsor"></label>
       <label class="w2">Receipt / reference<input id="fRef" placeholder="Optional"></label>
       <div class="acts"><button class="btn pri" type="submit" id="fSave"><svg class="ic"><use href="#i-plus"/></svg>Add transaction</button><button class="btn" type="button" id="fCancel" hidden>Cancel edit</button></div>
@@ -317,7 +343,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
       <label>Amount per month<input type="number" id="pAmt" min="0" step="0.01" inputmode="decimal" required></label>
       <label>Date paid<input type="date" id="pDate" required></label>
       <label>Received by<select id="pTo"></select></label>
-      <label>Method<select id="pMeth"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Other</option></select></label>
+      <label>Method<select id="pMeth"><option>Bank transfer</option><option>Cash</option></select></label>
       <p class="tot" id="pTot"></p>
       <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-check"/></svg>Record payment</button></div>
     </form>
@@ -436,7 +462,7 @@ function sample(){
   const y=new Date().getFullYear();
   const cats=[['Venue & facilities','expense',60000],['Equipment','expense',25000],['Events','expense',40000],['Travel & tournaments','expense',30000],['Admin & insurance','expense',12000],['Sponsorship','income',50000],['Event tickets','income',30000],['Fundraising','income',15000]].map(([name,type,budget])=>({id:uid(),name,type,budget}));
   const c=n=>cats.find(x=>x.name===n).id;
-  const rows=[[0,12,'expense','Venue & facilities','Hall hire – January',4800,'Community Hall','Bank transfer'],[0,20,'expense','Admin & insurance','Public liability insurance',6200,'Island Insurance','Card'],[1,3,'income','Sponsorship','Kit sponsor – season',25000,'Harbour Café','Bank transfer'],[1,15,'expense','Equipment','Training balls and cones',7350,'Sports Depot','Card'],[2,9,'expense','Venue & facilities','Hall hire – March',4800,'Community Hall','Bank transfer'],[2,22,'income','Event tickets','Quiz night tickets',8400,'Door sales','Cash'],[2,22,'expense','Events','Quiz night prizes & food',5100,'Various','Cash'],[3,14,'expense','Travel & tournaments','Ferry to regional tournament',9600,'Sea Link','Card'],[4,2,'income','Fundraising','Bake sale',3900,'Members','Cash'],[4,10,'expense','Venue & facilities','Hall hire – May',4800,'Community Hall','Bank transfer'],[6,7,'expense','Events','Annual awards dinner',16800,'Lagoon Restaurant','Bank transfer'],[6,7,'income','Event tickets','Awards dinner tickets',13500,'Members','Bank transfer'],[7,19,'expense','Equipment','New team kits',11900,'Sports Depot','Bank transfer'],[8,5,'income','Sponsorship','Tournament sponsor',15000,'Coral Bank','Bank transfer'],[8,25,'expense','Travel & tournaments','Tournament entry fees',6000,'Regional League','Bank transfer'],[9,11,'expense','Venue & facilities','Hall hire – October',4800,'Community Hall','Bank transfer'],[10,3,'income','Fundraising','Charity fun run',6800,'Public','Cash'],[10,20,'expense','Admin & insurance','Website & accounting software',2400,'Online','Card']];
+  const rows=[[0,12,'expense','Venue & facilities','Hall hire – January',4800,'Community Hall','Bank transfer'],[0,20,'expense','Admin & insurance','Public liability insurance',6200,'Island Insurance','Bank transfer'],[1,3,'income','Sponsorship','Kit sponsor – season',25000,'Harbour Café','Bank transfer'],[1,15,'expense','Equipment','Training balls and cones',7350,'Sports Depot','Cash'],[2,9,'expense','Venue & facilities','Hall hire – March',4800,'Community Hall','Bank transfer'],[2,22,'income','Event tickets','Quiz night tickets',8400,'Door sales','Cash'],[2,22,'expense','Events','Quiz night prizes & food',5100,'Various','Cash'],[3,14,'expense','Travel & tournaments','Ferry to regional tournament',9600,'Sea Link','Cash'],[4,2,'income','Fundraising','Bake sale',3900,'Members','Cash'],[4,10,'expense','Venue & facilities','Hall hire – May',4800,'Community Hall','Bank transfer'],[6,7,'expense','Events','Annual awards dinner',16800,'Lagoon Restaurant','Bank transfer'],[6,7,'income','Event tickets','Awards dinner tickets',13500,'Members','Bank transfer'],[7,19,'expense','Equipment','New team kits',11900,'Sports Depot','Bank transfer'],[8,5,'income','Sponsorship','Tournament sponsor',15000,'Coral Bank','Bank transfer'],[8,25,'expense','Travel & tournaments','Tournament entry fees',6000,'Regional League','Bank transfer'],[9,11,'expense','Venue & facilities','Hall hire – October',4800,'Community Hall','Bank transfer'],[10,3,'income','Fundraising','Charity fun run',6800,'Public','Cash'],[10,20,'expense','Admin & insurance','Website & accounting software',2400,'Online','Cash']];
   const tx=rows.map(([m,d,type,cat,desc,amt,who,method])=>({id:uid(),date:y+'-'+pad(m+1)+'-'+pad(d),type,cat:c(cat),desc,amt,who,method,ref:''}));
   const names=['Ahmed Naseem','Aishath Shifa','Ibrahim Rasheed','Mariyam Zahra','Hassan Waheed','Fathimath Nisha','Ali Shareef','Hawwa Leena','Mohamed Azim','Aminath Raufa','Yoosuf Hameed','Khadeeja Moosa'];
   const members=names.map((name,i)=>({id:uid(),name,phone:'',from:y+'-'+(i===10?'04':i===11?'07':'01'),collector:i===0||i===3}));
@@ -489,7 +515,12 @@ const memName=id=>(S.members.find(m=>m.id===id)||{}).name||((S.slips||[]).find(x
 function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';
   const team=S.members.filter(m=>m.collector&&m.id!==ME.id).map(m=>m.name).join(', ');
-  $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>`}
+  $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
+function payTo(){const c=S.members.filter(m=>m.collector&&m.acc);if(!c.length)return '';
+  return `<div class="payto"><span class="pt-h">Transfer to</span>${c.map(m=>`<div class="pt"><div><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName!==m.name?' · '+esc(m.name):''}</small></div><button type="button" class="btn sm" data-copy="${esc(m.acc)}">Copy</button></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const v=b.dataset.copy;
+  const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
 const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
@@ -609,7 +640,7 @@ function renderFund(){
   const ids=[...new Set([...S.members.filter(m=>m.collector).map(m=>m.id),...Object.keys(by)])];
   $('heldSub').textContent='Fund payments for '+label()+', by who received the transfer.';
   $('held').innerHTML=ids.length?ids.sort((a,b)=>(by[b]||0)-(by[a]||0)).map(id=>{const v=by[id]||0,n=toName(id);
-    return `<div class="who">${id?av(n):`<span class="av" style="background:var(--sea2)">${ic('home')}</span>`}<div class="grow"><b>${esc(n)}</b><div class="trk" style="margin-top:6px"><i style="width:${got?(v/got*100).toFixed(1):0}%"></i></div><span class="muted">${ft.filter(t=>(t.to||'')===id).length} payments</span></div><b class="num">${money(v)}</b></div>`}).join(''):'<div class="empty">No collectors yet. Tick “Collector” next to a member below.</div>';
+    return `<div class="who">${id?av(n):`<span class="av" style="background:var(--sea2)">${ic('home')}</span>`}<div class="grow"><b>${esc(n)}</b><div class="trk" style="margin-top:6px"><i style="width:${got?(v/got*100).toFixed(1):0}%"></i></div><span class="muted">${(n=>n+' payment'+(n===1?'':'s'))(ft.filter(t=>(t.to||'')===id).length)}</span></div><b class="num">${money(v)}</b></div>`}).join(''):'<div class="empty">No collectors yet. Tick “Collector” next to a member below.</div>';
   // grid
   $('gridTitle').textContent='Who has paid · '+label();
   if(!S.members.length)$('fGrid').innerHTML='<div class="empty">Add your members below to start tracking the monthly fund.</div>';
@@ -624,7 +655,7 @@ function renderFund(){
       return `<tr><td><span class="nm">${av(mem.name,1)}<span>${esc(mem.name)}${mem.collector?'<small>Collector</small>':''}</span></span></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*(+S.fee||0)):'—'}</td></tr>`}).join('')}</tbody></table>`}
   // members
   $('sFee').value=S.fee;
-  $('memList').innerHTML=S.members.map(m=>`<div class="mem" data-id="${esc(m.id)}">${av(m.name)}<label>Name${CLOUD?`<span class="memid">ID ${esc(m.id)}</span>`:''}<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}"></label><label>Pays from<input data-f="from" type="month" value="${esc(m.from)}"></label><label class="chk"><input type="checkbox" data-f="collector"${m.collector?' checked':''}>Collector</label><button class="btn icn" data-rmm="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${ic('trash')}</button></div>`).join('')||'<div class="empty">No members yet.</div>';
+  $('memList').innerHTML=S.members.map(m=>`<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD?'ID '+esc(m.id):'',m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(m.from)):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div><label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Pays from<input data-f="from" type="month" value="${esc(m.from)}"></label>${m.collector?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:''}<button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div>`).join('')||'<div class="empty">No members yet.</div>';
   // pay form
   const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
   $('pMem').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Add members first</option>';
@@ -657,7 +688,10 @@ $('memList').addEventListener('change',e=>{const r=e.target.closest('.mem'),f=e.
 $('memList').onclick=e=>{const b=e.target.closest('button');const id=b?.dataset.rmm;if(!id)return;const n=fundTx().filter(t=>t.member===id).length;
   if(n){$('memMsg').textContent=`${memName(id)} has ${n} recorded payment${n>1?'s':''}, so they can't be removed. Remove those payments first.`;return}
   const i=S.members.findIndex(m=>m.id===id),[gone]=S.members.splice(i,1);save();render();toast('Member removed',()=>{S.members.splice(i,0,gone);save();render()})};
-$('addMem').onclick=()=>{if(CLOUD){addById();return}S.members.push({id:uid(),name:'New member',phone:'',from:curYM(),collector:false});save();render();
+const memOpen=new Set();
+$('memList').addEventListener('click',e=>{if(e.target.closest('.mem-chip'))return;const h=e.target.closest('[data-open]');if(!h)return;const id=h.dataset.open,o=!memOpen.has(id);o?memOpen.add(id):memOpen.delete(id);h.closest('.mem').classList.toggle('open',o);h.setAttribute('aria-expanded',o)});
+$('memList').addEventListener('keydown',e=>{const h=e.target.closest('[data-open]');if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click()}});
+$('addMem').onclick=()=>{if(CLOUD){addById();return}const nm={id:uid(),name:'New member',phone:'',from:curYM(),collector:false};S.members.push(nm);memOpen.add(nm.id);save();render();
   const ins=$('memList').querySelectorAll('.mem:last-child input[data-f=name]');if(ins[0]){ins[0].focus();ins[0].select()}};
 
 /* slips + messages */
@@ -826,7 +860,7 @@ function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)
 function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
-  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,collectors:S.members.filter(m=>m.collector).map(m=>({id:m.id,name:m.name}))});
+  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,collectors:S.members.filter(m=>m.collector).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
 function slipPut(x){if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
@@ -859,7 +893,7 @@ function followMember(){
   const build=()=>{if(pub===undefined||mine===undefined||my===undefined)return;
     ME.onList=!!mine;
     S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,sample:false,msgs:[],
-      members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,collector:true,from:'9999-99'}))),
+      members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,acc:c.acc||'',accName:c.accName||'',collector:true,from:'9999-99'}))),
       cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0}],
       tx:((mine&&mine.months)||[]).map(x=>({id:'p'+x.k,date:x.d||x.k+'-01',type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(x.k),amt:+x.a,member:ME.id,month:x.k,to:x.to||''})),
       slips:my};
