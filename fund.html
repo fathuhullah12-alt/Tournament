@@ -448,6 +448,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .drop b{display:block;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drop>span:last-child{min-width:0;flex:1}
 .drop{min-width:0;position:relative}
+body.sending #confirmCard,body.sending #v-slips .vh{display:none}
 .acts.own{font-size:11.5px;color:var(--mut,#6b7c80);max-width:92px;text-align:right;line-height:1.3}
 #slipForm{scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}#slipForm.flash{animation:sflash 1.8s ease}@keyframes sflash{0%,40%{box-shadow:0 0 0 3px #2f7f86}100%{box-shadow:0 0 0 0 transparent}}
 .ov{position:fixed;inset:0;background:rgb(4 18 22/.85);display:none;place-items:center;z-index:50;padding:16px}
@@ -616,7 +617,8 @@ function payTo(){const c=S.members.filter(m=>m.collector&&m.acc);if(!c.length)re
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const v=b.dataset.copy;
   const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};if(b.classList.contains('pb-btn'))setTimeout(goSlip,600);
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
-function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent)location.hash='#slips';
+let sendMode=false;
+function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent){sendMode=true;location.hash='#slips'}else if(location.hash==='#slips')document.body.classList.add('sending');
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
 const mySlip=s=>CLOUD&&!!ME&&s.member===ME.id;
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
@@ -921,7 +923,7 @@ function route(){let v=views.includes(location.hash.slice(1))?location.hash.slic
   const bk=document.querySelector('.top .back');if(bk){const sub=v!=='overview'&&v!=='me'&&v!=='gate';bk.setAttribute('href',sub?'#overview':'./#preferences');bk.setAttribute('aria-label',sub?'Back to Home':'Back to the club site')}
   window.scrollTo(0,0);
   if(v==='overview'&&S)drawChart()}
-window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{route();document.body.classList.toggle('sending',sendMode);sendMode=false;window.scrollTo(0,0)});
 function render(){
   if(prefs().name)S.club=prefs().name;$('clubName').textContent=S.club;const lg=prefs().logo;if(lg&&CLOUD){$('logo').innerHTML='';const im=new Image();im.alt='';im.src=lg;$('logo').appendChild(im)}else $('logo').textContent=initials(S.club);$('sampleNote').hidden=!S.sample;
   if(ROLE==='member'){renderSlips();renderMe();meFrom();$('mePay').innerHTML=payBox(false);return}
