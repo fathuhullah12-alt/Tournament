@@ -448,6 +448,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .drop b{display:block;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drop>span:last-child{min-width:0;flex:1}
 .drop{min-width:0;position:relative}
+.acts.own{font-size:11.5px;color:var(--mut,#6b7c80);max-width:92px;text-align:right;line-height:1.3}
 #slipForm{scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}#slipForm.flash{animation:sflash 1.8s ease}@keyframes sflash{0%,40%{box-shadow:0 0 0 3px #2f7f86}100%{box-shadow:0 0 0 0 transparent}}
 .ov{position:fixed;inset:0;background:rgb(4 18 22/.85);display:none;place-items:center;z-index:50;padding:16px}
 .ov.on{display:grid}.ov img{max-width:100%;max-height:86vh;border-radius:12px}.ov .btn{position:absolute;top:14px;right:14px}
@@ -855,12 +856,14 @@ function renderSlips(){
     <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
       <div class="s2">${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
-    ${s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
+    ${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
     </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
 }
 ['rWho','rSt','mWho'].forEach(id=>$(id).addEventListener('change',renderSlips));
 $('msgs').onclick=e=>{if(!e.target.closest('#mRead'))return;if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
+const mySlip=s=>CLOUD&&!!ME&&s.member===ME.id;
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&mySlip(s0))return}
   if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
   if(b.dataset.ok){const s=S.slips.find(x=>x.id===b.dataset.ok);if(!s)return;
     if(!S.members.some(m=>m.id===s.member))S.members.push({id:s.member,name:s.name||s.member,phone:'',from:s.from||curYM(),collector:false});
