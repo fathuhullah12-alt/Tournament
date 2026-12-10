@@ -56,14 +56,16 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 
 <style>
 .top{background:linear-gradient(135deg,#0a3a43,#0f5860 60%,#127079);color:#fff;position:relative}
-.top .in{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 0;display:grid;grid-template-columns:auto 1fr auto;gap:12px 24px;align-items:center}
-.brand{display:flex;gap:12px;align-items:center}
+.top .in{max-width:1240px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left));display:grid;grid-template-columns:auto 1fr auto;gap:12px 24px;align-items:center}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}.brand>div{min-width:0}
+.brand h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.15}
+@media(max-width:480px){.brand h1{font-size:18px}}
 .back{width:40px;height:40px;margin-left:-8px;border-radius:12px;display:grid;place-items:center;color:#fff;text-decoration:none}
 .back:hover{background:rgb(255 255 255/.12)}
 .logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 body.member .tabs,body.member .per,body.gated .tabs,body.gated .per{display:none}
 @media(max-width:760px){body.member,body.gated{padding-bottom:24px}}
-.logo{width:46px;height:46px;border-radius:14px;background:var(--aqua);color:#06323a;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.12)}
+.logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--aqua);color:#06323a;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.12)}
 .brand h1{font-size:20px;font-weight:800}.brand small{display:block;font-size:13px;opacity:.75;font-weight:600}
 .per{display:flex;gap:8px;justify-self:end}
 .per select{width:auto;min-height:40px;padding:6px 32px 6px 12px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.1);color:#fff;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(-45deg,transparent 50%,#fff 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
