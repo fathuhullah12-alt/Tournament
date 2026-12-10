@@ -155,15 +155,16 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .kp b{font-size:clamp(18px,2.2vw,24px);font-weight:600;letter-spacing:-.01em}
 .mtr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.mtr i{display:block;height:100%;border-radius:5px;background:var(--aqua)}
 [hidden]{display:none!important}
+@media(max-width:420px){.pb-btn span{display:none}.pb-btn{width:40px;padding:0;justify-content:center}.pb-av{width:32px;height:32px;font-size:12px}}
 .mem-n em.warn{font-style:normal;color:var(--exp);font-weight:500}
 .pb{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .pb-h{display:flex;align-items:center;gap:12px}
 .pb-hi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#0b4650,#1b938f)}.pb-hi .ic{width:19px;height:19px}
 .pb-h>div{flex:1;min-width:0;display:grid}.pb-h b{font-size:16px;font-weight:600}.pb-h small{font-size:12.5px;color:var(--mut)}
 .pb-share{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--sea2);font-size:13px;font-weight:500;cursor:pointer}.pb-share .ic{width:15px;height:15px}
-.pb-r{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:16px;background:var(--soft)}
+.pb-r{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:16px;background:var(--soft)}
 .pb-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;color:#06323a;background:var(--aqua)}
-.pb-t{flex:1;min-width:0;display:grid}.pb-t b{font-size:18px;font-weight:600;letter-spacing:.04em;overflow-wrap:anywhere}.pb-t small{font-size:12.5px;color:var(--mut)}
+.pb-t{flex:1;min-width:0;display:grid}.pb-t b{font-size:16px;font-weight:600;letter-spacing:.02em;word-break:break-all;line-height:1.3}.pb-t small{font-size:12.5px;color:var(--mut)}
 .pb-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:12px;border:0;background:var(--sea2);color:#fff;font-size:13px;font-weight:500;cursor:pointer}.pb-btn .ic{width:15px;height:15px}.pb-btn.ok{background:var(--inc)}
 .pb-empty{margin:12px 0 0;font-size:13px;color:var(--mut)}
 .pb-edit{display:inline-block;margin-top:10px;font-size:13px;color:var(--sea2);font-weight:500;text-decoration:none}
@@ -599,7 +600,7 @@ function meFrom(){if(!CLOUD||!ME)return;
   const team=S.members.filter(m=>m.collector&&m.id!==ME.id).map(m=>m.name).join(', ');
   $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
 function payBox(org){const c=S.members.filter(m=>m.collector);
-  const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number">${ic('list')}<span>Copy</span></button></div>`).join('');
+  const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>`).join('');
   const shareTxt=c.filter(m=>m.acc).map(m=>`${m.accName||m.name}: ${m.acc}`).join('\n');
   return `<div class="pb"><div class="pb-h"><span class="pb-hi">${ic('home')}</span><div><b>Pay your fund to</b><small>${money(S.fee)} a month · bank transfer or cash</small></div>${rows?`<button type="button" class="pb-share" data-share="${esc(S.club+' club fund\n'+shareTxt)}">${ic('upload')}Share</button>`:''}</div>
   ${rows||`<p class="pb-empty">${org?'No account number yet. Tick a member as Collector on the Fund page and add their account number.':'The fund team has not added an account number yet.'}</p>`}
