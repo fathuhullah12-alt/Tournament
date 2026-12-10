@@ -14,7 +14,8 @@ self.addEventListener('fetch', function (e) {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).then(function (res) {
     var copy = res.clone();
-    if (res.ok) caches.open(CACHE).then(function (c) { c.put('/', copy); });
+    var path = new URL(e.request.url).pathname;
+    if (res.ok && (path === '/' || path === '/index.html')) caches.open(CACHE).then(function (c) { c.put('/', copy); });
     return res;
   }).catch(function () { return caches.match('/'); }));
 });

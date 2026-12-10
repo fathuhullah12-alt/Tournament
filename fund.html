@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Club fund</title>
+<meta name="theme-color" content="#0b3f48">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta name="claude:search" content="A budget management portal for a club. Track income and expenses, yearly budgets per category, a monthly member fund with a paid and due grid, and transfer slips that members upload and collectors confirm with a Fund received message. App-like design with a deep teal ocean header, white cards, member avatars and a bottom tab bar on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, polished club app; money stated plainly.
+   IDEA: an island club's treasury — a lagoon-teal header band with a wave, white cards floating on calm water.
+   PICTURE: the balance card with layered waves; the fund grid of paid chips; slip cards with avatars.
+   COLOUR and TYPE: deep teal #0b3f48 band, aqua #2ec4b6 support, coral #ff7a59 accent; Plus Jakarta Sans.
+   LAYOUT: header band + pill tabs on desktop, bottom tab bar on phones; cards in a 12-col flow, one column under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f6,#091215);--card:light-dark(#fff,#101c20);--soft:light-dark(#edf3f4,#15252a);--ink:light-dark(#0d1f24,#e7f0f1);--mut:light-dark(#5b6f75,#8ea3a8);--line:light-dark(#e1e9eb,#1e3036);--sea:#0b3f48;--sea2:#11636b;--aqua:#2ec4b6;--coral:#ff7a59;--inc:light-dark(#0c8a70,#3fd3ae);--exp:light-dark(#d4433b,#ff7d74);--sand:#ffd27a;--sh:0 1px 2px rgb(13 31 36/.05),0 10px 30px -14px rgb(13 31 36/.22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--mut);font-size:14px}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.5.3 4.3 2 5 5"/></symbol>
+  <symbol id="i-slip" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+</svg>
+
+<style>
+.top{background:linear-gradient(135deg,#0a3a43,#0f5860 60%,#127079);color:#fff;position:relative}
+.top .in{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 0;display:grid;grid-template-columns:auto 1fr auto;gap:12px 24px;align-items:center}
+.brand{display:flex;gap:12px;align-items:center}
+.back{width:40px;height:40px;margin-left:-8px;border-radius:12px;display:grid;place-items:center;color:#fff;text-decoration:none}
+.back:hover{background:rgb(255 255 255/.12)}
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+body.member .tabs,body.member .per,body.gated .tabs,body.gated .per{display:none}
+@media(max-width:760px){body.member,body.gated{padding-bottom:24px}}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--aqua);color:#06323a;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.12)}
+.brand h1{font-size:20px;font-weight:800}.brand small{display:block;font-size:13px;opacity:.75;font-weight:600}
+.per{display:flex;gap:8px;justify-self:end}
+.per select{width:auto;min-height:40px;padding:6px 32px 6px 12px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.1);color:#fff;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(-45deg,transparent 50%,#fff 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.per select option{color:#0d1f24}
+.tabs{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;padding-top:4px}
+.tabs a{flex:none;display:flex;gap:8px;align-items:center;padding:12px 16px;border-radius:14px 14px 0 0;color:rgb(255 255 255/.78);text-decoration:none;font-weight:700;font-size:15px;position:relative}
+.tabs a:hover{color:#fff}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.bdg:not(:empty){min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--coral);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+@media(max-width:760px){
+  .top .in{grid-template-columns:minmax(0,1fr) auto;padding-bottom:16px}
+  .per{grid-column:1/-1;justify-self:stretch}.per select{flex:1}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0;justify-content:space-around;box-shadow:0 -8px 24px -16px rgb(0 0 0/.3)}
+  .tabs a{flex:1;flex-direction:column;gap:2px;padding:6px 2px;border-radius:12px;color:var(--mut);font-size:12.5px;min-height:52px;justify-content:center}
+  .tabs a[aria-current=page]{background:var(--soft);color:var(--sea2)}
+  :root[data-theme=dark] .tabs a[aria-current=page]{color:var(--aqua)}
+  .tabs .bdg{position:absolute;top:2px;left:calc(50% + 4px)}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+</style>
+<header class="top"><div class="in">
+  <div class="brand"><a class="back" href="./#preferences" aria-label="Back to the club site"><svg class="ic"><use href="#i-back"/></svg></a><span class="logo" id="logo">C</span><div><h1 id="clubName">Club</h1><small id="brandSub">Club fund</small></div></div>
+  <div class="per"><select id="pYear" aria-label="Year"></select><select id="pMonth" aria-label="Month"></select></div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#overview"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="#fund"><svg class="ic"><use href="#i-users"/></svg><span>Fund</span></a>
+    <a href="#slips"><svg class="ic"><use href="#i-slip"/></svg><span>Slips</span><span class="bdg" id="slipBadge"></span></a>
+    <a href="#transactions"><svg class="ic"><use href="#i-list"/></svg><span>Money</span></a>
+    <a href="#budgets"><svg class="ic"><use href="#i-pie"/></svg><span>Budgets</span></a>
+    <a href="#setup"><svg class="ic"><use href="#i-set"/></svg><span>Setup</span></a>
+  </nav>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.view{display:none}.view.on{display:block;animation:rise .25s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.vh h2{font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.01em}
+.vh p{margin:4px 0 0;color:var(--mut)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:20px;border:1px solid var(--line)}
+.card>h3{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card>h3 .ic{color:var(--sea2)}
+:root[data-theme=dark] .card>h3 .ic{color:var(--aqua)}
+.g{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:1/-1}.s3{grid-column:span 3}
+@media(max-width:960px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:1/-1}}
+@media(max-width:760px){.s6{grid-column:1/-1}main{padding-top:18px}}
+.note{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--mut);margin-bottom:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--sea2);color:#fff;border-color:var(--sea2)}
+.btn.pri:hover{background:var(--sea)}
+.btn.ok{background:var(--inc);border-color:var(--inc);color:#fff}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.icn{width:40px;min-height:40px;padding:0;border-color:transparent;background:transparent;color:var(--mut)}
+.btn.icn:hover{background:var(--soft);color:var(--ink)}
+input,select,textarea{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);width:100%;transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{background:var(--card);border-color:var(--aqua);outline:none;box-shadow:0 0 0 3px rgb(46 196 182/.25)}
+label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mut);background:var(--soft);border-radius:16px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;flex:none}
+.av.s{width:30px;height:30px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--soft);color:var(--mut);white-space:nowrap}
+.pill.pending{background:#fff1d6;color:#8a5a00}.pill.received{background:light-dark(#dcf5ee,#0f3a31);color:var(--inc)}.pill.rejected{background:light-dark(#fde4e2,#3d1715);color:var(--exp)}
+</style>
+<main>
+
+<style>
+.hero{grid-column:span 6;position:relative;overflow:hidden;border-radius:24px;padding:24px;color:#fff;background:linear-gradient(140deg,#0b4650,#11707a 55%,#1b938f);box-shadow:var(--sh);min-height:200px;display:flex;flex-direction:column;justify-content:space-between}
+.hero span{font-weight:600;opacity:.85;font-size:15px;position:relative}
+.hero b{display:block;font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:6px 0 4px;position:relative}
+.hero .chg{display:inline-flex;align-items:center;gap:6px;background:rgb(255 255 255/.16);padding:4px 10px;border-radius:999px;font-size:14px;font-weight:700;position:relative;align-self:flex-start}
+.hero svg.wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+.kp{grid-column:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.kp .t{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mut)}
+.kp .t i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center}
+.kp b{font-size:clamp(20px,2.6vw,28px);font-weight:800;letter-spacing:-.01em}
+.mtr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.mtr i{display:block;height:100%;border-radius:5px;background:var(--aqua)}
+[hidden]{display:none!important}
+#confirmCard{order:-1}
+#meKpis{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}#meKpis>*{grid-column:auto}
+@media(max-width:700px){#meKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#meKpis>.hero{grid-column:1/-1}}
+body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
+#kpis,#fKpis{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
+#kpis>*,#fKpis>*{grid-column:auto}
+@media(max-width:960px){#kpis,#fKpis{grid-template-columns:repeat(3,minmax(0,1fr))}#kpis>.hero,#fKpis>.hero{grid-column:1/-1}}
+@media(max-width:600px){#kpis,#fKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#kpis>.wide,#fKpis>.wide{grid-column:1/-1}}
+.fig{position:relative;min-height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lgd{display:flex;gap:16px;font-size:14px;color:var(--mut);margin:-6px 0 8px}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.bar{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bar:last-child{border-bottom:0}
+.bar .t{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.bar .t .num{font-weight:600;color:var(--mut);font-size:14px}
+.trk{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.trk i{display:block;height:100%;background:linear-gradient(90deg,var(--sea2),var(--aqua));border-radius:6px;transition:width .4s}
+.trk i.over{background:linear-gradient(90deg,var(--coral),var(--exp))}.trk i.inc{background:linear-gradient(90deg,#0c8a70,#3fd3ae)}
+.bar .sub{font-size:13px;color:var(--mut);font-weight:600}
+.lnk{color:var(--sea2);font-weight:700;text-decoration:none;font-size:14px}
+:root[data-theme=dark] .lnk{color:var(--aqua)}
+</style>
+<section class="view" id="v-gate">
+  <div class="card gate"><span class="gi"><svg class="ic"><use href="#i-lock"/></svg></span><h2 id="gateT">Loading the club fund…</h2><p class="muted" id="gateP"></p><a class="btn pri" id="gateA" href="./#preferences" hidden>Open the club site to sign in</a></div>
+</section>
+<section class="view" id="v-me">
+  <div class="vh"><div><h2>My club fund</h2><p id="meSub"></p></div></div>
+  <div class="note" id="meNote" hidden></div>
+  <div class="g" id="meKpis"></div>
+  <div class="g" style="margin-top:16px">
+    <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg><span id="meGridT">My months</span></h3><div class="mg" id="meGrid"></div>
+      <div class="key"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due</span></div></div>
+  </div>
+  <div class="g" style="margin-top:16px" id="meSlot"></div>
+</section>
+<style>
+.gate{max-width:460px;margin:40px auto;text-align:center;display:grid;gap:12px;justify-items:center;padding:32px 24px}
+.gate .gi{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--sea2)}
+.gate h2{font-size:22px}
+.mg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.mg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mg .mc{display:grid;gap:4px;justify-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.mg .mc .cell{width:100%;max-width:64px;height:46px}
+.mg .mc.now span{color:var(--ink)}
+.addm{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.addm input{flex:1 1 160px;width:auto}
+.memid{display:block;font-size:12px;color:var(--mut);font-weight:700}
+</style>
+<section class="view" id="v-overview">
+  <div class="vh"><div><h2>Overview</h2><p id="ovSub"></p></div></div>
+  <div class="note" id="sampleNote"><svg class="ic"><use href="#i-bell"/></svg>Sample data for a made-up club. Clear it under Setup when you're ready.</div>
+  <div class="g" id="kpis"></div>
+  <div class="g" style="margin-top:16px">
+    <div class="card s7"><h3><svg class="ic"><use href="#i-pie"/></svg><span id="chartTitle">Income and expenses</span></h3>
+      <div class="lgd"><span><i style="background:var(--aqua)"></i>Income</span><span><i style="background:var(--coral)"></i>Expenses</span></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Monthly income and expenses"></svg></div></div>
+    <div class="card s5"><h3><svg class="ic"><use href="#i-pie"/></svg>Spending vs budget</h3><div id="ovBars"></div></div>
+    <div class="card s12"><h3 style="justify-content:space-between"><span style="display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-list"/></svg>Latest activity</span><a class="lnk" href="#transactions">See all</a></h3><div id="recent"></div></div>
+  </div>
+</section>
+
+<style>
+.txl{display:grid}
+.tx{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center}
+.tx .ico.in{background:light-dark(#dcf5ee,#0f3a31);color:var(--inc)}.tx .ico.out{background:light-dark(#fde7e2,#3d1a15);color:var(--exp)}
+.tx b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .sub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .amt{font-weight:800;text-align:right}.tx .amt.in{color:var(--inc)}.tx .amt.out{color:var(--exp)}
+.tx .amt small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.tx .rb{display:flex}
+@media(max-width:600px){.tx{grid-template-columns:42px minmax(0,1fr) auto}.tx .rb{grid-column:2/-1;justify-content:flex-end;margin-top:-6px}}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.form .w2{grid-column:span 2}.form .w4{grid-column:1/-1}
+.form .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .w2{grid-column:1/-1}}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.12)}
+.seg button[data-t=expense][aria-pressed=true]{color:var(--exp)}.seg button[data-t=income][aria-pressed=true]{color:var(--inc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.srch{position:relative;flex:2 1 220px}.srch .ic{position:absolute;left:12px;top:13px;color:var(--mut)}.srch input{padding-left:40px}
+.tools select{flex:1 1 150px;width:auto}
+.sums{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+</style>
+<section class="view" id="v-transactions">
+  <div class="vh"><div><h2>Money in and out</h2><p>Every income and expense for the club.</p></div></div>
+  <div class="g">
+    <form class="card form s12" id="txForm" autocomplete="off">
+      <h3 class="w4" id="fTitle" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-plus"/></svg>New transaction</h3>
+      <div class="w2"><div class="seg" role="group" aria-label="Type"><button type="button" data-t="expense">Expense</button><button type="button" data-t="income">Income</button></div></div>
+      <label>Date<input type="date" id="fDate" required></label>
+      <label>Amount<input type="number" id="fAmt" min="0" step="0.01" inputmode="decimal" required></label>
+      <label class="w2">Description<input id="fDesc" required placeholder="e.g. Pitch hire for March"></label>
+      <label>Category<select id="fCat"></select></label>
+      <label>Method<select id="fMeth"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Cheque</option><option>Other</option></select></label>
+      <label class="w2">Paid to / received from<input id="fWho" placeholder="Member, supplier or sponsor"></label>
+      <label class="w2">Receipt / reference<input id="fRef" placeholder="Optional"></label>
+      <div class="acts"><button class="btn pri" type="submit" id="fSave"><svg class="ic"><use href="#i-plus"/></svg>Add transaction</button><button class="btn" type="button" id="fCancel" hidden>Cancel edit</button></div>
+    </form>
+    <div class="card s12">
+      <div class="tools">
+        <div class="srch"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search description, payee, reference" aria-label="Search"></div>
+        <select id="qType" aria-label="Filter type"><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+        <select id="qCat" aria-label="Filter category"></select>
+      </div>
+      <div class="sums" id="txSum"></div>
+      <div id="txList"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.fg{overflow-x:auto;margin:0 -4px}
+.fg table{border-collapse:separate;border-spacing:4px;min-width:100%}
+.fg th{font-size:12.5px;color:var(--mut);font-weight:700;text-align:center;padding:2px}
+.fg th:first-child,.fg td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;padding-right:10px}
+.fg .nm{display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:700;font-size:15px}
+.fg .nm small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.fg td:last-child,.fg th:last-child{text-align:right;padding-left:10px;white-space:nowrap;font-weight:700}
+.cell{width:44px;height:40px;border-radius:12px;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:var(--soft);color:var(--mut);margin:auto;text-decoration:none}
+.cell .ic{width:18px;height:18px}
+.cell.paid{background:linear-gradient(140deg,#0f8f7a,#2ec4b6);color:#fff}
+.cell.due{background:transparent;color:var(--exp);border:1.5px dashed var(--exp);font-size:12px;font-weight:800}
+.cell.sent{background:var(--sand);color:#6b4500}
+.cell.na{background:transparent;cursor:default;opacity:.5}
+.cell:not(.na):hover{transform:translateY(-1px)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:10px}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.who{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.who:last-child{border-bottom:0}.who .grow{flex:1}.who b{display:block;font-weight:700}
+.mem{display:grid;grid-template-columns:38px minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.2fr) auto auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.mem .av{margin-bottom:4px}
+.chk{display:flex;align-items:center;gap:8px;min-height:46px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--sea2)}
+@media(max-width:760px){.mem{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr)}.mem>label:nth-of-type(1){grid-column:2/-1}.mem>label:nth-of-type(2){grid-column:1/3}}
+.feeRow{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:8px}.feeRow label{width:220px}
+.tot{font-weight:800;font-size:18px;grid-column:1/-1;margin:0}
+</style>
+<section class="view" id="v-fund">
+  <div class="vh"><div><h2>Monthly member fund</h2><p>Each member transfers a fixed amount every month to a club collector or the club account.</p></div></div>
+  <div class="g" id="fKpis"></div>
+  <div class="g" style="margin-top:16px">
+    <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg><span id="gridTitle">Who has paid</span></h3>
+      <div class="key"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due — tap to record</span><span><i style="background:var(--soft)"></i>Upcoming</span></div>
+      <div class="fg" id="fGrid"></div></div>
+    <form class="card form s7" id="payForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
+      <h3 class="w4" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-check"/></svg>Record a member payment</h3>
+      <label class="w4">Member<select id="pMem" required></select></label>
+      <label>First month paid for<input type="month" id="pFrom" required></label>
+      <label>Number of months<input type="number" id="pN" min="1" max="24" value="1" inputmode="numeric" required></label>
+      <label>Amount per month<input type="number" id="pAmt" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Date paid<input type="date" id="pDate" required></label>
+      <label>Received by<select id="pTo"></select></label>
+      <label>Method<select id="pMeth"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Other</option></select></label>
+      <p class="tot" id="pTot"></p>
+      <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-check"/></svg>Record payment</button></div>
+    </form>
+    <div class="card s5"><h3><svg class="ic"><use href="#i-users"/></svg>Held by collectors</h3><p class="muted" style="margin:-8px 0 6px" id="heldSub"></p><div id="held"></div></div>
+    <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg>Members</h3>
+      <div class="feeRow"><label>Monthly amount per member<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label><span class="muted" style="padding-bottom:12px">Tick “Collector” for members who can receive transfers.</span></div>
+      <div id="memList"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMem"><svg class="ic"><use href="#i-plus"/></svg>Add member</button></div>
+      <p class="muted" id="memMsg" role="status"></p></div>
+  </div>
+</section>
+
+<style>
+.slips{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.slip{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.slip .im{width:92px;height:118px;border-radius:12px;background:var(--soft) center/cover;border:1px solid var(--line);padding:0;font-size:12.5px;color:var(--mut);font-weight:700;cursor:zoom-in;display:grid;place-items:center}
+.slip .im:disabled{cursor:default}
+.slip .hd{display:flex;align-items:center;gap:8px;margin:8px 0 2px}.slip .hd b{font-weight:800}
+.slip .amt{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.slip .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft);margin-bottom:8px}
+.msg .mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--mut)}
+.msg.good .mi{background:var(--inc);color:#fff}.msg.bad .mi{background:var(--exp);color:#fff}.msg.wait .mi{background:var(--sand);color:#6b4500}
+.msg.new{box-shadow:inset 3px 0 0 var(--inc)}
+.msg b{display:block;font-weight:800}.msg time{font-size:13px;color:var(--mut)}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pick label{flex:1 1 200px}
+.drop{grid-column:1/-1;display:flex;align-items:center;gap:14px;border:2px dashed var(--line);border-radius:16px;padding:14px;cursor:pointer;background:var(--soft)}
+.drop:hover{border-color:var(--aqua)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop .pv{width:56px;height:56px;border-radius:12px;background:var(--card) center/cover;display:grid;place-items:center;color:var(--sea2);flex:none}
+.drop b{display:block;color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgb(4 18 22/.85);display:none;place-items:center;z-index:50;padding:16px}
+.ov.on{display:grid}.ov img{max-width:100%;max-height:86vh;border-radius:12px}.ov .btn{position:absolute;top:14px;right:14px}
+</style>
+<section class="view" id="v-slips">
+  <div class="vh"><div><h2>Transfer slips</h2><p>Members send their slip; the receiver confirms it and the member gets a “Fund received” message.</p></div></div>
+  <div class="g">
+    <form class="card form s7" id="slipForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
+      <h3 class="w4" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-upload"/></svg>Send a transfer slip</h3>
+      <label>I am<select id="sMem" required></select></label>
+      <label>I transferred to<select id="sTo"></select></label>
+      <label>First month paid for<input type="month" id="sFrom" required></label>
+      <label>Number of months<input type="number" id="sN" min="1" max="24" value="1" inputmode="numeric" required></label>
+      <label>Total amount sent<input type="number" id="sAmt" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Transfer date<input type="date" id="sDate" required></label>
+      <label class="drop"><input type="file" id="sImg" accept="image/*"><span class="pv" id="sPv"><svg class="ic"><use href="#i-upload"/></svg></span><span><b id="sImgName">Add slip photo or screenshot</b>JPG or PNG from your bank app</span></label>
+      <label class="w4">Note (optional)<input id="sNote" placeholder="e.g. Paid for my brother too"></label>
+      <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-upload"/></svg>Send slip</button></div>
+      <p class="muted" id="slipMsg" role="status" style="grid-column:1/-1;margin:0"></p>
+    </form>
+    <div class="card s5"><h3><svg class="ic"><use href="#i-bell"/></svg>Messages</h3>
+      <div class="pick"><label>Show messages for<select id="mWho"></select></label></div>
+      <div id="msgs"></div></div>
+    <div class="card s12" id="confirmCard"><h3><svg class="ic"><use href="#i-slip"/></svg>Slips to confirm</h3>
+      <div class="pick"><label>Received by<select id="rWho"></select></label>
+        <label>Status<select id="rSt"><option value="pending">Waiting</option><option value="received">Received</option><option value="rejected">Not received</option><option value="">All</option></select></label></div>
+      <div class="slips" id="slipList"></div></div>
+  </div>
+</section>
+<div class="ov" id="ov" role="dialog" aria-label="Transfer slip"><img id="ovImg" alt="Transfer slip"><button class="btn" id="ovX"><svg class="ic"><use href="#i-x"/></svg>Close</button></div>
+
+<section class="view" id="v-budgets">
+  <div class="vh"><div><h2>Budgets</h2><p>Yearly budgets. Pick a single month at the top to see one twelfth of each.</p></div></div>
+  <div class="g">
+    <div class="card s6"><h3><svg class="ic"><use href="#i-down"/></svg>Expenses</h3><div id="bExp"></div></div>
+    <div class="card s6"><h3><svg class="ic"><use href="#i-up"/></svg>Income targets</h3><div id="bInc"></div></div>
+  </div>
+</section>
+
+<style>
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.danger{color:var(--exp)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row label:first-child{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1f24;color:#fff;padding:8px 8px 8px 18px;border-radius:16px;display:none;gap:12px;align-items:center;z-index:60;max-width:calc(100% - 24px);box-shadow:0 12px 30px -10px rgb(0 0 0/.5);font-weight:600;font-size:15px}
+.toast.on{display:flex;animation:rise .2s}.toast button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:rgb(255 255 255/.12);color:var(--aqua);font-weight:800;cursor:pointer}
+@media(max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+</style>
+<section class="view" id="v-setup">
+  <div class="vh"><div><h2>Setup</h2><p>Club details, categories, export and backup.</p></div></div>
+  <div class="g">
+    <div class="card s12"><h3><svg class="ic"><use href="#i-set"/></svg>Club</h3>
+      <div class="two"><label>Club name<input id="sName"></label><label>Currency<input id="sCur" maxlength="6"></label></div></div>
+    <div class="card s12"><h3><svg class="ic"><use href="#i-pie"/></svg>Categories and yearly budgets</h3>
+      <div id="catRows"></div>
+      <div class="btns"><button class="btn" id="addExp"><svg class="ic"><use href="#i-plus"/></svg>Expense category</button><button class="btn" id="addInc"><svg class="ic"><use href="#i-plus"/></svg>Income category</button></div></div>
+    <div class="card s12"><h3><svg class="ic"><use href="#i-upload"/></svg>Export and backup</h3>
+      <p class="muted" style="margin-top:-6px" id="saveNote">Data is saved in this browser only. Keep a backup, and use it to move data to another device or treasurer.</p>
+      <div class="btns"><button class="btn" id="csvBtn">Download CSV</button><button class="btn" id="bkCopy">Copy backup</button><button class="btn" id="bkDl">Download backup</button></div>
+      <label style="margin-top:16px">Restore from backup (paste here)<textarea id="bkIn" spellcheck="false"></textarea></label>
+      <div class="btns"><button class="btn pri" id="bkRestore">Restore</button><button class="btn danger" id="clearAll"><svg class="ic"><use href="#i-trash"/></svg>Start fresh</button></div>
+      <p class="muted" id="setMsg" role="status"></p></div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+
+<script>
+{
+const KEY='clubBudgetPortal.v1';
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return h};
+const av=(n,s)=>`<span class="av${s?' s':''}" style="background:hsl(${hue(n)} 45% 42%)" aria-hidden="true">${esc(initials(n))}</span>`;
+
+function sample(){
+  const y=new Date().getFullYear();
+  const cats=[['Venue & facilities','expense',60000],['Equipment','expense',25000],['Events','expense',40000],['Travel & tournaments','expense',30000],['Admin & insurance','expense',12000],['Sponsorship','income',50000],['Event tickets','income',30000],['Fundraising','income',15000]].map(([name,type,budget])=>({id:uid(),name,type,budget}));
+  const c=n=>cats.find(x=>x.name===n).id;
+  const rows=[[0,12,'expense','Venue & facilities','Hall hire – January',4800,'Community Hall','Bank transfer'],[0,20,'expense','Admin & insurance','Public liability insurance',6200,'Island Insurance','Card'],[1,3,'income','Sponsorship','Kit sponsor – season',25000,'Harbour Café','Bank transfer'],[1,15,'expense','Equipment','Training balls and cones',7350,'Sports Depot','Card'],[2,9,'expense','Venue & facilities','Hall hire – March',4800,'Community Hall','Bank transfer'],[2,22,'income','Event tickets','Quiz night tickets',8400,'Door sales','Cash'],[2,22,'expense','Events','Quiz night prizes & food',5100,'Various','Cash'],[3,14,'expense','Travel & tournaments','Ferry to regional tournament',9600,'Sea Link','Card'],[4,2,'income','Fundraising','Bake sale',3900,'Members','Cash'],[4,10,'expense','Venue & facilities','Hall hire – May',4800,'Community Hall','Bank transfer'],[6,7,'expense','Events','Annual awards dinner',16800,'Lagoon Restaurant','Bank transfer'],[6,7,'income','Event tickets','Awards dinner tickets',13500,'Members','Bank transfer'],[7,19,'expense','Equipment','New team kits',11900,'Sports Depot','Bank transfer'],[8,5,'income','Sponsorship','Tournament sponsor',15000,'Coral Bank','Bank transfer'],[8,25,'expense','Travel & tournaments','Tournament entry fees',6000,'Regional League','Bank transfer'],[9,11,'expense','Venue & facilities','Hall hire – October',4800,'Community Hall','Bank transfer'],[10,3,'income','Fundraising','Charity fun run',6800,'Public','Cash'],[10,20,'expense','Admin & insurance','Website & accounting software',2400,'Online','Card']];
+  const tx=rows.map(([m,d,type,cat,desc,amt,who,method])=>({id:uid(),date:y+'-'+pad(m+1)+'-'+pad(d),type,cat:c(cat),desc,amt,who,method,ref:''}));
+  const names=['Ahmed Naseem','Aishath Shifa','Ibrahim Rasheed','Mariyam Zahra','Hassan Waheed','Fathimath Nisha','Ali Shareef','Hawwa Leena','Mohamed Azim','Aminath Raufa','Yoosuf Hameed','Khadeeja Moosa'];
+  const members=names.map((name,i)=>({id:uid(),name,phone:'',from:y+'-'+(i===10?'04':i===11?'07':'01'),collector:i===0||i===3}));
+  const fee=500,now=new Date().getMonth()+1,col=[members[0].id,members[3].id,''];
+  members.forEach((mem,i)=>{for(let m=+mem.from.slice(5);m<=now;m++){
+    if((i*7+m*3)%11===0||(m>=now-1&&i%4===1)||(m===now&&i%3===0))continue;
+    tx.push({id:uid(),date:y+'-'+pad(m)+'-'+pad(2+i%9),type:'income',cat:'fund',desc:'Monthly fund – '+M[m-1]+' '+y,amt:fee,who:mem.name,method:i%5===2?'Cash':'Bank transfer',ref:'',member:mem.id,month:y+'-'+pad(m),to:col[i%3]})}});
+  const st=today()+' 08:10';
+  const slips=[6,9].map((i,j)=>({id:uid(),member:members[i].id,to:members[0].id,from:y+'-'+pad(now),n:1,amt:fee,date:today(),img:null,note:j?'Sent from my bank app':'',status:'pending',at:st}));
+  const msgs=[{id:uid(),to:members[1].id,title:'Fund received',body:`Ahmed Naseem confirmed MVR ${fee} for ${M[Math.max(0,now-2)]} ${y}. Thank you!`,at:st,read:false}];
+  return {club:'Seaside Sports Club',cur:'MVR',fee,members,slips,msgs,cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0},...cats],tx,sample:true};
+}
+// On the club website the data is kept online (Firebase) with the members' own logins.
+// Opened as a file or in a preview, it keeps sample data in this browser.
+const CLOUD=/^https?:$/.test(location.protocol)&&!window.claude&&!/[?&]local\b/.test(location.search);
+let S=null,ROLE='full',ME=null,db=null;
+function prefs(){try{return JSON.parse(localStorage.getItem('prefs'))||{}}catch(e){return {}}}
+function blank(){const b=sample();return {club:prefs().name||'Club',cur:'MVR',fee:500,members:[],slips:[],msgs:[],cats:b.cats.map(c=>({...c,budget:0})),tx:[],sample:false}}
+if(!CLOUD){
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!S||!Array.isArray(S.cats)||!Array.isArray(S.tx)||(S.sample&&!S.members))S=sample();
+}
+function normalise(){
+  for(const k of ['members','slips','msgs'])if(!Array.isArray(S[k]))S[k]=[];
+  if(S.fee==null)S.fee=500;
+  if(!S.cats.some(c=>c.id==='fund'))S.cats.unshift({id:'fund',name:'Monthly member fund',type:'income',budget:0});
+}
+if(S)normalise();
+const save=()=>{if(CLOUD){if(ROLE==='full')cloudSave();return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const money=v=>{const n=Number(v)||0;return S.cur+' '+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})};
+const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',type:'expense',budget:0};
+
+/* period */
+const per={y:new Date().getFullYear(),m:''};
+function fillPeriod(){
+  const ys=new Set(S.tx.map(t=>+t.date.slice(0,4)));ys.add(new Date().getFullYear());
+  $('pYear').innerHTML=[...ys].sort((a,b)=>b-a).map(y=>`<option${y===per.y?' selected':''}>${y}</option>`).join('');
+  $('pMonth').innerHTML='<option value="">Whole year</option>'+M.map((m,i)=>`<option value="${i+1}"${String(i+1)===per.m?' selected':''}>${m}</option>`).join('');
+}
+$('pYear').onchange=e=>{per.y=+e.target.value;render()};
+$('pMonth').onchange=e=>{per.m=e.target.value;render()};
+const inPer=t=>+t.date.slice(0,4)===per.y&&(!per.m||+t.date.slice(5,7)===+per.m);
+const scale=()=>per.m?1/12:1;
+const label=()=>per.m?M[per.m-1]+' '+per.y:String(per.y);
+function totals(list){let i=0,e=0;for(const t of list)t.type==='income'?i+=+t.amt:e+=+t.amt;return{i,e}}
+
+/* fund helpers */
+const curYM=()=>today().slice(0,7);
+const memName=id=>(S.members.find(m=>m.id===id)||{}).name||'Former member';
+const toName=id=>id?memName(id):'Club bank account';
+const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
+const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
+const keyOf=m=>per.y+'-'+pad(m);
+const paidFor=(mid,key)=>S.tx.find(t=>t.cat==='fund'&&t.member===mid&&t.month===key);
+const dueKeys=(mem,uptoNow)=>perMonths().map(keyOf).filter(k=>k>=(mem.from||'0000-00')&&(!uptoNow||k<=curYM()));
+function fundExpected(whole){return S.members.reduce((a,m)=>a+dueKeys(m,!whole).length,0)*(+S.fee||0)}
+function addMonths(key,n){let [y,m]=key.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+pad(m)}
+const slipMonths=s=>Array.from({length:s.n},(_,i)=>addMonths(s.from,i));
+const ymLabel=k=>M[+k.slice(5)-1]+' '+k.slice(0,4);
+const slipLabel=s=>s.n>1?ymLabel(s.from)+' – '+ymLabel(addMonths(s.from,s.n-1)):ymLabel(s.from);
+function slipFor(mid,k){return S.slips.find(s=>s.status==='pending'&&s.member===mid&&slipMonths(s).includes(k))}
+
+/* overview */
+function barsHTML(type){
+  const list=S.tx.filter(inPer),cs=S.cats.filter(c=>c.type===type);
+  if(!cs.length)return '<div class="empty">No categories yet — add some under Setup.</div>';
+  return cs.map(c=>{
+    const used=list.filter(t=>t.cat===c.id).reduce((a,t)=>a+ +t.amt,0);
+    const b=c.id==='fund'?fundExpected(true):(+c.budget||0)*scale();
+    const p=b?used/b*100:(used?100:0),over=type==='expense'&&b&&used>b;
+    const note=type==='expense'?(b?(over?`<span style="color:var(--exp)">${money(used-b)} over budget</span>`:`${money(b-used)} left · ${Math.round(p)}% used`):'No budget set'):(b?Math.round(p)+'% of target':'No target set');
+    return `<div class="bar"><div class="t"><span>${esc(c.name)}</span><span class="num">${money(used)} <span style="opacity:.6">/ ${money(b)}</span></span></div><div class="trk"><i class="${over?'over':type==='income'?'inc':''}" style="width:${Math.min(100,p).toFixed(1)}%"></i></div><span class="sub">${note}</span></div>`;
+  }).join('');
+}
+function kpis(){
+  const {i,e}=totals(S.tx.filter(inPer));
+  const end=per.m?per.y+'-'+pad(per.m)+'-31':per.y+'-12-31';
+  const all=totals(S.tx.filter(t=>t.date<=end)),net=i-e;
+  const bud=S.cats.filter(c=>c.type==='expense').reduce((a,c)=>a+(+c.budget||0),0)*scale();
+  const cm=curYM(),due=S.members.filter(m=>(m.from||'')<=cm),paid=due.filter(m=>paidFor(m.id,cm)).length;
+  $('ovSub').textContent='How the club’s money stands for '+label()+'.';
+  $('kpis').innerHTML=`
+   <div class="hero"><span>Club balance at end of ${esc(label())}</span><b class="num">${money(all.i-all.e)}</b>
+     <span class="chg">${ic(net>=0?'up':'down')}${net>=0?'+':'−'}${money(Math.abs(net))} this ${per.m?'month':'year'}</span>
+     <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C60 40 120 80 200 58 S330 30 400 52 V100 H0Z" fill="rgb(255 255 255/.08)"/><path d="M0 78 C80 60 150 96 230 76 S350 58 400 72 V100 H0Z" fill="rgb(46 196 182/.22)"/><path d="M0 90 C90 80 170 100 260 90 S360 82 400 88 V100 H0Z" fill="rgb(255 255 255/.1)"/></svg></div>
+   <div class="card kp"><span class="t"><i style="background:light-dark(#dcf5ee,#0f3a31);color:var(--inc)">${ic('up')}</i>Income</span><b class="num" style="color:var(--inc)">${money(i)}</b></div>
+   <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('down')}</i>Expenses</span><b class="num" style="color:var(--exp)">${money(e)}</b><span class="muted">${bud?Math.round(e/bud*100)+'% of '+money(bud)+' budget':'No budget set'}</span></div>
+   <a class="card kp wide" href="#fund" style="text-decoration:none;color:inherit"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>${M[+cm.slice(5)-1]} fund</span><b>${paid} <span style="font-size:.6em;color:var(--mut)">of ${due.length} paid</span></b><span class="mtr"><i style="width:${due.length?paid/due.length*100:0}%"></i></span></a>`;
+}
+const ro=new ResizeObserver(()=>{if(S)drawChart()});
+ro.observe($('chart'));
+function drawChart(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const inc=Array(12).fill(0),ex=Array(12).fill(0);
+  for(const t of S.tx)if(+t.date.slice(0,4)===per.y){const m=+t.date.slice(5,7)-1;t.type==='income'?inc[m]+=+t.amt:ex[m]+=+t.amt}
+  const mx=Math.max(1,...inc,...ex),L=W<520?4:48,B=26,T=8,cw=(W-L-4)/12,bw=Math.max(4,Math.min(14,cw*.3));
+  const y=v=>H-B-(v/mx)*(H-B-T);
+  let g='<defs><linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4b6"/><stop offset="1" stop-color="#11807f"/></linearGradient><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a7a"/><stop offset="1" stop-color="#e8573f"/></linearGradient></defs>';
+  for(let k=0;k<=4;k++){const v=mx*k/4,yy=y(v);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" ${k?'stroke-dasharray="3 4"':''}/>`;if(W>=520&&k)g+=`<text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v>=1000?Math.round(v/1000)+'k':Math.round(v)}</text>`}
+  M.forEach((m,i)=>{const x=L+i*cw+cw/2,hl=per.m&&+per.m===i+1,op=per.m&&!hl?.3:1;
+    const bar=(v,xx,f,lab)=>{const h=H-B-y(v);return h>0?`<rect x="${xx}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(bw/2,5)}" fill="url(#${f})" opacity="${op}"><title>${m} ${lab} ${money(v)}</title></rect>`:''};
+    g+=bar(inc[i],x-bw-1.5,'gi','income')+bar(ex[i],x+1.5,'ge','expenses');
+    g+=`<text x="${x}" y="${H-7}" text-anchor="middle" font-size="12" fill="${hl?'var(--ink)':'var(--mut)'}" font-weight="${hl?800:600}">${W<520?m[0]:m}</text>`});
+  s.innerHTML=g;
+}
+
+/* transactions */
+function txList(list,actions){
+  if(!list.length)return '<div class="empty">No transactions here yet.</div>';
+  return '<div class="txl">'+list.map(t=>{const inc=t.type==='income';
+    const sub=[cat(t.cat).name,t.who,t.method,t.cat==='fund'?'to '+toName(t.to):'',t.ref?'Ref '+t.ref:''].filter(Boolean).map(esc).join(' · ');
+    return `<div class="tx"><span class="ico ${inc?'in':'out'}">${ic(inc?'up':'down')}</span><div><b>${esc(t.desc)}</b><div class="sub">${sub}</div></div><div class="amt num ${inc?'in':'out'}">${inc?'+':'−'}${money(t.amt)}<small>${esc(t.date)}</small></div>${actions?`<div class="rb"><button class="btn icn" data-ed="${esc(t.id)}" aria-label="Edit ${esc(t.desc)}">${ic('edit')}</button><button class="btn icn" data-del="${esc(t.id)}" aria-label="Delete ${esc(t.desc)}">${ic('trash')}</button></div>`:''}</div>`}).join('')+'</div>';
+}
+const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date));
+function renderTx(){
+  const q=$('q').value.trim().toLowerCase(),ty=$('qType').value,qc=$('qCat').value;
+  const list=sorted(S.tx.filter(inPer).filter(t=>(!ty||t.type===ty)&&(!qc||t.cat===qc)&&(!q||[t.desc,t.who,t.ref,cat(t.cat).name].join(' ').toLowerCase().includes(q))));
+  const {i,e}=totals(list);
+  $('txSum').innerHTML=`<span class="pill">${list.length} in ${esc(label())}</span><span class="pill received">In ${money(i)}</span><span class="pill rejected">Out ${money(e)}</span>`;
+  $('txList').innerHTML=txList(list,true);
+}
+function fillCats(){
+  const opts=type=>S.cats.filter(c=>c.type===type).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const cur=$('fCat').value;$('fCat').innerHTML=opts(fType)||'<option value="">Add a category in Setup</option>';if([...$('fCat').options].some(o=>o.value===cur))$('fCat').value=cur;
+  const qc=$('qCat').value;$('qCat').innerHTML='<option value="">All categories</option>'+S.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('qCat').value=qc;
+}
+let fType='expense',editId=null;
+function setType(t){fType=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));fillCats()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setType(b.dataset.t));
+function resetForm(){editId=null;$('txForm').reset();$('fDate').value=today();$('fSave').innerHTML=ic('plus')+'Add transaction';$('fTitle').lastChild.textContent='New transaction';$('fCancel').hidden=true;setType(fType)}
+$('fCancel').onclick=resetForm;
+$('txForm').onsubmit=e=>{e.preventDefault();
+  const orig=editId?S.tx.find(x=>x.id===editId):null;
+  const t={...(orig||{}),id:editId||uid(),date:$('fDate').value,type:fType,cat:$('fCat').value,desc:$('fDesc').value.trim(),amt:Math.round(+$('fAmt').value*100)/100,who:$('fWho').value.trim(),method:$('fMeth').value,ref:$('fRef').value.trim()};
+  if(!t.date||!t.desc||!(t.amt>0))return;
+  if(editId)S.tx=S.tx.map(x=>x.id===editId?t:x);else S.tx.push(t);
+  save();toast(editId?'Transaction updated':'Transaction added');resetForm();fillPeriod();render()};
+$('txList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed){const t=S.tx.find(x=>x.id===b.dataset.ed);if(!t)return;editId=t.id;setType(t.type);
+    $('fDate').value=t.date;$('fAmt').value=t.amt;$('fDesc').value=t.desc;$('fCat').value=t.cat;$('fMeth').value=t.method;$('fWho').value=t.who||'';$('fRef').value=t.ref||'';
+    $('fSave').innerHTML=ic('check')+'Save changes';$('fTitle').lastChild.textContent='Edit transaction';$('fCancel').hidden=false;$('txForm').scrollIntoView({behavior:'smooth'});$('fDesc').focus({preventScroll:true})}
+  if(b.dataset.del){const i=S.tx.findIndex(x=>x.id===b.dataset.del);if(i<0)return;const [gone]=S.tx.splice(i,1);save();render();
+    toast('Transaction deleted',()=>{S.tx.splice(i,0,gone);save();render()})}};
+['q','qType','qCat'].forEach(id=>$(id).addEventListener('input',renderTx));
+
+let undoFn=null,tt;
+function toast(msg,undo,btn){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('tUndo').textContent=btn||'Undo';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+$('tUndo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f)f()};
+
+/* monthly fund */
+function renderFund(){
+  const ft=fundTx().filter(t=>t.month.startsWith(per.y+'-')&&(!per.m||+t.month.slice(5)===+per.m));
+  const got=ft.reduce((a,t)=>a+ +t.amt,0);
+  let owedN=0;const owers=new Set();
+  for(const m of S.members)for(const k of dueKeys(m,true))if(!paidFor(m.id,k)){owedN++;owers.add(m.id)}
+  const cm=curYM(),dueNow=S.members.filter(m=>(m.from||'')<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
+  const exp=fundExpected(false),rate=exp?Math.round(got/exp*100):0;
+  $('fKpis').innerHTML=`
+   <div class="hero" style="min-height:170px"><span>Fund collected for ${esc(label())}</span><b class="num">${money(got)}</b><span class="chg">${money(S.fee)} a month × ${S.members.length} member${S.members.length===1?'':'s'}</span>
+     <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C80 50 160 90 240 66 S360 50 400 62 V100 H0Z" fill="rgb(46 196 182/.22)"/><path d="M0 88 C100 76 180 100 280 88 S370 80 400 86 V100 H0Z" fill="rgb(255 255 255/.1)"/></svg></div>
+   <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('clock')}</i>Still owed</span><b class="num" style="color:var(--exp)">${money(owedN*(+S.fee||0))}</b><span class="muted">${owedN} month${owedN===1?'':'s'} · ${owers.size} member${owers.size===1?'':'s'}</span></div>
+   <div class="card kp"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>Paid for ${M[+cm.slice(5)-1]}</span><b>${paidNow} <span style="font-size:.6em;color:var(--mut)">of ${dueNow.length}</span></b><span class="mtr"><i style="width:${dueNow.length?paidNow/dueNow.length*100:0}%"></i></span></div>
+   <div class="card kp wide"><span class="t"><i style="background:light-dark(#dcf5ee,#0f3a31);color:var(--inc)">${ic('check')}</i>Collection rate</span><b>${exp?rate+'%':'—'}</b><span class="mtr"><i style="width:${Math.min(100,rate)}%;background:var(--inc)"></i></span></div>`;
+  // collectors
+  const by={};for(const t of ft)by[t.to||'']=(by[t.to||'']||0)+ +t.amt;
+  const ids=[...new Set([...S.members.filter(m=>m.collector).map(m=>m.id),...Object.keys(by)])];
+  $('heldSub').textContent='Fund payments for '+label()+', by who received the transfer.';
+  $('held').innerHTML=ids.length?ids.sort((a,b)=>(by[b]||0)-(by[a]||0)).map(id=>{const v=by[id]||0,n=toName(id);
+    return `<div class="who">${id?av(n):`<span class="av" style="background:var(--sea2)">${ic('home')}</span>`}<div class="grow"><b>${esc(n)}</b><div class="trk" style="margin-top:6px"><i style="width:${got?(v/got*100).toFixed(1):0}%"></i></div><span class="muted">${ft.filter(t=>(t.to||'')===id).length} payments</span></div><b class="num">${money(v)}</b></div>`}).join(''):'<div class="empty">No collectors yet. Tick “Collector” next to a member below.</div>';
+  // grid
+  $('gridTitle').textContent='Who has paid · '+label();
+  if(!S.members.length)$('fGrid').innerHTML='<div class="empty">Add your members below to start tracking the monthly fund.</div>';
+  else{const ms=perMonths();
+    $('fGrid').innerHTML=`<table><thead><tr><th>Member</th>${ms.map(m=>`<th>${M[m-1]}</th>`).join('')}<th>Owed</th></tr></thead><tbody>${S.members.map(mem=>{let owe=0;
+      const cells=ms.map(m=>{const k=keyOf(m),p=paidFor(mem.id,k);
+        if(p)return `<td><button class="cell paid" data-paid="${esc(p.id)}" aria-label="${esc(mem.name)} paid ${M[m-1]}">${ic('check')}</button></td>`;
+        if(slipFor(mem.id,k))return `<td><a class="cell sent" href="#slips" aria-label="${esc(mem.name)} sent a slip for ${M[m-1]}">${ic('clock')}</a></td>`;
+        if(k<(mem.from||''))return `<td><span class="cell na" aria-label="Not a member yet">·</span></td>`;
+        if(k>cm)return `<td><button class="cell" data-pay="${esc(mem.id)}|${k}" aria-label="Pay ahead for ${M[m-1]}"></button></td>`;
+        owe++;return `<td><button class="cell due" data-pay="${esc(mem.id)}|${k}" aria-label="${esc(mem.name)} owes ${M[m-1]}">Due</button></td>`}).join('');
+      return `<tr><td><span class="nm">${av(mem.name,1)}<span>${esc(mem.name)}${mem.collector?'<small>Collector</small>':''}</span></span></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*(+S.fee||0)):'—'}</td></tr>`}).join('')}</tbody></table>`}
+  // members
+  $('sFee').value=S.fee;
+  $('memList').innerHTML=S.members.map(m=>`<div class="mem" data-id="${esc(m.id)}">${av(m.name)}<label>Name${CLOUD?`<span class="memid">ID ${esc(m.id)}</span>`:''}<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}"></label><label>Pays from<input data-f="from" type="month" value="${esc(m.from)}"></label><label class="chk"><input type="checkbox" data-f="collector"${m.collector?' checked':''}>Collector</label><button class="btn icn" data-rmm="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${ic('trash')}</button></div>`).join('')||'<div class="empty">No members yet.</div>';
+  // pay form
+  const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
+  $('pMem').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Add members first</option>';
+  if(S.members.some(m=>m.id===pm))$('pMem').value=pm;
+  $('pTo').innerHTML=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
+  if(hadTo&&[...$('pTo').options].some(o=>o.value===pt))$('pTo').value=pt;
+  payTotal();
+}
+function payTotal(){const n=Math.max(1,+$('pN').value||1),a=+$('pAmt').value||0;$('pTot').textContent=`Total ${money(n*a)}`+(n>1?` for ${n} months`:'')}
+['pN','pAmt'].forEach(id=>$(id).addEventListener('input',payTotal));
+function resetPay(){$('pFrom').value=curYM();$('pN').value=1;$('pAmt').value=S.fee;$('pDate').value=today();payTotal()}
+$('payForm').onsubmit=e=>{e.preventDefault();
+  const mem=S.members.find(m=>m.id===$('pMem').value);if(!mem)return;
+  const from=$('pFrom').value,n=Math.min(24,Math.max(1,+$('pN').value||1)),amt=Math.round(+$('pAmt').value*100)/100,date=$('pDate').value;
+  if(!from||!date||!(amt>0))return;
+  const added=[];let skip=0;
+  for(let i=0;i<n;i++){const k=addMonths(from,i);if(paidFor(mem.id,k)){skip++;continue}
+    added.push({id:uid(),date,type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(k),amt,who:mem.name,method:$('pMeth').value,ref:'',member:mem.id,month:k,to:$('pTo').value})}
+  S.tx.push(...added);save();fillPeriod();render();resetPay();
+  const ids=new Set(added.map(t=>t.id));
+  toast(`${mem.name}: ${added.length} month${added.length===1?'':'s'} recorded`+(skip?`, ${skip} already paid`:''),added.length?()=>{S.tx=S.tx.filter(t=>!ids.has(t.id));save();render()}:null)};
+$('fGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pay){const [mid,k]=b.dataset.pay.split('|');$('pMem').value=mid;$('pFrom').value=k;$('pN').value=1;$('pAmt').value=S.fee;payTotal();$('payForm').scrollIntoView({behavior:'smooth',block:'start'});$('pDate').focus({preventScroll:true})}
+  if(b.dataset.paid){const t=S.tx.find(x=>x.id===b.dataset.paid);if(!t)return;
+    toast(`${memName(t.member)} paid ${money(t.amt)} on ${t.date} to ${toName(t.to)}`,()=>{const i=S.tx.indexOf(t);S.tx.splice(i,1);save();render();toast('Payment removed',()=>{S.tx.splice(i,0,t);save();render()})},'Remove')}};
+$('sFee').oninput=e=>{S.fee=Math.max(0,+e.target.value||0);save()};
+$('sFee').onchange=()=>{render();resetPay();slipTotal()};
+$('memList').addEventListener('change',e=>{const r=e.target.closest('.mem'),f=e.target.dataset.f;if(!r||!f)return;const m=S.members.find(x=>x.id===r.dataset.id);if(!m)return;
+  m[f]=f==='collector'?e.target.checked:e.target.value.trim();save();render()});
+$('memList').onclick=e=>{const b=e.target.closest('button');const id=b?.dataset.rmm;if(!id)return;const n=fundTx().filter(t=>t.member===id).length;
+  if(n){$('memMsg').textContent=`${memName(id)} has ${n} recorded payment${n>1?'s':''}, so they can't be removed. Remove those payments first.`;return}
+  const i=S.members.findIndex(m=>m.id===id),[gone]=S.members.splice(i,1);save();render();toast('Member removed',()=>{S.members.splice(i,0,gone);save();render()})};
+$('addMem').onclick=()=>{if(CLOUD){addById();return}S.members.push({id:uid(),name:'New member',phone:'',from:curYM(),collector:false});save();render();
+  const ins=$('memList').querySelectorAll('.mem:last-child input[data-f=name]');if(ins[0]){ins[0].focus();ins[0].select()}};
+
+/* slips + messages */
+const stamp=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function sendMsg(to,title,body){if(!CLOUD)S.msgs.push({id:uid(),to,title,body,at:stamp(),read:false})}
+async function shrink(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  await new Promise((ok,bad)=>{img.onload=ok;img.onerror=bad;img.src=url});
+  const sc=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.6)}
+function slipTotal(){$('sAmt').value=Math.max(1,+$('sN').value||1)*(+S.fee||0)}
+$('sN').addEventListener('input',slipTotal);
+$('sImg').addEventListener('change',()=>{const f=$('sImg').files[0];
+  if(f){$('sImgName').textContent=f.name;const u=URL.createObjectURL(f);$('sPv').style.backgroundImage=`url("${u}")`;$('sPv').innerHTML=''}
+  else{$('sImgName').textContent='Add slip photo or screenshot';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload')}});
+function resetSlip(){$('sFrom').value=curYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
+$('slipForm').onsubmit=async e=>{e.preventDefault();
+  const mem=S.members.find(m=>m.id===$('sMem').value);if(!mem){$('slipMsg').textContent='Add members first (Fund tab).';return}
+  const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:Math.min(24,Math.max(1,+$('sN').value||1)),amt:Math.round(+$('sAmt').value*100)/100,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:'pending',at:stamp()};
+  if(!s.from||!s.date||!(s.amt>0)){$('slipMsg').textContent='Fill in the month, date and amount.';return}
+  const f=$('sImg').files[0];
+  if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
+  if(CLOUD){
+    s.name=mem.name;
+    if(s.img&&s.img.length>900000){$('slipMsg').textContent='That photo is too big. Try a screenshot instead.';return}
+    $('slipMsg').textContent='Sending…';
+    try{await db.collection('fundslips').doc(s.id).set(s)}catch(err){$('slipMsg').textContent='Could not send the slip. Check your internet and try again.';return}
+    if(!S.slips.some(x=>x.id===s.id))S.slips.push(s);
+  }else{
+  S.slips.push(s);
+  if(!save()){S.slips.pop();$('slipMsg').textContent='Storage is full. Download a backup, then remove old slips to make room.';return}
+  }
+  $('slipMsg').textContent=`Slip sent to ${toName(s.to)}. You'll get a message here once they confirm it.`;
+  $('mWho').value=mem.id;resetSlip();render();toast('Slip sent to '+toName(s.to))};
+function renderSlips(){
+  const pend=S.slips.filter(s=>s.status==='pending').length;$('slipBadge').textContent=pend||'';
+  const opts=S.members.filter(m=>ROLE!=='member'||m.id===ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  const keep=(id,html)=>{const had=$(id).options.length,v=$(id).value;$(id).innerHTML=html;if(had&&[...$(id).options].some(o=>o.value===v))$(id).value=v};
+  keep('sMem',opts||'<option value="">Add members first</option>');
+  const cols=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
+  keep('sTo',cols);keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
+  const mid=$('mWho').value,mine=(CLOUD?slipMsgs(mid):S.msgs.filter(m=>m.to===mid)).slice().reverse(),unread=mine.filter(m=>!m.read).length;
+  const waiting=S.slips.filter(s=>s.member===mid&&s.status==='pending');
+  $('msgs').innerHTML=(waiting.map(s=>`<div class="msg wait"><span class="mi">${ic('clock')}</span><div><b>Waiting for ${esc(toName(s.to))}</b>Your slip for ${esc(slipLabel(s))} (${money(s.amt)}) hasn't been confirmed yet.<br><time>Sent ${esc(s.at)}</time></div></div>`).join('')+
+    mine.map(m=>{const good=/received/i.test(m.title)&&!/not/i.test(m.title);return `<div class="msg ${good?'good':'bad'}${m.read?'':' new'}"><span class="mi">${ic(good?'check':'x')}</span><div><b>${esc(m.title)}</b>${esc(m.body)}<br><time>${esc(m.at)}</time></div></div>`}).join(''))||'<div class="empty">No messages yet.</div>';
+  if(unread)$('msgs').insertAdjacentHTML('beforeend','<button class="btn sm" id="mRead">Mark as read</button>');
+  const who=$('rWho').value,stf=$('rSt').value,lab={pending:'Waiting',received:'Received',rejected:'Not received'};
+  const list=S.slips.filter(s=>(who==='*'||s.to===who)&&(!stf||s.status===stf)).slice().reverse();
+  $('slipList').innerHTML=list.map(s=>`<div class="slip">
+    <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled'}>${s.img?'':'No image'}</button>
+    <div><span class="pill ${esc(s.status)}">${ic(s.status==='received'?'check':s.status==='rejected'?'x':'clock')}${lab[s.status]||''}</span>
+      <div class="hd">${av(memName(s.member),1)}<b>${esc(memName(s.member))}</b></div>
+      <div class="amt num">${money(s.amt)}</div>
+      <div class="muted">${esc(slipLabel(s))} · ${esc(s.date)} · to ${esc(toName(s.to))}${s.note?'<br>“'+esc(s.note)+'”':''}${s.reason?'<br>Reason: '+esc(s.reason):''}</div>
+      ${s.status==='pending'?`<div class="acts"><button class="btn ok sm" data-ok="${esc(s.id)}">${ic('check')}Received</button><button class="btn sm" data-no="${esc(s.id)}">Not received</button></div>`:''}
+    </div></div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
+}
+['rWho','rSt','mWho'].forEach(id=>$(id).addEventListener('change',renderSlips));
+$('msgs').onclick=e=>{if(!e.target.closest('#mRead'))return;if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
+$('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
+  if(b.dataset.ok){const s=S.slips.find(x=>x.id===b.dataset.ok);if(!s)return;
+    const per1=Math.round(s.amt/s.n*100)/100,added=[];
+    for(const k of slipMonths(s)){if(paidFor(s.member,k))continue;
+      added.push({id:uid(),date:s.date,type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(k),amt:per1,who:memName(s.member),method:'Bank transfer',ref:'Slip',member:s.member,month:k,to:s.to,slip:s.id})}
+    S.tx.push(...added);s.status='received';s.done=stamp();s.by=ME?ME.name:'';
+    sendMsg(s.member,'Fund received',`${toName(s.to)} confirmed ${money(s.amt)} for ${slipLabel(s)}. Thank you!`);
+    save();slipPut(s);fillPeriod();render();
+    toast(`Received · “Fund received” sent to ${memName(s.member)}`,()=>{S.tx=S.tx.filter(t=>t.slip!==s.id);if(!CLOUD)S.msgs.pop();s.status='pending';delete s.done;save();slipPut(s);render()})}
+  if(b.dataset.no){const s=S.slips.find(x=>x.id===b.dataset.no);if(!s)return;
+    b.closest('.acts').innerHTML=`<input id="why" placeholder="Reason (e.g. not in my account yet)" style="flex:1 1 200px"><button class="btn pri sm" data-noyes="${esc(s.id)}">Send</button>`;$('why').focus()}
+  if(b.dataset.noyes){const s=S.slips.find(x=>x.id===b.dataset.noyes);if(!s)return;
+    s.status='rejected';s.reason=($('why')?.value||'').trim();s.done=stamp();s.by=ME?ME.name:'';slipPut(s);
+    sendMsg(s.member,'Transfer not received',`${toName(s.to)} could not find your ${money(s.amt)} transfer for ${slipLabel(s)}.`+(s.reason?' Reason: '+s.reason+'.':'')+' Please check and send the slip again.');
+    save();render();toast(`Message sent to ${memName(s.member)}`)}};
+$('ovX').onclick=()=>$('ov').classList.remove('on');
+$('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
+
+/* setup */
+function renderSetup(){
+  $('sName').value=S.club;$('sCur').value=S.cur;
+  $('catRows').innerHTML=S.cats.map(c=>c.id==='fund'?`<div class="row" data-id="fund"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<input value="Income" disabled></label><label>Yearly target<input value="${esc(money(S.fee*12*S.members.length))}" disabled></label><span class="muted" style="min-height:46px;align-content:center">From Fund tab</span></div>`:`<div class="row" data-id="${esc(c.id)}"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<select data-f="type"><option value="expense"${c.type==='expense'?' selected':''}>Expense</option><option value="income"${c.type==='income'?' selected':''}>Income</option></select></label><label>Yearly ${c.type==='income'?'target':'budget'}<input data-f="budget" type="number" min="0" step="1" inputmode="decimal" value="${esc(c.budget)}"></label><button class="btn icn" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${ic('trash')}</button></div>`).join('');
+}
+$('sName').oninput=e=>{S.club=e.target.value||'Club';save();$('clubName').textContent=S.club;$('logo').textContent=initials(S.club)};
+$('sCur').oninput=e=>{S.cur=e.target.value.trim()||'$';save()};
+$('sCur').onchange=render;
+$('catRows').addEventListener('change',e=>{const r=e.target.closest('.row'),f=e.target.dataset.f;if(!r||!f)return;const c=S.cats.find(x=>x.id===r.dataset.id);if(!c)return;
+  c[f]=f==='budget'?Math.max(0,+e.target.value||0):e.target.value;save();if(f==='type')renderSetup();fillCats()});
+$('catRows').onclick=e=>{const b=e.target.closest('button');const id=b?.dataset.rm;if(!id)return;const n=S.tx.filter(t=>t.cat===id).length;
+  if(n){$('setMsg').textContent=`That category has ${n} transaction${n>1?'s':''}. Move or delete them first.`;return}
+  const i=S.cats.findIndex(c=>c.id===id),[gone]=S.cats.splice(i,1);save();renderSetup();fillCats();toast('Category removed',()=>{S.cats.splice(i,0,gone);save();renderSetup();fillCats()})};
+$('addExp').onclick=()=>{S.cats.push({id:uid(),name:'New expense category',type:'expense',budget:0});save();renderSetup();fillCats()};
+$('addInc').onclick=()=>{S.cats.push({id:uid(),name:'New income category',type:'income',budget:0});save();renderSetup();fillCats()};
+function dl(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('setMsg').textContent='Download started. If nothing appears, use Copy backup instead.'}catch(e){$('setMsg').textContent='Downloads are blocked here — use Copy backup instead.'}}
+const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('csvBtn').onclick=()=>{const rows=[['Date','Type','Category','Description','Amount','Currency','Paid to / from','Method','Received by','Reference'],...sorted(S.tx).map(t=>[t.date,t.type,cat(t.cat).name,t.desc,t.amt,S.cur,t.who,t.method,t.cat==='fund'?toName(t.to):'',t.ref])];
+  dl(`${S.club.replace(/[^\w ]+/g,'').trim()||'club'} transactions.csv`,rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv')};
+$('bkCopy').onclick=async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);$('setMsg').textContent='Backup copied. Paste it into a note or email to keep it safe.'}catch(e){$('bkIn').value=txt;$('bkIn').select();$('setMsg').textContent='Copy was blocked — the backup is in the box above, selected for you.'}};
+$('bkDl').onclick=()=>dl(`club budget backup ${today()}.json`,JSON.stringify(S),'application/json');
+$('bkRestore').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!Array.isArray(d.cats)||!Array.isArray(d.tx))throw 0;const old=S;S=d;S.sample=false;normalise();save();$('bkIn').value='';fillPeriod();render();toast('Backup restored',()=>{S=old;save();fillPeriod();render()})}catch(e){$('setMsg').textContent='That doesn’t look like a backup from this portal.'}};
+let armed=false;
+$('clearAll').onclick=()=>{if(!armed){armed=true;$('clearAll').lastChild.textContent='Tap again to delete everything';setTimeout(()=>{armed=false;$('clearAll').lastChild.textContent='Start fresh'},4000);return}
+  armed=false;const old=S;S={club:old.club==='Seaside Sports Club'?'My Club':old.club,cur:old.cur,fee:old.fee,members:old.sample?[]:old.members.map(m=>({...m})),cats:old.cats.map(c=>({...c})),tx:[],slips:[],msgs:[],sample:false};save();fillPeriod();render();$('clearAll').lastChild.textContent='Start fresh';
+  toast('All transactions deleted — categories kept',()=>{S=old;save();fillPeriod();render()})};
+
+/* routing + render */
+const views=['overview','fund','slips','transactions','budgets','setup','me','gate'];
+function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';if(v==='me'||v==='gate')v='overview';if(GATED)v='gate';else if(ROLE==='member')v='me';
+  document.body.classList.toggle('member',ROLE==='member'&&!GATED);document.body.classList.toggle('gated',GATED);
+  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='overview'&&S)drawChart()}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+function render(){
+  $('clubName').textContent=S.club;const lg=prefs().logo;if(lg&&CLOUD){$('logo').innerHTML='';const im=new Image();im.alt='';im.src=lg;$('logo').appendChild(im)}else $('logo').textContent=initials(S.club);$('sampleNote').hidden=!S.sample;
+  if(ROLE==='member'){renderSlips();renderMe();return}
+  if(CLOUD)$('saveNote').textContent='Saved online. Everyone with Fund access sees the same data on any phone. Members see only their own months and slips.';
+  kpis();$('chartTitle').textContent='Income and expenses · '+per.y;
+  $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
+  $('recent').innerHTML=txList(sorted(S.tx.filter(inPer)).slice(0,6),false);
+  fillCats();renderTx();renderSetup();renderFund();renderSlips();drawChart();
+}
+let booted=false,GATED=false;
+function start(){GATED=false;if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
+
+/* ---- member view ---- */
+function seenSet(){try{return JSON.parse(localStorage.getItem('fundSeen'))||{}}catch(e){return {}}}
+function slipMsgs(mid){const r=seenSet();return S.slips.filter(x=>x.member===mid&&x.status!=='pending').sort((a,b)=>String(a.done||'').localeCompare(String(b.done||''))).map(x=>x.status==='received'
+  ?{title:'Fund received',body:`${toName(x.to)} confirmed ${money(x.amt)} for ${slipLabel(x)}. Thank you!`,at:x.done||'',read:!!r[x.id]}
+  :{title:'Transfer not received',body:`${toName(x.to)} could not find your ${money(x.amt)} transfer for ${slipLabel(x)}.`+(x.reason?' Reason: '+x.reason+'.':'')+' Please check and send the slip again.',at:x.done||'',read:!!r[x.id]})}
+let meMoved=false;
+function renderMe(){
+  if(!meMoved){meMoved=true;$('meSlot').append($('slipForm'),$('msgs').closest('.card'));$('mWho').closest('.pick').hidden=true}
+  const me=S.members.find(m=>m.id===ME.id)||{from:''},y=new Date().getFullYear(),cm=curYM();
+  const onList=!!ME.onList;
+  $('meSub').textContent='Hello '+ME.name.split(' ')[0]+'. Your monthly fund is '+money(S.fee)+' a month.';
+  $('meNote').hidden=onList;$('meNote').textContent='You are not on the club fund list yet. Send your slip anyway, or ask the treasurer to add you.';
+  let paid=0,owe=0,cells='';
+  for(let m=1;m<=12;m++){const k=y+'-'+pad(m),p=paidFor(ME.id,k);
+    let c;
+    if(p){paid+=+p.amt;c=`<span class="cell paid" aria-label="Paid">${ic('check')}</span>`}
+    else if(slipFor(ME.id,k))c=`<span class="cell sent" aria-label="Slip waiting">${ic('clock')}</span>`;
+    else if(!onList||k<(me.from||'')||k>cm)c=`<span class="cell na" aria-label="Not due">·</span>`;
+    else{owe++;c=`<span class="cell due" aria-label="Due">Due</span>`}
+    cells+=`<div class="mc${k===cm?' now':''}">${c}<span>${M[m-1]}</span></div>`}
+  $('meGridT').textContent='My months · '+y;$('meGrid').innerHTML=cells;
+  const nowP=paidFor(ME.id,cm),nowS=slipFor(ME.id,cm);
+  $('meKpis').innerHTML=`<div class="hero"><span>Paid in ${y}</span><b class="num">${money(paid)}</b><span class="chg">${ic('check')}${Math.round(paid/(+S.fee||1))} month${Math.round(paid/(+S.fee||1))===1?'':'s'}</span>
+    <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C80 50 160 90 240 66 S360 50 400 62 V100 H0Z" fill="rgb(46 196 182/.22)"/><path d="M0 88 C100 76 180 100 280 88 S370 80 400 86 V100 H0Z" fill="rgb(255 255 255/.1)"/></svg></div>
+   <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('clock')}</i>Still owed</span><b class="num" style="color:${owe?'var(--exp)':'var(--inc)'}">${money(owe*(+S.fee||0))}</b><span class="muted">${owe?owe+' month'+(owe===1?'':'s'):'All paid up'}</span></div>
+   <div class="card kp"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>${M[+cm.slice(5)-1]}</span><b>${nowP?'Paid':nowS?'Waiting':onList?'Due':'—'}</b><span class="muted">${nowP?'Thank you!':nowS?'Slip sent':'Send your slip below'}</span></div>`;
+}
+
+/* ---- online (Firebase) ---- */
+const FBC={apiKey:'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA',authDomain:'tournament-app-bb436.firebaseapp.com',projectId:'tournament-app-bb436',storageBucket:'tournament-app-bb436.firebasestorage.app',messagingSenderId:'511407905467',appId:'1:511407905467:web:08ccc8fe934ff7c2c3e79e'};
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+function loadJS(src){return new Promise((ok,bad)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=bad;document.head.appendChild(x)})}
+function gate(t,p,signin){GATED=true;$('gateT').textContent=t;$('gateP').textContent=p||'';$('gateA').hidden=!signin;
+  if(!S){$('clubName').textContent=prefs().name||'Club'}route()}
+let unsub=[],slipCache=[],lastState='',saveT=null;const sent={};
+function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;db.doc(path).set(JSON.parse(j)).catch(()=>{delete sent[path]})}
+function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
+  const st={...S};delete st.slips;delete st.msgs;delete st.sample;
+  db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
+  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,collectors:S.members.filter(m=>m.collector).map(m=>({id:m.id,name:m.name}))});
+  S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
+},400)}
+function slipPut(x){if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
+function addById(){
+  const box=$('memList').parentNode;let f=box.querySelector('.addm');
+  if(!f){f=document.createElement('div');f.className='addm';f.innerHTML=`<input id="newMid" placeholder="Member ID" autocapitalize="characters" aria-label="Member ID"><button class="btn pri sm" id="newMidGo" type="button">${ic('plus')}Add</button>${ME&&ME.admin?`<button class="btn sm" id="addAll" type="button">${ic('users')}Add all club members</button>`:''}`;
+    $('addMem').parentNode.after(f);
+    $('newMidGo').onclick=async()=>{const id=$('newMid').value.trim();if(!id)return;
+      if(S.members.some(m=>m.id.toLowerCase()===id.toLowerCase())){$('memMsg').textContent=id+' is already on the list.';return}
+      try{const d=await db.collection('members').doc(id).get();if(!d.exists){$('memMsg').textContent='No member with ID '+id+'.';return}
+        const m=d.data();S.members.push({id:m.id||id,name:m.name||id,phone:'',from:curYM(),collector:false});save();render();$('newMid').value='';$('memMsg').textContent=(m.name||id)+' added.'}
+      catch(e){$('memMsg').textContent='Could not look up that ID. Check your internet.'}};
+    const aa=$('addAll');if(aa)aa.onclick=async()=>{try{const q=await db.collection('members').get();let n=0;
+      q.docs.forEach(d=>{const m=d.data();if(!m||m.role==='referee'||S.members.some(x=>x.id===m.id))return;S.members.push({id:m.id,name:m.name||m.id,phone:'',from:curYM(),collector:false});n++});
+      save();render();$('memMsg').textContent=n?n+' members added.':'Everyone is on the list already.'}catch(e){$('memMsg').textContent='Only admins can load the full member list.'}};
+  }
+  $('newMid').focus();
+}
+function followFull(){
+  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data());if(S){S.slips=slipCache;if(booted)render()}},()=>{}));
+  unsub.push(db.doc('fund/state').onSnapshot(d=>{
+    if(d.metadata.hasPendingWrites)return;
+    const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
+    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start();
+    if(!d.exists&&!d.metadata.fromCache)save();
+  },()=>gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')));
+}
+function followMember(){
+  let pub,mine,my;
+  const build=()=>{if(pub===undefined||mine===undefined||my===undefined)return;
+    ME.onList=!!mine;
+    S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,sample:false,msgs:[],
+      members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,collector:true,from:'9999-99'}))),
+      cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0}],
+      tx:((mine&&mine.months)||[]).map(x=>({id:'p'+x.k,date:x.d||x.k+'-01',type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(x.k),amt:+x.a,member:ME.id,month:x.k,to:x.to||''})),
+      slips:my};
+    start()};
+  const fail=()=>gate('Could not load your fund','Check your internet and reload. If it keeps happening, ask an admin to publish the latest Firebase rules.');
+  unsub.push(db.doc('fund/public').onSnapshot(d=>{pub=d.exists?d.data():{};build()},fail));
+  unsub.push(db.doc('fundpaid/'+ME.id).onSnapshot(d=>{mine=d.exists?d.data():null;build()},fail));
+  unsub.push(db.collection('fundslips').where('member','==',ME.id).onSnapshot(q=>{my=q.docs.map(d=>d.data());build()},fail));
+}
+async function cloudBoot(){
+  gate('Loading the club fund…','');
+  try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
+  catch(e){gate('Could not connect','Check your internet and reload the page.');return}
+  if(!firebase.apps.length)firebase.initializeApp(FBC);
+  db=firebase.firestore();
+  firebase.auth().onAuthStateChanged(async u=>{
+    unsub.forEach(f=>f());unsub=[];
+    if(!u){gate('Sign in first','The club fund uses your club Member ID. Sign in on the club site, then come back here.',true);return}
+    try{
+      const link=await db.collection('uids').doc(u.uid).get();if(!link.exists)throw 0;
+      const md=await db.collection('members').doc(link.data().id).get();const m=md.exists?md.data():null;if(!m||m.uid!==u.uid)throw 0;
+      ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};ROLE=(m.role==='admin'||m.fund===true)?'full':'member';
+      $('brandSub').textContent=ROLE==='full'?'Club fund · treasurer':'Club fund';
+      if(ROLE==='full')followFull();else followMember();
+    }catch(e){gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
+  });
+}
+if(CLOUD)cloudBoot();else start();
+}
+</script>
+</body>
+</html>

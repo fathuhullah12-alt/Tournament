@@ -2108,6 +2108,9 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .visitor-bar button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 4px 12px; font: 600 13px var(--font-body); cursor: pointer; }
 :root.role-visitor [data-admin], :root:not(.role-site) [data-site] { display: none !important; }
 :root:not(.can-events) a[href="#events"], :root:not(.can-events) .pref-events { display: none !important; }
+:root:not(.has-acct) .pref-fund { display: none !important; }
+.m-key.m-fund { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; }
+.m-key.m-fund.on { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
 :root:not(.ev-full) #ev-new { display: none !important; }
 .m-key.m-ev { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; }
 .m-key.m-ev.on { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
@@ -3640,6 +3643,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
 
+      <div class="pref-group pref-fund">
+        <h2>Club fund</h2>
+        <a class="pref-row pref-go" href="fund.html">
+          <div><strong>Club fund</strong><small>Your monthly fund: see your months, send a transfer slip and get a message when it is received.</small></div>
+          <svg class="i" aria-hidden="true"><use href="#ic-right"/></svg>
+        </a>
+      </div>
+
       <div class="pref-group pref-events">
         <h2>Events</h2>
         <a class="pref-row pref-go" href="#events">
@@ -3966,7 +3977,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.79</span>
+    <span class="site-ver">Version 2.8.80</span>
   </div>
 </footer>
 
@@ -13912,6 +13923,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     root.classList.toggle('role-visitor', !admin);
     root.classList.toggle('role-site', isSiteAdmin());
     root.classList.toggle('can-events', canEventsAny());
+    root.classList.toggle('has-acct', !!member());
     root.classList.toggle('ev-full', canEvents());
     root.classList.toggle('viewing-as-visitor', canManage() && auth.viewAsVisitor);
     var btn = document.getElementById('account-btn');
@@ -14340,6 +14352,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (m.uid) body.uid = m.uid;
     if (m.v) body.v = m.v;
     if (m.events) body.events = true;
+    if (m.fund) body.fund = true;
     if (m.joinedAt) body.joinedAt = m.joinedAt;
     if (m.lastSeen) body.lastSeen = m.lastSeen;
     memberWrites = memberWrites.then(function () { return membersDb.collection('members').doc(m.id).set(body); }).catch(cloudError);
@@ -14638,6 +14651,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         renderMembers(); applyRole();
       });
       ctrls.appendChild(role);
+      if (m.role !== 'admin' && m.role !== 'referee') {
+        var fd = el('button', 'm-key m-fund' + (m.fund ? ' on' : '')); fd.type = 'button'; fd.appendChild(icon('ic-key')); fd.appendChild(document.createTextNode('Fund'));
+        fd.title = m.fund ? 'Can manage the club fund (tap to remove)' : 'Give club fund access (treasurer or collector)';
+        fd.setAttribute('aria-pressed', m.fund ? 'true' : 'false'); fd.setAttribute('aria-label', 'Club fund access for ' + m.id);
+        fd.addEventListener('click', function () {
+          if (m.fund) delete m.fund; else m.fund = true;
+          writeMember(m); renderMembers();
+          toast((m.name || m.id) + (m.fund ? ' can manage the club fund now' : ' can no longer manage the club fund'));
+        });
+        ctrls.appendChild(fd);
+      }
       if (m.role === 'manager') {
         var ev = el('button', 'm-key m-ev' + (m.events ? ' on' : '')); ev.type = 'button'; ev.appendChild(icon('ic-clipboard')); ev.appendChild(document.createTextNode('Events'));
         ev.title = m.events ? 'Can open Events (tap to remove)' : 'Give Events access';
