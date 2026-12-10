@@ -155,6 +155,7 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .kp b{font-size:clamp(18px,2.2vw,24px);font-weight:600;letter-spacing:-.01em}
 .mtr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.mtr i{display:block;height:100%;border-radius:5px;background:var(--aqua)}
 [hidden]{display:none!important}
+.mem-n em.warn{font-style:normal;color:var(--exp);font-weight:500}
 .pb{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .pb-h{display:flex;align-items:center;gap:12px}
 .pb-hi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#0b4650,#1b938f)}.pb-hi .ic{width:19px;height:19px}
@@ -392,7 +393,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
     </form>
     <div class="card s5"><h3><svg class="ic"><use href="#i-users"/></svg>Held by collectors</h3><p class="muted" style="margin:-8px 0 6px" id="heldSub"></p><div id="held"></div></div>
     <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg>Members</h3>
-      <div class="feeRow"><label>Monthly amount per member<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label><span class="muted" style="padding-bottom:12px">Tick “Collector” for members who can receive transfers.</span></div>
+      <div class="feeRow"><label>Monthly amount per member<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label><span class="muted" style="padding-bottom:12px">Only club organizers (admins and members with Fund access) can be Collectors. Their account number is shown to all members.</span></div>
       <div id="memList"></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMem"><svg class="ic"><use href="#i-plus"/></svg>Add member</button></div>
       <p class="muted" id="memMsg" role="status"></p></div>
@@ -586,6 +587,13 @@ function totals(list){let i=0,e=0;for(const t of list)t.type==='income'?i+=+t.am
 /* fund helpers */
 const curYM=()=>today().slice(0,7);
 const memName=id=>(S.members.find(m=>m.id===id)||{}).name||((S.slips||[]).find(x=>x.member===id&&x.name)||{}).name||'Former member';
+// who is a club organizer: admins and members with Fund access (read from the club's member list)
+const staffOf={};let staffAsk=false;
+function canCollect(id){if(!CLOUD)return true;if(!(id in staffOf)&&!staffAsk)askStaff();return staffOf[id]===true}
+async function askStaff(){if(!db||staffAsk)return;staffAsk=true;
+  const ids=S.members.map(m=>m.id).filter(id=>!(id in staffOf));
+  await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||x.fund===true},()=>{staffOf[id]=false})));
+  staffAsk=false;if(S.members.some(m=>!(m.id in staffOf)))return askStaff();renderFund()}
 function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';$('sMem').required=false;
   const team=S.members.filter(m=>m.collector&&m.id!==ME.id).map(m=>m.name).join(', ');
@@ -750,7 +758,7 @@ function renderFund(){
       return `<tr><td><span class="nm">${av(mem.name,1)}<span>${esc(mem.name)}${mem.collector?'<small>Collector</small>':''}</span></span></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*(+S.fee||0)):'—'}</td></tr>`}).join('')}</tbody></table>`}
   // members
   $('sFee').value=S.fee;
-  $('memList').innerHTML=S.members.map(m=>`<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD?'ID '+esc(m.id):'',m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(m.from)):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div><label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Pays from<input data-f="from" type="month" value="${esc(m.from)}"></label>${m.collector?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:''}<button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div>`).join('')||'<div class="empty">No members yet.</div>';
+  $('memList').innerHTML=S.members.map(m=>`<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(m.from)):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Pays from<input data-f="from" type="month" value="${esc(m.from)}"></label>${m.collector?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:''}<button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div>`).join('')||'<div class="empty">No members yet.</div>';
   // pay form
   const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
   $('pMem').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Add members first</option>';
