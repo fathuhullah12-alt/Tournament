@@ -944,6 +944,56 @@ html { -webkit-tap-highlight-color: transparent; }
 .prefs-actions p { margin: 0; color: var(--fg-muted); font-size: 14px; }
 .prefs-actions .btn { min-width: 120px; min-height: 48px; justify-content: center; border-radius: 14px; }
 
+/* Profile page, nicer (pfnice) */
+.pf-tile { padding: 14px; }
+.pf-text .pf-role { justify-self: start; margin-top: 6px; font-size: 11px; padding: 3px 10px; }
+:root:not(.role-site) .pf-tiles { grid-template-columns: 1fr !important; }
+:root:not(.role-site) .pf-tile { grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+:root:not(.role-site) .pf-tile .pf-ti { grid-row: span 2; }
+:root:not(.role-site) .pf-tile strong { margin-top: 0; align-self: end; }
+:root:not(.role-site) .pf-tile small { align-self: start; }
+:root:not(.role-site) .pf-tile::after { content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--fg-dim); border-top: 2px solid var(--fg-dim); transform: translateY(-50%) rotate(45deg); }
+.pf-tile strong { margin-top: 6px; }
+.pg-fold > h2 { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; padding-bottom: 12px; }
+.pg-fold > h2::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--fg-dim); border-bottom: 2px solid var(--fg-dim); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s ease; }
+.pg-fold.pg-closed > h2::after { transform: rotate(-45deg); }
+.pg-fold.pg-closed > :not(h2) { display: none !important; }
+.pg-fold:not(.pg-closed) > h2 { padding-bottom: 4px; }
+.pg-fold + .pg-fold { margin-top: -12px; }
+.pg-fold > h2 { padding-top: 14px; }
+.prefs .pref-group { border-radius: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px -12px rgba(0,0,0,.18); }
+.pref-group h2 { display: flex; align-items: center; gap: 10px; padding: 16px 18px 6px; font-size: 12px; }
+.pg-ic { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--teal); background: color-mix(in srgb, var(--teal) 13%, transparent); }
+.pg-ic .i { width: 15px; height: 15px; }
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pf-tile { position: relative; display: grid; gap: 3px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); color: var(--fg); text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px -12px rgba(0,0,0,.18); transition: transform .15s ease, border-color .15s ease; -webkit-tap-highlight-color: transparent; }
+.pf-tile:hover { border-color: var(--line-hover); }
+.pf-tile:active { transform: scale(.97); }
+.pf-tile strong { font-size: 16px; margin-top: 8px; }
+.pf-tile small { color: var(--fg-muted); font-size: 13px; }
+.pf-tile .fb-badge { position: absolute; top: 12px; right: 12px; }
+.pf-ti { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; }
+.pf-ti .i { width: 20px; height: 20px; }
+.ti-fund { background: linear-gradient(140deg, #0b4650, #1b938f); }
+.ti-ev { background: linear-gradient(140deg, #7a4cc4, #b07be0); }
+.ti-mem { background: linear-gradient(140deg, #2a6fc9, #5fa0ec); }
+.ti-fb { background: linear-gradient(140deg, #d0703f, #eaa25a); }
+.pf-tiles:not(:has(.pf-tile:not([hidden]))) { display: none; }
+:root:not(.role-site) .pf-tiles:not(:has(.pref-fund, .pref-events)) { display: none; }
+@media (max-width: 820px) {
+  .pf-card { position: relative; overflow: hidden; border: 0; border-radius: 24px; padding: 20px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.16), transparent 55%), linear-gradient(140deg, #0b4650, #11707a 55%, #1b938f); box-shadow: 0 14px 30px -18px rgba(11,70,80,.7); }
+  .pf-card .pf-av { width: 64px; height: 64px; font-size: 26px; box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+  .pf-card .pf-text strong { color: #fff; font-size: 21px; }
+  .pf-card .pf-text small { color: rgba(255,255,255,.78); }
+  .pf-card .tag { background: rgba(255,255,255,.18); color: #fff; }
+  .pf-card .pf-chev, .pf-card.is-open .pf-chev { color: #fff; background: rgba(255,255,255,.18); }
+  .pf-card.is-collapsible .pf-acts { border-top-color: rgba(255,255,255,.2); }
+  .pf-card .pf-acts .btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.25); color: #fff; }
+  .pf-card .pf-acts .btn.danger-text { color: #ffd2c7; }
+  .pf-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pref-group .segmented { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+
 /* Quiz page */
 .detail-tabs.quiz-tabs { grid-template-columns: repeat(3, 1fr); }
 :root.role-visitor .detail-tabs.quiz-tabs { grid-template-columns: repeat(2, 1fr); }
@@ -3608,10 +3658,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <h1 class="detail-title"><span class="t-desk">Settings</span><span class="t-phone">Profile</span></h1>
 
       <div class="pf-card" id="pf-card"></div>
+
+      <nav class="pf-tiles" aria-label="Club tools">
+        <a class="pf-tile pref-fund" href="fund.html"><span class="pf-ti ti-fund"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg></span><strong>Club fund</strong><small>Your months and slips</small></a>
+        <a class="pf-tile pref-events" href="#events"><span class="pf-ti ti-ev"><svg class="i" aria-hidden="true"><use href="#ic-clipboard"/></svg></span><strong>Event manager</strong><small>Budget, tasks, teams</small></a>
+        <a class="pf-tile" href="#members" data-site><span class="pf-ti ti-mem"><svg class="i" aria-hidden="true"><use href="#ic-users"/></svg></span><strong>Members</strong><small>IDs and roles</small><b class="fb-badge rs-badge" hidden></b></a>
+        <a class="pf-tile" href="#feedback" data-site><span class="pf-ti ti-fb"><svg class="i" aria-hidden="true"><use href="#ic-chat"/></svg></span><strong>Feedback</strong><small>What members say</small><b class="fb-badge fb-badge-b" hidden></b></a>
+      </nav>
+
       <h2 class="pf-sub t-phone">Settings</h2>
 
       <div class="pref-group">
-        <h2>Appearance</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-sun"/></svg></span>Appearance</h2>
         <div class="pref-row">
           <div><strong>Theme</strong><small>System follows your phone or computer setting.</small></div>
           <div class="segmented" role="group" aria-label="Theme" id="p-theme">
@@ -3623,12 +3681,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group">
-        <h2>Notifications</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-bell"/></svg></span>Notifications</h2>
         <div class="pref-row">
           <div><strong>Live Match &amp; Club Alerts</strong><small id="p-push-sub">Get notified for kick-offs, goals, full-time scores &amp; club announcements.</small></div>
           <button class="btn btn-sm push-cta" type="button" id="p-push-btn">Enable</button>
         </div>
-        <div class="pref-row" data-site style="display:grid;gap:8px;align-items:stretch;">
+      </div>
+
+      <div class="pref-group" data-site>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg></span>Send a push</h2>
+        <div class="pref-row" style="display:grid;gap:8px;align-items:stretch;">
           <div><strong>Send Announcement Push</strong><small>Broadcast now or schedule a push notification in Maldives Time (MVT · UTC+5).</small></div>
           <input class="input" id="p-ann-title" type="text" maxlength="80" placeholder="Notification title (e.g. Match Day Alert!)">
           <input class="input" id="p-ann-body" type="text" maxlength="200" placeholder="Message (e.g. Semi-Final kicks off at 20:30 tonight)">
@@ -3643,29 +3705,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
 
-      <div class="pref-group pref-fund">
-        <h2>Club fund</h2>
-        <a class="pref-row pref-go" href="fund.html">
-          <div><strong>Club fund</strong><small>Your monthly fund: see your months, send a transfer slip and get a message when it is received.</small></div>
-          <svg class="i" aria-hidden="true"><use href="#ic-right"/></svg>
-        </a>
-      </div>
-
-      <div class="pref-group pref-events">
-        <h2>Events</h2>
-        <a class="pref-row pref-go" href="#events">
-          <div><strong>Event manager</strong><small>Plan tournaments, fundraisers and club events: budget, tasks and progress.</small></div>
-          <svg class="i" aria-hidden="true"><use href="#ic-right"/></svg>
-        </a>
-      </div>
 
       <div class="pref-group" data-site>
-        <h2>Club</h2>
-        <a class="pref-row pref-go" href="#members">
-          <div><strong>Members</strong><small>Add member IDs and set who is a manager or admin.</small></div>
-          <b class="fb-badge rs-badge" hidden></b>
-          <svg class="i" aria-hidden="true"><use href="#ic-right"/></svg>
-        </a>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-gear"/></svg></span>Club</h2>
         <label class="pref-row field">
           <div><strong>Admin number</strong><small>Members who forget their password are asked to call or message this number.</small></div>
           <input id="p-phone" type="tel" maxlength="20" placeholder="e.g. 9912521" inputmode="tel">
@@ -3674,15 +3716,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <div><strong>YouTube live link</strong><small>Shows a Watch live button on the home page. Leave empty to hide it.</small></div>
           <input id="p-yt" type="url" maxlength="200" placeholder="https://youtube.com/live/..." inputmode="url">
         </label>
-        <a class="pref-row pref-go" href="#feedback">
-          <div><strong>Feedback</strong><small>Read what members send from the site.</small></div>
-          <b class="fb-badge fb-badge-b" hidden></b>
-          <svg class="i" aria-hidden="true"><use href="#ic-right"/></svg>
-        </a>
       </div>
 
       <div class="pref-group" data-site>
-        <h2>Download data</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-phone-dl"/></svg></span>Download data</h2>
         <div class="pref-row">
           <div><strong>Predictions</strong><small>Every pick with its points, for all tournaments. Opens in Excel or Numbers.</small></div>
           <button class="btn btn-ghost btn-sm" type="button" id="dl-preds">Download</button>
@@ -3694,7 +3731,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group" data-site>
-        <h2>Brand</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-star"/></svg></span>Brand</h2>
         <label class="pref-row field">
           <div><strong>Site name</strong><small>Shown in the header and footer.</small></div>
           <input id="p-name" type="text" maxlength="30" placeholder="Brandname">
@@ -3712,7 +3749,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group" data-site>
-        <h2>New tournaments</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-trophy"/></svg></span>New tournaments</h2>
         <label class="pref-row field">
           <div><strong>Default type</strong><small>Selected first in the New tournament form.</small></div>
           <select id="p-type"><option value="Futsal">Futsal</option><option value="Football">Football</option><option value="Quiz">Quiz</option></select>
@@ -3724,7 +3761,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group" data-site>
-        <h2>Data</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-doc"/></svg></span>Data</h2>
         <div class="pref-row">
           <div><strong>Tournaments</strong><small id="p-count"></small></div>
           <button class="btn btn-ghost btn-sm danger-text" type="button" id="p-clear">Delete all tournaments</button>
@@ -3977,7 +4014,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.80</span>
+    <span class="site-ver">Version 2.8.81</span>
   </div>
 </footer>
 
@@ -14215,6 +14252,26 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('ac-visitor').setAttribute('aria-checked', on ? 'true' : 'false');
     applyRole();
   }
+
+  // Profile: admin settings groups fold shut so the page stays short; tap a heading to open it
+  (function () {
+    var KEY = 'pfOpen', open = {};
+    try { open = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    document.querySelectorAll('#preferences .pref-group[data-site]').forEach(function (g) {
+      var h = g.querySelector(':scope > h2'); if (!h) return;
+      var name = h.textContent.trim();
+      g.classList.add('pg-fold'); if (!open[name]) g.classList.add('pg-closed');
+      h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+      h.setAttribute('aria-expanded', open[name] ? 'true' : 'false');
+      function t() {
+        var c = g.classList.toggle('pg-closed'); h.setAttribute('aria-expanded', c ? 'false' : 'true');
+        if (c) delete open[name]; else open[name] = 1;
+        try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {}
+      }
+      h.addEventListener('click', t);
+      h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+    });
+  })();
   // Profile card on the Settings page (phones open it from Profile in the bottom bar)
   function renderProfile() {
     var box = document.getElementById('pf-card'); if (!box) return;
@@ -14232,7 +14289,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     txt.appendChild(el('strong', null, who));
     txt.appendChild(el('small', null, auth.account ? 'Member ID ' + auth.account.id : auth.realAdmin ? 'You own this site' : 'Sign in to make picks and play the quiz'));
     head.appendChild(txt);
-    if (signed) head.appendChild(el('span', 'tag ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : r === 'referee' ? 't-ref' : 't-green'), r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : r === 'referee' ? 'Referee' : 'Member'));
+    if (signed) txt.appendChild(el('span', 'tag pf-role ' + (r === 'admin' ? 't-amber' : r === 'manager' ? 't-blue' : r === 'referee' ? 't-ref' : 't-green'), r === 'admin' ? 'Admin' : r === 'manager' ? 'Manager' : r === 'referee' ? 'Referee' : 'Member'));
     if (collapsible) {
       box.classList.add('is-collapsible');
       var chev = el('span', 'pf-chev');
