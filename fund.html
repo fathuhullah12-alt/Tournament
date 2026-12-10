@@ -155,6 +155,17 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .kp b{font-size:clamp(18px,2.2vw,24px);font-weight:600;letter-spacing:-.01em}
 .mtr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.mtr i{display:block;height:100%;border-radius:5px;background:var(--aqua)}
 [hidden]{display:none!important}
+.pb{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.pb-h{display:flex;align-items:center;gap:12px}
+.pb-hi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#0b4650,#1b938f)}.pb-hi .ic{width:19px;height:19px}
+.pb-h>div{flex:1;min-width:0;display:grid}.pb-h b{font-size:16px;font-weight:600}.pb-h small{font-size:12.5px;color:var(--mut)}
+.pb-share{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--sea2);font-size:13px;font-weight:500;cursor:pointer}.pb-share .ic{width:15px;height:15px}
+.pb-r{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:16px;background:var(--soft)}
+.pb-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;color:#06323a;background:var(--aqua)}
+.pb-t{flex:1;min-width:0;display:grid}.pb-t b{font-size:18px;font-weight:600;letter-spacing:.04em;overflow-wrap:anywhere}.pb-t small{font-size:12.5px;color:var(--mut)}
+.pb-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:12px;border:0;background:var(--sea2);color:#fff;font-size:13px;font-weight:500;cursor:pointer}.pb-btn .ic{width:15px;height:15px}.pb-btn.ok{background:var(--inc)}
+.pb-empty{margin:12px 0 0;font-size:13px;color:var(--mut)}
+.pb-edit{display:inline-block;margin-top:10px;font-size:13px;color:var(--sea2);font-weight:500;text-decoration:none}
 .drop.need{border-color:var(--coral);animation:shk .4s}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tabs{display:none!important}
 body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
@@ -245,7 +256,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 <section class="view" id="v-me">
   <div class="vh"><div><h2>My club fund</h2><p id="meSub"></p></div></div>
   <div class="note" id="meNote" hidden></div>
-  <div class="g" id="meKpis"></div>
+  <div class="paybox" id="mePay"></div>
+  <div class="g" id="meKpis" style="margin-top:16px"></div>
   <div class="g" style="margin-top:16px">
     <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg><span id="meGridT">My months</span></h3><div class="mg" id="meGrid"></div>
       <div class="key"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due</span></div></div>
@@ -269,6 +281,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
   <div class="vh"><div><h2>Overview</h2><p id="ovSub"></p></div></div>
   <div class="note" id="sampleNote"><svg class="ic"><use href="#i-bell"/></svg>Sample data for a made-up club. Clear it under Setup when you're ready.</div>
   <nav class="hub" id="hub" aria-label="Sections"></nav>
+  <div class="paybox" id="ovPay" style="margin-top:12px"></div>
   <div class="g" id="kpis" style="margin-top:16px"></div>
   <div class="g" style="margin-top:16px">
     <div class="card s7"><h3><svg class="ic"><use href="#i-pie"/></svg><span id="chartTitle">Income and expenses</span></h3>
@@ -577,10 +590,18 @@ function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';$('sMem').required=false;
   const team=S.members.filter(m=>m.collector&&m.id!==ME.id).map(m=>m.name).join(', ');
   $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
+function payBox(org){const c=S.members.filter(m=>m.collector);
+  const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number">${ic('list')}<span>Copy</span></button></div>`).join('');
+  const shareTxt=c.filter(m=>m.acc).map(m=>`${m.accName||m.name}: ${m.acc}`).join('\n');
+  return `<div class="pb"><div class="pb-h"><span class="pb-hi">${ic('home')}</span><div><b>Pay your fund to</b><small>${money(S.fee)} a month · bank transfer or cash</small></div>${rows?`<button type="button" class="pb-share" data-share="${esc(S.club+' club fund\n'+shareTxt)}">${ic('upload')}Share</button>`:''}</div>
+  ${rows||`<p class="pb-empty">${org?'No account number yet. Tick a member as Collector on the Fund page and add their account number.':'The fund team has not added an account number yet.'}</p>`}
+  ${org?'<a class="pb-edit" href="#fund">Edit receivers</a>':''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const t=b.dataset.share;
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Account numbers copied'),()=>{})});
 function payTo(){const c=S.members.filter(m=>m.collector&&m.acc);if(!c.length)return '';
-  return `<div class="payto"><span class="pt-h">Transfer to</span>${c.map(m=>`<div class="pt"><div><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName!==m.name?' · '+esc(m.name):''}</small></div><button type="button" class="btn sm" data-copy="${esc(m.acc)}">Copy</button></div>`).join('')}</div>`}
+  return `<div class="payto"><span class="pt-h">Transfer to</span>${c.map(m=>`<div class="pt"><div><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="btn sm" data-copy="${esc(m.acc)}">Copy</button></div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const v=b.dataset.copy;
-  const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+  const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
@@ -885,9 +906,9 @@ function route(){let v=views.includes(location.hash.slice(1))?location.hash.slic
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 function render(){
   if(prefs().name)S.club=prefs().name;$('clubName').textContent=S.club;const lg=prefs().logo;if(lg&&CLOUD){$('logo').innerHTML='';const im=new Image();im.alt='';im.src=lg;$('logo').appendChild(im)}else $('logo').textContent=initials(S.club);$('sampleNote').hidden=!S.sample;
-  if(ROLE==='member'){renderSlips();renderMe();meFrom();return}
+  if(ROLE==='member'){renderSlips();renderMe();meFrom();$('mePay').innerHTML=payBox(false);return}
   if(CLOUD)$('saveNote').textContent='Saved online. Everyone with Fund access sees the same data on any phone. Members see only their own months and slips.';
-  kpis();hub();$('chartTitle').textContent='Income and expenses · '+per.y;
+  kpis();hub();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income and expenses · '+per.y;
   $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
   $('recent').innerHTML=txList(sorted(S.tx.filter(inPer)).slice(0,6),false);
   fillCats();renderTx();renderSetup();renderFund();renderSlips();meFrom();drawChart();
