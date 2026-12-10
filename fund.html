@@ -448,6 +448,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .drop b{display:block;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drop>span:last-child{min-width:0;flex:1}
 .drop{min-width:0;position:relative}
+#slipForm{scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}#slipForm.flash{animation:sflash 1.8s ease}@keyframes sflash{0%,40%{box-shadow:0 0 0 3px #2f7f86}100%{box-shadow:0 0 0 0 transparent}}
 .ov{position:fixed;inset:0;background:rgb(4 18 22/.85);display:none;place-items:center;z-index:50;padding:16px}
 .ov.on{display:grid}.ov img{max-width:100%;max-height:86vh;border-radius:12px}.ov .btn{position:absolute;top:14px;right:14px}
 </style>
@@ -612,8 +613,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');i
 function payTo(){const c=S.members.filter(m=>m.collector&&m.acc);if(!c.length)return '';
   return `<div class="payto"><span class="pt-h">Transfer to</span>${c.map(m=>`<div class="pt"><div><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="btn sm" data-copy="${esc(m.acc)}">Copy</button></div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const v=b.dataset.copy;
-  const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};
+  const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};if(b.classList.contains('pb-btn'))setTimeout(goSlip,600);
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
+function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent)location.hash='#slips';
+  setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
 const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
