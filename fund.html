@@ -474,7 +474,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
       <div class="pick"><label>Show messages for<select id="mWho"></select></label></div>
       <div id="msgs"></div></div>
     <div class="card s12" id="confirmCard"><h3><svg class="ic"><use href="#i-slip"/></svg>Slips to confirm</h3>
-      <div class="pick"><label>Received by<select id="rWho"></select></label>
+      <div class="pick"><label id="rWhoL">Received by<select id="rWho"></select></label>
         <label>Status<select id="rSt"><option value="pending">Waiting</option><option value="received">Received</option><option value="rejected">Not received</option><option value="">All</option></select></label></div>
       <div class="slips" id="slipList"></div></div>
   </div>
@@ -618,6 +618,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
 function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent)location.hash='#slips';
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
+const mySlip=s=>CLOUD&&!!ME&&s.member===ME.id;
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
 const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
@@ -850,8 +851,9 @@ function renderSlips(){
   $('msgs').innerHTML=(waiting.map(s=>`<div class="msg wait"><span class="mi">${ic('clock')}</span><div><b>Waiting for ${esc(toName(s.to))}</b>Your slip for ${esc(slipLabel(s))} (${money(s.amt)}) hasn't been confirmed yet.<br><time>Sent ${esc(s.at)}</time></div></div>`).join('')+
     mine.map(m=>{const good=/received/i.test(m.title)&&!/not/i.test(m.title);return `<div class="msg ${good?'good':'bad'}${m.read?'':' new'}"><span class="mi">${ic(good?'check':'x')}</span><div><b>${esc(m.title)}</b>${esc(m.body)}<br><time>${esc(m.at)}</time></div></div>`}).join(''))||'<div class="empty">No messages yet.</div>';
   if(unread)$('msgs').insertAdjacentHTML('beforeend','<button class="btn sm" id="mRead">Mark as read</button>');
-  const who=$('rWho').value,stf=$('rSt').value,lab={pending:'Waiting',received:'Received',rejected:'Not received'};
-  const list=S.slips.filter(s=>(who==='*'||s.to===who)&&(!stf||s.status===stf)).slice().reverse();
+  if($('rWhoL'))$('rWhoL').hidden=CLOUD;
+  const who=CLOUD?'*':$('rWho').value,stf=$('rSt').value,lab={pending:'Waiting',received:'Received',rejected:'Not received'};
+  const list=S.slips.filter(s=>!mySlip(s)&&(who==='*'||s.to===who)&&(!stf||s.status===stf)).slice().reverse();
   $('slipList').innerHTML=list.map(s=>`<div class="srow st-${esc(s.status)}">
     <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
@@ -861,7 +863,6 @@ function renderSlips(){
 }
 ['rWho','rSt','mWho'].forEach(id=>$(id).addEventListener('change',renderSlips));
 $('msgs').onclick=e=>{if(!e.target.closest('#mRead'))return;if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
-const mySlip=s=>CLOUD&&!!ME&&s.member===ME.id;
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&mySlip(s0))return}
   if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
