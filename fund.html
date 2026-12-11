@@ -72,6 +72,26 @@ body.member .tabs,body.member .per,body.gated .tabs,body.gated .per{display:none
 .logo[hidden]{display:none!important}.logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--aqua);color:#06323a;display:grid;place-items:center;font-weight:600;font-size:17px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.12)}
 .brand h1{font-size:18px;font-weight:600}.brand small{display:block;font-size:13px;opacity:.75;font-weight:600}
 .per{display:flex;gap:8px;justify-self:end}
+body:not(.at-transactions):not(.at-budgets) .per{display:none}
+.ez-bal{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;color:#fff;background:radial-gradient(120% 100% at 100% 0%,rgb(255 255 255/.12),transparent 60%),linear-gradient(140deg,#0b4650,#1b938f);box-shadow:var(--sh)}
+.ez-bal>div{flex:1;min-width:0}.ez-bal small{font-size:12.5px;opacity:.8}.ez-bal b{display:block;font-size:30px;font-weight:600;letter-spacing:-.01em;margin:2px 0}.ez-bal span{font-size:12.5px;opacity:.85}
+.ez-ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#7ff0dc calc(var(--p)*1%),rgb(255 255 255/.18) 0)}.ez-ring b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#11636b;font-size:14px!important;margin:0!important}
+.ez-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.ez-q button{font:inherit;display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--sh);cursor:pointer;font-size:12px;line-height:1.2;text-align:center}
+.ez-q button .ic{width:22px;height:22px;padding:9px;box-sizing:content-box;border-radius:14px;background:var(--soft);color:var(--sea2)}.ez-q button:active{transform:scale(.97)}
+.ez-todo{padding:14px 16px}.ez-todo h3{margin-bottom:6px}
+.ez-t{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border-top:1px solid var(--line);font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;text-decoration:none;cursor:pointer}.ez-todo h3+.ez-t{border-top:0}
+.ez-t>span:nth-child(2){flex:1;min-width:0}.ez-t b{display:block;font-weight:500;font-size:14.5px}.ez-t small{font-size:12px;color:var(--mut)}.ez-t .hb-c{width:18px;height:18px;color:var(--mut);flex:none}
+.ez-d{min-width:34px;height:34px;padding:0 8px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.ez-d.o{background:color-mix(in srgb,var(--coral) 18%,transparent);color:#c8552f}.ez-d.y{background:color-mix(in srgb,var(--sand) 40%,transparent);color:#7a5200}.ez-d.r{background:color-mix(in srgb,var(--exp) 14%,transparent);color:var(--exp)}.ez-d.p{background:color-mix(in srgb,#c2456b 15%,transparent);color:#c2456b}
+.ez-ok{display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--inc);font-size:14px}
+.hb-sm{grid-column:1/-1}
+#hub{gap:10px}#hub .hb{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center;padding:12px 14px;border-radius:18px}
+#hub .hb-i{grid-row:span 2;margin:0;width:38px;height:38px;border-radius:12px}#hub .hb b{grid-column:2;font-size:15px;align-self:end}#hub .hb small{grid-column:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hub .hb::before{width:70px;height:70px;right:-24px;top:-24px}#hub .hb-b{top:50%;transform:translateY(-50%);right:12px}#hub .hb:has(.hb-b){padding-right:46px}
+.ezmore{margin-top:12px;padding:0}.ezmore>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:16px;cursor:pointer;font-weight:500}.ezmore>summary::-webkit-details-marker{display:none}.ezmore>summary .hb-c{margin-left:auto;width:18px;height:18px;color:var(--mut);transition:transform .2s}.ezmore[open]>summary .hb-c{transform:rotate(90deg)}
+.ezmore>.g{padding:0 12px 12px}
+.flash{animation:sflash 1.8s ease}
 .per select{width:auto;min-height:40px;padding:6px 32px 6px 12px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.1);color:#fff;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(-45deg,transparent 50%,#fff 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .per select option{color:#0d1f24}
 .tabs{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;padding-top:4px}
@@ -341,20 +361,22 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .memid{display:block;font-size:12px;color:var(--mut);font-weight:500}
 </style>
 <section class="view" id="v-overview">
-  <div class="vh"><div><h2>Overview</h2><p id="ovSub"></p></div></div>
+  <div class="vh" hidden><div><h2>Overview</h2><p id="ovSub"></p></div></div>
   <div class="note" id="sampleNote"><svg class="ic"><use href="#i-bell"/></svg>Sample data for a made-up club. Clear it under Setup when you're ready.</div>
+  <div class="ez" id="ezTop"></div>
   <nav class="hub" id="hub" aria-label="Sections"></nav>
-  <div class="card nb" id="ovNotice"></div>
   <div class="card wpaid" id="ovWho"></div>
+  <div class="card nb" id="ovNotice"></div>
   <div class="paybox" id="ovPay" style="margin-top:12px"></div>
-  <div class="g" id="kpis" style="margin-top:16px"></div>
+  <details class="card ezmore" id="ezMore"><summary><svg class="ic"><use href="#i-pie"/></svg>Charts and latest activity<svg class="hb-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></summary>
+  <div class="g" id="kpis" style="margin-top:12px"></div>
   <div class="g" style="margin-top:16px">
     <div class="card s7"><h3><svg class="ic"><use href="#i-pie"/></svg><span id="chartTitle">Income and expenses</span></h3>
       <div class="lgd"><span><i style="background:var(--aqua)"></i>Income</span><span><i style="background:var(--coral)"></i>Expenses</span></div>
       <div class="fig"><svg id="chart" role="img" aria-label="Monthly income and expenses"></svg></div></div>
     <div class="card s5"><h3><svg class="ic"><use href="#i-pie"/></svg>Spending vs budget</h3><div id="ovBars"></div></div>
     <div class="card s12"><h3 style="justify-content:space-between"><span style="display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-list"/></svg>Latest activity</span><a class="lnk" href="#transactions">See all</a></h3><div id="recent"></div></div>
-  </div>
+  </div></details>
 </section>
 
 <style>
@@ -770,12 +792,25 @@ function hub(){
   const inc=S.tx.filter(t=>t.type==='income'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0);
   const pct=due.length?Math.round(paidN/due.length*100):0,bp=budT?Math.min(100,Math.round(spent/budT*100)):0;
   const chev='<svg class="hb-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+  const tot=totals(S.tx),bal=tot.i-tot.e,apN=(S.pend||[]).length,notN=due.length-paidN;
+  const openC=(S.colls||[]).filter(c=>!c.closed).map(c=>({c,n:S.members.filter(m=>!collTx(c.id,m.id)).length})).filter(x=>x.n);
+  const todo=[];
+  if(pend)todo.push(`<a class="ez-t" href="#slips"><span class="ez-d o">${pend}</span><span><b>Slip${pend===1?'':'s'} to confirm</b><small>Check the money arrived, then tap ✓</small></span>${chev}</a>`);
+  if(apN)todo.push(`<a class="ez-t" href="#transactions"><span class="ez-d y">${apN}</span><span><b>Expense${apN===1?'':'s'} to approve</b><small>Needs a second organizer</small></span>${chev}</a>`);
+  if(notN>0)todo.push(`<button type="button" class="ez-t" data-ez="who"><span class="ez-d r">${notN}</span><span><b>Not paid for ${M[+cm.slice(5)-1]}</b><small>See who, and send a reminder</small></span>${chev}</button>`);
+  openC.slice(0,2).forEach(x=>todo.push(`<a class="ez-t" href="#collect"><span class="ez-d p">${x.n}</span><span><b>Not paid: ${esc(x.c.name)}</b><small>${money(x.c.amt)} each</small></span>${chev}</a>`));
+  $('ezTop').innerHTML=`<div class="ez-bal"><div><small>Club balance</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${M[+cm.slice(5)-1]} · ${money(S.fee)} a month</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></div>
+   <div class="ez-q"><button type="button" data-ez="pay">${ic('check')}<span>Record<br>payment</span></button><button type="button" data-ez="exp">${ic('down')}<span>Add<br>expense</span></button><button type="button" data-ez="inc">${ic('up')}<span>Add<br>income</span></button><button type="button" data-ez="note">${ic('mega')}<span>Post<br>notice</span></button></div>
+   <div class="card ez-todo"><h3>${ic('clock')}To do</h3>${todo.join('')||'<p class="ez-ok">'+ic('check')+'All done. Nothing waiting for you.</p>'}</div>`;
+  const cl=(S.colls||[]).filter(c=>!c.closed);
   $('hub').innerHTML=
-  `<a class="hb hb-wide t1" href="#fund"><span class="hb-i">${ic('users')}</span><span class="hb-t"><small>Member fund · ${M[+cm.slice(5)-1]}</small><b>${paidN} <em>of ${due.length} paid</em></b></span>${chev}<span class="hb-bar"><i style="width:${pct}%"></i></span><span class="hb-f">${S.members.length} member${S.members.length===1?'':'s'} · ${money(S.fee)} a month</span></a>`+
+  `<button type="button" class="hb t1" data-ez="members"><span class="hb-i">${ic('users')}</span><b>Members</b><small>${S.members.length} on the fund</small></button>`+
   `<a class="hb t2" href="#slips"><span class="hb-i">${ic('slip')}</span>${pend?`<span class="hb-b">${pend}</span>`:''}<b>Slips</b><small>${pend?pend+' to confirm':'All confirmed'}</small></a>`+
   `<a class="hb t3" href="#transactions"><span class="hb-i">${ic('list')}</span><b>Money</b><small>${money(inc)} in · ${money(spent)} out</small></a>`+
-  `<a class="hb t4" href="#budgets"><span class="hb-i">${ic('pie')}</span><b>Budgets</b><small>${budT?bp+'% of budget used':'No budgets set'}</small>${budT?`<span class="hb-bar sm"><i style="width:${bp}%"></i></span>`:''}</a>`+
-  `<a class="hb t5" href="#setup"><span class="hb-i">${ic('set')}</span><b>Setup</b><small>Categories and backup</small></a>`+hubExtra()}
+  `<a class="hb t6" href="#collect"><span class="hb-i">${ic('flag')}</span><b>Collections</b><small>${cl.length?cl.length+' open':'Trips, jerseys, fees'}</small></a>`+
+  `<button type="button" class="hb t7" data-report><span class="hb-i">${ic('doc')}</span><b>Report</b><small>Monthly PDF</small></button>`+
+  `<a class="hb t4" href="#budgets"><span class="hb-i">${ic('pie')}</span><b>Budgets</b><small>${budT?bp+'% used':'Not set'}</small></a>`+
+  `<a class="hb t5 hb-sm" href="#setup"><span class="hb-i">${ic('set')}</span><b>Setup</b><small>Approval limit, categories, backup</small></a>`}
 let whoM=null,whoTab='no';
 function whoPaid(){const box=$('ovWho');if(!box)return;const cm=curYM();if(!whoM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
   const due=S.members.filter(m=>(m.from||'')<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
@@ -831,6 +866,7 @@ function kpis(){
    <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('down')}</i>Expenses</span><b class="num" style="color:var(--exp)">${money(e)}</b><span class="muted">${bud?Math.round(e/bud*100)+'% of '+money(bud)+' budget':'No budget set'}</span></div>
    <a class="card kp wide" href="#fund" style="text-decoration:none;color:inherit"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>${M[+cm.slice(5)-1]} fund</span><b>${paid} <span style="font-size:.6em;color:var(--mut)">of ${due.length} paid</span></b><span class="mtr"><i style="width:${due.length?paid/due.length*100:0}%"></i></span></a>`;
 }
+$('ezMore').addEventListener('toggle',()=>{if($('ezMore').open&&S)drawChart()});
 const ro=new ResizeObserver(()=>{if(S)drawChart()});
 ro.observe($('chart'));
 function drawChart(){
@@ -893,7 +929,7 @@ function renderNotice(){const org=isOrg(),list=(S.notices||[]).slice().reverse()
   const items=list.map(n=>`<div class="nb-i"><span class="nb-ic">${ic('mega')}</span><div><p>${esc(n.text)}</p><small>${esc(n.by||'')}${n.at?' · '+fmtWhen(n.at):''}</small></div>${org?`<button type="button" class="hdel" data-ndel="${esc(n.id)}" aria-label="Delete notice">${ic('x')}</button>`:''}</div>`).join('');
   if(ROLE==='member'&&CLOUD){$('meNotice').innerHTML=items?`<div class="card nb">${items}</div>`:'';return}
   $('ovNotice').innerHTML=`<h3><svg class="ic"><use href="#i-mega"/></svg>Notice board</h3>${items||'<p class="muted" style="margin:0 0 10px">Post a note every member sees on their fund page.</p>'}
-   <div class="nb-new"><textarea id="nText" rows="2" maxlength="300" placeholder="e.g. Fee goes to MVR 75 from January"></textarea><button type="button" class="btn pri sm" id="nPost">${ic('send')}Post</button></div>`}
+   <div class="nb-new"><textarea id="nText" rows="1" style="min-height:46px" maxlength="300" placeholder="e.g. Fee goes to MVR 75 from January"></textarea><button type="button" class="btn pri sm" id="nPost">${ic('send')}Post</button></div>`}
 document.addEventListener('click',e=>{
   if(e.target.closest('#nPost')){const t=$('nText').value.trim();if(!t)return;S.notices.push({id:uid(),text:t,at:stamp(),by:ME?ME.name:''});if(S.notices.length>20)S.notices.shift();save();render();toast('Notice posted for all members');return}
   const nd=e.target.closest('[data-ndel]');if(nd){const i=S.notices.findIndex(n=>n.id===nd.dataset.ndel);if(i<0)return;const [g]=S.notices.splice(i,1);save();render();toast('Notice deleted',()=>{S.notices.splice(i,0,g);save();render()})}});
@@ -1009,6 +1045,15 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('printin
 
 document.querySelector('.brand-t').addEventListener('click',()=>document.querySelector('.top .back').click());
 document.querySelector('.brand-t').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('.top .back').click()});
+let ezNext=null;
+function ezGo(h,fn){if(location.hash===h||(h==='#overview'&&!location.hash)){fn();return}ezNext=fn;location.hash=h}
+function ezFocus(el){if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ez]');if(!b)return;const k=b.dataset.ez;
+  if(k==='pay')ezGo('#fund',()=>{ezFocus($('payForm'));setTimeout(()=>$('pMem').focus({preventScroll:true}),400)});
+  else if(k==='exp'||k==='inc')ezGo('#transactions',()=>{resetForm();setType(k==='exp'?'expense':'income');ezFocus($('txForm'));setTimeout(()=>$('fAmt').focus({preventScroll:true}),400)});
+  else if(k==='note')ezFocus($('ovNotice')),setTimeout(()=>$('nText')&&$('nText').focus({preventScroll:true}),400);
+  else if(k==='who')ezFocus($('ovWho'));
+  else if(k==='members')ezGo('#fund',()=>ezFocus($('memList').closest('.card')))});
 let undoFn=null,tt;
 function toast(msg,undo,btn){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('tUndo').textContent=btn||'Undo';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
 $('tUndo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f)f()};
@@ -1217,12 +1262,12 @@ $('clearAll').onclick=()=>{if(!armed){armed=true;$('clearAll').lastChild.textCon
 const views=['overview','fund','slips','transactions','collect','budgets','setup','me','gate'];
 function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';if(v==='me'||v==='gate')v='overview';if(GATED)v='gate';else if(ROLE==='member')v='me';
   document.body.classList.toggle('member',ROLE==='member'&&!GATED);document.body.classList.toggle('gated',GATED);
-  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);document.body.classList.toggle('at-'+x,x===v)});
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const bk=document.querySelector('.top .back');if(bk){const sub=v!=='overview'&&v!=='me'&&v!=='gate';bk.setAttribute('href',sub?'#overview':'./#preferences');bk.setAttribute('aria-label',sub?'Back to Home':'Back to the club site')}
   window.scrollTo(0,0);
   if(v==='overview'&&S)drawChart()}
-window.addEventListener('hashchange',()=>{route();document.body.classList.toggle('sending',sendMode);sendMode=false;window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{route();document.body.classList.toggle('sending',sendMode);sendMode=false;window.scrollTo(0,0);if(ezNext){const f=ezNext;ezNext=null;setTimeout(f,60)}});
 function render(){
   if(prefs().name)S.club=prefs().name;$('sampleNote').hidden=!S.sample;
   if(ROLE==='member'){renderSlips();renderMe();meFrom();collPick();$('mePay').innerHTML=payBox(false);renderNotice();renderMeColl();return}
