@@ -69,7 +69,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 body.member .tabs,body.member .per,body.gated .tabs,body.gated .per{display:none}
 @media(max-width:760px){body.member,body.gated{padding-bottom:24px}}
-.logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--aqua);color:#06323a;display:grid;place-items:center;font-weight:600;font-size:17px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.12)}
+.logo[hidden]{display:none!important}.logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--aqua);color:#06323a;display:grid;place-items:center;font-weight:600;font-size:17px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.12)}
 .brand h1{font-size:18px;font-weight:600}.brand small{display:block;font-size:13px;opacity:.75;font-weight:600}
 .per{display:flex;gap:8px;justify-self:end}
 .per select{width:auto;min-height:40px;padding:6px 32px 6px 12px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.1);color:#fff;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(-45deg,transparent 50%,#fff 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
@@ -100,7 +100,7 @@ body.member .tabs,body.member .per,body.gated .tabs,body.gated .per{display:none
 }
 </style>
 <header class="top"><div class="in">
-  <div class="brand"><a class="back" href="./#preferences" aria-label="Back to the club site"><svg class="ic"><use href="#i-back"/></svg></a><span class="logo" id="logo">C</span><div><h1 id="clubName">Club</h1><small id="brandSub">Club fund</small></div></div>
+  <div class="brand"><a class="back" href="./#preferences" aria-label="Back to the club site"><svg class="ic"><use href="#i-back"/></svg></a><span class="logo" id="logo" hidden>C</span><div class="brand-t" role="link" tabindex="0" style="cursor:pointer"><h1 id="clubName">Club fund</h1><small id="brandSub"></small></div></div>
   <div class="per"><select id="pYear" aria-label="Year"></select><select id="pMonth" aria-label="Month"></select></div>
   <nav class="tabs" aria-label="Sections">
     <a href="#overview"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
@@ -1007,6 +1007,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody').innerText||'').replace(/\n{2,}/g,'\n'));return}});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
+document.querySelector('.brand-t').addEventListener('click',()=>document.querySelector('.top .back').click());
+document.querySelector('.brand-t').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('.top .back').click()});
 let undoFn=null,tt;
 function toast(msg,undo,btn){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('tUndo').textContent=btn||'Undo';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
 $('tUndo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f)f()};
@@ -1189,7 +1191,7 @@ function renderSetup(){
   $('sName').value=S.club;$('sCur').value=S.cur;
   $('catRows').innerHTML=S.cats.map(c=>c.id==='fund'?`<div class="row" data-id="fund"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<input value="Income" disabled></label><label>Yearly target<input value="${esc(money(S.fee*12*S.members.length))}" disabled></label><span class="muted" style="min-height:46px;align-content:center">From Fund tab</span></div>`:`<div class="row" data-id="${esc(c.id)}"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<select data-f="type"><option value="expense"${c.type==='expense'?' selected':''}>Expense</option><option value="income"${c.type==='income'?' selected':''}>Income</option></select></label><label>Yearly ${c.type==='income'?'target':'budget'}<input data-f="budget" type="number" min="0" step="1" inputmode="decimal" value="${esc(c.budget)}"></label><button class="btn icn" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${ic('trash')}</button></div>`).join('');
 }
-$('sName').oninput=e=>{S.club=e.target.value||'Club';save();$('clubName').textContent=S.club;$('logo').textContent=initials(S.club)};
+$('sName').oninput=e=>{S.club=e.target.value||'Club';save()};
 $('sCur').oninput=e=>{S.cur=e.target.value.trim()||'$';save()};
 $('sCur').onchange=render;
 $('catRows').addEventListener('change',e=>{const r=e.target.closest('.row'),f=e.target.dataset.f;if(!r||!f)return;const c=S.cats.find(x=>x.id===r.dataset.id);if(!c)return;
@@ -1222,7 +1224,7 @@ function route(){let v=views.includes(location.hash.slice(1))?location.hash.slic
   if(v==='overview'&&S)drawChart()}
 window.addEventListener('hashchange',()=>{route();document.body.classList.toggle('sending',sendMode);sendMode=false;window.scrollTo(0,0)});
 function render(){
-  if(prefs().name)S.club=prefs().name;$('clubName').textContent=S.club;const lg=prefs().logo;if(lg&&CLOUD){$('logo').innerHTML='';const im=new Image();im.alt='';im.src=lg;$('logo').appendChild(im)}else $('logo').textContent=initials(S.club);$('sampleNote').hidden=!S.sample;
+  if(prefs().name)S.club=prefs().name;$('sampleNote').hidden=!S.sample;
   if(ROLE==='member'){renderSlips();renderMe();meFrom();collPick();$('mePay').innerHTML=payBox(false);renderNotice();renderMeColl();return}
   if(CLOUD)$('saveNote').textContent='Saved online. Everyone with Fund access sees the same data on any phone. Members see only their own months and slips.';
   kpis();hub();whoPaid();renderNotice();renderAppr();renderColls();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income and expenses · '+per.y;
@@ -1267,7 +1269,7 @@ const FBC={apiKey:'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA',authDomain:'tourname
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 function loadJS(src){return new Promise((ok,bad)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=bad;document.head.appendChild(x)})}
 function gate(t,p,signin){GATED=true;$('gateT').textContent=t;$('gateP').textContent=p||'';$('gateA').hidden=!signin;
-  if(!S){$('clubName').textContent=prefs().name||'Club'}route()}
+  route()}
 let unsub=[],slipCache=[],lastState='',saveT=null;const sent={};
 function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;db.doc(path).set(JSON.parse(j)).catch(()=>{delete sent[path]})}
 function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
@@ -1332,7 +1334,7 @@ async function cloudBoot(){
       const link=await db.collection('uids').doc(u.uid).get();if(!link.exists)throw 0;
       const md=await db.collection('members').doc(link.data().id).get();const m=md.exists?md.data():null;if(!m||m.uid!==u.uid)throw 0;
       ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};ROLE=(m.role==='admin'||m.fund===true||!!m.title)?'full':'member';
-      $('brandSub').textContent=ROLE==='full'?'Club fund · treasurer':'Club fund';
+      $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
       if(ROLE==='full')followFull();else followMember();
     }catch(e){gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
   });
