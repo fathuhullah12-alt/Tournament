@@ -435,6 +435,16 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .slip .amt{font-size:18px}
 .slip .muted{font-size:12.5px;line-height:1.4}
 .slip .acts{flex-wrap:nowrap;gap:6px;margin-top:8px}.slip .acts .btn{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}.slip .acts .btn .ic{width:15px;height:15px}
+.hsum{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.hc{font:inherit;font-size:12px;font-weight:500;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mut);border:0}
+.hc.h-pending{background:color-mix(in srgb,var(--sand) 35%,transparent);color:light-dark(#7a5200,#ffd27a)}.hc.h-received{background:color-mix(in srgb,var(--inc) 15%,transparent);color:var(--inc)}.hc.h-rejected{background:color-mix(in srgb,var(--exp) 14%,transparent);color:var(--exp)}
+.hc.lnk{background:none;color:var(--sea2);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.hlist{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.hrow{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.hrow:first-child{border-top:0}.hrow.new{background:color-mix(in srgb,var(--inc) 7%,transparent)}
+.hi{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}.hi .ic{width:15px;height:15px}
+.h-pending .hi{background:var(--sand);color:#6b4500}.h-received .hi{background:var(--inc);color:#fff}.h-rejected .hi{background:var(--exp);color:#fff}
+.hx{min-width:0;flex:1}.h1{display:flex;align-items:baseline;gap:8px}.h1 b{font-weight:600;font-size:14px}.h1 .num{font-size:13.5px;color:var(--ink)}
+.hp{margin-left:auto;font-size:11.5px;font-weight:500}.h-pending .hp{color:light-dark(#8a5d00,#ffd27a)}.h-received .hp{color:var(--inc)}.h-rejected .hp{color:var(--exp)}
+.hx small{display:block;font-size:12px;color:var(--mut);line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
 .msg{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft);margin-bottom:8px}
 .msg .mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--mut)}
 .msg.good .mi{background:var(--inc);color:#fff}.msg.bad .mi{background:var(--exp);color:#fff}.msg.wait .mi{background:var(--sand);color:#6b4500}
@@ -471,7 +481,7 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
       <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-upload"/></svg>Send slip</button></div>
       <p class="muted" id="slipMsg" role="status" style="grid-column:1/-1;margin:0"></p>
     </form>
-    <div class="card s5"><h3><svg class="ic"><use href="#i-bell"/></svg>Messages</h3>
+    <div class="card s5"><h3><svg class="ic"><use href="#i-bell"/></svg>Slip history</h3>
       <div class="pick"><label>Show messages for<select id="mWho"></select></label></div>
       <div id="msgs"></div></div>
     <div class="card s12" id="confirmCard"><h3><svg class="ic"><use href="#i-slip"/></svg>Slips to confirm</h3>
@@ -849,11 +859,17 @@ function renderSlips(){
   keep('sMem',opts||'<option value="">Add members first</option>');
   const cols=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
   keep('sTo',cols);keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
-  const mid=$('mWho').value,mine=(CLOUD?slipMsgs(mid):S.msgs.filter(m=>m.to===mid)).slice().reverse(),unread=mine.filter(m=>!m.read).length;
-  const waiting=S.slips.filter(s=>s.member===mid&&s.status==='pending');
-  $('msgs').innerHTML=(waiting.map(s=>`<div class="msg wait"><span class="mi">${ic('clock')}</span><div><b>Waiting for ${esc(toName(s.to))}</b>Your slip for ${esc(slipLabel(s))} (${money(s.amt)}) hasn't been confirmed yet.<br><time>Sent ${esc(s.at)}</time></div></div>`).join('')+
-    mine.map(m=>{const good=/received/i.test(m.title)&&!/not/i.test(m.title);return `<div class="msg ${good?'good':'bad'}${m.read?'':' new'}"><span class="mi">${ic(good?'check':'x')}</span><div><b>${esc(m.title)}</b>${esc(m.body)}<br><time>${esc(m.at)}</time></div></div>`}).join(''))||'<div class="empty">No messages yet.</div>';
-  if(unread)$('msgs').insertAdjacentHTML('beforeend','<button class="btn sm" id="mRead">Mark as read</button>');
+  const mid=$('mWho').value,seen=seenSet(),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const when=t=>{const m=String(t||'').match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d:\d\d)/);return m?`${+m[3]} ${MN[+m[2]-1]}, ${m[4]}`:esc(t||'')};
+  const items=S.slips.filter(x=>x.member===mid).map(x=>({x,t:x.status==='pending'?x.at:(x.done||x.at)})).sort((a,b)=>String(b.t||'').localeCompare(String(a.t||'')));
+  const cnt={pending:0,received:0,rejected:0};items.forEach(i=>cnt[i.x.status]=(cnt[i.x.status]||0)+1);
+  const hlab={pending:'Waiting',received:'Received',rejected:'Not received'},ico={pending:'clock',received:'check',rejected:'x'};
+  const unread=items.filter(i=>i.x.status!=='pending'&&!seen[i.x.id]).length;
+  const row=({x})=>{const st=x.status,nw=st!=='pending'&&!seen[x.id];
+    const sub=st==='pending'?`Sent ${when(x.at)} · waiting for ${esc(toName(x.to))}`:st==='received'?`Confirmed by ${esc(x.by||toName(x.to))} · ${when(x.done)}`:`${esc(x.by||toName(x.to))} couldn't find it${x.reason?' · “'+esc(x.reason)+'”':''} · send it again`;
+    return `<div class="hrow h-${esc(st)}${nw?' new':''}"><span class="hi">${ic(ico[st]||'clock')}</span><div class="hx"><div class="h1"><b>${esc(slipLabel(x))}</b><span class="num">${money(x.amt)}</span><span class="hp">${hlab[st]||''}</span></div><small>${sub}</small></div></div>`};
+  const LIM=4,more=items.length>LIM&&!msgAll;
+  $('msgs').innerHTML=items.length?`<div class="hsum">${cnt.pending?`<span class="hc h-pending">${cnt.pending} waiting</span>`:''}${cnt.received?`<span class="hc h-received">${cnt.received} received</span>`:''}${cnt.rejected?`<span class="hc h-rejected">${cnt.rejected} not received</span>`:''}${unread?`<button class="hc lnk" id="mRead">Mark ${unread} as read</button>`:''}</div><div class="hlist">${(more?items.slice(0,LIM):items).map(row).join('')}</div>${more?`<button class="btn sm" id="mAll">Show all ${items.length}</button>`:''}`:'<div class="empty">No slips yet. Your slip history shows here.</div>';
   if($('rWhoL'))$('rWhoL').hidden=CLOUD;
   const who=CLOUD?'*':$('rWho').value,stf=$('rSt').value,lab={pending:'Waiting',received:'Received',rejected:'Not received'};
   const list=S.slips.filter(s=>!mySlip(s)&&(who==='*'||s.to===who)&&(!stf||s.status===stf)).slice().reverse();
@@ -865,7 +881,8 @@ function renderSlips(){
     </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
 }
 ['rWho','rSt','mWho'].forEach(id=>$(id).addEventListener('change',renderSlips));
-$('msgs').onclick=e=>{if(!e.target.closest('#mRead'))return;if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
+let msgAll=false;
+$('msgs').onclick=e=>{if(e.target.closest('#mAll')){msgAll=true;renderSlips();return}if(!e.target.closest('#mRead'))return;const r0=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r0[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r0))}catch(e){}if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&mySlip(s0))return}
   if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
