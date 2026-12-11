@@ -172,6 +172,31 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .drop.need{border-color:var(--coral);animation:shk .4s}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tabs{display:none!important}
 body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+.wpaid{margin-top:12px;padding:16px}
+button.wp-r{width:100%;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}button.wp-r:first-child{border-top:0}button.wp-r:active{background:var(--soft)}
+.wp-dl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:inherit;font-size:13px;font-weight:500;color:var(--sea2);background:none;border:0;padding:0;cursor:pointer}.wp-dl .ic{width:16px;height:16px}
+.wsh{position:fixed;inset:0;z-index:45;background:rgb(4 18 22/.5);display:none;align-items:flex-end;justify-content:center}.wsh.on{display:flex}
+.wsh-b{background:var(--card);width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:wup .22s ease}
+@keyframes wup{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.wsh-h{display:flex;align-items:center;gap:12px}.wsh-h>div{flex:1;min-width:0}.wsh-h b{display:block;font-size:17px;font-weight:600}.wsh-h small{color:var(--mut);font-size:12.5px}
+.wsh-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.wsh-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.wsh-s div{background:var(--soft);border-radius:14px;padding:10px}.wsh-s small{display:block;font-size:11.5px;color:var(--mut)}.wsh-s b{font-size:16px;font-weight:600}
+.wsh-l{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}.wsh-r{padding:10px 12px;border-top:1px solid var(--line)}.wsh-r:first-child{border-top:0}
+.wsh-r1{display:flex;gap:8px;align-items:baseline}.wsh-r1 b{font-weight:600;font-size:14px}.wsh-r1 .num{font-size:13.5px}.wsh-st{margin-left:auto;font-size:11.5px;font-weight:500}
+.wsh-r.ok .wsh-st{color:var(--inc)}.wsh-r.wt .wsh-st{color:light-dark(#8a5d00,#ffd27a)}.wsh-r.no .wsh-st{color:var(--exp)}
+.wsh-r small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}.wsh-img{font:inherit;font-size:12px;color:var(--sea2);background:none;border:0;padding:4px 0 0;text-decoration:underline;cursor:pointer}
+.wsh-dl{width:100%;justify-content:center}
+.wp-h{display:flex;align-items:center;gap:14px}.wp-ring{position:relative;width:64px;height:64px;flex:none}.wp-ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.wp-ring circle{fill:none;stroke-width:7}.wp-ring .bg{stroke:var(--soft)}.wp-ring .fg{stroke:var(--inc);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.wp-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:600}
+.wp-t{flex:1;min-width:0}.wp-t small{display:block;font-size:12px;color:var(--mut)}.wp-t b{display:block;font-size:17px;font-weight:600}.wp-t span{font-size:13px;color:var(--mut)}
+.wp-nav{display:flex;gap:6px}.wp-nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}.wp-nav button:disabled{opacity:.35}
+.wp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin:14px 0 8px}
+.wp-tabs button{font:inherit;font-size:13.5px;font-weight:500;border:0;border-radius:9px;padding:8px;background:none;color:var(--mut);cursor:pointer}
+.wp-tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}.wp-tabs em{font-style:normal;font-size:12px;margin-left:4px;opacity:.7}
+.wp-list{max-height:320px;overflow:auto}.wp-r{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line)}.wp-r:first-child{border-top:0}
+.wp-n{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wp-n small{display:block;font-size:11.5px;color:var(--mut)}
+.wp-tag{font-size:11.5px;font-weight:500;padding:3px 9px;border-radius:99px;flex:none}.wp-tag.n{background:color-mix(in srgb,var(--exp) 13%,transparent);color:var(--exp)}.wp-tag.w{background:color-mix(in srgb,var(--sand) 35%,transparent);color:light-dark(#7a5200,#ffd27a)}.wp-tag.y{background:color-mix(in srgb,var(--inc) 14%,transparent);color:var(--inc)}
 .hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 @media(min-width:900px){.hub{grid-template-columns:2fr repeat(4,minmax(0,1fr))}}
 .hb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--sh);overflow:hidden;transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
@@ -224,6 +249,11 @@ input,select,textarea{font-weight:400}
 .mem-f label:first-child{grid-column:1/-1}
 .mem-f input{min-width:0;width:100%;min-height:40px;padding:8px 10px}
 .mem-x{grid-column:1/-1;justify-self:start;color:var(--exp)}
+.mf-for{grid-column:1/-1;margin-bottom:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}.mf-for>span{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+.mf-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px}.mf-seg button{font:inherit;font-size:13.5px;border:0;border-radius:9px;padding:8px;background:none;color:var(--mut);cursor:pointer}
+.mf-seg button[aria-pressed=true]{background:var(--sea2);color:#fff;font-weight:500}
+.mf-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mf-o label{font-size:12.5px;min-width:0}.mf-o input{width:100%;min-width:0}
+.hfor{font-style:normal;font-size:12px;color:var(--sea2);white-space:nowrap}
 .me-from{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .me-from .mf-av{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:600;background:var(--aqua);color:#06323a}
 .me-from b{display:block;font-size:16px}.me-from small{color:var(--mut);font-size:13px}
@@ -284,6 +314,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
   <div class="vh"><div><h2>Overview</h2><p id="ovSub"></p></div></div>
   <div class="note" id="sampleNote"><svg class="ic"><use href="#i-bell"/></svg>Sample data for a made-up club. Clear it under Setup when you're ready.</div>
   <nav class="hub" id="hub" aria-label="Sections"></nav>
+  <div class="card wpaid" id="ovWho"></div>
   <div class="paybox" id="ovPay" style="margin-top:12px"></div>
   <div class="g" id="kpis" style="margin-top:16px"></div>
   <div class="g" style="margin-top:16px">
@@ -482,7 +513,7 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
       <p class="muted" id="slipMsg" role="status" style="grid-column:1/-1;margin:0"></p>
     </form>
     <div class="card s5"><h3><svg class="ic"><use href="#i-bell"/></svg>Slip history</h3>
-      <div class="pick"><label>Show messages for<select id="mWho"></select></label></div>
+      <div class="pick"><label>Show history for<select id="mWho"></select></label></div>
       <div id="msgs"></div></div>
     <div class="card s12" id="confirmCard"><h3><svg class="ic"><use href="#i-slip"/></svg>Slips to confirm</h3>
       <div class="pick"><label id="rWhoL">Received by<select id="rWho"></select></label>
@@ -611,10 +642,16 @@ async function askStaff(){if(!db||staffAsk)return;staffAsk=true;
   const ids=S.members.map(m=>m.id).filter(id=>!(id in staffOf));
   await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||x.fund===true||!!x.title},()=>{staffOf[id]=false})));
   staffAsk=false;if(S.members.some(m=>!(m.id in staffOf)))return askStaff();renderFund()}
+let forOther=false,oId='',oName='';
+document.addEventListener('click',e=>{const b=e.target.closest('#sMeFrom [data-for]');if(!b)return;forOther=b.dataset.for==='other';meFrom();if(forOther)setTimeout(()=>$('oId')&&$('oId').focus(),30)});
+document.addEventListener('input',e=>{if(e.target.id==='oId'){oId=e.target.value.trim();const m=S.members.find(x=>x.id.toLowerCase()===oId.toLowerCase());if(m){oId=m.id;oName=m.name;$('oName').value=m.name}}else if(e.target.id==='oName')oName=e.target.value});
 function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';$('sMem').required=false;
   const team=S.members.filter(m=>m.collector&&m.id!==ME.id).map(m=>m.name).join(', ');
-  $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
+  const ol=S.members.filter(m=>m.id!==ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-for"><span>Paying for</span><div class="mf-seg" role="group"><button type="button" data-for="me" aria-pressed="${!forOther}">Me</button><button type="button" data-for="other" aria-pressed="${forOther}">Another member</button></div>
+   <div class="mf-o"${forOther?'':' hidden'}><label>Their Member ID<input id="oId" list="oList" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="e.g. F1001"></label><label>Their name<input id="oName" autocomplete="off" value="${esc(oName)}" placeholder="Full name"></label><datalist id="oList">${ol}</datalist></div></div>
+   <div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(forOther?'Sent by '+ME.name:ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
 function payBox(org){const c=S.members.filter(m=>m.collector);
   const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>`).join('');
   const shareTxt=c.filter(m=>m.acc).map(m=>`${m.accName||m.name}: ${m.acc}`).join('\n');
@@ -631,7 +668,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
 let sendMode=false;
 function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent){sendMode=true;location.hash='#slips'}else if(location.hash==='#slips')document.body.classList.add('sending');
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
-const mySlip=s=>CLOUD&&!!ME&&s.member===ME.id;
+const mySlip=s=>CLOUD&&!!ME&&(s.member===ME.id||s.paidBy===ME.id);
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
 const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
@@ -670,6 +707,45 @@ function hub(){
   `<a class="hb t3" href="#transactions"><span class="hb-i">${ic('list')}</span><b>Money</b><small>${money(inc)} in · ${money(spent)} out</small></a>`+
   `<a class="hb t4" href="#budgets"><span class="hb-i">${ic('pie')}</span><b>Budgets</b><small>${budT?bp+'% of budget used':'No budgets set'}</small>${budT?`<span class="hb-bar sm"><i style="width:${bp}%"></i></span>`:''}</a>`+
   `<a class="hb t5" href="#setup"><span class="hb-i">${ic('set')}</span><b>Setup</b><small>Categories and backup</small></a>`}
+let whoM=null,whoTab='no';
+function whoPaid(){const box=$('ovWho');if(!box)return;const cm=curYM();if(!whoM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
+  const due=S.members.filter(m=>(m.from||'')<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
+  const wait=new Set(S.slips.filter(x=>x.status==='pending'&&slipMonths(x).includes(k)).map(x=>x.member));
+  const pct=due.length?Math.round(paid.length/due.length*100):0,C=2*Math.PI*26;
+  const list=(whoTab==='no'?not:paid).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const arr='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
+  box.innerHTML=`<div class="wp-h"><div class="wp-ring" style="--p:${pct}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg"${pct?'':' style="opacity:0"'} stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b></div>
+   <div class="wp-t"><small>Who paid</small><b>${M[mm-1]} ${yy}</b><span>${paid.length} paid · ${not.length} not paid</span></div>
+   <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month">${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=cm?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
+   <button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download all payments</button>
+   <div class="wp-tabs" role="tablist"><button type="button" role="tab" data-wt="no" aria-selected="${whoTab==='no'}">Not paid <em>${not.length}</em></button><button type="button" role="tab" data-wt="yes" aria-selected="${whoTab==='yes'}">Paid <em>${paid.length}</em></button></div>
+   <div class="wp-list">${list.map(m=>`<button type="button" class="wp-r" data-wid="${esc(m.id)}">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}</small>`:''}</span>${whoTab==='no'?(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</button>`).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid. 🎉':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
+function payRows(id){const out=[];
+  S.tx.filter(t=>t.cat==='fund'&&t.month&&(id==null||t.member===id)).forEach(t=>{const sl=t.slip?S.slips.find(x=>x.id===t.slip):null;
+    out.push({id:t.member,name:memName(t.member),month:t.month,amt:+t.amt,date:t.date,sent:sl?sl.at:'',payer:sl&&sl.paidBy?(sl.paidByName||sl.paidBy):'',method:t.method||'',to:toName(t.to||''),by:sl?(sl.by||''):'',done:sl?(sl.done||''):(t.at||''),status:'Received',slip:sl&&sl.img?sl.id:''})});
+  S.slips.filter(x=>x.status!=='received'&&(id==null||x.member===id)).forEach(x=>slipMonths(x).forEach(k=>out.push({id:x.member,name:memName(x.member),month:k,amt:Math.round(x.amt/x.n*100)/100,date:x.date,sent:x.at,method:'Bank transfer',to:toName(x.to),by:x.by||'',done:x.done||'',status:x.status==='pending'?'Slip waiting':'Not received'+(x.reason?' ('+x.reason+')':''),slip:x.img?x.id:''})));
+  return out.sort((a,b)=>b.month.localeCompare(a.month)||String(b.sent||b.date).localeCompare(String(a.sent||a.date)))}
+function payCsv(rows,name){const h=['Member','Member ID','Month','Amount','Currency','Paid on','Slip sent','Paid by','Method','Received by','Confirmed by','Confirmed at','Status'];
+  const t=[h,...rows.map(x=>[x.name,x.id,ymLabel(x.month),x.amt,S.cur,x.date,x.sent,x.payer||'',x.method,x.to,x.by,x.done,x.status])].map(r=>r.map(csvCell).join(',')).join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=name.replace(/[^\w .-]+/g,'').trim()+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Download started')}catch(e){toast('Download is blocked here')}}
+function memSheet(id){const m=S.members.find(x=>x.id===id)||{id,name:memName(id)};const rows=payRows(id),paid=rows.filter(x=>x.status==='Received');
+  const tot=paid.reduce((a,x)=>a+x.amt,0),cm=curYM(),dueN=(m.from&&m.from<=cm)?(+cm.slice(0,4)-+m.from.slice(0,4))*12+(+cm.slice(5)-+m.from.slice(5))+1:0;
+  const owe=Math.max(0,dueN-new Set(paid.map(x=>x.month)).size);
+  const when=t=>{const q=String(t||'').match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/);return q?`${+q[3]} ${M[+q[2]-1]} ${q[1]}${q[4]?', '+q[4]:''}`:''};
+  let sh=$('wpSheet');if(!sh){sh=document.createElement('div');sh.id='wpSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');document.body.appendChild(sh)}
+  sh.innerHTML=`<div class="wsh-b"><div class="wsh-h">${av(m.name)}<div><b>${esc(m.name)}</b><small>${CLOUD?'ID '+esc(m.id)+' · ':''}${m.from?'pays from '+esc(ymLabel(m.from)):''}${m.phone?' · '+esc(m.phone):''}</small></div><button type="button" class="wsh-x" data-wx aria-label="Close">${ic('x')}</button></div>
+   <div class="wsh-s"><div><small>Paid</small><b class="num">${money(tot)}</b></div><div><small>Months paid</small><b>${new Set(paid.map(x=>x.month)).size}</b></div><div><small>Months owed</small><b style="color:${owe?'var(--exp)':'var(--inc)'}">${owe}</b></div></div>
+   <div class="wsh-l">${rows.map(x=>`<div class="wsh-r ${x.status==='Received'?'ok':x.status==='Slip waiting'?'wt':'no'}"><div class="wsh-r1"><b>${esc(ymLabel(x.month))}</b><span class="num">${money(x.amt)}</span><span class="wsh-st">${esc(x.status)}</span></div>
+     <small>${x.sent?'Sent '+esc(when(x.sent)):'Paid '+esc(when(x.date))}${x.payer?' by '+esc(x.payer):''} · ${esc(x.method)}${x.by?' · confirmed by '+esc(x.by)+(x.done?', '+esc(when(x.done)):''):''}</small>${x.slip?`<button type="button" class="wsh-img" data-img2="${esc(x.slip)}">View slip</button>`:''}</div>`).join('')||'<div class="empty">No payments yet.</div>'}</div>
+   <button type="button" class="btn pri wsh-dl" data-wdl="${esc(m.id)}">${ic('down')}Download ${esc(m.name)}'s payments</button></div>`;
+  sh.classList.add('on');document.body.style.overflow='hidden'}
+document.addEventListener('click',e=>{const sh=$('wpSheet');
+  if(sh&&sh.classList.contains('on')&&(e.target===sh||e.target.closest('[data-wx]'))){sh.classList.remove('on');document.body.style.overflow='';return}
+  const im=e.target.closest('[data-img2]');if(im){const x=S.slips.find(y=>y.id===im.dataset.img2);if(x&&x.img){$('ovImg').src=x.img;$('ov').classList.add('on')}return}
+  const d=e.target.closest('[data-wdl]');if(d){const id=d.dataset.wdl;id==='all'?payCsv(payRows(null),(S.club||'Club')+' fund payments'):payCsv(payRows(id),memName(id)+' fund payments');return}
+  const w=e.target.closest('#ovWho [data-wid]');if(w){memSheet(w.dataset.wid);return}});
+document.addEventListener('click',e=>{const b=e.target.closest('#ovWho [data-wm],#ovWho [data-wt]');if(!b)return;
+  if(b.dataset.wt){whoTab=b.dataset.wt}else{whoM=addMonths(whoM||curYM(),+b.dataset.wm);if(whoM>curYM())whoM=curYM()}whoPaid()});
 function kpis(){
   const {i,e}=totals(S.tx.filter(inPer));
   const end=per.m?per.y+'-'+pad(per.m)+'-31':per.y+'-12-31';
@@ -834,14 +910,16 @@ $('sImg').addEventListener('change',()=>{const f=$('sImg').files[0];
   else{$('sImgName').textContent='Add slip photo or screenshot';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload')}});
 function resetSlip(){$('sFrom').value=curYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
 $('slipForm').onsubmit=async e=>{e.preventDefault();
-  const mem=CLOUD&&ME?(S.members.find(m=>m.id===ME.id)||{id:ME.id,name:ME.name}):S.members.find(m=>m.id===$('sMem').value);if(!mem){$('slipMsg').textContent='Add members first (Fund tab).';return}
+  if(CLOUD&&ME&&forOther&&(!oId||!oName.trim())){$('slipMsg').textContent='Type the Member ID and name of the person you are paying for.';($('oId').value?$('oName'):$('oId')).focus();return}
+  const other=CLOUD&&ME&&forOther&&oId.toLowerCase()!==ME.id.toLowerCase();
+  const mem=other?(S.members.find(m=>m.id===oId)||{id:oId,name:oName.trim()}):CLOUD&&ME?(S.members.find(m=>m.id===ME.id)||{id:ME.id,name:ME.name}):S.members.find(m=>m.id===$('sMem').value);if(!mem){$('slipMsg').textContent='Add members first (Fund tab).';return}
   const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:Math.min(24,Math.max(1,+$('sN').value||1)),amt:Math.round(+$('sAmt').value*100)/100,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:'pending',at:stamp()};
   if(!s.from||!s.date||!(s.amt>0)){$('slipMsg').textContent='Fill in the month, date and amount.';return}
   const f=$('sImg').files[0];
   if(!f){$('slipMsg').textContent='Add the slip photo or screenshot first.';$('sImg').closest('.drop').classList.add('need');setTimeout(()=>$('sImg').closest('.drop').classList.remove('need'),1600);return}
   if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
   if(CLOUD){
-    s.name=mem.name;
+    s.name=mem.name;if(other){s.paidBy=ME.id;s.paidByName=ME.name}
     if(s.img&&s.img.length>900000){$('slipMsg').textContent='That photo is too big. Try a screenshot instead.';return}
     $('slipMsg').textContent='Sending…';
     try{await db.collection('fundslips').doc(s.id).set(s)}catch(err){$('slipMsg').textContent='Could not send the slip. Check your internet and try again.';return}
@@ -851,7 +929,7 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(!save()){S.slips.pop();$('slipMsg').textContent='Storage is full. Download a backup, then remove old slips to make room.';return}
   }
   $('slipMsg').textContent=`Slip sent to ${toName(s.to)}. You'll get a message here once they confirm it.`;
-  $('mWho').value=mem.id;resetSlip();render();toast('Slip sent to '+toName(s.to))};
+  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();toast(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to))};
 function renderSlips(){
   const pend=S.slips.filter(s=>s.status==='pending').length;$('slipBadge').textContent=pend||'';
   const opts=S.members.filter(m=>ROLE!=='member'||m.id===ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
@@ -859,15 +937,17 @@ function renderSlips(){
   keep('sMem',opts||'<option value="">Add members first</option>');
   const cols=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
   keep('sTo',cols);keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
+  if(CLOUD&&ME){if(![...$('mWho').options].some(o=>o.value===ME.id))$('mWho').insertAdjacentHTML('beforeend',`<option value="${esc(ME.id)}">${esc(ME.name)}</option>`);$('mWho').value=ME.id;$('mWho').closest('.pick').hidden=true}
   const mid=$('mWho').value,seen=seenSet(),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const when=t=>{const m=String(t||'').match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d:\d\d)/);return m?`${+m[3]} ${MN[+m[2]-1]}, ${m[4]}`:esc(t||'')};
-  const items=S.slips.filter(x=>x.member===mid).map(x=>({x,t:x.status==='pending'?x.at:(x.done||x.at)})).sort((a,b)=>String(b.t||'').localeCompare(String(a.t||'')));
+  const items=S.slips.filter(x=>x.member===mid||x.paidBy===mid).map(x=>({x,t:x.status==='pending'?x.at:(x.done||x.at)})).sort((a,b)=>String(b.x.from||'').localeCompare(String(a.x.from||''))||String(b.t||'').localeCompare(String(a.t||'')));
   const cnt={pending:0,received:0,rejected:0};items.forEach(i=>cnt[i.x.status]=(cnt[i.x.status]||0)+1);
   const hlab={pending:'Waiting',received:'Received',rejected:'Not received'},ico={pending:'clock',received:'check',rejected:'x'};
   const unread=items.filter(i=>i.x.status!=='pending'&&!seen[i.x.id]).length;
   const row=({x})=>{const st=x.status,nw=st!=='pending'&&!seen[x.id];
     const sub=st==='pending'?`Sent ${when(x.at)} · waiting for ${esc(toName(x.to))}`:st==='received'?`Confirmed by ${esc(x.by||toName(x.to))} · ${when(x.done)}`:`${esc(x.by||toName(x.to))} couldn't find it${x.reason?' · “'+esc(x.reason)+'”':''} · send it again`;
-    return `<div class="hrow h-${esc(st)}${nw?' new':''}"><span class="hi">${ic(ico[st]||'clock')}</span><div class="hx"><div class="h1"><b>${esc(slipLabel(x))}</b><span class="num">${money(x.amt)}</span><span class="hp">${hlab[st]||''}</span></div><small>${sub}</small></div></div>`};
+    const fo=x.paidBy===mid&&x.member!==mid?`<em class="hfor">for ${esc(x.name||x.member)}</em>`:x.paidBy&&x.paidBy!==mid?`<em class="hfor">paid by ${esc(x.paidByName||x.paidBy)}</em>`:'';
+    return `<div class="hrow h-${esc(st)}${nw?' new':''}"><span class="hi">${ic(ico[st]||'clock')}</span><div class="hx"><div class="h1"><b>${esc(slipLabel(x))}</b>${fo}<span class="num">${money(x.amt)}</span><span class="hp">${hlab[st]||''}</span></div><small>${sub}</small></div></div>`};
   const LIM=4,more=items.length>LIM&&!msgAll;
   $('msgs').innerHTML=items.length?`<div class="hsum">${cnt.pending?`<span class="hc h-pending">${cnt.pending} waiting</span>`:''}${cnt.received?`<span class="hc h-received">${cnt.received} received</span>`:''}${cnt.rejected?`<span class="hc h-rejected">${cnt.rejected} not received</span>`:''}${unread?`<button class="hc lnk" id="mRead">Mark ${unread} as read</button>`:''}</div><div class="hlist">${(more?items.slice(0,LIM):items).map(row).join('')}</div>${more?`<button class="btn sm" id="mAll">Show all ${items.length}</button>`:''}`:'<div class="empty">No slips yet. Your slip history shows here.</div>';
   if($('rWhoL'))$('rWhoL').hidden=CLOUD;
@@ -876,7 +956,7 @@ function renderSlips(){
   $('slipList').innerHTML=list.map(s=>`<div class="srow st-${esc(s.status)}">
     <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
-      <div class="s2">${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
+      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
     ${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
     </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
 }
@@ -946,7 +1026,7 @@ function render(){
   if(prefs().name)S.club=prefs().name;$('clubName').textContent=S.club;const lg=prefs().logo;if(lg&&CLOUD){$('logo').innerHTML='';const im=new Image();im.alt='';im.src=lg;$('logo').appendChild(im)}else $('logo').textContent=initials(S.club);$('sampleNote').hidden=!S.sample;
   if(ROLE==='member'){renderSlips();renderMe();meFrom();$('mePay').innerHTML=payBox(false);return}
   if(CLOUD)$('saveNote').textContent='Saved online. Everyone with Fund access sees the same data on any phone. Members see only their own months and slips.';
-  kpis();hub();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income and expenses · '+per.y;
+  kpis();hub();whoPaid();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income and expenses · '+per.y;
   $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
   $('recent').innerHTML=txList(sorted(S.tx.filter(inPer)).slice(0,6),false);
   fillCats();renderTx();renderSetup();renderFund();renderSlips();meFrom();drawChart();
@@ -1035,7 +1115,9 @@ function followMember(){
   const fail=()=>gate('Could not load your fund','Check your internet and reload. If it keeps happening, ask an admin to publish the latest Firebase rules.');
   unsub.push(db.doc('fund/public').onSnapshot(d=>{pub=d.exists?d.data():{};build()},fail));
   unsub.push(db.doc('fundpaid/'+ME.id).onSnapshot(d=>{mine=d.exists?d.data():null;build()},fail));
-  unsub.push(db.collection('fundslips').where('member','==',ME.id).onSnapshot(q=>{my=q.docs.map(d=>d.data());build()},fail));
+  let my1=[],my2=[];const mergeMy=()=>{const seen=new Set();my=[...my1,...my2].filter(x=>!x.id||(!seen.has(x.id)&&seen.add(x.id)));build()};
+  unsub.push(db.collection('fundslips').where('member','==',ME.id).onSnapshot(q=>{my1=q.docs.map(d=>d.data());mergeMy()},fail));
+  unsub.push(db.collection('fundslips').where('paidBy','==',ME.id).onSnapshot(q=>{my2=q.docs.map(d=>d.data());mergeMy()},()=>{}));
 }
 async function cloudBoot(){
   gate('Loading the club fund…','');
