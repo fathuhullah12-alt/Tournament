@@ -118,6 +118,10 @@ body:not(.at-transactions):not(.at-budgets) .per{display:none}
   .tabs .bdg{position:absolute;top:2px;left:calc(50% + 4px)}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
+#slipForm.done>:not(h3):not(.sf-done){display:none!important}
+.sf-done{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sf-done[hidden]{display:none}
+.sfd-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut);flex:none}.sfd-i.ok{background:color-mix(in srgb,#1f9a6e 16%,transparent);color:#1f9a6e}
+.sfd-i svg{width:20px;height:20px}.sfd-t{flex:1 1 160px;display:grid;gap:2px}.sfd-t small{color:var(--mut);font-size:13px}
 </style>
 <header class="top"><div class="in">
   <div class="brand"><a class="back" href="./#preferences" aria-label="Back to the club site"><svg class="ic"><use href="#i-back"/></svg></a><span class="logo" id="logo" hidden>C</span><div class="brand-t" role="link" tabindex="0" style="cursor:pointer"><h1 id="clubName">Club fund</h1><small id="brandSub"></small></div></div>
@@ -554,6 +558,7 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
   <div class="g">
     <form class="card form s7" id="slipForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
       <h3 class="w4" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-upload"/></svg>Send a transfer slip</h3>
+      <div class="w4 sf-done" id="sfDone" hidden></div>
       <div class="w4 me-from" id="sMeFrom" hidden></div>
       <label class="pick-who">I am<select id="sMem" required></select></label>
       <label class="pick-who">I transferred to<select id="sTo"></select></label>
@@ -716,19 +721,23 @@ function canSetCol(){return !CLOUD||!ME||ME.admin}
 function canCollect(id){if(!CLOUD)return true;if(!(id in staffOf)&&!staffAsk)askStaff();return staffOf[id]===true}
 async function askStaff(){if(!db||staffAsk)return;staffAsk=true;
   const ids=S.members.map(m=>m.id).filter(id=>!(id in staffOf));
-  await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||(x.fund===true&&!!x.title)},()=>{staffOf[id]=false})));
-  staffAsk=false;if(S.members.some(m=>!(m.id in staffOf)))return askStaff();renderFund()}
+  await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||(x.fund===true&&!!x.title)},()=>{staffOf[id]=null})));
+  staffAsk=false;if(S.members.some(m=>!(m.id in staffOf)))return askStaff();
+  // Someone who is no longer an organizer stops being a collector, so members don't pay them
+  const old=S.members.filter(m=>m.collector&&staffOf[m.id]===false);if(old.length&&canSetCol()&&ROLE!=='member'){old.forEach(m=>m.collector=false);save()}
+  renderFund();if(typeof render==='function')render()}
+const colOk=m=>m.collector&&(!CLOUD||ROLE==='member'||staffOf[m.id]!==false);
 let forOther=false,oId='',oName='';
 document.addEventListener('click',e=>{const b=e.target.closest('#sMeFrom [data-for]');if(!b)return;forOther=b.dataset.for==='other';meFrom();if(forOther)setTimeout(()=>$('oId')&&$('oId').focus(),30)});
 document.addEventListener('input',e=>{if(e.target.id==='oId'){oId=e.target.value.trim();const m=S.members.find(x=>x.id.toLowerCase()===oId.toLowerCase());if(m){oId=m.id;oName=m.name;$('oName').value=m.name}}else if(e.target.id==='oName')oName=e.target.value});
 function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';$('sMem').required=false;
-  const team=S.members.filter(m=>m.collector&&m.id!==ME.id).map(m=>m.name).join(', ');
+  const team=S.members.filter(m=>colOk(m)&&m.id!==ME.id).map(m=>m.name).join(', ');
   const ol=S.members.filter(m=>m.id!==ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-for"><span>Paying for</span><div class="mf-seg" role="group"><button type="button" data-for="me" aria-pressed="${!forOther}">Me</button><button type="button" data-for="other" aria-pressed="${forOther}">Another member</button></div>
    <div class="mf-o"${forOther?'':' hidden'}><label>Their Member ID<input id="oId" list="oList" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="e.g. F1001"></label><label>Their name<input id="oName" autocomplete="off" value="${esc(oName)}" placeholder="Full name"></label><datalist id="oList">${ol}</datalist></div></div>
    <div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(forOther?'Sent by '+ME.name:ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
-function payBox(org){const c=S.members.filter(m=>m.collector);
+function payBox(org){const c=S.members.filter(colOk);
   const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>`).join('');
   const shareTxt=c.filter(m=>m.acc).map(m=>`${m.accName||m.name}: ${m.acc}`).join('\n');
   return `<div class="pb"><div class="pb-h"><span class="pb-hi">${ic('home')}</span><div><b>Pay your fund to</b><small>${money(S.fee)} a month · bank transfer or cash</small></div>${rows?`<button type="button" class="pb-share" data-share="${esc(S.club+' club fund\n'+shareTxt)}">${ic('upload')}Share</button>`:''}</div>
@@ -736,13 +745,13 @@ function payBox(org){const c=S.members.filter(m=>m.collector);
   ${org?`<a class="pb-edit" href="#fund">${ME&&!ME.admin?'Edit my account number':'Edit receivers'}</a>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const t=b.dataset.share;
   if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Account numbers copied'),()=>{})});
-function payTo(){const c=S.members.filter(m=>m.collector&&m.acc);if(!c.length)return '';
+function payTo(){const c=S.members.filter(m=>colOk(m)&&m.acc);if(!c.length)return '';
   return `<div class="payto"><span class="pt-h">Transfer to</span>${c.map(m=>`<div class="pt"><div><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="btn sm" data-copy="${esc(m.acc)}">Copy</button></div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const v=b.dataset.copy;
   const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};if(b.classList.contains('pb-btn'))setTimeout(goSlip,600);
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
-let sendMode=false;
-function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent){sendMode=true;location.hash='#slips'}else if(location.hash==='#slips')document.body.classList.add('sending');
+let sendMode=false,slipOpen=false;
+function goSlip(){const f=$('slipForm');if(!f)return;slipOpen=true;f.classList.remove('done');$('sfDone').hidden=true;if(!f.offsetParent){sendMode=true;location.hash='#slips'}else if(location.hash==='#slips')document.body.classList.add('sending');
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
 const mySlip=s=>CLOUD&&!!ME&&(s.member===ME.id||s.paidBy===ME.id);
 // A slip sent to a collector is confirmed only by that collector; one sent to the club account, by any organizer
@@ -975,6 +984,7 @@ $('sFor').addEventListener('change',()=>{forMode();const c=collOf($('sFor').valu
 function renderMeColl(){const L=(S.colls||[]);const box=$('meColl');box.hidden=!L.length;if(!L.length)return;
   box.innerHTML=`<h3><svg class="ic"><use href="#i-flag"/></svg>Other collections</h3>`+L.map(c=>{const p=collPaid(c.id,ME.id),w=!p&&collWait(c.id,ME.id);
    return `<div class="cl-r"><span class="cl-i sm">${ic('flag')}</span><span class="wp-n">${esc(c.name)}<small>${money(c.amt)}${c.due?' · by '+esc(fmtWhen(c.due)):''}${c.note?' · '+esc(c.note):''}</small></span>${p?'<span class="wp-tag y">Paid</span>':w?'<span class="wp-tag w">Slip waiting</span>':`<button type="button" class="wp-tag n" data-cslip="${esc(c.id)}">Pay now</button>`}</div>`}).join('')}
+document.addEventListener('click',e=>{if(e.target.closest('#sfMore')){slipOpen=true;$('slipForm').classList.remove('done');$('sfDone').hidden=true}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cslip]');if(!b)return;$('sFor').value=b.dataset.cslip;$('sFor').dispatchEvent(new Event('change'));goSlip()});
 
 /* reminders */
@@ -1282,7 +1292,7 @@ function render(){
   fillCats();renderTx();renderSetup();renderFund();renderSlips();meFrom();collPick();drawChart();
 }
 let booted=false,GATED=false;
-function start(){GATED=false;if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
+function start(){GATED=false;if(CLOUD&&ROLE!=='member')askStaff();if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
 
 /* ---- member view ---- */
 function seenSet(){try{return JSON.parse(localStorage.getItem('fundSeen'))||{}}catch(e){return {}}}
@@ -1294,6 +1304,10 @@ function renderMe(){
   if(!meMoved){meMoved=true;$('meSlot').append($('slipForm'),$('msgs').closest('.card'));$('mWho').closest('.pick').hidden=true}
 
   const me=S.members.find(m=>m.id===ME.id)||{from:''},y=new Date().getFullYear(),cm=curYM();
+  // This month already paid or sent: fold the slip form to one line
+  {const sl=S.slips.filter(x=>x.member===ME.id&&!x.coll&&x.status!=='rejected'&&slipMonths(x).includes(cm)).pop(),pd=paidFor(ME.id,cm)||(sl&&sl.status==='received');
+   const fold=!slipOpen&&(pd||sl);$('slipForm').classList.toggle('done',!!fold);$('sfDone').hidden=!fold;
+   if(fold)$('sfDone').innerHTML=`<span class="sfd-i${pd?' ok':''}">${ic(pd?'check':'slip')}</span><span class="sfd-t"><b>${pd?esc(ymLabel(cm))+' is paid':'Slip sent for '+esc(ymLabel(cm))}</b><small>${pd?'Thank you! Nothing more to send this month.':'Waiting for '+esc(toName(sl.to))+' to confirm it.'}</small></span><button type="button" class="btn sm" id="sfMore">Send another slip</button>`}
   const onList=!!ME.onList;
   $('meSub').textContent='Hello '+ME.name.split(' ')[0]+'. Your monthly fund is '+money(S.fee)+' a month.';
   $('meNote').hidden=onList;$('meNote').textContent='You are not on the club fund list yet. Send your slip anyway, or ask the treasurer to add you.';
@@ -1324,7 +1338,7 @@ function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)
 function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
-  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(m=>m.collector).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
+  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
 function slipPut(x){if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
