@@ -419,6 +419,9 @@ section.block { padding-block: 48px 8px; }
 }
 .status.done { color: var(--fg-dim); }
 @keyframes blink { 50% { opacity: .3; } }
+@keyframes au-spin { to { transform: rotate(360deg); } }
+#au-submit.is-busy { pointer-events: none; opacity: 1; cursor: progress; }
+#au-submit.is-busy::before { content: ''; flex: none; width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: au-spin .7s linear infinite; }
 
 /* Tournament cards */
 .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
@@ -4065,7 +4068,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.86</span>
+    <span class="site-ver">Version 2.8.87</span>
   </div>
 </footer>
 
@@ -14237,7 +14240,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     var user = fb.auth.currentUser;
     if (!user) { endCodeStep(false); return fail('Your sign-in ended. Tap Create account and enter your ID and password again.', 'au-id'); }
-    btn.disabled = true; fb.busy = true;
+    btn.disabled = true; fb.busy = true; btn.classList.add('is-busy');
     var m = st.m, passRef = fb.db.collection('joinpass').doc(user.uid), tries = 0;
     var upd = { uid: user.uid, joined: true, name: st.name };
     if (!m.joinedAt) upd.joinedAt = new Date().toISOString();
@@ -14262,13 +14265,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       joinStep = null; document.getElementById('au-code-step').hidden = true;
       return fbLoadAccount(user);
     }).then(function () {
-      btn.disabled = false; fb.busy = false;
+      btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
       authModal.hidden = true;
       toast((m.reset ? 'New password saved. Signed in as ' : 'Welcome! Your account is ready. Signed in as ') + auth.account.name);
       var next = afterSignIn; afterSignIn = null;
       if (next) next();
     }).catch(function (e) {
-      btn.disabled = false; fb.busy = false;
+      btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
       if (e && e.code === 'permission-denied') fail(wrongCodeMsg(tries + 1), 'au-code');
       else if (e && e.msg) fail(e.msg, e.field); else fbFormError(e);
     });
@@ -15292,7 +15295,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!typedName) return fail('Add your name.', 'au-name');
     }
     if (pass.length < 6) return fail('The password needs at least 6 characters.', 'au-pass');
-    btn.disabled = true; fb.busy = true;
+    btn.disabled = true; fb.busy = true; btn.classList.add('is-busy');
     var mode = authMode;
     fb.ready.then(function () {
       if (mode === 'owner') {
@@ -15343,7 +15346,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       });
     }).then(function (how) {
       return fbLoadAccount(fb.auth.currentUser).then(function () {
-        btn.disabled = false; fb.busy = false;
+        btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
         authModal.hidden = true;
         toast(how === 'owner' ? 'Your site is set up, and you are its admin.'
           : how === 'reset' ? 'New password saved. Signed in as ' + auth.account.name
@@ -15352,7 +15355,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (next) next();
       });
     }).catch(function (e) {
-      btn.disabled = false; fb.busy = false;
+      btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
       if (e && e.codeStep) { showCodeStep(e.codeStep); return; }
       if (e && e.msg) fail(e.msg, e.field); else fbFormError(e);
     });
