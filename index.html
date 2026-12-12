@@ -2232,7 +2232,10 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .jr-list { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
 .jr-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--teal) 8%, var(--bg-elev, var(--bg))); border: 1px solid color-mix(in srgb, var(--teal) 22%, transparent); }
 .jr-item .ac-avatar { grid-row: span 2; }
-.jr-item b { font-weight: 600; } .jr-item small { color: var(--fg-muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.jr-item b { display: block; font-weight: 600; }
+.jr-acts .btn.jr-wa { background: #1fa855; color: #fff; justify-content: center; }
+.jr-acts .btn.jr-wa svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.jr-acts .btn.btn-ghost { justify-content: center; } .jr-item small { color: var(--fg-muted); font-size: 12.5px; overflow-wrap: anywhere; }
 .jr-acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .jr-acts .btn { flex: 1 1 140px; }
 .jr-sent { grid-column: 1 / -1; font-size: 12.5px; color: var(--teal); }
@@ -2257,6 +2260,14 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .m-ctrls { display: flex; align-items: center; gap: 8px; }
 .m-ctrls .m-role { flex: 1 1 auto; min-width: 0; width: auto; max-width: 220px; }
 .m-body .m-name { margin-left: 0; min-height: 42px; padding: 8px 12px; border-color: var(--line); background: var(--field); max-width: 320px; }
+/* Open member card: keep everything inside the screen on phones */
+.pref-group { grid-template-columns: minmax(0, 1fr); }
+.member-list > li, .m-body, .m-facts, .m-ctrls { min-width: 0; }
+.m-facts { font-size: 12.5px; }
+.m-facts small { overflow-wrap: anywhere; }
+.m-ctrls { flex-wrap: wrap; }
+.m-ctrls .m-role { flex: 1 1 110px; font-size: 14px; }
+@media (max-width: 480px) { .m-body { padding-left: 18px; padding-right: 14px; } }
 .m-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .m-toggle[hidden] { display: none; }
 .m-toggle:hover { background: var(--chip); }
@@ -4054,7 +4065,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.83</span>
+    <span class="site-ver">Version 2.8.84</span>
   </div>
 </footer>
 
@@ -4760,8 +4771,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <label class="field"><span>Member ID</span><input id="au-id" type="text" maxlength="40" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="The ID you were given"></label>
       <div class="id-match" id="au-match" hidden><span class="ac-avatar" id="au-match-av"></span><div><small>Welcome</small><strong id="au-match-name"></strong></div></div>
       <label class="field" id="au-name-row" hidden><span>Your name</span><input id="au-name" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Ali Hassan"></label>
-      <label class="field"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
       <label class="field" id="au-wa-row" hidden><span>WhatsApp number</span><input id="au-wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 7771234"></label>
+      <label class="field"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
       <label class="field" id="au-pass2-row" hidden><span>Password again</span><input id="au-pass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Type the same password"></label>
       <label class="stay"><input id="au-stay" type="checkbox" checked><span class="stay-box"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Stay signed in</span></label>
       <p class="auth-reset" id="au-reset-note" hidden>Your password was reset. Type a new password to sign in, and it becomes your password.</p>
@@ -14136,11 +14147,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var t = el('div'); t.appendChild(el('b', '', x.name || x.id));
       t.appendChild(el('small', '', 'ID ' + x.id + ' · WhatsApp +' + waDigits(x.phone)));
       li.appendChild(t);
-      li.appendChild(el('small', '', 'Asked ' + String(x.at || '').replace('T', ' ').slice(0, 16)));
+      li.appendChild(el('small', '', 'Asked ' + (x.at ? joinedText(x.at) : '')));
       var sent = joinCodes[x.id];
-      if (sent && sent.code) li.appendChild(el('span', 'jr-sent', 'Code sent ' + String(sent.at || '').replace('T', ' ').slice(0, 16) + (sent.by ? ' by ' + sent.by : '') + '. Waiting for them to type it.'));
+      if (sent && sent.code) li.appendChild(el('span', 'jr-sent', 'Code sent ' + (sent.at ? joinedText(sent.at) : '') + (sent.by ? ' by ' + sent.by : '') + '. Waiting for them to type it.'));
       var acts = el('div', 'jr-acts');
-      var send = el('button', 'btn btn-sm'); send.type = 'button'; send.appendChild(icon('ic-whatsapp')); send.appendChild(document.createTextNode(sent && sent.code ? ' Send again' : ' Send code on WhatsApp'));
+      var send = el('button', 'btn btn-sm jr-wa'); send.type = 'button'; send.appendChild(icon('ic-whatsapp')); send.appendChild(document.createTextNode(sent && sent.code ? ' Send again' : ' Send code on WhatsApp'));
       send.addEventListener('click', function () { sendJoinCode(x, sent && sent.code); });
       var no = el('button', 'btn btn-ghost btn-sm danger-text'); no.type = 'button'; no.textContent = 'Decline';
       no.addEventListener('click', function () { declineJoin(x); });
