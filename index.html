@@ -2229,6 +2229,18 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .m-tag.manager { background: color-mix(in srgb, #4a6cc4 16%, transparent); color: #4a6cc4; }
 .m-tag.shared { background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
 .dv-group[hidden] { display: none; }
+.jr-list { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
+.jr-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--teal) 8%, var(--bg-elev, var(--bg))); border: 1px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+.jr-item .ac-avatar { grid-row: span 2; }
+.jr-item b { font-weight: 600; } .jr-item small { color: var(--fg-muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.jr-acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.jr-acts .btn { flex: 1 1 140px; }
+.jr-sent { grid-column: 1 / -1; font-size: 12.5px; color: var(--teal); }
+.jr-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: start; }
+.jr-step .jr-ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: #25d366; color: #fff; }
+.jr-step p { margin: 0; font-size: 14px; line-height: 1.45; } .jr-step p b { display: block; font-size: 16px; margin-bottom: 2px; }
+.jr-step .field, .jr-step .hint { grid-column: 1 / -1; }
+#au-code { font-size: 22px; letter-spacing: .35em; text-align: center; }
 .dv-sub { margin: -4px 18px 10px; font-size: 13.5px; color: var(--fg-muted); line-height: 1.4; }
 .dv-list { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
 .dv-item { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--live) 35%, var(--line)); border-radius: 12px; display: grid; gap: 6px; }
@@ -3837,6 +3849,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
 
+      <div class="pref-group jr-group" id="jr-group" hidden>
+        <h2>Join requests <b class="fb-badge" id="jr-count"></b></h2>
+        <p class="dv-sub">These people asked to create an account. Check the name and WhatsApp number really belong to that member, then send the code. Decline frees the ID again.</p>
+        <ul class="jr-list" id="jr-list"></ul>
+      </div>
+
       <div class="pref-group dv-group" id="dv-group" hidden>
         <h2>Shared phones <b class="fb-badge" id="dv-count"></b></h2>
         <p class="dv-sub">These phones were used to sign in with more than one member ID. It can be family sharing a phone, or one person with extra IDs for predictions. Tap an ID to open it.</p>
@@ -4036,7 +4054,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.82</span>
+    <span class="site-ver">Version 2.8.83</span>
   </div>
 </footer>
 
@@ -4743,9 +4761,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="id-match" id="au-match" hidden><span class="ac-avatar" id="au-match-av"></span><div><small>Welcome</small><strong id="au-match-name"></strong></div></div>
       <label class="field" id="au-name-row" hidden><span>Your name</span><input id="au-name" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Ali Hassan"></label>
       <label class="field"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <label class="field" id="au-wa-row" hidden><span>WhatsApp number</span><input id="au-wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 7771234"></label>
       <label class="field" id="au-pass2-row" hidden><span>Password again</span><input id="au-pass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Type the same password"></label>
       <label class="stay"><input id="au-stay" type="checkbox" checked><span class="stay-box"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Stay signed in</span></label>
       <p class="auth-reset" id="au-reset-note" hidden>Your password was reset. Type a new password to sign in, and it becomes your password.</p>
+      <div class="jr-step" id="au-code-step" hidden>
+        <span class="jr-ic"><svg class="i"><use href="#ic-whatsapp"/></svg></span>
+        <p><b>Almost done</b>We asked the club admins to check it's you. They will send a 6-digit code to your WhatsApp <strong id="au-code-wa"></strong>. Type it here to finish.</p>
+        <label class="field"><span>Code from WhatsApp</span><input id="au-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digits"></label>
+        <small class="hint">No code yet? You can close this and come back later. Tap Create account, enter the same ID and password, and you'll return here.</small>
+      </div>
       <em class="err" id="au-err" hidden></em>
       <p class="auth-ok" id="au-ok" hidden></p>
       <button class="link-btn" type="button" id="au-forgot">Forgot password?</button>
@@ -13947,7 +13972,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -14021,6 +14046,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     root.classList.toggle('can-events', canEventsAny());
     root.classList.toggle('has-acct', !!member());
     followCommittee();
+    followJoinReqs();
     root.classList.toggle('ev-full', canEvents());
     root.classList.toggle('viewing-as-visitor', canManage() && auth.viewAsVisitor);
     var btn = document.getElementById('account-btn');
@@ -14053,7 +14079,173 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   var authModal = document.getElementById('auth-modal');
   var authMode = 'signin', afterSignIn = null;
+  // ---- Join requests: a new account waits for a code an admin sends on WhatsApp ----
+  var joinStep = null, joinReqs = [], joinCodes = {}, jrUnsub = null, jrSeen = -1;
+  function waDigits(v) { var d = String(v || '').replace(/\D/g, ''); return d.length === 7 ? '960' + d : d; }
+  function jrStore() {
+    if (FB_MODE) return fb.db;
+    return cloud || null;
+  }
+  function jrLocal(key, val) {
+    try { if (val === undefined) return JSON.parse(localStorage.getItem(key)) || {}; localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return {}; }
+  }
+  function jrGetDoc(path) {
+    var st = jrStore();
+    if (!st) return Promise.resolve(jrLocal('jr.' + path.split('/')[0])[path.split('/')[1]] || null);
+    var ref = st.doc(path);
+    if (typeof ref.get === 'function') return ref.get().then(function (d) { return d.exists ? d.data() : null; });
+    return new Promise(function (ok) { var u = ref.onSnapshot(function (d) { if (u) u(); ok(d && d.exists ? d.data() : null); }, function () { ok(null); }); });
+  }
+  function jrSetDoc(path, body) {
+    var st = jrStore();
+    if (!st) { var k = 'jr.' + path.split('/')[0], o = jrLocal(k); o[path.split('/')[1]] = body; jrLocal(k, o); followJoinReqs(true); return Promise.resolve(); }
+    return st.doc(path).set(body);
+  }
+  function jrDelDoc(path) {
+    var st = jrStore();
+    if (!st) { var k = 'jr.' + path.split('/')[0], o = jrLocal(k); delete o[path.split('/')[1]]; jrLocal(k, o); followJoinReqs(true); return Promise.resolve(); }
+    return st.doc(path).delete ? st.doc(path).delete() : st.doc(path).set({});
+  }
+  function followJoinReqs(force) {
+    var on = isSiteAdmin(), st = jrStore();
+    if (!on) { if (jrUnsub) { jrUnsub(); jrUnsub = null; } joinReqs = []; renderJoinReqs(); return; }
+    if (!st) { var o = jrLocal('jr.joinreq'), c = jrLocal('jr.joincode'); joinReqs = Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x && x.id; }); joinCodes = c; renderJoinReqs(); updateFbBadge(); return; }
+    if (jrUnsub && !force) return;
+    if (jrUnsub) { jrUnsub(); jrUnsub = null; }
+    var u1 = st.collection('joinreq').onSnapshot(function (snap) {
+      joinReqs = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.id; });
+      renderJoinReqs(); updateFbBadge();
+    }, function () {});
+    var u2 = st.collection('joincode').onSnapshot(function (snap) {
+      joinCodes = {}; snap.docs.forEach(function (d) { var x = d.data(); if (x) joinCodes[d.id] = x; });
+      renderJoinReqs();
+    }, function () {});
+    jrUnsub = function () { if (u1) u1(); if (u2) u2(); };
+  }
+  function openReqs() { return joinReqs.filter(function (x) { var m = memberById(x.id); return m && !m.joined; }); }
+  function renderJoinReqs() {
+    var box = document.getElementById('jr-group'); if (!box) return;
+    var L = isSiteAdmin() ? openReqs() : [];
+    box.hidden = !L.length;
+    document.getElementById('jr-count').textContent = L.length;
+    var ul = document.getElementById('jr-list'); ul.textContent = '';
+    L.sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }).forEach(function (x) {
+      var li = el('li', 'jr-item'), av = el('span', 'ac-avatar', (x.name || x.id).charAt(0));
+      memberPhoto(av, x.id);
+      li.appendChild(av);
+      var t = el('div'); t.appendChild(el('b', '', x.name || x.id));
+      t.appendChild(el('small', '', 'ID ' + x.id + ' · WhatsApp +' + waDigits(x.phone)));
+      li.appendChild(t);
+      li.appendChild(el('small', '', 'Asked ' + String(x.at || '').replace('T', ' ').slice(0, 16)));
+      var sent = joinCodes[x.id];
+      if (sent && sent.code) li.appendChild(el('span', 'jr-sent', 'Code sent ' + String(sent.at || '').replace('T', ' ').slice(0, 16) + (sent.by ? ' by ' + sent.by : '') + '. Waiting for them to type it.'));
+      var acts = el('div', 'jr-acts');
+      var send = el('button', 'btn btn-sm'); send.type = 'button'; send.appendChild(icon('ic-whatsapp')); send.appendChild(document.createTextNode(sent && sent.code ? ' Send again' : ' Send code on WhatsApp'));
+      send.addEventListener('click', function () { sendJoinCode(x, sent && sent.code); });
+      var no = el('button', 'btn btn-ghost btn-sm danger-text'); no.type = 'button'; no.textContent = 'Decline';
+      no.addEventListener('click', function () { declineJoin(x); });
+      acts.appendChild(send); acts.appendChild(no); li.appendChild(acts);
+      ul.appendChild(li);
+    });
+  }
+  function newCode() {
+    var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a);
+    return String(a[0] % 1000000 + 1000000).slice(1);
+  }
+  function sendJoinCode(x, old) {
+    var code = old || newCode(), me = auth.account ? auth.account.name : '';
+    var club = prefs.name || 'our club';
+    var text = 'Hello ' + (x.name || '').split(' ')[0] + ', this is ' + club + '. Your sign-up code is ' + code + '. Type it on the site to finish your account (ID ' + x.id + '). Do not share this code.';
+    // Open WhatsApp straight from the tap so the phone does not block it
+    window.open('https://wa.me/' + waDigits(x.phone) + '?text=' + encodeURIComponent(text), '_blank');
+    jrSetDoc('joincode/' + x.id, { code: code, at: new Date().toISOString(), by: me }).then(function () {
+      toast('Code saved for ' + (x.name || x.id) + '. Send the WhatsApp message.');
+    }, function () { toast('Could not save the code. Check your internet and send it again.'); });
+  }
+  function declineJoin(x) {
+    var m = memberById(x.id);
+    if (m && FB_MODE) { m.v = (m.v || 0) + 1; writeMember(m); } // the login they made stops working; the ID is free again
+    jrDelDoc('joinreq/' + x.id).catch(function () {});
+    jrDelDoc('joincode/' + x.id).catch(function () {});
+    joinReqs = joinReqs.filter(function (y) { return y.id !== x.id; });
+    renderJoinReqs(); updateFbBadge();
+    toast('Request declined. The ID ' + x.id + ' is free to sign up again.');
+  }
+  function showCodeStep(st) {
+    joinStep = st;
+    ['au-id', 'au-name', 'au-pass', 'au-pass2', 'au-wa'].forEach(function (id) { var f = document.getElementById(id); var row = f.closest('.field'); if (row) row.hidden = true; });
+    document.getElementById('au-match').hidden = true;
+    document.querySelector('#auth-modal .auth-switch').hidden = true;
+    document.querySelector('#auth-modal .stay').hidden = true;
+    document.getElementById('au-forgot').hidden = true;
+    document.getElementById('au-code-step').hidden = false;
+    document.getElementById('au-code-wa').textContent = '+' + waDigits(st.phone);
+    document.getElementById('au-title').textContent = 'Enter your code';
+    document.getElementById('au-submit').textContent = 'Finish';
+    document.getElementById('au-err').hidden = true;
+    document.getElementById('au-code').value = '';
+    setTimeout(function () { document.getElementById('au-code').focus(); }, 50);
+  }
+  function endCodeStep(signOut) {
+    if (!joinStep) return;
+    joinStep = null;
+    document.getElementById('au-code-step').hidden = true;
+    ['au-id', 'au-pass'].forEach(function (id) { var row = document.getElementById(id).closest('.field'); if (row) row.hidden = false; });
+    document.querySelector('#auth-modal .stay').hidden = false;
+    if (signOut && FB_MODE && fb.auth && fb.auth.currentUser) fb.auth.signOut();
+    if (FB_MODE) fb.busy = false;
+  }
+  document.addEventListener('click', function (e) { if (joinStep && e.target.closest && e.target.closest('#auth-modal [data-close]')) endCodeStep(true); });
+  function finishJoin(fail) {
+    var code = document.getElementById('au-code').value.replace(/\D/g, '');
+    if (code.length !== 6) return fail('Type the 6-digit code from WhatsApp.', 'au-code');
+    var st = joinStep, btn = document.getElementById('au-submit');
+    if (!FB_MODE) {
+      return jrGetDoc('joincode/' + st.id).then(function (c) {
+        if (!c || c.code !== code) return fail('That code is not right, or the admin has not sent it yet.', 'au-code');
+        st.ok = true; endCodeStep(false);
+        jrDelDoc('joinreq/' + st.id); jrDelDoc('joincode/' + st.id);
+        var m = memberById(st.id);
+        if (!m) return fail('That member ID is not on the list. Check it, or ask the site admin.', 'au-id');
+        m.name = st.name || m.name; m.joined = true; m.joinedAt = new Date().toISOString(); m.lastSeen = m.joinedAt;
+        writeMember(m);
+        auth.account = { id: m.id, name: m.name };
+        saveAccount();
+        authModal.hidden = true;
+        applyRole();
+        toast('Welcome! Your account is ready. Signed in as ' + m.name);
+        var next = afterSignIn; afterSignIn = null;
+        if (next) next();
+      });
+    }
+    var user = fb.auth.currentUser;
+    if (!user) { endCodeStep(false); return fail('Your sign-in ended. Tap Create account and enter your ID and password again.', 'au-id'); }
+    btn.disabled = true; fb.busy = true;
+    var b = fb.db.batch(), m = st.m;
+    var upd = { uid: user.uid, joined: true, name: st.name, joinedAt: new Date().toISOString() };
+    b.set(fb.db.collection('joinpass').doc(user.uid), { id: st.id, code: code });
+    b.update(fb.db.collection('members').doc(st.id), upd);
+    b.set(fb.db.collection('uids').doc(user.uid), { id: st.id });
+    b.commit().then(function () {
+      fb.db.collection('joinreq').doc(st.id).delete().catch(function () {});
+      delete fb.looked[st.id];
+      joinStep = null; document.getElementById('au-code-step').hidden = true;
+      return fbLoadAccount(user);
+    }).then(function () {
+      btn.disabled = false; fb.busy = false;
+      authModal.hidden = true;
+      toast('Welcome! Your account is ready. Signed in as ' + auth.account.name);
+      var next = afterSignIn; afterSignIn = null;
+      if (next) next();
+    }).catch(function (e) {
+      btn.disabled = false; fb.busy = false;
+      if (e && e.code === 'permission-denied') fail('That code is not right, or the admin has not sent it yet.', 'au-code');
+      else if (e && e.msg) fail(e.msg); else fbFormError(e);
+    });
+  }
+  var joinPassed = {};
   function setAuthMode(mode) {
+    if (joinStep) endCodeStep(true);
     authMode = mode;
     document.querySelectorAll('[data-auth-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.authMode === mode ? 'true' : 'false'); });
     var up = mode !== 'signin', owner = mode === 'owner';
@@ -14072,7 +14264,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     afterSignIn = then || null;
     authModal.returnFocus = trigger || document.getElementById('account-btn');
     document.getElementById('au-sub').textContent = reason || 'Sign in to predict matches and play the daily quiz.';
-    ['au-id', 'au-name', 'au-pass', 'au-pass2'].forEach(function (id) { document.getElementById(id).value = ''; });
+    ['au-id', 'au-name', 'au-pass', 'au-pass2', 'au-wa', 'au-code'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('au-stay').checked = true;
     setAuthMode(FB_MODE && fb.ownerMissing ? 'owner' : 'signin');
     authModal.hidden = false;
@@ -14131,6 +14323,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       memberPhoto(document.getElementById('au-match-av'), m.id);
     }
     document.getElementById('au-name-row').hidden = !(ok && !m.name);
+    document.getElementById('au-wa-row').hidden = !(up && !(m && m.joined));
     var rm = authMode === 'signin' ? memberById(cleanId(document.getElementById('au-id').value)) : null;
     document.getElementById('au-reset-note').hidden = !(rm && rm.joined && rm.reset);
     syncPass2();
@@ -14143,9 +14336,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     e.preventDefault();
     var err = document.getElementById('au-err');
     function fail(msg, id) { err.textContent = msg; err.hidden = false; if (id) document.getElementById(id).focus(); }
+    if (joinStep) return finishJoin(fail);
     var pass = document.getElementById('au-pass').value;
     var id = cleanId(document.getElementById('au-id').value);
     if (!id) return fail('Enter your member ID.', 'au-id');
+    var waRow = document.getElementById('au-wa-row');
+    if (authMode === 'signup' && !waRow.hidden && waDigits(document.getElementById('au-wa').value).length < 7 && !joinPassed[id]) return fail('Add your WhatsApp number. The admin sends your code there.', 'au-wa');
     if (needPass2() && pass.length >= 6 && pass !== document.getElementById('au-pass2').value) return fail('The two passwords are not the same. Type them again.', 'au-pass2');
     if (FB_MODE) return fbSubmit(id, pass, fail);
     var m = memberById(id);
@@ -14155,7 +14351,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var name = m.name || document.getElementById('au-name').value.trim();
     if (!name) return fail('Add your name.', 'au-name');
     if (pass.length < 6) return fail('The password needs at least 6 characters.', 'au-pass');
+    if (authMode === 'signup' && !joinPassed[id]) {
+      var rq = { id: m.id, name: name, phone: document.getElementById('au-wa').value.trim(), at: new Date().toISOString() };
+      jrSetDoc('joinreq/' + m.id, rq).then(function () { showCodeStep({ id: m.id, name: name, phone: rq.phone, pass: pass }); }, function () { fail('Could not send your request. Check your internet.'); });
+      return;
+    }
     if (authMode === 'signup') {
+      delete joinPassed[id];
       m.name = name; m.joined = true; m.joinedAt = new Date().toISOString();
       writeMember(m);
     }
@@ -14666,6 +14868,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function renderMembers() {
     renderSharedPhones();
+    renderJoinReqs();
     var list = document.getElementById('m-list'), staffList = document.getElementById('m-staff');
     list.textContent = ''; staffList.textContent = '';
     function isStaff(m) { return m.role === 'admin' || m.role === 'manager' || m.role === 'referee'; }
@@ -15077,6 +15280,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (!name) throw { msg: 'Add your name.', field: 'au-name' };
         var email = fbEmail(id, m.v || 0);
         if (m.joined && !m.reset) return fbLogin(email, pass, false).then(function () { return 'in'; });
+        if (!m.joined) {
+          var phone = document.getElementById('au-wa').value.trim();
+          return fbLogin(email, pass, true).then(function (cred) {
+            return fb.db.collection('joinreq').doc(id).set({ id: id, uid: cred.user.uid, name: name, phone: phone, at: new Date().toISOString() });
+          }).then(function () { throw { codeStep: { id: id, name: name, phone: phone, m: m } }; });
+        }
         // A new account, or a new password after a reset: link a fresh login to this ID
         return fbLogin(email, pass, true).then(function (cred) {
           var del = firebase.firestore.FieldValue.delete(), b = fb.db.batch();
@@ -15109,6 +15318,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       });
     }).catch(function (e) {
       btn.disabled = false; fb.busy = false;
+      if (e && e.codeStep) { showCodeStep(e.codeStep); return; }
       if (e && e.msg) fail(e.msg, e.field); else fbFormError(e);
     });
   }
@@ -15116,7 +15326,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function fbLoadAccount(user) {
     if (!user) { fbSetAccount(null); return Promise.resolve(null); }
     return fb.db.collection('uids').doc(user.uid).get().then(function (link) {
-      if (!link.exists) return null;
+      if (!link.exists) { if (!joinStep) fb.auth.signOut(); fbSetAccount(null); throw { quiet: true }; }
       return fb.db.collection('members').doc(link.data().id).get().then(function (d) {
         var m = d.exists ? JSON.parse(JSON.stringify(d.data())) : null;
         return m && m.uid === user.uid ? m : null;
@@ -15290,11 +15500,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function updateFbBadge() {
     var n = isSiteAdmin() && feedback ? feedback.filter(function (f) { return !f.read; }).length : 0;
     var rs = isSiteAdmin() ? members.filter(function (m) { return m.resetAsked; }).length : 0;
+    var jr = isSiteAdmin() ? openReqs().length : 0;
+    if (jr > jrSeen && jrSeen >= 0) toast(jr === 1 ? 'New join request. Open Members to send the code.' : jr + ' join requests waiting. Open Members to send the codes.');
+    if (membersLoaded || !FB_MODE) jrSeen = jr;
     var b = document.getElementById('fb-badge');
     b.textContent = n; b.hidden = !n;
     document.querySelectorAll('.fb-badge-b').forEach(function (x) { x.textContent = n; x.hidden = !n; });
-    document.querySelectorAll('.rs-badge').forEach(function (x) { x.textContent = rs; x.hidden = !rs; x.title = rs + (rs === 1 ? ' wants a new password' : ' want new passwords'); });
-    document.querySelectorAll('.pf-sum').forEach(function (x) { x.textContent = n + rs; x.hidden = !(n + rs); });
+    document.querySelectorAll('.rs-badge').forEach(function (x) { x.textContent = rs + jr; x.hidden = !(rs + jr); x.title = (jr ? jr + ' join request' + (jr === 1 ? '' : 's') + '. ' : '') + (rs ? rs + (rs === 1 ? ' wants a new password' : ' want new passwords') : ''); });
+    document.querySelectorAll('.pf-sum').forEach(function (x) { x.textContent = n + rs + jr; x.hidden = !(n + rs + jr); });
     // A new password request pops up once for admins
     if (rs > rsSeen && rsSeen >= 0) toast(rs === 1 ? 'A member wants a new password. Open Members to reset it.' : rs + ' members want new passwords. Open Members to reset them.');
     if (membersLoaded || !FB_MODE) rsSeen = rs;
@@ -15603,7 +15816,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
@@ -15615,7 +15828,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       }, function () {});
       fb.auth.onAuthStateChanged(function (user) {
         if (fb.busy) return; // the sign-in form finishes this itself
-        fbLoadAccount(user).catch(function (e) { if (e && e.msg) toast(e.msg); });
+        fbLoadAccount(user).catch(function (e) { if (e && e.msg && !e.quiet) toast(e.msg); });
       });
     });
     fb.ready.catch(function () { toast('Could not connect to the database. Check your internet and reload.'); });
