@@ -716,7 +716,7 @@ function canSetCol(){return !CLOUD||!ME||ME.admin}
 function canCollect(id){if(!CLOUD)return true;if(!(id in staffOf)&&!staffAsk)askStaff();return staffOf[id]===true}
 async function askStaff(){if(!db||staffAsk)return;staffAsk=true;
   const ids=S.members.map(m=>m.id).filter(id=>!(id in staffOf));
-  await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||x.fund===true||!!x.title},()=>{staffOf[id]=false})));
+  await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||(x.fund===true&&!!x.title)},()=>{staffOf[id]=false})));
   staffAsk=false;if(S.members.some(m=>!(m.id in staffOf)))return askStaff();renderFund()}
 let forOther=false,oId='',oName='';
 document.addEventListener('click',e=>{const b=e.target.closest('#sMeFrom [data-for]');if(!b)return;forOther=b.dataset.for==='other';meFrom();if(forOther)setTimeout(()=>$('oId')&&$('oId').focus(),30)});
@@ -746,7 +746,8 @@ function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent){sendMod
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
 const mySlip=s=>CLOUD&&!!ME&&(s.member===ME.id||s.paidBy===ME.id);
 // A slip sent to a collector is confirmed only by that collector; one sent to the club account, by any organizer
-const canOk=s=>!CLOUD||!ME||(!mySlip(s)&&(!s.to||s.to===ME.id));
+// (a slip someone sent to themselves counts as sent to the club account)
+const canOk=s=>!CLOUD||!ME||(!mySlip(s)&&(!s.to||s.to===ME.id||s.to===s.member||s.to===s.paidBy));
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
 const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
@@ -1177,7 +1178,8 @@ function renderSlips(){
   const keep=(id,html)=>{const had=$(id).options.length,v=$(id).value;$(id).innerHTML=html;if(had&&[...$(id).options].some(o=>o.value===v))$(id).value=v};
   keep('sMem',opts||'<option value="">Add members first</option>');
   const cols=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
-  keep('sTo',cols);keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
+  // You can't send a slip to yourself: nobody could confirm it
+  keep('sTo',S.members.filter(m=>m.collector&&!(CLOUD&&ME&&m.id===ME.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>');keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
   if(CLOUD&&ME){if(![...$('mWho').options].some(o=>o.value===ME.id))$('mWho').insertAdjacentHTML('beforeend',`<option value="${esc(ME.id)}">${esc(ME.name)}</option>`);$('mWho').value=ME.id;$('mWho').closest('.pick').hidden=true}
   const mid=$('mWho').value,seen=seenSet(),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const when=t=>{const m=String(t||'').match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d:\d\d)/);return m?`${+m[3]} ${MN[+m[2]-1]}, ${m[4]}`:esc(t||'')};
@@ -1380,7 +1382,7 @@ async function cloudBoot(){
     try{
       const link=await db.collection('uids').doc(u.uid).get();if(!link.exists)throw 0;
       const md=await db.collection('members').doc(link.data().id).get();const m=md.exists?md.data():null;if(!m||m.uid!==u.uid)throw 0;
-      ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};ROLE=(m.role==='admin'||m.fund===true||!!m.title)?'full':'member';
+      ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};ROLE=(m.role==='admin'||(m.fund===true&&!!m.title))?'full':'member';
       $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
       if(ROLE==='full')followFull();else followMember();
     }catch(e){gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}

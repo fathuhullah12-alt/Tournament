@@ -4065,7 +4065,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.85</span>
+    <span class="site-ver">Version 2.8.86</span>
   </div>
 </footer>
 
@@ -15013,12 +15013,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ps.addEventListener('change', function () {
         var v = ps.value;
         if (v === '__other') { v = (window.prompt('Position name', '') || '').trim().slice(0, 30); if (!v) { ps.value = m.title || ''; return; } }
-        if (v) m.title = v; else delete m.title;
+        if (v) m.title = v; else { delete m.title; delete m.fund; } // no position, no fund
         writeMember(m); syncCommittee(); renderMembers();
         toast(v ? (m.name || m.id) + ' is now ' + v : (m.name || m.id) + ' has no club position');
       });
       ctrls.appendChild(ps);
-      if (m.role !== 'admin' && m.role !== 'referee') {
+      // Fund access is only for club positions (committee); pick a position first
+      if (m.role !== 'admin' && m.role !== 'referee' && (m.title || m.fund)) {
         var fd = el('button', 'm-key m-fund' + (m.fund ? ' on' : '')); fd.type = 'button'; fd.appendChild(icon('ic-key')); fd.appendChild(document.createTextNode('Fund'));
         fd.title = m.fund ? 'Can manage the club fund (tap to remove)' : 'Give club fund access (treasurer or collector)';
         fd.setAttribute('aria-pressed', m.fund ? 'true' : 'false'); fd.setAttribute('aria-label', 'Club fund access for ' + m.id);
