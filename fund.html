@@ -745,6 +745,8 @@ let sendMode=false;
 function goSlip(){const f=$('slipForm');if(!f)return;if(!f.offsetParent){sendMode=true;location.hash='#slips'}else if(location.hash==='#slips')document.body.classList.add('sending');
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
 const mySlip=s=>CLOUD&&!!ME&&(s.member===ME.id||s.paidBy===ME.id);
+// A slip sent to a collector is confirmed only by that collector; one sent to the club account, by any organizer
+const canOk=s=>!CLOUD||!ME||(!mySlip(s)&&(!s.to||s.to===ME.id));
 const toName=id=>id?memName(id):(CLOUD?'the club fund team':'Club bank account');
 const fundTx=()=>S.tx.filter(t=>t.cat==='fund'&&t.month);
 const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
@@ -786,7 +788,7 @@ function hubExtra(){const cl=(S.colls||[]).filter(c=>!c.closed),pa=(S.pend||[]).
   `<button type="button" class="hb t7" data-report><span class="hb-i">${ic('doc')}</span><b>Report</b><small>Monthly summary · PDF</small></button>`+
   (pa?`<a class="hb t8 hb-wide2" href="#transactions"><span class="hb-i">${ic('check')}</span><span class="hb-b">${pa}</span><b>Approvals</b><small>${pa} expense${pa===1?'':'s'} waiting for OK</small></a>`:'')}
 function hub(){
-  const pend=S.slips.filter(x=>x.status==='pending').length,bud=S.cats.filter(c=>+c.budget>0),cm=curYM();
+  const pend=S.slips.filter(x=>x.status==='pending'&&canOk(x)).length,bud=S.cats.filter(c=>+c.budget>0),cm=curYM();
   const due=S.members.filter(m=>(m.from||'')<=cm),paidN=due.filter(m=>paidFor(m.id,cm)).length;
   const spent=S.tx.filter(t=>t.type==='expense'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0),budT=bud.filter(c=>c.type==='expense').reduce((a,c)=>a+ +c.budget,0);
   const inc=S.tx.filter(t=>t.type==='income'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0);
@@ -1170,7 +1172,7 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   $('slipMsg').textContent=`Slip sent to ${toName(s.to)}. You'll get a message here once they confirm it.`;
   $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();toast(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to))};
 function renderSlips(){
-  const pend=S.slips.filter(s=>s.status==='pending').length;$('slipBadge').textContent=pend||'';
+  const pend=S.slips.filter(s=>s.status==='pending'&&canOk(s)).length;$('slipBadge').textContent=pend||'';
   const opts=S.members.filter(m=>ROLE!=='member'||m.id===ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   const keep=(id,html)=>{const had=$(id).options.length,v=$(id).value;$(id).innerHTML=html;if(had&&[...$(id).options].some(o=>o.value===v))$(id).value=v};
   keep('sMem',opts||'<option value="">Add members first</option>');
@@ -1196,7 +1198,7 @@ function renderSlips(){
     <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
       <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
-    ${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
+    ${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'&&!canOk(s)?`<div class="acts own">${esc(toName(s.to))} confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
     </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips here.</div>';
 }
 ['rWho','rSt','mWho'].forEach(id=>$(id).addEventListener('change',renderSlips));
@@ -1207,7 +1209,7 @@ $('msgs').onclick=e=>{const hd=e.target.closest('[data-hdel]');if(hd){const id=h
   if(e.target.closest('#mClr')){const mid=$('mWho').value,ids=S.slips.filter(x=>(x.member===mid||x.paidBy===mid)&&x.status!=='pending').map(x=>x.id);const before=hideSet();hideIds(ids);renderSlips();toast('History cleared',()=>{try{localStorage.setItem('fundHide',JSON.stringify(before))}catch(x){}renderSlips()});return}
 if(e.target.closest('#mAll')){msgAll=true;renderSlips();return}if(!e.target.closest('#mRead'))return;const r0=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r0[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r0))}catch(e){}if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&mySlip(s0))return}
+  if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&!canOk(s0))return}
   if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
   if(b.dataset.ok){const s=S.slips.find(x=>x.id===b.dataset.ok);if(!s)return;
     if(s.coll){if(!collTx(s.coll,s.member))S.tx.push({id:uid(),date:s.date,type:'income',cat:'coll',coll:s.coll,desc:(s.collName||'Collection')+' – '+(s.name||memName(s.member)),amt:s.amt,who:s.name||memName(s.member),method:'Bank transfer',ref:'Slip',member:s.member,to:s.to,slip:s.id});
