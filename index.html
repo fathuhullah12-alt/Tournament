@@ -533,6 +533,40 @@ section.block { padding-block: 48px 8px; }
 .cal-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--fg-muted); }
 .cal-key span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--teal); }
 .cal-key .k-club::before { background: #d9a93a; } .cal-key .k-event::before { background: #7a62c9; }
+/* ---- Gallery albums and slideshow ---- */
+.gal-albs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gal-alb { position: relative; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 0; padding: 0; cursor: pointer; background: #0b1b1e; color: #fff; text-align: left; isolation: isolate; }
+.gal-albs .gal-alb:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+.gal-alb-img { position: absolute; inset: -2%; background: center / cover no-repeat; animation: galPan 14s ease-in-out infinite alternate; z-index: -1; }
+.gal-alb:nth-child(2n) .gal-alb-img { animation-delay: -7s; }
+@keyframes galPan { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.14) translate(-3%, -2%); } }
+.gal-alb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.78)); z-index: -1; }
+.gal-alb-txt { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 2px; }
+.gal-alb-txt b { font: 800 19px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.gal-alb-txt small { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.82); }
+.gal-alb-play { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; }
+.gal-alb-play svg { width: 14px; height: 14px; margin-left: 2px; }
+.gal-alb-n { position: absolute; top: 10px; left: 10px; display: flex; }
+.gal-alb-n i { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #fff; background: center / cover no-repeat; margin-right: -8px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+@media (prefers-reduced-motion: reduce) { .gal-alb-img { animation: none; } }
+.gv-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(36px) brightness(.45) saturate(1.2); transform: scale(1.1); transition: background-image .9s; }
+.gv-slides { position: absolute; inset: 0; overflow: hidden; }
+.gv-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 1s ease; will-change: opacity, transform; user-select: none; -webkit-user-drag: none; }
+.gv-slide.on { opacity: 1; }
+.gv-slide.kb0.on { animation: gvKb0 7s ease-out forwards; } .gv-slide.kb1.on { animation: gvKb1 7s ease-out forwards; }
+.gv-slide.kb2.on { animation: gvKb2 7s ease-out forwards; } .gv-slide.kb3.on { animation: gvKb3 7s ease-out forwards; }
+@keyframes gvKb0 { from { transform: scale(1); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+@keyframes gvKb1 { from { transform: scale(1.1) translate(1.5%, 1%); } to { transform: scale(1); } }
+@keyframes gvKb2 { from { transform: scale(1); } to { transform: scale(1.09) translate(1.5%, -1.5%); } }
+@keyframes gvKb3 { from { transform: scale(1.09) translate(-1.5%, 1.5%); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .gv-slide.on { animation: none !important; } }
+.gv-prog { position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; z-index: 2; }
+.gv-prog i { display: block; height: 100%; width: 0; background: #fff; }
+.gv-top { position: relative; }
+.gv-stage .gv-nav { z-index: 3; }
+.gv-wait { z-index: 2; }
+.gv-cap { position: relative; z-index: 2; }
+.gv-pp .i { width: 16px; height: 16px; }
 /* ---- Club polls ---- */
 .club-polls { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-polls[hidden] { display: none; }
@@ -4321,7 +4355,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.90</span>
+    <span class="site-ver">Version 2.8.91</span>
   </div>
 </footer>
 
@@ -5120,15 +5154,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </div>
   </form>
 </div>
-<div class="gv" id="gal-view" hidden role="dialog" aria-modal="true" aria-label="Photo">
+<div class="gv" id="gal-view" hidden role="dialog" aria-modal="true" aria-label="Photo slideshow">
   <div class="gv-top">
+    <div class="gv-prog"><i id="gv-prog"></i></div>
     <span class="gv-n" id="gv-n"></span>
-    <button class="gv-btn" type="button" id="gv-save"><svg class="i"><use href="#ic-phone-dl"/></svg>Save</button>
+    <button class="gv-btn gv-pp" type="button" id="gv-pp" aria-label="Pause slideshow"></button>
     <button class="gv-btn danger" type="button" id="gv-del" hidden>Delete</button>
     <button class="gv-btn" type="button" id="gv-close" aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
   </div>
   <div class="gv-stage" id="gv-stage">
-    <img id="gv-img" alt="">
+    <div class="gv-bg" id="gv-bg"></div>
+    <div class="gv-slides" id="gv-slides"></div>
     <div class="gv-wait" id="gv-wait">Loading…</div>
     <button class="gv-nav gv-prev" type="button" id="gv-prev" aria-label="Previous photo"><svg class="i"><use href="#ic-left"/></svg></button>
     <button class="gv-nav gv-next" type="button" id="gv-next" aria-label="Next photo"><svg class="i"><use href="#ic-right"/></svg></button>
@@ -15449,24 +15485,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (mgr) { var ab = el('button', 'btn btn-sm gal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add photos')); ab.addEventListener('click', function () { openGalUp(ab); }); head.appendChild(ab); }
     box.appendChild(head);
     if (!gal.length) { box.appendChild(el('p', 'gal-empty', 'No photos yet. Tap Add photos to share pictures from matches and events.')); return; }
-    var albums = galAlbums();
-    if (galAlbum && !albums.some(function (a) { return a.name === galAlbum; })) galAlbum = '';
-    if (albums.length > 1) {
-      var row = el('div', 'gal-albums');
-      [{ name: '', n: gal.length }].concat(albums).forEach(function (a) {
-        var c = el('button', 'gal-chip', a.name || 'All'); c.type = 'button'; c.setAttribute('aria-pressed', galAlbum === a.name ? 'true' : 'false');
-        c.appendChild(el('small', null, String(a.n)));
-        c.addEventListener('click', function () { galAlbum = a.name; renderGallery(); });
-        row.appendChild(c);
-      });
-      box.appendChild(row);
-    }
-    var list = galSorted().filter(function (p) { return !galAlbum || (p.album || 'Other') === galAlbum; });
-    var grid = el('div', 'gal-grid');
-    list.forEach(function (p, i) {
-      var b = el('button', 'gal-th'); b.type = 'button'; b.style.backgroundImage = 'url("' + p.thumb + '")';
-      b.setAttribute('aria-label', 'Photo' + (p.cap ? ': ' + p.cap : '') + (p.album ? ', ' + p.album : ''));
-      b.addEventListener('click', function () { openGalView(list, i); });
+    // One card per album; tapping it plays the album as a slideshow
+    var grid = el('div', 'gal-albs'), all = galSorted();
+    galAlbums().forEach(function (a) {
+      var list = all.filter(function (p) { return (p.album || 'Other') === a.name; });
+      if (!list.length) return;
+      var b = el('button', 'gal-alb'); b.type = 'button';
+      b.setAttribute('aria-label', 'Play album ' + a.name + ', ' + list.length + (list.length === 1 ? ' photo' : ' photos'));
+      var cover = el('span', 'gal-alb-img'); cover.style.backgroundImage = 'url("' + list[0].thumb + '")'; b.appendChild(cover);
+      if (list.length > 1) { var st = el('span', 'gal-alb-n'); list.slice(1, 4).forEach(function (p) { var i = el('i'); i.style.backgroundImage = 'url("' + p.thumb + '")'; st.appendChild(i); }); b.appendChild(st); }
+      var pl = el('span', 'gal-alb-play'); pl.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>'; b.appendChild(pl);
+      var tx = el('span', 'gal-alb-txt'); tx.appendChild(el('b', null, a.name));
+      tx.appendChild(el('small', null, list.length + (list.length === 1 ? ' photo' : ' photos') + (list[0].at ? ' · ' + dateOnly(list[0].at) : '')));
+      b.appendChild(tx);
+      b.addEventListener('click', function () { openGalView(list, 0); });
       grid.appendChild(b);
     });
     box.appendChild(grid);
@@ -15552,22 +15584,41 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     next(0);
   });
-  // Full-screen viewer with swipe
-  var gvBox = document.getElementById('gal-view'), gvImg = document.getElementById('gv-img');
+  // Full-screen slideshow: photos fade into each other with a slow zoom, and move on by themselves
+  var gvBox = document.getElementById('gal-view'), GV_MS = 5000, gvTimer = null;
   function galGetFull(p) {
     if (galFull[p.id]) return Promise.resolve(galFull[p.id]);
     return jrGetDoc('galleryimg/' + p.id).then(function (d) { var src = d && d.img || p.thumb; galFull[p.id] = src; return src; }, function () { return p.thumb; });
   }
   function openGalView(list, i) {
-    galView.list = list; galView.i = i; galView.ret = document.activeElement;
+    galView.list = list; galView.i = i; galView.ret = document.activeElement; galView.play = list.length > 1; galView.n = 0;
+    document.getElementById('gv-slides').textContent = '';
     gvBox.hidden = false; document.documentElement.style.overflow = 'hidden';
     paintGalView();
     document.getElementById('gv-close').focus();
   }
   function closeGalView() {
+    clearTimeout(gvTimer); gvTimer = null;
     gvBox.hidden = true; document.documentElement.style.overflow = '';
-    gvImg.removeAttribute('src');
+    document.getElementById('gv-slides').textContent = '';
     if (galView.ret && galView.ret.focus) try { galView.ret.focus(); } catch (e) {}
+  }
+  function gvPP() {
+    var b = document.getElementById('gv-pp'), on = galView.play;
+    b.hidden = galView.list.length < 2;
+    b.setAttribute('aria-label', on ? 'Pause slideshow' : 'Play slideshow');
+    b.innerHTML = on ? '<svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+  }
+  function gvTimerStart() {
+    clearTimeout(gvTimer); gvTimer = null;
+    var bar = document.getElementById('gv-prog');
+    bar.style.transition = 'none'; bar.style.width = '0';
+    gvPP();
+    if (!galView.play || galView.list.length < 2) { bar.style.width = galView.list.length < 2 ? '100%' : '0'; return; }
+    void bar.offsetWidth;
+    bar.style.transition = 'width ' + GV_MS + 'ms linear'; bar.style.width = '100%';
+    gvTimer = setTimeout(function () { if (gvBox.hidden) return; galView.i = (galView.i + 1) % galView.list.length; paintGalView(); }, GV_MS);
   }
   function paintGalView() {
     var p = galView.list[galView.i]; if (!p) return closeGalView();
@@ -15575,23 +15626,33 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('gv-n').textContent = (galView.i + 1) + ' of ' + n + (p.album ? ' · ' + p.album : '');
     document.getElementById('gv-cap').textContent = p.cap || '';
     document.getElementById('gv-meta').textContent = [p.byName ? 'Added by ' + p.byName : '', p.at ? dateOnly(p.at) : ''].filter(Boolean).join(' · ');
-    document.getElementById('gv-prev').hidden = galView.i <= 0;
-    document.getElementById('gv-next').hidden = galView.i >= n - 1;
+    document.getElementById('gv-prev').hidden = n < 2;
+    document.getElementById('gv-next').hidden = n < 2;
     var del = document.getElementById('gv-del'); del.hidden = !galCanAdd(); del.textContent = 'Delete'; del.dataset.armed = '';
-    var wait = document.getElementById('gv-wait');
-    gvImg.src = galFull[p.id] || p.thumb; wait.hidden = !!galFull[p.id];
-    var want = p.id;
-    galGetFull(p).then(function (src) { if (gvBox.hidden || galView.list[galView.i] !== p || want !== p.id) return; gvImg.src = src; wait.hidden = true; });
-    // Load the next one early
-    var nx = galView.list[galView.i + 1]; if (nx) galGetFull(nx);
+    var wait = document.getElementById('gv-wait'), box = document.getElementById('gv-slides');
+    document.getElementById('gv-bg').style.backgroundImage = 'url("' + p.thumb + '")';
+    // The new photo fades in over the old one, which then goes away
+    var im = new Image(); im.alt = p.cap || ''; im.className = 'gv-slide kb' + (galView.n++ % 4); im.draggable = false;
+    im.src = galFull[p.id] || p.thumb;
+    Array.prototype.forEach.call(box.children, function (old) { old.classList.remove('on'); setTimeout(function () { if (old.parentNode) old.remove(); }, 1100); });
+    box.appendChild(im);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { im.classList.add('on'); }); });
+    wait.hidden = !!galFull[p.id];
+    galGetFull(p).then(function (src) { if (gvBox.hidden || galView.list[galView.i] !== p) return; if (im.src !== src) im.src = src; wait.hidden = true; });
+    // Load the next one early so it is ready when its turn comes
+    var nx = galView.list[(galView.i + 1) % n]; if (nx && nx !== p) galGetFull(nx);
+    gvTimerStart();
   }
-  function galStep(d) { var j = galView.i + d; if (j < 0 || j >= galView.list.length) return; galView.i = j; paintGalView(); }
+  function galStep(d) { var n = galView.list.length; if (n < 2) return; galView.i = (galView.i + d + n) % n; paintGalView(); }
   document.getElementById('gv-prev').addEventListener('click', function () { galStep(-1); });
   document.getElementById('gv-next').addEventListener('click', function () { galStep(1); });
   document.getElementById('gv-close').addEventListener('click', closeGalView);
+  document.getElementById('gv-pp').addEventListener('click', function () { galView.play = !galView.play; gvTimerStart(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && !gvBox.hidden && galView.play) { galView.play = false; gvTimerStart(); } });
   document.addEventListener('keydown', function (e) {
     if (gvBox.hidden) return;
     if (e.key === 'Escape') closeGalView(); else if (e.key === 'ArrowLeft') galStep(-1); else if (e.key === 'ArrowRight') galStep(1);
+    else if (e.key === ' ') { e.preventDefault(); galView.play = !galView.play; gvTimerStart(); }
   });
   (function () {
     var sx = null, sy = 0, stage = document.getElementById('gv-stage');
@@ -15601,15 +15662,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) galStep(dx < 0 ? 1 : -1);
       else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) closeGalView();
     }, { passive: true });
+    // A tap in the middle pauses or plays
+    stage.addEventListener('click', function (e) { if (e.target.closest('.gv-nav')) return; if (galView.list.length > 1) { galView.play = !galView.play; gvTimerStart(); } });
   })();
-  document.getElementById('gv-save').addEventListener('click', function () {
-    var p = galView.list[galView.i]; if (!p) return;
-    galGetFull(p).then(function (src) { return fetch(src).then(function (r) { return r.blob(); }); }).then(function (blob) {
-      var name = 'photo-' + p.id + '.jpg', file = window.File ? new File([blob], name, { type: 'image/jpeg' }) : null;
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { toast('Choose Save Image'); navigator.share({ files: [file] }).catch(function () {}); }
-      else { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast('Photo saved'); }
-    }).catch(function () { toast('Could not save the photo. Try again.'); });
-  });
   document.getElementById('gv-del').addEventListener('click', function () {
     var b = this, p = galView.list[galView.i]; if (!p || !galCanAdd()) return;
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; return; }
