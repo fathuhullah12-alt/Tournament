@@ -420,6 +420,245 @@ section.block { padding-block: 48px 8px; }
 .status.done { color: var(--fg-dim); }
 @keyframes blink { 50% { opacity: .3; } }
 @keyframes au-spin { to { transform: rotate(360deg); } }
+/* ---- All-time player board (Hall of Fame) ---- */
+.at-box { border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); padding: 14px 16px; margin-bottom: 20px; display: grid; gap: 12px; }
+.at-box h2 { margin: 0; font: 800 20px var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.at-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); overflow-x: auto; scrollbar-width: none; }
+.at-seg button { flex: 1 0 auto; border: 0; background: none; color: var(--fg-muted); font: 700 13px var(--font-body); padding: 8px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.at-seg button[aria-pressed="true"] { background: var(--bg-raised); color: var(--fg); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.at-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.at-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.at-row:hover { background: var(--chip); }
+.at-rk { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--font-body); background: var(--chip); color: var(--fg-muted); }
+.at-row.r1 .at-rk { background: #e3b53c; color: #3a2a00; } .at-row.r2 .at-rk { background: #c9ced3; color: #2b2f33; } .at-row.r3 .at-rk { background: #d49a6a; color: #3a1f08; }
+.at-t { flex: 1; min-width: 0; display: grid; }
+.at-t b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-t small { color: var(--fg-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-v { flex: none; font: 800 20px var(--font-display); font-variant-numeric: tabular-nums; }
+.at-v small { font: 600 12px var(--font-body); color: var(--fg-muted); margin-left: 3px; }
+.at-none { margin: 0; color: var(--fg-muted); font-size: 14px; }
+/* ---- Admin activity log ---- */
+.alog-tools { display: flex; gap: 8px; padding: 6px 18px 10px; flex-wrap: wrap; }
+.alog-tools input { flex: 1 1 160px; min-width: 0; min-height: 42px; font: 500 15px var(--font-body); color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; -webkit-appearance: none; appearance: none; }
+.alog-tools select { min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--fg); font: 500 15px var(--font-body); padding: 0 10px; }
+.alog-list { list-style: none; margin: 0; padding: 0 0 6px; max-height: 460px; overflow-y: auto; }
+.alog-day { padding: 10px 18px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-dim); }
+.alog-it { display: flex; gap: 10px; padding: 8px 18px; border-top: 1px solid var(--line-soft); }
+.alog-it time { flex: none; width: 62px; color: var(--fg-muted); font-size: 13px; padding-top: 1px; }
+.alog-it div { min-width: 0; display: grid; gap: 1px; }
+.alog-it b { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.alog-it small { color: var(--fg-muted); font-size: 13px; overflow-wrap: anywhere; }
+.alog-none { padding: 6px 18px 14px; margin: 0; color: var(--fg-muted); }
+/* ---- Reminders on the home page ---- */
+.todo-list { display: grid; gap: 0; }
+.todo-list[hidden] { display: none; }
+.todo-list .pred-nudge { position: relative; }
+.pred-nudge.td-fund { background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); border-color: color-mix(in srgb, var(--teal) 40%, var(--line)); }
+.pred-nudge.td-poll { background: color-mix(in srgb, #5b7fd6 10%, var(--bg-raised)); border-color: color-mix(in srgb, #5b7fd6 38%, var(--line)); }
+/* ---- Photo gallery ---- */
+.club-gal { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.club-gal[hidden] { display: none; }
+#club .club-gal .gal-add { flex: none; background: var(--teal); border-color: var(--teal); color: #fff; }
+.gal-albums { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.gal-albums::-webkit-scrollbar { display: none; }
+.gal-chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 600 14px var(--font-body); cursor: pointer; white-space: nowrap; }
+.gal-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.gal-chip small { opacity: .75; margin-left: 4px; }
+.gal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 14px; overflow: hidden; }
+@media (min-width: 700px) { .gal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gal-th { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: var(--bg) center / cover no-repeat; cursor: pointer; }
+.gal-th:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+.gal-more { justify-self: center; }
+.gal-empty { margin: 0; color: var(--fg-muted); }
+.gv { position: fixed; inset: 0; z-index: 400; display: grid; grid-template-rows: auto 1fr auto; background: #000; color: #fff; touch-action: pan-y; }
+.gv[hidden] { display: none; }
+.gv-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
+.gv-top .gv-n { flex: 1; font-weight: 600; font-size: 14px; color: rgba(255,255,255,.8); }
+.gv-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: rgba(255,255,255,.14); color: #fff; font: 600 14px var(--font-body); cursor: pointer; }
+.gv-btn .i { width: 18px; height: 18px; }
+.gv-btn.danger { color: #ffb4a6; }
+.gv-stage { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; }
+.gv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.gv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.4); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.gv-nav .i { width: 20px; height: 20px; }
+.gv-prev { left: 10px; } .gv-next { right: 10px; }
+.gv-nav[hidden] { display: none; }
+.gv-wait { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.7); font-size: 14px; pointer-events: none; }
+.gv-wait[hidden] { display: none; }
+.gv-cap { padding: 12px 16px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 2px; }
+.gv-cap b { font-size: 16px; overflow-wrap: anywhere; }
+.gv-cap small { color: rgba(255,255,255,.7); font-size: 13px; }
+.gu-pick { display: grid; place-items: center; gap: 6px; padding: 22px 14px; border: 2px dashed var(--line); border-radius: 16px; color: var(--fg-muted); font-weight: 600; cursor: pointer; text-align: center; }
+.gu-pick .i { width: 26px; height: 26px; color: var(--teal); }
+.gu-prev { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.gu-prev span { aspect-ratio: 1; border-radius: 8px; background: var(--bg) center / cover no-repeat; }
+.gu-prog { margin: 0; font-weight: 600; color: var(--teal); }
+/* ---- Club calendar ---- */
+.club-cal { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.club-cal[hidden] { display: none; }
+#club .club-cal .cal-add { flex: none; background: var(--teal); border-color: var(--teal); color: #fff; }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav b { flex: 1; text-align: center; font: 800 18px var(--font-display); text-transform: uppercase; letter-spacing: .03em; }
+.cal-nav button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
+.cal-nav button .i { width: 16px; height: 16px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal-wd { font-size: 11px; font-weight: 700; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .06em; padding: 4px 0; }
+.cal-d { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 44px; padding: 6px 0 4px; border: 0; border-radius: 12px; background: none; color: var(--fg); font: 600 15px var(--font-body); cursor: pointer; }
+.cal-d.cal-out { color: var(--fg-dim); opacity: .5; }
+.cal-d.cal-today { color: var(--teal); font-weight: 800; }
+.cal-d.cal-today::before { content: ""; position: absolute; inset: 2px 6px auto; height: 3px; border-radius: 3px; background: var(--teal); }
+.cal-d[aria-pressed="true"] { background: var(--teal); color: #fff; }
+.cal-d[aria-pressed="true"]::before { background: #fff; }
+.cal-dots { display: flex; gap: 3px; height: 6px; }
+.cal-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+.cal-dots i.k-club { background: #d9a93a; } .cal-dots i.k-event { background: #7a62c9; }
+.cal-d[aria-pressed="true"] .cal-dots i { background: #fff; }
+.cal-list { display: grid; gap: 8px; }
+.cal-list h3 { margin: 4px 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.cal-it { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--bg); }
+.cal-when { flex: none; width: 52px; display: grid; justify-items: center; line-height: 1.1; }
+.cal-when b { font: 800 22px var(--font-display); }
+.cal-when small { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--fg-muted); }
+.cal-it .cal-bar { flex: none; width: 4px; align-self: stretch; border-radius: 4px; background: var(--teal); }
+.cal-it.k-club .cal-bar { background: #d9a93a; } .cal-it.k-event .cal-bar { background: #7a62c9; }
+.cal-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cal-txt b { overflow-wrap: anywhere; }
+.cal-txt small { color: var(--fg-muted); font-size: 13px; overflow-wrap: anywhere; }
+.cal-txt a { color: inherit; text-decoration: none; }
+.cal-acts { flex: none; display: flex; gap: 6px; }
+.cal-ib { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg-muted); display: grid; place-items: center; cursor: pointer; }
+.cal-ib .i { width: 16px; height: 16px; }
+.cal-ib.armed { border-color: var(--live); color: var(--live); }
+.cal-none { margin: 0; color: var(--fg-muted); font-size: 14px; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--fg-muted); }
+.cal-key span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--teal); }
+.cal-key .k-club::before { background: #d9a93a; } .cal-key .k-event::before { background: #7a62c9; }
+/* ---- Club polls ---- */
+.club-polls { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.club-polls[hidden] { display: none; }
+.pl-head { display: flex; align-items: center; gap: 10px; }
+.pl-head h2 { margin: 0; flex: 1; font: 800 22px/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+#club .club-polls .pl-new { flex: none; background: var(--teal); border-color: var(--teal); color: #fff; }
+.pl-card { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line-soft); }
+.pl-q { margin: 0; font-weight: 700; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.pl-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--fg-muted); }
+.pl-meta .pl-live { color: var(--teal); font-weight: 700; }
+.pl-opt { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg); font: 600 15px var(--font-body); text-align: left; cursor: pointer; overflow: hidden; }
+.pl-opt:disabled { cursor: default; }
+.pl-opt .pl-bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--teal) 16%, transparent); z-index: 0; transition: width .3s; }
+.pl-opt > span, .pl-opt > b { position: relative; z-index: 1; }
+.pl-opt > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pl-opt > b { color: var(--fg-muted); font-size: 14px; }
+.pl-opt.on { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.pl-opt.on > span::after { content: " \2713"; color: var(--teal); }
+.pl-opt.win > span { font-weight: 800; }
+.pl-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-acts .btn { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.pl-past { border-top: 1px solid var(--line-soft); padding-top: 10px; }
+.pl-past > summary { cursor: pointer; font-weight: 700; color: var(--fg-muted); list-style: none; }
+.pl-past > summary::-webkit-details-marker { display: none; }
+.pl-past[open] > summary { margin-bottom: 10px; }
+.pl-past .pl-card + .pl-card { margin-top: 10px; }
+.pl-empty { margin: 0; color: var(--fg-muted); }
+.pl-voters { margin: 0; font-size: 13px; color: var(--fg-muted); }
+.pf-opts { display: grid; gap: 8px; }
+.pf-opt-row { display: flex; gap: 8px; align-items: center; }
+.pf-opt-row input { flex: 1; min-width: 0; min-height: 48px; font: 500 17px var(--font-body); color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; -webkit-appearance: none; appearance: none; }
+.pf-opt-row input:focus { outline: none; border-color: var(--teal); }
+.pf-opt-row .ci-x { flex: none; }
+/* ---- Event check-in ---- */
+.ci-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ci-count { display: grid; }
+.ci-count b { font: 800 40px/1 var(--font-display); color: var(--teal); }
+.ci-count small { color: var(--fg-muted); font-weight: 600; }
+.ci-top .ci-scan { margin-left: auto; }
+.ci-add { display: flex; gap: 8px; margin-top: 12px; }
+.ci-add input { flex: 1; min-width: 0; min-height: 48px; font: 500 17px var(--font-body); color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; -webkit-appearance: none; appearance: none; }
+.ci-add input:focus { outline: none; border-color: var(--teal); }
+.ci-add input::placeholder { color: var(--fg-dim); text-transform: none; }
+.ci-add .btn { min-height: 48px; }
+.ci-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ci-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line-soft); }
+.ci-row:first-child { border-top: 0; }
+.ci-row .ac-avatar { width: 40px; height: 40px; font-size: 17px; flex: none; }
+.ci-who { flex: 1; min-width: 0; display: grid; }
+.ci-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-who small { color: var(--fg-muted); font-size: 13px; }
+.ci-x { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--fg-muted); display: grid; place-items: center; cursor: pointer; }
+.ci-x .i { width: 15px; height: 15px; }
+.ci-empty { padding: 14px 16px; color: var(--fg-muted); margin: 0; }
+.ci-cam { position: relative; overflow: hidden; border-radius: 18px; background: #0b1b1e; aspect-ratio: 1; width: 100%; max-width: 420px; justify-self: center; }
+.ci-cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ci-cam::after { content: ""; position: absolute; inset: 16%; border: 3px solid rgba(255,255,255,.85); border-radius: 22px; box-shadow: 0 0 0 999px rgba(0,0,0,.28); pointer-events: none; }
+.ci-cam-msg { position: absolute; inset: auto 0 0 0; padding: 10px 14px; color: #fff; font-size: 14px; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.55)); z-index: 1; }
+.ci-res { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 600; }
+.ci-res[hidden] { display: none; }
+.ci-res .ac-avatar { width: 44px; height: 44px; font-size: 18px; flex: none; }
+.ci-res span { display: grid; min-width: 0; }
+.ci-res small { font-weight: 500; opacity: .85; }
+.ci-res.ok { background: color-mix(in srgb, #1f9d55 16%, transparent); color: #17804a; }
+.ci-res.warn { background: color-mix(in srgb, #e3b53c 22%, transparent); color: #8a6212; }
+.ci-res.bad { background: color-mix(in srgb, #d6452f 14%, transparent); color: #b8341f; }
+:root[data-theme="dark"] .ci-res.ok { color: #6fd39b; } :root[data-theme="dark"] .ci-res.warn { color: #f0cd72; } :root[data-theme="dark"] .ci-res.bad { color: #ff9d8a; }
+.ci-sheet .sheet-body { display: grid; gap: 12px; }
+.ci-sheet .ci-add { margin-top: 0; }
+.mv-ci { display: grid; gap: 8px; width: 100%; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.mv-ci h4 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.mv-ci .btn { width: 100%; justify-content: center; }
+/* ---- Digital member card ---- */
+.pf-mc { display: none; }
+@media (max-width: 820px) {
+  .pf-card .pf-mc { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.16); color: #fff; font: 700 15px var(--font-body); cursor: pointer; }
+  .pf-card.is-collapsible:not(.is-open) .pf-mc { margin-top: 14px; }
+}
+.mc-sheet .sheet-body { display: grid; gap: 14px; }
+.mc-card { position: relative; overflow: hidden; display: grid; gap: 14px; justify-items: center; text-align: center; padding: 18px 18px 20px; border-radius: 22px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.16), transparent 55%), linear-gradient(140deg, #0b4650, #11707a 55%, #1b938f); box-shadow: 0 14px 30px -18px rgba(11,70,80,.7); }
+.mc-top { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.mc-logo { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #fff center / cover no-repeat; box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+.mc-logo:not(.has-img) { display: none; }
+.mc-club { display: grid; min-width: 0; }
+.mc-club b { font: 800 19px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-club small { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.75); font-weight: 700; }
+.mc-card .ac-avatar.mc-av { width: 84px; height: 84px; font-size: 34px; box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+.mc-name { margin: 0; font: 800 26px/1.05 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.mc-pos { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 13px; font-weight: 700; }
+.mc-pos .i { width: 14px; height: 14px; }
+.mc-pos.top { background: linear-gradient(135deg, #f4cf6a, #d9a03a); color: #3b2a06; }
+.mc-id { font: 700 15px var(--font-body); letter-spacing: .06em; color: rgba(255,255,255,.88); }
+.mc-qr { width: 190px; max-width: 70%; aspect-ratio: 1; padding: 10px; border-radius: 16px; background: #fff; display: grid; place-items: center; }
+.mc-qr svg { display: block; width: 100%; height: 100%; }
+.mc-foot { display: grid; gap: 2px; font-size: 13px; color: rgba(255,255,255,.82); }
+.mc-foot b { color: #fff; }
+.mc-acts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.mc-note { margin: 0; font-size: 13px; color: var(--fg-muted); text-align: center; }
+.mv-res { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 6px 0 4px; }
+.mv-res .ac-avatar.mv-av { width: 88px; height: 88px; font-size: 36px; }
+.mv-res h3 { margin: 0; font: 800 26px/1.05 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.mv-res .mv-id { color: var(--fg-muted); font-weight: 600; font-size: 14px; }
+.mv-ok, .mv-bad { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+.mv-ok { background: color-mix(in srgb, #1f9d55 16%, transparent); color: #17804a; }
+.mv-bad { background: color-mix(in srgb, #d6452f 14%, transparent); color: #b8341f; }
+:root[data-theme="dark"] .mv-ok { color: #6fd39b; } :root[data-theme="dark"] .mv-bad { color: #ff9d8a; }
+.mv-ok .i, .mv-bad .i { width: 16px; height: 16px; }
+.mv-wait { color: var(--fg-muted); padding: 18px 0; text-align: center; }
+/* ---- Fans' Man of the Match vote ---- */
+.fx-fans { grid-column: 1 / -1; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: #a8761c; font-weight: 600; }
+.fx-fans[hidden] { display: none; }
+.fx .fx-fans .fx-fans-t, .fx .fx-fans b { display: inline; margin: 0; font-size: inherit; }
+.fx-fans b { color: var(--fg); font-weight: 700; }
+.fx-fans .fx-fans-open { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #e3b53c 20%, transparent); border: 1px solid color-mix(in srgb, #e3b53c 45%, transparent); }
+.motm-off { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #e3b53c 14%, transparent); font-size: 14px; }
+.motm-team { display: grid; gap: 6px; }
+.motm-team h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.motm-p { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg); font: 600 15px var(--font-body); text-align: left; cursor: pointer; overflow: hidden; }
+.motm-p:disabled { cursor: default; }
+.motm-p .motm-bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, #e3b53c 22%, transparent); z-index: 0; }
+.motm-p > span, .motm-p > b, .motm-p > small { position: relative; z-index: 1; }
+.motm-p > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.motm-p > small { color: var(--fg-muted); font-weight: 600; font-size: 13px; }
+.motm-p.on { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.motm-p.on > b { color: var(--teal); }
+.motm-note { margin: 0; font-size: 13px; color: var(--fg-muted); }
 #au-submit.is-busy { pointer-events: none; opacity: 1; cursor: progress; }
 #au-submit.is-busy::before { content: ''; flex: none; width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: au-spin .7s linear infinite; }
 
@@ -3418,6 +3657,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <symbol id="ic-miss" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
     <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z"/></symbol>
     <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></symbol>
+    <symbol id="ic-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1.5M20.5 14v1.5"/></symbol>
     <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
     <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="M8.5 10.5l1.5 1.5 3-3M8.5 16h7"/></symbol>
@@ -3480,6 +3720,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
       <div class="pred-nudge" id="pred-nudge" role="status" hidden></div>
+      <div class="todo-list" id="todo-list" hidden></div>
       <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song">
         <audio id="tour-audio" preload="metadata" loop src="audio/tournament-song.mp3"></audio>
         <div class="tsong-left">
@@ -3607,6 +3848,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
       <h1 class="detail-title">Club</h1>
       <div class="club-grid">
+        <article class="club-polls" id="club-polls" hidden></article>
+        <article class="club-cal" id="club-cal" hidden></article>
+        <article class="club-gal" id="club-gal" hidden></article>
         <article class="club-hero" id="club-hero">
           <span class="logo-mark" data-logo>LOGO</span>
           <span class="club-pill">Maldives Police Service · Noonu Atoll</span>
@@ -3687,7 +3931,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="wrap">
       <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
       <div class="hf-top"><h1 class="detail-title">Hall of Fame</h1><a class="ts-share" href="#leaderboard"><svg class="i" aria-hidden="true"><use href="#ic-rank"/></svg>Leaderboard</a></div>
-      <p class="hf-sub">Every champion, top scorer and quiz winner from finished tournaments.</p>
+      <p class="hf-sub">Every champion, top scorer and quiz winner, plus the club’s all-time player records.</p>
+      <div id="hf-players"></div>
       <div id="hf-most"></div>
       <div id="hf-years"></div>
       <p class="hf-empty" id="hf-empty" hidden>No finished tournaments yet. Champions appear here once a tournament is marked Completed.</p>
@@ -3822,6 +4067,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <button class="btn btn-danger" type="button" id="p-confirm-yes">Delete all</button>
           </div>
         </div>
+      </div>
+
+      <div class="pref-group" data-site id="alog-group">
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-clipboard"/></svg></span>Activity log</h2>
+        <p class="hint" style="margin:0;padding:0 18px 4px">What admins and managers changed: members, roles, results, polls, photos and more. Only admins see this.</p>
+        <div class="alog-tools"><input id="alog-q" type="search" placeholder="Search name or action" aria-label="Search the activity log"><select id="alog-who" aria-label="Who"><option value="">Everyone</option></select></div>
+        <ul class="alog-list" id="alog-list"></ul>
       </div>
 
       <div class="prefs-actions" data-site>
@@ -3973,6 +4225,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <button type="button" role="tab" data-evtab="notes" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8.5 9h7M8.5 13h4"/></svg><span>Notes</span></button>
         <button type="button" role="tab" data-evtab="team" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3 0 4 1.5 4.5 4.3"/></svg><span>Team</span></button>
         <button type="button" role="tab" data-evtab="insights" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button>
+        <button type="button" role="tab" data-evtab="checkin" aria-pressed="false"><svg class="evtab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Check-in</span></button>
       </div>
       <p class="ev-ro-note" id="ev-ro-note" hidden>👁 View only. You can see this event but not change it.</p>
       <div id="ev-body"></div>
@@ -4068,7 +4321,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.87</span>
+    <span class="site-ver">Version 2.8.88</span>
   </div>
 </footer>
 
@@ -4756,6 +5009,156 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   </form>
 </div>
 
+<div class="modal" id="motm-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="motm-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="motm-title">Man of the Match</h2>
+        <p class="sheet-sub" id="motm-sub"></p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="motm-body"></div>
+  </div>
+</div>
+<div class="modal" id="mc-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet mc-sheet" role="dialog" aria-modal="true" aria-labelledby="mc-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="mc-title">Member card</h2>
+        <p class="sheet-sub">Show this at club events. The QR code proves you are a member.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="mc-card" id="mc-card"></div>
+      <div class="mc-acts">
+        <button class="btn" type="button" id="mc-save"><svg class="i"><use href="#ic-phone-dl"/></svg>Save picture</button>
+      </div>
+      <p class="mc-note">Tip: save it to your photos so it works without internet.</p>
+    </div>
+  </div>
+</div>
+<div class="modal" id="mv-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mv-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="mv-title">Member check</h2>
+        <p class="sheet-sub" id="mv-sub"></p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="mv-body"></div>
+  </div>
+</div>
+<div class="modal" id="ci-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet ci-sheet" role="dialog" aria-modal="true" aria-labelledby="ci-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="ci-title">Scan member cards</h2>
+        <p class="sheet-sub" id="ci-sub"></p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="ci-cam"><video id="ci-video" playsinline muted autoplay></video><div class="ci-cam-msg" id="ci-msg">Starting camera…</div></div>
+      <div class="ci-res" id="ci-res" hidden></div>
+      <form class="ci-add" id="ci-form" autocomplete="off"><input class="input" id="ci-id" placeholder="Or type a Member ID" aria-label="Member ID" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Check in</button></form>
+    </div>
+  </div>
+</div>
+<div class="modal" id="poll-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="poll-form" novalidate aria-labelledby="poll-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="poll-title">New poll</h2>
+        <p class="sheet-sub">Ask the members a question. They pick one answer.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>Question</span><input id="poll-q" type="text" maxlength="200" placeholder="e.g. Which day for the next futsal match?"></label>
+      <div class="field"><span>Answers</span><div class="pf-opts" id="poll-opts"></div></div>
+      <button class="btn btn-ghost btn-sm" type="button" id="poll-add"><svg class="i"><use href="#ic-plus"/></svg>Add answer</button>
+      <label class="field"><span>Voting closes</span><select id="poll-days"><option value="1">In 1 day</option><option value="3" selected>In 3 days</option><option value="7">In 1 week</option><option value="14">In 2 weeks</option><option value="30">In 1 month</option></select></label>
+      <em class="err" id="poll-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit" id="poll-save">Start poll</button>
+    </div>
+  </form>
+</div>
+<div class="modal" id="gal-up" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="gu-form" novalidate aria-labelledby="gu-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="gu-title">Add photos</h2>
+        <p class="sheet-sub">Pick photos from your phone. They are made smaller so they load fast.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="gu-pick" for="gu-files"><svg class="i"><use href="#ic-upload"/></svg><span id="gu-pick-t">Choose photos (up to 20)</span></label>
+      <input id="gu-files" type="file" accept="image/*" multiple hidden>
+      <div class="gu-prev" id="gu-prev"></div>
+      <label class="field"><span>Album</span><input id="gu-album" type="text" maxlength="60" list="gu-albums" placeholder="e.g. Futsal Cup 2026"></label>
+      <datalist id="gu-albums"></datalist>
+      <label class="field"><span>Caption (optional)</span><input id="gu-cap" type="text" maxlength="120" placeholder="Used for every photo you add now"></label>
+      <p class="gu-prog" id="gu-prog" hidden></p>
+      <em class="err" id="gu-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit" id="gu-save">Upload</button>
+    </div>
+  </form>
+</div>
+<div class="gv" id="gal-view" hidden role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="gv-top">
+    <span class="gv-n" id="gv-n"></span>
+    <button class="gv-btn" type="button" id="gv-save"><svg class="i"><use href="#ic-phone-dl"/></svg>Save</button>
+    <button class="gv-btn danger" type="button" id="gv-del" hidden>Delete</button>
+    <button class="gv-btn" type="button" id="gv-close" aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+  </div>
+  <div class="gv-stage" id="gv-stage">
+    <img id="gv-img" alt="">
+    <div class="gv-wait" id="gv-wait">Loading…</div>
+    <button class="gv-nav gv-prev" type="button" id="gv-prev" aria-label="Previous photo"><svg class="i"><use href="#ic-left"/></svg></button>
+    <button class="gv-nav gv-next" type="button" id="gv-next" aria-label="Next photo"><svg class="i"><use href="#ic-right"/></svg></button>
+  </div>
+  <div class="gv-cap"><b id="gv-cap"></b><small id="gv-meta"></small></div>
+</div>
+<div class="modal" id="cal-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="cal-form" novalidate aria-labelledby="cal-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="cal-title">Add to calendar</h2>
+        <p class="sheet-sub">A club date every member can see, like a meeting, training or trip.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>What</span><input id="cal-name" type="text" maxlength="80" placeholder="e.g. Monthly committee meeting"></label>
+      <label class="field"><span>Date</span><input id="cal-date" type="date"></label>
+      <label class="field"><span>Time (optional)</span><input id="cal-time" type="time"></label>
+      <label class="field"><span>Place (optional)</span><input id="cal-place" type="text" maxlength="80"></label>
+      <label class="field"><span>Note (optional)</span><input id="cal-note" type="text" maxlength="200"></label>
+      <em class="err" id="cal-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit" id="cal-save">Add</button>
+    </div>
+  </form>
+</div>
 <div class="modal" id="auth-modal" hidden>
   <div class="modal-backdrop" data-close></div>
   <form class="sheet" id="auth-form" novalidate aria-labelledby="au-title">
@@ -4876,6 +5279,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <button class="switch" type="button" role="switch" id="ac-visitor" aria-checked="false" aria-label="View as visitor"><span></span></button>
       </div>
       <button class="btn btn-ghost" type="button" id="ac-signin" hidden>Sign in as a member</button>
+      <button class="btn btn-ghost" type="button" id="ac-card" hidden><svg class="i"><use href="#ic-qr"/></svg>My member card</button>
       <button class="btn btn-ghost" type="button" id="ac-pass" hidden><svg class="i"><use href="#ic-key"/></svg>Change password</button>
       <button class="btn btn-ghost danger-text" type="button" id="ac-signout" hidden>Sign out</button>
     </div>
@@ -5765,6 +6169,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   var toastEl = document.getElementById('toast'), toastTimer = null;
   function toast(text) {
+    if (typeof alogNote === 'function') alogNote(text);
     toastEl.textContent = text;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
@@ -5903,7 +6308,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var ar = svgIcon('ic-right'); ar.classList.add('pn-arrow'); box.appendChild(ar);
     box.onclick = function (e) { if (e.target.closest('.pn-close') || e.target.closest('.pn-go')) return; link.click(); };
   }
-  setInterval(function () { if (!listSection.hidden) { renderToday(); renderNudge(); } }, 30000);
+  setInterval(function () { if (!listSection.hidden) { renderToday(); renderNudge(); renderTodo(); } }, 30000);
   // Signed-in members: a small Predictions button opens the running tournament on its Predictions tab
   function renderHomePred() {
     var a = document.getElementById('home-pred');
@@ -5922,6 +6327,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function render() {
     renderToday();
     renderNudge();
+    if (galFull) renderTodo();
     renderHomePred();
     var seen = tournaments.filter(visibleTo);
     var current = seen.filter(function (t) { return !isArchived(t); });
@@ -8260,6 +8666,114 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   // Team names on match cards: long names wrap and stay centred under the crest on phones
   function nameTwo(name) { return el('b', 'nm2', name); }
+
+  // ---- Fans' Man of the Match: members vote after full time, for 3 days ----
+  var motmVotes = [], motmUnsub = null, MOTM_HOURS = 72, motmCur = null, motmQ = false;
+  function followMotm() {
+    var st = jrStore();
+    if (motmUnsub) { motmUnsub(); motmUnsub = null; }
+    if (!st) { var o = jrLocal('jr.motm'); motmVotes = Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x && x.m; }); paintMotm(); return; }
+    motmUnsub = st.collection('motm').onSnapshot(function (snap) {
+      motmVotes = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.m; });
+      paintMotm();
+      renderTodo();
+    }, function () {});
+  }
+  function motmOpen(m) {
+    if (!played(m) || isBye(m)) return false;
+    var d = Date.parse(m.date || '');
+    return !isNaN(d) && Date.now() > d && Date.now() - d < MOTM_HOURS * 3600e3;
+  }
+  function motmTally(t, m) {
+    var c = {}, n = 0;
+    motmVotes.forEach(function (v) { if (v.t === t.id && v.m === m.id) { var k = v.team + '|' + v.player; c[k] = (c[k] || 0) + 1; n++; } });
+    var list = Object.keys(c).map(function (k) { var i = k.indexOf('|'); return { team: k.slice(0, i), player: k.slice(i + 1), n: c[k] }; })
+      .sort(function (a, b) { return b.n - a.n || a.player.localeCompare(b.player); });
+    return { n: n, list: list };
+  }
+  function myMotm(t, m) {
+    if (!auth.account) return null;
+    var id = auth.account.id;
+    return motmVotes.filter(function (v) { return v.t === t.id && v.m === m.id && v.member === id; })[0] || null;
+  }
+  function motmFind(tid, mid) {
+    var t = tournaments.filter(function (x) { return x.id === tid; })[0];
+    var m = t && (t.matches || []).filter(function (x) { return x.id === mid; })[0];
+    return t && m ? { t: t, m: m } : null;
+  }
+  function paintMotm() {
+    if (typeof renderTodo === 'function') setTimeout(renderTodo, 0);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-motm]'), function (s) {
+      var p = s.getAttribute('data-motm').split('|'), f = motmFind(p[0], p[1]);
+      s.textContent = '';
+      if (!f) { s.hidden = true; return; }
+      var ty = motmTally(f.t, f.m), open = motmOpen(f.m), top = ty.list[0];
+      if (top) {
+        var line = el('span', 'fx-fans-t');
+        line.appendChild(document.createTextNode('Fans\u2019 pick ★ '));
+        line.appendChild(el('b', null, top.player));
+        line.appendChild(document.createTextNode(' · ' + ty.n + (ty.n === 1 ? ' vote' : ' votes')));
+        s.appendChild(line);
+      }
+      if (open) s.appendChild(el('span', 'fx-fans-open', myMotm(f.t, f.m) ? 'You voted ✓' : 'Vote for Man of the Match'));
+      s.hidden = !top && !open;
+    });
+    var mo = document.getElementById('motm-modal');
+    if (mo && !mo.hidden && motmCur) renderMotmSheet();
+  }
+  function motmPlayers(t, m, team) {
+    if (!team) return [];
+    var names = sortedPlayers(team.players || []).map(function (p) { return p.name; }).filter(Boolean);
+    (m.goals || []).forEach(function (g) { if (g.team === team.id && g.player && names.indexOf(g.player) === -1) names.push(g.player); });
+    return names;
+  }
+  function openMotm(t, m, trigger) {
+    motmCur = { t: t, m: m };
+    var mo = document.getElementById('motm-modal');
+    mo.returnFocus = trigger || null;
+    renderMotmSheet();
+    mo.hidden = false;
+  }
+  function renderMotmSheet() {
+    var t = motmCur.t, m = motmCur.m, home = teamById(t, m.home), away = teamById(t, m.away);
+    var open = motmOpen(m), ty = motmTally(t, m), mine = myMotm(t, m), body = document.getElementById('motm-body');
+    document.getElementById('motm-sub').textContent = (home ? home.name : '') + ' ' + m.hs + ' – ' + m.as + ' ' + (away ? away.name : '') + ' · ' +
+      (open ? 'Pick the best player. You can change your vote for 3 days after the match.' : 'Voting has closed.');
+    body.textContent = '';
+    if (m.potm) body.appendChild(el('p', 'motm-off', '★ Official Player of the Match: ' + m.potm.player));
+    var count = {}; ty.list.forEach(function (x) { count[x.team + '|' + x.player] = x.n; });
+    var shown = 0;
+    [home, away].forEach(function (team) {
+      var names = motmPlayers(t, m, team);
+      if (!open) names = names.filter(function (n) { return count[team.id + '|' + n]; });
+      if (!names.length) return;
+      var box = el('div', 'motm-team'); box.appendChild(el('h3', null, team.name));
+      names.forEach(function (n) {
+        var k = team.id + '|' + n, c = count[k] || 0, on = !!(mine && mine.team === team.id && mine.player === n);
+        var b = el('button', 'motm-p' + (on ? ' on' : '')); b.type = 'button'; b.disabled = !open;
+        var bar = el('i', 'motm-bar'); bar.style.width = (ty.n ? Math.round(c / ty.n * 100) : 0) + '%'; b.appendChild(bar);
+        b.appendChild(el('span', null, n));
+        if (on) b.appendChild(el('b', null, 'Your vote'));
+        b.appendChild(el('small', null, c ? c + (c === 1 ? ' vote' : ' votes') : ''));
+        b.addEventListener('click', function () { castMotm(t, m, team, n, b); });
+        box.appendChild(b); shown++;
+      });
+      body.appendChild(box);
+    });
+    if (!shown) body.appendChild(el('p', 'motm-note', open ? 'No squad has been added for these teams yet.' : 'No one voted for this match.'));
+    else body.appendChild(el('p', 'motm-note', ty.n ? ty.n + (ty.n === 1 ? ' member has' : ' members have') + ' voted.' : 'Be the first to vote.'));
+  }
+  function castMotm(t, m, team, player, btn) {
+    if (!motmOpen(m)) { toast('Voting for this match has closed.'); return; }
+    needMember('Sign in to vote for Man of the Match.', function () {
+      var id = auth.account.id, key = t.id + '__' + m.id + '__' + id;
+      var v = { t: t.id, m: m.id, member: id, team: team.id, player: player, at: new Date().toISOString() };
+      if (FB_MODE && fb.auth && fb.auth.currentUser) v.uid = fb.auth.currentUser.uid;
+      motmVotes = motmVotes.filter(function (x) { return !(x.t === t.id && x.m === m.id && x.member === id); }).concat([v]);
+      paintMotm();
+      jrSetDoc('motm/' + key, v).then(function () { toast('Vote saved: ' + player); }, function () { toast('Could not save your vote. Check your internet and try again.'); followMotm(); });
+    }, btn);
+  }
   function matchRow(t, m) {
     var b = el('button', 'fx');
     b.type = 'button';
@@ -8319,6 +8833,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       metaEl.appendChild(star);
     }
     if (metaEl.childNodes.length) b.appendChild(metaEl);
+    if (played(m) && !isBye(m) && t.id && m.id) { var fans = el('span', 'fx-fans'); fans.hidden = true; fans.setAttribute('data-motm', t.id + '|' + m.id); b.appendChild(fans); if (!motmQ) { motmQ = true; setTimeout(function () { motmQ = false; paintMotm(); }, 0); } }
     if (!played(m) && home && away) {
       var hh = headToHead(t, home, away);
       if (hh) {
@@ -9322,6 +9837,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         share.appendChild(svgIcon('ic-whatsapp')); share.appendChild(document.createTextNode('Share result'));
         share.addEventListener('click', function () { openShare(t, m, share); });
         btns.appendChild(share);
+        if (motmOpen(m) || motmTally(t, m).n) {
+          var vote = el('button', 'btn btn-ghost btn-sm fx-edit'); vote.type = 'button';
+          vote.appendChild(document.createTextNode(motmOpen(m) ? '★ Vote Man of the Match' : '★ Fans\u2019 vote'));
+          vote.addEventListener('click', function () { openMotm(t, m, vote); });
+          btns.appendChild(vote);
+        }
         if (canEdit()) {
           var edit = el('button', 'btn btn-ghost btn-sm fx-edit'); edit.type = 'button';
           edit.appendChild(svgIcon('ic-edit')); edit.appendChild(document.createTextNode('Edit match'));
@@ -11549,11 +12070,79 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     if (ul.childNodes.length) root.appendChild(ul);
   }
+
+  // ---- All-time player board: goals, awards and cards across every tournament ----
+  var hfStat = 'goals';
+  function allTimePlayers() {
+    var P = {};
+    function rec(name, t, team) {
+      var k = String(name || '').trim().toLowerCase(); if (!k) return null;
+      var r = P[k] || (P[k] = { name: String(name).trim(), goals: 0, potm: 0, fans: 0, y: 0, r: 0, games: 0, ts: {}, last: null });
+      r.ts[t.id] = 1;
+      var p = team ? (team.players || []).filter(function (x) { return x && x.name && x.name.trim().toLowerCase() === k; })[0] : null;
+      if (p && (!r.last || (t.date || '') >= (r.last.t.date || ''))) r.last = { t: t, team: team, p: p };
+      return r;
+    }
+    tournaments.forEach(function (t) {
+      if (!visibleTo(t) || typeOf(t.category).quiz) return;
+      (t.squads || []).forEach(function (team) {
+        var n = (t.matches || []).filter(function (m) { return (m.home === team.id || m.away === team.id) && played(m) && !isBye(m); }).length;
+        (team.players || []).forEach(function (p) { var r = p && rec(p.name, t, team); if (r) r.games += n; });
+      });
+      (t.matches || []).forEach(function (m) {
+        if (!played(m) || isBye(m)) return;
+        (m.goals || []).forEach(function (g) { if (!g.og) { var r = rec(g.player, t, teamById(t, g.team)); if (r) r.goals++; } });
+        (m.cards || []).forEach(function (c) { var r = rec(c.player, t, teamById(t, c.team)); if (r) r[c.c === 'r' ? 'r' : 'y']++; });
+        if (m.potm) { var r = rec(m.potm.player, t, teamById(t, m.potm.team)); if (r) r.potm++; }
+        if (!motmOpen(m)) { var top = motmTally(t, m).list[0]; if (top) { var r2 = rec(top.player, t, teamById(t, top.team)); if (r2) r2.fans++; } }
+      });
+    });
+    return Object.keys(P).map(function (k) { return P[k]; });
+  }
+  function renderAllTime(host) {
+    var all = allTimePlayers();
+    var kinds = [['goals', 'Goals', 'goal', 'goals'], ['potm', 'Player of the Match', 'award', 'awards'], ['fans', 'Fans\u2019 pick', 'win', 'wins'], ['cards', 'Cards', 'card', 'cards']];
+    var val = function (r) { return hfStat === 'cards' ? r.y + r.r : r[hfStat]; };
+    var box = el('div', 'at-box');
+    box.appendChild(el('h2', null, 'All-time players'));
+    var seg = el('div', 'at-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Rank players by');
+    kinds.forEach(function (k) {
+      var b = el('button', null, k[1]); b.type = 'button'; b.setAttribute('aria-pressed', hfStat === k[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { hfStat = k[0]; var nb = renderAllTime(); box.parentNode.replaceChild(nb, box); });
+      seg.appendChild(b);
+    });
+    box.appendChild(seg);
+    var kind = kinds.filter(function (k) { return k[0] === hfStat; })[0];
+    var rows = all.filter(function (r) { return val(r) > 0; })
+      .sort(function (a, b) { return val(b) - val(a) || (hfStat === 'cards' ? b.r - a.r : b.games - a.games) || a.name.localeCompare(b.name); }).slice(0, 10);
+    if (!rows.length) box.appendChild(el('p', 'at-none', 'Nothing here yet. It fills up as match results are entered.'));
+    else {
+      var ul = el('ol', 'at-list'), rank = 0, prev = null;
+      rows.forEach(function (r, i) {
+        var v = val(r); if (v !== prev) { rank = i + 1; prev = v; }
+        var li = el('li'), b = el('button', 'at-row r' + rank); b.type = 'button';
+        b.appendChild(el('span', 'at-rk', String(rank)));
+        var tx = el('span', 'at-t'); tx.appendChild(el('b', null, r.name));
+        var nt = Object.keys(r.ts).length, team = r.last ? r.last.team.name : '';
+        tx.appendChild(el('small', null, (team ? team + ' · ' : '') + nt + (nt === 1 ? ' tournament' : ' tournaments') + (r.games ? ' · ' + r.games + ' matches' : '') +
+          (hfStat === 'cards' ? ' · ' + r.y + ' yellow, ' + r.r + ' red' : '')));
+        b.appendChild(tx);
+        var vv = el('span', 'at-v', String(v)); vv.appendChild(el('small', null, v === 1 ? kind[2] : kind[3])); b.appendChild(vv);
+        if (r.last) b.addEventListener('click', function () { openProfile(r.last.t, r.last.team, r.last.p, b); });
+        else b.disabled = true;
+        li.appendChild(b); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (host) host.appendChild(box);
+    return box;
+  }
   function renderHall() {
     var done = tournaments.filter(function (t) { return visibleTo(t) && statusOf(t) === 'completed'; })
       .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
     var years = document.getElementById('hf-years'), most = document.getElementById('hf-most');
     years.textContent = ''; most.textContent = '';
+    var hp = document.getElementById('hf-players'); hp.textContent = ''; renderAllTime(hp);
     var titles = {}, count = 0;
     var byYear = {};
     done.forEach(function (t) {
@@ -11883,6 +12472,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     else if (evView.tab === 'notes') evNotesTab(e, body);
     else if (evView.tab === 'team') { evTeamPanel(e, body); evSubPanel(e, body); evAccessPanel(e, body); }
     else if (evView.tab === 'insights') evInsights(e, body);
+    else if (evView.tab === 'checkin') evCheckinTab(e, body);
     else evOverview(e, body);
     var ro = !evCanEdit(e);
     evOneSection.classList.toggle('ev-ro', ro);
@@ -13204,6 +13794,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/>',
     team: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c3 .2 5 2.6 5 5.8"/>',
     chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',
+    scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
   };
   function evSummary(e) {
@@ -13228,6 +13819,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ['note', 'Notes', go('notes'), onPage && evView.tab === 'notes'],
       ['team', 'Team', go('team'), onPage && evView.tab === 'team'],
       ['chart', 'Insights', go('insights'), onPage && evView.tab === 'insights'],
+      ['scan', 'Check-in', go('checkin'), onPage && evView.tab === 'checkin'],
       ['lock', 'Access', function () { go('team')(); setTimeout(function () { var a = document.getElementById('ev-access'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80); }],
       ['report', 'Make report', function () { closeModal(evMore); openEvReport(e, trigger); }],
       ['pen', 'Edit details', function () { closeModal(evMore); evView.id = e.id; openEvForm(e, trigger); }],
@@ -13521,6 +14113,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       clubSection.hidden = false;
+      followPolls(); renderPolls(); followGallery(); renderGallery(); followCal(); renderCal();
     } else if (location.hash === '#hall') {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -13533,6 +14126,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       document.getElementById('p-confirm').hidden = true;
       document.getElementById('p-logo-err').hidden = true;
       renderPrefs();
+      if (!document.getElementById('alog-group').classList.contains('pg-closed')) followAlog();
     } else {
       detail.id = null;
       detailSection.hidden = true; quizSection.hidden = true;
@@ -13986,7 +14580,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); galOn = false; followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -14061,6 +14655,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     root.classList.toggle('has-acct', !!member());
     followCommittee();
     followJoinReqs();
+    if (pollUnsub) { followPolls(); renderPolls(); }
+    if (galFull) { followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
+    if (calItems) { followCal(); renderCal(); }
     root.classList.toggle('ev-full', canEvents());
     root.classList.toggle('viewing-as-visitor', canManage() && auth.viewAsVisitor);
     var btn = document.getElementById('account-btn');
@@ -14540,6 +15137,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('ac-signin').hidden = !!auth.account;
     document.getElementById('ac-signout').hidden = !auth.account;
     document.getElementById('ac-pass').hidden = !auth.account;
+    document.getElementById('ac-card').hidden = !auth.account;
     accountModal.hidden = false;
   }
   function setViewAsVisitor(on) {
@@ -14569,6 +15167,1002 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
   })();
   // Profile card on the Settings page (phones open it from Profile in the bottom bar)
+  // QR codes: qrcode-generator 1.4.4 by Kazuhiko Arase (MIT), built in so it works offline
+  function qrLib(){var t=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();return t.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},t}
+  var qrMade = null;
+  function qrMake(text) { if (!qrMade) qrMade = qrLib(); var q = qrMade(0, 'M'); q.addData(text); q.make(); return q; }
+  function cardLink(id) { return location.origin + location.pathname + '#v-' + encodeURIComponent(id); }
+  function dateOnly(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+  function clubName() { return prefs.name || document.title || 'Our club'; }
+  function cardInfo() {
+    var a = auth.account, m = accountMember() || {};
+    return { id: a.id, name: a.name || m.name || a.id, title: titleOf(a.id), since: m.joinedAt ? dateOnly(m.joinedAt) : '' };
+  }
+  function posPill(cls, title) {
+    var pos = el('span', cls + (/president/i.test(title) && !/vice/i.test(title) ? ' top' : ''));
+    pos.appendChild(icon('ic-crown')); pos.appendChild(document.createTextNode(title)); return pos;
+  }
+  function openCard(trigger) {
+    if (!auth.account) return;
+    var c = cardInfo(), box = document.getElementById('mc-card');
+    box.textContent = '';
+    var top = el('div', 'mc-top'), logo = el('span', 'mc-logo' + (prefs.logo ? ' has-img' : ''));
+    if (prefs.logo) logo.style.backgroundImage = 'url("' + prefs.logo + '")';
+    top.appendChild(logo);
+    var club = el('div', 'mc-club'); club.appendChild(el('b', null, clubName())); club.appendChild(el('small', null, 'Member card'));
+    top.appendChild(club); box.appendChild(top);
+    var av = el('span', 'ac-avatar mc-av', c.name.charAt(0)); memberPhoto(av, c.id); box.appendChild(av);
+    box.appendChild(el('h3', 'mc-name', c.name));
+    if (c.title) box.appendChild(posPill('mc-pos', c.title));
+    box.appendChild(el('div', 'mc-id', 'ID ' + c.id));
+    var qr = el('div', 'mc-qr');
+    try { qr.innerHTML = qrMake(cardLink(c.id)).createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { qr.textContent = c.id; }
+    box.appendChild(qr);
+    var foot = el('div', 'mc-foot');
+    if (c.since) { var s = el('span', null, 'Member since '); s.appendChild(el('b', null, c.since)); foot.appendChild(s); }
+    foot.appendChild(el('span', null, 'Scan to check'));
+    box.appendChild(foot);
+    var mo = document.getElementById('mc-modal');
+    mo.returnFocus = trigger || null;
+    mo.hidden = false;
+  }
+  // The card as a picture for the phone's photos
+  function cardPicture() {
+    var c = cardInfo(), W = 900, H = 1300;
+    var disp = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
+    var body = getComputedStyle(document.documentElement).getPropertyValue('--font-body').trim() || 'sans-serif';
+    var fonts = [document.fonts && document.fonts.load('800 60px ' + disp), document.fonts && document.fonts.load('700 30px ' + body)].map(function (p) { return p ? p.catch(function () {}) : null; });
+    return Promise.all(fonts.concat([loadImg(prefs.logo), loadImg(photos[c.id])])).then(function (r) {
+      var logo = r[2], photo = r[3];
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var x = cv.getContext('2d');
+      var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b4650'); g.addColorStop(.55, '#11707a'); g.addColorStop(1, '#1b938f');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var rg = x.createRadialGradient(W, 0, 0, W, 0, W * .9); rg.addColorStop(0, 'rgba(255,255,255,.16)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      function circle(img, cx, cy, rad, letter) {
+        x.save(); x.beginPath(); x.arc(cx, cy, rad + 6, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.85)'; x.fill();
+        x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.clip();
+        if (img) { var s = Math.max(rad * 2 / img.width, rad * 2 / img.height); x.drawImage(img, cx - img.width * s / 2, cy - img.height * s / 2, img.width * s, img.height * s); }
+        else { x.fillStyle = '#e3b53c'; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); x.fillStyle = '#1d1606'; x.font = '800 ' + Math.round(rad) + 'px ' + disp; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((letter || '?').toUpperCase(), cx, cy + rad * .05); }
+        x.restore();
+      }
+      function fit(text, size, weight, font, max) { var s = size; do { x.font = weight + ' ' + s + 'px ' + font; s -= 2; } while (x.measureText(text).width > max && s > 18); }
+      var lx = 70;
+      if (logo) { circle(logo, 110, 110, 44); lx = 175; }
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
+      fit(clubName().toUpperCase(), 46, '800', disp, W - lx - 60); x.fillText(clubName().toUpperCase(), lx, 112);
+      x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '700 22px ' + body; x.fillText('M E M B E R   C A R D', lx, 146);
+      circle(photo, W / 2, 330, 118, c.name.charAt(0));
+      x.textAlign = 'center'; x.fillStyle = '#fff';
+      fit(c.name.toUpperCase(), 66, '800', disp, W - 120); x.fillText(c.name.toUpperCase(), W / 2, 540);
+      var y = 590;
+      if (c.title) {
+        x.font = '700 28px ' + body; var tw = x.measureText(c.title).width + 48;
+        var top = /president/i.test(c.title) && !/vice/i.test(c.title);
+        x.fillStyle = top ? '#e9bd55' : 'rgba(255,255,255,.2)';
+        x.beginPath(); if (x.roundRect) x.roundRect(W / 2 - tw / 2, y - 6, tw, 48, 24); else x.rect(W / 2 - tw / 2, y - 6, tw, 48); x.fill();
+        x.fillStyle = top ? '#3b2a06' : '#fff'; x.textBaseline = 'middle'; x.fillText(c.title, W / 2, y + 18); x.textBaseline = 'alphabetic';
+        y += 70;
+      }
+      x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '700 32px ' + body; x.fillText('ID ' + c.id, W / 2, y + 26);
+      var qs = 420, qx = (W - qs) / 2, qy = y + 60;
+      x.fillStyle = '#fff'; x.beginPath(); if (x.roundRect) x.roundRect(qx, qy, qs, qs, 28); else x.rect(qx, qy, qs, qs); x.fill();
+      try {
+        var q = qrMake(cardLink(c.id)), n = q.getModuleCount(), cell = Math.floor((qs - 48) / n), off = Math.floor((qs - cell * n) / 2);
+        x.fillStyle = '#0b2a30';
+        for (var rr = 0; rr < n; rr++) for (var cc = 0; cc < n; cc++) if (q.isDark(rr, cc)) x.fillRect(qx + off + cc * cell, qy + off + rr * cell, cell, cell);
+      } catch (e) {}
+      x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '600 28px ' + body;
+      var fy = qy + qs + 56;
+      if (c.since) { x.fillText('Member since ' + c.since, W / 2, fy); fy += 40; }
+      x.fillStyle = 'rgba(255,255,255,.65)'; x.font = '600 24px ' + body; x.fillText('Scan to check', W / 2, fy);
+      return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+    });
+  }
+  document.getElementById('mc-save').addEventListener('click', function () {
+    var btn = this; btn.disabled = true;
+    cardPicture().then(function (blob) {
+      btn.disabled = false;
+      if (!blob) return toast('Could not make the picture. Try again.');
+      var name = 'member-card-' + String(auth.account ? auth.account.id : 'card').toLowerCase().replace(/[^a-z0-9_-]/g, '-') + '.png';
+      var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        toast('Choose Save Image');
+        navigator.share({ files: [file] }).catch(function () {});
+      } else {
+        var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        toast('Picture saved');
+      }
+    }, function () { btn.disabled = false; toast('Could not make the picture. Try again.'); });
+  });
+  // ---- Admin activity log: what admins and managers changed, for admins to look back on ----
+  // Every confirmation an admin or manager sees for a change is also written down
+  var ALOG_RE = /^(Removed |Deleted |Moved |Added |Made |Restored |Reopened |Saved name for |Saved .|Password reset for |Request declined|Code saved for |Match deleted|Match started|Second half started|Half time|Goal removed|Fixtures cleared|All tournaments deleted|Sponsor removed|Logo updated|Feedback deleted|Poll (started|closed|deleted)|Photo deleted|\d+ photos? added|1 photo added|Copy made|Awards saved|Reply sent|Reply removed|Status: |Sub-team deleted|Task deleted|Note deleted|.+ is now (an admin|a manager|a referee|a member|[A-Z])|.+ has no club position)/;
+  var alogLast = { t: '', at: 0 }, alogRows = [], alogUnsub = null, alogOn = false;
+  function alogWhere() {
+    var h = location.hash;
+    if (/^#t-/.test(h) && typeof current === 'function') { var t = current(); if (t) return t.name; }
+    if (/^#e-/.test(h) && typeof evCurrent === 'function') { var e = evCurrent(); if (e) return 'Event: ' + e.name; }
+    return { '#members': 'Members', '#feedback': 'Feedback', '#preferences': 'Settings', '#club': 'Club page', '#events': 'Events' }[h] || '';
+  }
+  function alogNote(text) {
+    try {
+      if (!auth || !auth.account || !canManage() || auth.viewAsVisitor) return;
+      text = String(text || '');
+      if (!ALOG_RE.test(text)) return;
+      var now = Date.now();
+      if (text === alogLast.t && now - alogLast.at < 4000) return;
+      alogLast = { t: text, at: now };
+      var row = { at: now, by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), act: text.slice(0, 160), where: String(alogWhere() || '').slice(0, 80) };
+      if (FB_MODE && fb.auth && fb.auth.currentUser) row.uid = fb.auth.currentUser.uid;
+      var id = now.toString(36) + Math.random().toString(36).slice(2, 6);
+      alogRows.push(Object.assign({ id: id }, row));
+      jrSetDoc('adminlog/' + id, row).then(function () { if (!jrStore()) alogLoadLocal(); renderAlog(); }, function () {});
+    } catch (e) {}
+  }
+  function alogLoadLocal() { var o = jrLocal('jr.adminlog'); alogRows = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.act; }); }
+  function followAlog() {
+    if (!isSiteAdmin()) return;
+    var st = jrStore();
+    if (!st) { alogLoadLocal(); renderAlog(); return; }
+    if (alogOn) { renderAlog(); return; }
+    alogOn = true;
+    var q = FB_MODE ? st.collection('adminlog').orderBy('at', 'desc').limit(300) : st.collection('adminlog');
+    alogUnsub = q.onSnapshot(function (snap) {
+      alogRows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.act; });
+      renderAlog();
+    }, function () { alogOn = false; alogUnsub = null; var ul = document.getElementById('alog-list'); if (ul) { ul.textContent = ''; ul.appendChild(el('li', 'alog-none', 'Could not load the log. Publish the latest Firebase rules, then reload.')); } });
+  }
+  function renderAlog() {
+    var ul = document.getElementById('alog-list'); if (!ul) return;
+    var q = (document.getElementById('alog-q').value || '').trim().toLowerCase(), who = document.getElementById('alog-who').value;
+    var rows = alogRows.slice().sort(function (a, b) { return b.at - a.at; });
+    var sel = document.getElementById('alog-who'), names = {};
+    rows.forEach(function (r) { names[r.by] = r.byName || r.by; });
+    var keep = sel.value; sel.textContent = ''; var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Everyone'; sel.appendChild(o0);
+    Object.keys(names).sort(function (a, b) { return names[a].localeCompare(names[b]); }).forEach(function (id) { var o = document.createElement('option'); o.value = id; o.textContent = names[id]; sel.appendChild(o); });
+    sel.value = names[keep] ? keep : ''; who = sel.value;
+    rows = rows.filter(function (r) { return (!who || r.by === who) && (!q || (r.act + ' ' + (r.byName || '') + ' ' + r.by + ' ' + (r.where || '')).toLowerCase().indexOf(q) !== -1); });
+    ul.textContent = '';
+    if (!rows.length) { ul.appendChild(el('li', 'alog-none', alogRows.length ? 'Nothing matches.' : 'Nothing yet. Changes made from now on show here.')); return; }
+    var lastDay = '';
+    rows.slice(0, 200).forEach(function (r) {
+      var d = new Date(r.at), day = dateOnly(r.at);
+      if (day !== lastDay) { lastDay = day; var today = dateOnly(Date.now()); ul.appendChild(el('li', 'alog-day', day === today ? 'Today' : day)); }
+      var li = el('li', 'alog-it'), h = d.getHours();
+      li.appendChild(el('time', null, ((h % 12) || 12) + ':' + pad2(d.getMinutes()) + (h < 12 ? ' am' : ' pm')));
+      var tx = el('div'); tx.appendChild(el('b', null, r.act));
+      tx.appendChild(el('small', null, (r.byName || r.by) + (r.where ? ' · ' + r.where : '')));
+      li.appendChild(tx); ul.appendChild(li);
+    });
+  }
+  document.getElementById('alog-q').addEventListener('input', renderAlog);
+  document.getElementById('alog-who').addEventListener('change', renderAlog);
+  document.querySelector('#alog-group > h2').addEventListener('click', function () { setTimeout(function () { if (!document.getElementById('alog-group').classList.contains('pg-closed')) followAlog(); }, 0); });
+  // ---- Reminders: things a signed-in member still has to do (Man of the Match vote, polls, club fund) ----
+  var todoFund = null, todoFundAt = 0, todoFundFor = null;
+  function todoHidden() { var o = jrLocal('todo.hide'), now = Date.now(), out = {}; Object.keys(o).forEach(function (k) { if (o[k] > now) out[k] = o[k]; }); return out; }
+  function todoHide(id) { var o = todoHidden(); o[id] = Date.now() + 20 * 3600e3; jrLocal('todo.hide', o); renderTodo(); }
+  function ymNow() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function ymAdd(k, n) { var y = +k.slice(0, 4), m = +k.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + String(m + 1).padStart(2, '0'); }
+  function ymName(k) { return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+k.slice(5, 7) - 1] || k; }
+  // Club fund: which months up to this one are not paid yet (only for members on the fund list)
+  function followFundTodo(force) {
+    if (!FB_MODE || !auth.account || !fb.db) { todoFund = null; return; }
+    var id = auth.account.id;
+    if (!force && todoFundFor === id && Date.now() - todoFundAt < 10 * 60e3) return;
+    todoFundFor = id; todoFundAt = Date.now();
+    Promise.all([
+      fb.db.doc('fund/public').get().then(function (d) { return d.exists ? d.data() : {}; }),
+      fb.db.doc('fundpaid/' + id).get().then(function (d) { return d.exists ? d.data() : null; }),
+      fb.db.collection('fundslips').where('member', '==', id).get().then(function (q) { return q.docs.map(function (d) { return d.data(); }); }, function () { return []; })
+    ]).then(function (r) {
+      if (!auth.account || auth.account.id !== id) return;
+      var pub = r[0] || {}, mine = r[1], slips = r[2] || [];
+      if (!mine || !/^\d{4}-\d{2}$/.test(mine.from || '') || !(+pub.fee > 0)) { todoFund = null; renderTodo(); return; }
+      var paid = {}; (mine.months || []).forEach(function (x) { if (x && x.k) paid[x.k] = true; });
+      var wait = {}; slips.forEach(function (s) { if (s && s.status === 'pending' && /^\d{4}-\d{2}$/.test(s.from || '')) for (var i = 0; i < Math.min(24, +s.n || 1); i++) wait[ymAdd(s.from, i)] = true; });
+      var due = [], k = mine.from, now = ymNow(), guard = 0;
+      while (k <= now && guard++ < 120) { if (!paid[k] && !wait[k]) due.push(k); k = ymAdd(k, 1); }
+      todoFund = { due: due, fee: +pub.fee, cur: pub.cur || 'MVR' };
+      renderTodo();
+    }, function () { todoFund = null; });
+  }
+  function todoItems() {
+    var acc = auth.account, out = []; if (!acc) return out;
+    // Fans' Man of the Match: matches still open for voting where I have not voted
+    tournaments.forEach(function (t) {
+      if (!visibleTo(t) || typeOf(t.category).quiz) return;
+      (t.matches || []).forEach(function (m) {
+        if (!m.id || !t.id || !motmOpen(m) || myMotm(t, m)) return;
+        var h = teamById(t, m.home), a = teamById(t, m.away); if (!h || !a) return;
+        var left = MOTM_HOURS * 3600e3 - (Date.now() - Date.parse(m.date)), hrs = Math.max(1, Math.round(left / 3600e3));
+        out.push({ id: 'motm|' + t.id + '|' + m.id, icon: '⭐', cls: '', title: 'Vote Man of the Match', sub: h.name + ' ' + m.hs + '–' + m.as + ' ' + a.name + ' · ' + (hrs >= 24 ? Math.floor(hrs / 24) + (Math.floor(hrs / 24) === 1 ? ' day' : ' days') : hrs + 'h') + ' left',
+          go: 'Vote', act: function (btn) { openMotm(t, m, btn); }, at: Date.parse(m.date) });
+      });
+    });
+    // Polls I have not answered
+    (polls || []).forEach(function (p) {
+      if (!pollOpen(p) || pollTally(p).mine !== -1) return;
+      out.push({ id: 'poll|' + p.id, icon: '🗳️', cls: 'td-poll', title: 'New poll: ' + p.q, sub: (p.closes ? pollWhen(p.closes) : 'Open') + ' · tap to vote', go: 'Vote', href: '#club', at: p.at || 0 });
+    });
+    // Club fund
+    if (todoFund && todoFund.due.length) {
+      var d = todoFund.due, cur = d[d.length - 1] === ymNow();
+      out.push({ id: 'fund|' + d.join(','), icon: '💰', cls: 'td-fund',
+        title: d.length === 1 ? 'Club fund: ' + ymName(d[0]) + ' not paid yet' : 'Club fund: ' + d.length + ' months not paid',
+        sub: (d.length === 1 ? todoFund.cur + ' ' + todoFund.fee : todoFund.cur + ' ' + (todoFund.fee * d.length) + ' due') + ' · send your slip', go: 'Pay', href: 'fund.html', at: cur ? 1 : 2 });
+    }
+    return out;
+  }
+  function renderTodo() {
+    var box = document.getElementById('todo-list'); if (!box) return;
+    var hide = todoHidden(), items = todoItems().filter(function (x) { return !hide[x.id]; });
+    box.textContent = '';
+    box.hidden = !items.length;
+    items.slice(0, 3).forEach(function (it) {
+      var row = el('div', 'pred-nudge' + (it.cls ? ' ' + it.cls : '')); row.setAttribute('role', 'status');
+      row.appendChild(el('span', 'pn-icon', it.icon));
+      var tx = el('div', 'pn-txt'); tx.appendChild(el('b', null, it.title)); tx.appendChild(el('span', null, it.sub)); row.appendChild(tx);
+      var go;
+      if (it.href) { go = el('a', 'btn btn-sm pn-go', it.go); go.href = it.href; }
+      else { go = el('button', 'btn btn-sm pn-go', it.go); go.type = 'button'; go.addEventListener('click', function () { it.act(go); }); }
+      row.appendChild(go); nudgeCard(row, go);
+      var x = el('button', 'pn-close', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Hide this reminder until tomorrow');
+      x.addEventListener('click', function () { todoHide(it.id); });
+      row.appendChild(x);
+      box.appendChild(row);
+    });
+  }
+  // ---- Photo gallery: admins and managers add photos, members look and save ----
+  var gal = [], galOn = false, galUnsub = null, galLimit = 60, galAlbum = '', galFull = {}, galView = { list: [], i: 0 };
+  function followGallery() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.gallery'); gal = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.thumb; }); renderGallery(); return; }
+    if (galOn) return;
+    if (FB_MODE && !auth.account) return;
+    if (galUnsub) { galUnsub(); galUnsub = null; }
+    galOn = true;
+    var q = FB_MODE ? st.collection('gallery').orderBy('at', 'desc').limit(galLimit) : st.collection('gallery');
+    galUnsub = q.onSnapshot(function (snap) {
+      gal = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.thumb; });
+      renderGallery();
+    }, function () { galOn = false; galUnsub = null; });
+  }
+  function galSorted() { return gal.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); }
+  function galAlbums() {
+    var c = {}; gal.forEach(function (p) { var a = p.album || 'Other'; c[a] = (c[a] || 0) + 1; });
+    return Object.keys(c).map(function (a) { var last = 0; gal.forEach(function (p) { if ((p.album || 'Other') === a && p.at > last) last = p.at; }); return { name: a, n: c[a], last: last }; })
+      .sort(function (a, b) { return b.last - a.last; });
+  }
+  function galCanAdd() { return canManage() && !auth.viewAsVisitor; }
+  function renderGallery() {
+    var box = document.getElementById('club-gal'); if (!box) return;
+    var mgr = galCanAdd();
+    box.hidden = !auth.account || (!gal.length && !mgr);
+    box.textContent = '';
+    if (box.hidden) return;
+    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Photos'));
+    if (mgr) { var ab = el('button', 'btn btn-sm gal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add photos')); ab.addEventListener('click', function () { openGalUp(ab); }); head.appendChild(ab); }
+    box.appendChild(head);
+    if (!gal.length) { box.appendChild(el('p', 'gal-empty', 'No photos yet. Tap Add photos to share pictures from matches and events.')); return; }
+    var albums = galAlbums();
+    if (galAlbum && !albums.some(function (a) { return a.name === galAlbum; })) galAlbum = '';
+    if (albums.length > 1) {
+      var row = el('div', 'gal-albums');
+      [{ name: '', n: gal.length }].concat(albums).forEach(function (a) {
+        var c = el('button', 'gal-chip', a.name || 'All'); c.type = 'button'; c.setAttribute('aria-pressed', galAlbum === a.name ? 'true' : 'false');
+        c.appendChild(el('small', null, String(a.n)));
+        c.addEventListener('click', function () { galAlbum = a.name; renderGallery(); });
+        row.appendChild(c);
+      });
+      box.appendChild(row);
+    }
+    var list = galSorted().filter(function (p) { return !galAlbum || (p.album || 'Other') === galAlbum; });
+    var grid = el('div', 'gal-grid');
+    list.forEach(function (p, i) {
+      var b = el('button', 'gal-th'); b.type = 'button'; b.style.backgroundImage = 'url("' + p.thumb + '")';
+      b.setAttribute('aria-label', 'Photo' + (p.cap ? ': ' + p.cap : '') + (p.album ? ', ' + p.album : ''));
+      b.addEventListener('click', function () { openGalView(list, i); });
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    if (FB_MODE && gal.length >= galLimit) {
+      var more = el('button', 'btn btn-ghost btn-sm gal-more', 'Show older photos'); more.type = 'button';
+      more.addEventListener('click', function () { galLimit += 60; galOn = false; followGallery(); });
+      box.appendChild(more);
+    }
+  }
+  // Big picture for viewing (max 1600px) and a small square for the grid
+  function galShrink(file) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var sc = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
+          var q = 0.8, big = c.toDataURL('image/jpeg', q);
+          while (big.length > 700000 && q > 0.35) { q -= 0.1; big = c.toDataURL('image/jpeg', q); }
+          var side = Math.min(img.width, img.height), t = document.createElement('canvas'); t.width = t.height = 320;
+          var tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high';
+          tx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
+          var thumb = t.toDataURL('image/jpeg', 0.7);
+          URL.revokeObjectURL(url);
+          ok({ img: big, thumb: thumb, w: w, h: h });
+        } catch (e) { URL.revokeObjectURL(url); bad(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(new Error('image')); };
+      img.src = url;
+    });
+  }
+  var galUpModal = document.getElementById('gal-up'), galFiles = [];
+  function openGalUp(trigger) {
+    document.getElementById('gu-form').reset(); galFiles = [];
+    document.getElementById('gu-prev').textContent = '';
+    document.getElementById('gu-pick-t').textContent = 'Choose photos (up to 20)';
+    document.getElementById('gu-err').hidden = true; document.getElementById('gu-prog').hidden = true;
+    document.getElementById('gu-save').disabled = false;
+    var dl = document.getElementById('gu-albums'); dl.textContent = '';
+    var names = galAlbums().map(function (a) { return a.name; });
+    (tournaments || []).forEach(function (t) { if (t && t.name && names.indexOf(t.name) === -1) names.push(t.name); });
+    (typeof events !== 'undefined' ? events : []).forEach(function (e) { if (e && e.name && names.indexOf(e.name) === -1) names.push(e.name); });
+    names.slice(0, 40).forEach(function (n) { var o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+    if (galAlbum) document.getElementById('gu-album').value = galAlbum;
+    galUpModal.returnFocus = trigger || null; galUpModal.hidden = false;
+  }
+  document.getElementById('gu-files').addEventListener('change', function () {
+    galFiles = Array.prototype.slice.call(this.files || []).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name); }).slice(0, 20);
+    var pv = document.getElementById('gu-prev'); pv.textContent = '';
+    galFiles.forEach(function (f) { var s = el('span'); var u = URL.createObjectURL(f); s.style.backgroundImage = 'url("' + u + '")'; pv.appendChild(s); });
+    document.getElementById('gu-pick-t').textContent = galFiles.length ? galFiles.length + (galFiles.length === 1 ? ' photo chosen. Tap to change.' : ' photos chosen. Tap to change.') : 'Choose photos (up to 20)';
+    document.getElementById('gu-err').hidden = true;
+  });
+  document.getElementById('gu-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('gu-err'), prog = document.getElementById('gu-prog'), btn = document.getElementById('gu-save');
+    if (!galFiles.length) { err.textContent = 'Choose at least one photo.'; err.hidden = false; return; }
+    if (!galCanAdd() || !auth.account) { err.textContent = 'Only admins and managers can add photos.'; err.hidden = false; return; }
+    var album = document.getElementById('gu-album').value.trim().slice(0, 60) || 'Other', cap = document.getElementById('gu-cap').value.trim().slice(0, 120);
+    err.hidden = true; btn.disabled = true; prog.hidden = false;
+    var files = galFiles.slice(), done = 0, failed = 0, base = Date.now();
+    function next(i) {
+      if (i >= files.length) {
+        btn.disabled = false; prog.hidden = true;
+        if (!jrStore()) followGallery();
+        galAlbum = album; renderGallery();
+        if (failed) { err.textContent = failed + (failed === 1 ? ' photo' : ' photos') + ' could not be added. Check your internet and try again.'; err.hidden = false; }
+        else closeModal(galUpModal);
+        if (done) toast(done + (done === 1 ? ' photo added' : ' photos added') + ' to ' + album);
+        return;
+      }
+      prog.textContent = 'Adding photo ' + (i + 1) + ' of ' + files.length + '…';
+      var id = uid();
+      galShrink(files[i]).then(function (r) {
+        return storeImage(r.img).then(function (src) {
+          return jrSetDoc('galleryimg/' + id, { img: src }).then(function () {
+            var meta = { thumb: r.thumb, w: r.w, h: r.h, album: album, cap: cap, by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: base + (files.length - i) };
+            return jrSetDoc('gallery/' + id, meta).then(function () { galFull[id] = src; gal = gal.filter(function (x) { return x.id !== id; }).concat([Object.assign({ id: id }, meta)]); renderGallery(); });
+          });
+        });
+      }).then(function () { done++; next(i + 1); }, function () { failed++; next(i + 1); });
+    }
+    next(0);
+  });
+  // Full-screen viewer with swipe
+  var gvBox = document.getElementById('gal-view'), gvImg = document.getElementById('gv-img');
+  function galGetFull(p) {
+    if (galFull[p.id]) return Promise.resolve(galFull[p.id]);
+    return jrGetDoc('galleryimg/' + p.id).then(function (d) { var src = d && d.img || p.thumb; galFull[p.id] = src; return src; }, function () { return p.thumb; });
+  }
+  function openGalView(list, i) {
+    galView.list = list; galView.i = i; galView.ret = document.activeElement;
+    gvBox.hidden = false; document.documentElement.style.overflow = 'hidden';
+    paintGalView();
+    document.getElementById('gv-close').focus();
+  }
+  function closeGalView() {
+    gvBox.hidden = true; document.documentElement.style.overflow = '';
+    gvImg.removeAttribute('src');
+    if (galView.ret && galView.ret.focus) try { galView.ret.focus(); } catch (e) {}
+  }
+  function paintGalView() {
+    var p = galView.list[galView.i]; if (!p) return closeGalView();
+    var n = galView.list.length;
+    document.getElementById('gv-n').textContent = (galView.i + 1) + ' of ' + n + (p.album ? ' · ' + p.album : '');
+    document.getElementById('gv-cap').textContent = p.cap || '';
+    document.getElementById('gv-meta').textContent = [p.byName ? 'Added by ' + p.byName : '', p.at ? dateOnly(p.at) : ''].filter(Boolean).join(' · ');
+    document.getElementById('gv-prev').hidden = galView.i <= 0;
+    document.getElementById('gv-next').hidden = galView.i >= n - 1;
+    var del = document.getElementById('gv-del'); del.hidden = !galCanAdd(); del.textContent = 'Delete'; del.dataset.armed = '';
+    var wait = document.getElementById('gv-wait');
+    gvImg.src = galFull[p.id] || p.thumb; wait.hidden = !!galFull[p.id];
+    var want = p.id;
+    galGetFull(p).then(function (src) { if (gvBox.hidden || galView.list[galView.i] !== p || want !== p.id) return; gvImg.src = src; wait.hidden = true; });
+    // Load the next one early
+    var nx = galView.list[galView.i + 1]; if (nx) galGetFull(nx);
+  }
+  function galStep(d) { var j = galView.i + d; if (j < 0 || j >= galView.list.length) return; galView.i = j; paintGalView(); }
+  document.getElementById('gv-prev').addEventListener('click', function () { galStep(-1); });
+  document.getElementById('gv-next').addEventListener('click', function () { galStep(1); });
+  document.getElementById('gv-close').addEventListener('click', closeGalView);
+  document.addEventListener('keydown', function (e) {
+    if (gvBox.hidden) return;
+    if (e.key === 'Escape') closeGalView(); else if (e.key === 'ArrowLeft') galStep(-1); else if (e.key === 'ArrowRight') galStep(1);
+  });
+  (function () {
+    var sx = null, sy = 0, stage = document.getElementById('gv-stage');
+    stage.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (sx === null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) galStep(dx < 0 ? 1 : -1);
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) closeGalView();
+    }, { passive: true });
+  })();
+  document.getElementById('gv-save').addEventListener('click', function () {
+    var p = galView.list[galView.i]; if (!p) return;
+    galGetFull(p).then(function (src) { return fetch(src).then(function (r) { return r.blob(); }); }).then(function (blob) {
+      var name = 'photo-' + p.id + '.jpg', file = window.File ? new File([blob], name, { type: 'image/jpeg' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { toast('Choose Save Image'); navigator.share({ files: [file] }).catch(function () {}); }
+      else { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast('Photo saved'); }
+    }).catch(function () { toast('Could not save the photo. Try again.'); });
+  });
+  document.getElementById('gv-del').addEventListener('click', function () {
+    var b = this, p = galView.list[galView.i]; if (!p || !galCanAdd()) return;
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; return; }
+    gal = gal.filter(function (x) { return x.id !== p.id; });
+    galView.list = galView.list.filter(function (x) { return x.id !== p.id; });
+    if (galView.i >= galView.list.length) galView.i = galView.list.length - 1;
+    if (galView.list.length) paintGalView(); else closeGalView();
+    renderGallery();
+    jrDelDoc('gallery/' + p.id).then(function () { return jrDelDoc('galleryimg/' + p.id); }).then(function () { if (!jrStore()) followGallery(); toast('Photo deleted' + (p.album ? ' from ' + p.album : '')); }, function () { toast('Could not delete. Check your internet.'); galOn = false; followGallery(); });
+  });
+  // ---- Club calendar: matches, club dates and events in one place ----
+  var calItems = [], calOn = false, calUnsub = null, calMonth = null, calDay = null;
+  var CAL_WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function calKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function followCal() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.calendar'); calItems = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.title; }); renderCal(); return; }
+    if (calOn) return;
+    if (FB_MODE && !auth.account) return;
+    if (calUnsub) { calUnsub(); calUnsub = null; }
+    calOn = true;
+    calUnsub = st.collection('calendar').onSnapshot(function (snap) {
+      calItems = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.title; });
+      renderCal();
+    }, function () { calOn = false; calUnsub = null; });
+  }
+  // Everything on the calendar: { day, time, kind, title, sub, href, ev (for Remind me), item (club date) }
+  function calAll() {
+    var out = [];
+    tournaments.forEach(function (t) {
+      if (!visibleTo(t) || typeOf(t.category).quiz) return;
+      (t.matches || []).forEach(function (m) {
+        if (!m.date || isBye(m) || !/^\d{4}-\d{2}-\d{2}/.test(m.date)) return;
+        var time = /T(\d{2}:\d{2})/.exec(m.date);
+        out.push({ day: m.date.slice(0, 10), time: time ? time[1] : '', kind: 'match', title: matchTitle(t, m), sub: t.name + (played(m) ? ' · ' + m.hs + '–' + m.as : ''),
+          href: '#t-' + t.id, done: played(m), ev: played(m) || !time ? null : matchEvent(t, m) });
+      });
+    });
+    calItems.forEach(function (c) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) return;
+      var start = new Date(c.date + 'T' + (c.time || '09:00'));
+      out.push({ day: c.date, time: c.time || '', kind: 'club', title: c.title, sub: [c.place, c.note].filter(Boolean).join(' · '), item: c,
+        ev: { uid: 'cal-' + c.id, start: start, mins: c.time ? 60 : 30, title: c.title, alert: c.title + (c.time ? ' starts soon' : ' is today'), place: c.place || '', details: (c.note || '') + '\nhttps://noonuprc.com/#club' } });
+    });
+    if (canEventsAny()) (typeof events !== 'undefined' ? events : []).forEach(function (e) {
+      if (!e.start || e.status === 'cancelled') return;
+      out.push({ day: e.start, time: '', kind: 'event', title: e.name, sub: (e.kind || 'Event') + (e.place ? ' · ' + e.place : '') + (e.end && e.end !== e.start ? ' · until ' + evDate(e.end) : ''), href: '#e-' + e.id });
+    });
+    return out.sort(function (a, b) { return (a.day + (a.time || '99')).localeCompare(b.day + (b.time || '99')); });
+  }
+  function calRow(it, showDate) {
+    var row = el('div', 'cal-it k-' + it.kind);
+    if (showDate) {
+      var d = new Date(it.day + 'T00:00'), w = el('div', 'cal-when');
+      w.appendChild(el('b', null, String(d.getDate()))); w.appendChild(el('small', null, MONTHS[d.getMonth()] + ' · ' + CAL_WD[d.getDay()]));
+      row.appendChild(w);
+    } else row.appendChild(el('span', 'cal-bar'));
+    var tx = el('div', 'cal-txt'), title = it.href ? el('a', null, it.title) : el('b', null, it.title);
+    if (it.href) { title.href = it.href; title.style.fontWeight = '700'; }
+    tx.appendChild(title);
+    var bits = [it.time ? ((+it.time.slice(0, 2) % 12) || 12) + ':' + it.time.slice(3) + (+it.time.slice(0, 2) < 12 ? ' am' : ' pm') : '', it.sub].filter(Boolean);
+    if (it.kind === 'club') bits.unshift('Club');
+    if (it.kind === 'event') bits.unshift('Event');
+    tx.appendChild(el('small', null, bits.join(' · ')));
+    row.appendChild(tx);
+    var acts = el('div', 'cal-acts');
+    var future = it.ev && it.ev.start && it.ev.start.getTime() > Date.now();
+    if (future) {
+      var bell = el('button', 'cal-ib'); bell.type = 'button'; bell.setAttribute('aria-label', 'Remind me: ' + it.title); bell.appendChild(svgIcon('ic-bell'));
+      bell.addEventListener('click', function () { openRemindFor([it.ev], it.title, bell); });
+      acts.appendChild(bell);
+    }
+    if (it.kind === 'club' && canManage() && !auth.viewAsVisitor) {
+      var del = el('button', 'cal-ib'); del.type = 'button'; del.setAttribute('aria-label', 'Delete ' + it.title); del.appendChild(svgIcon('ic-close'));
+      del.addEventListener('click', function () {
+        if (!del.classList.contains('armed')) { del.classList.add('armed'); toast('Tap ✕ again to delete ' + it.title); setTimeout(function () { del.classList.remove('armed'); }, 3000); return; }
+        calItems = calItems.filter(function (x) { return x.id !== it.item.id; }); renderCal();
+        jrDelDoc('calendar/' + it.item.id).then(function () { if (!jrStore()) followCal(); toast('Removed from the calendar: ' + it.title); }, function () { toast('Could not delete. Check your internet.'); calOn = false; followCal(); });
+      });
+      acts.appendChild(del);
+    }
+    if (acts.children.length) row.appendChild(acts);
+    return row;
+  }
+  function renderCal() {
+    var box = document.getElementById('club-cal'); if (!box) return;
+    box.hidden = !auth.account; box.textContent = '';
+    if (box.hidden) return;
+    var all = calAll(), byDay = {};
+    all.forEach(function (it) { (byDay[it.day] = byDay[it.day] || []).push(it); });
+    var today = calKey(new Date());
+    if (!calMonth) calMonth = today.slice(0, 7);
+    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Calendar'));
+    if (canManage() && !auth.viewAsVisitor) { var ab = el('button', 'btn btn-sm cal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add date')); ab.addEventListener('click', function () { openCalForm(ab); }); head.appendChild(ab); }
+    box.appendChild(head);
+    var y = +calMonth.slice(0, 4), mo = +calMonth.slice(5, 7) - 1;
+    var nav = el('div', 'cal-nav');
+    var pv = el('button'); pv.type = 'button'; pv.setAttribute('aria-label', 'Previous month'); pv.appendChild(svgIcon('ic-left'));
+    var nx = el('button'); nx.type = 'button'; nx.setAttribute('aria-label', 'Next month'); nx.appendChild(svgIcon('ic-right'));
+    function shift(n) { var d = new Date(y, mo + n, 1); calMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1); calDay = null; renderCal(); }
+    pv.addEventListener('click', function () { shift(-1); }); nx.addEventListener('click', function () { shift(1); });
+    nav.appendChild(pv); nav.appendChild(el('b', null, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo] + ' ' + y)); nav.appendChild(nx);
+    box.appendChild(nav);
+    var grid = el('div', 'cal-grid');
+    CAL_WD.forEach(function (w) { grid.appendChild(el('span', 'cal-wd', w.charAt(0) + w.charAt(1))); });
+    var first = new Date(y, mo, 1), start = new Date(y, mo, 1 - first.getDay());
+    var weeks = Math.ceil((first.getDay() + new Date(y, mo + 1, 0).getDate()) / 7);
+    for (var i = 0; i < weeks * 7; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = calKey(d);
+      var b = el('button', 'cal-d' + (d.getMonth() !== mo ? ' cal-out' : '') + (k === today ? ' cal-today' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', calDay === k ? 'true' : 'false');
+      b.appendChild(el('span', null, String(d.getDate())));
+      var dots = el('span', 'cal-dots'), kinds = {};
+      (byDay[k] || []).forEach(function (it) { kinds[it.kind] = true; });
+      Object.keys(kinds).forEach(function (kd) { dots.appendChild(el('i', 'k-' + kd)); });
+      b.appendChild(dots);
+      var n = (byDay[k] || []).length;
+      b.setAttribute('aria-label', d.getDate() + ' ' + MONTHS[d.getMonth()] + (n ? ', ' + n + (n === 1 ? ' thing' : ' things') : ''));
+      (function (k) { b.addEventListener('click', function () { calDay = calDay === k ? null : k; renderCal(); }); })(k);
+      grid.appendChild(b);
+    }
+    box.appendChild(grid);
+    var key = el('div', 'cal-key'); key.appendChild(el('span', 'k-match', 'Matches')); key.appendChild(el('span', 'k-club', 'Club dates'));
+    if (canEventsAny()) key.appendChild(el('span', 'k-event', 'Events'));
+    box.appendChild(key);
+    var list = el('div', 'cal-list');
+    if (calDay) {
+      var dd = new Date(calDay + 'T00:00');
+      list.appendChild(el('h3', null, CAL_WD[dd.getDay()] + ' ' + dd.getDate() + ' ' + MONTHS[dd.getMonth()]));
+      var its = byDay[calDay] || [];
+      if (!its.length) list.appendChild(el('p', 'cal-none', 'Nothing on this day.'));
+      its.forEach(function (it) { list.appendChild(calRow(it, false)); });
+    } else {
+      list.appendChild(el('h3', null, 'Coming up'));
+      var next = all.filter(function (it) { return it.day >= today && !it.done; }).slice(0, 6);
+      if (!next.length) list.appendChild(el('p', 'cal-none', 'Nothing planned yet.'));
+      next.forEach(function (it) { list.appendChild(calRow(it, true)); });
+    }
+    box.appendChild(list);
+  }
+  var calModal = document.getElementById('cal-modal');
+  function openCalForm(trigger) {
+    document.getElementById('cal-form').reset();
+    document.getElementById('cal-date').value = calDay || calKey(new Date());
+    document.getElementById('cal-err').hidden = true;
+    calModal.returnFocus = trigger || null; calModal.hidden = false;
+    setTimeout(function () { document.getElementById('cal-name').focus(); }, 0);
+  }
+  document.getElementById('cal-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('cal-err');
+    function fail(m, id) { err.textContent = m; err.hidden = false; if (id) document.getElementById(id).focus(); }
+    var title = document.getElementById('cal-name').value.trim(), date = document.getElementById('cal-date').value, time = document.getElementById('cal-time').value;
+    if (!title) return fail('Type what is happening.', 'cal-name');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Pick a date.', 'cal-date');
+    if (time && !/^\d{2}:\d{2}$/.test(time)) time = '';
+    if (!canManage() || !auth.account) return fail('Only admins and managers can add dates.');
+    var id = uid(), body = { title: title.slice(0, 80), date: date, time: time, place: document.getElementById('cal-place').value.trim().slice(0, 80), note: document.getElementById('cal-note').value.trim().slice(0, 200), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: Date.now() };
+    calItems = calItems.concat([Object.assign({ id: id }, body)]);
+    calMonth = date.slice(0, 7); calDay = date; renderCal();
+    closeModal(calModal);
+    jrSetDoc('calendar/' + id, body).then(function () { if (!jrStore()) followCal(); toast('Added to the calendar: ' + body.title + ', ' + evDate(body.date)); }, function () { toast('Could not save. Check your internet.'); calItems = calItems.filter(function (x) { return x.id !== id; }); renderCal(); });
+  });
+  // ---- Club polls: committee asks, members vote ----
+  var polls = [], pollVotes = [], pollUnsub = [], pollOn = false;
+  function followPolls() {
+    var st = jrStore();
+    if (!st) { var a = jrLocal('jr.polls'), b = jrLocal('jr.pollvotes');
+      polls = Object.keys(a).map(function (k) { return a[k]; }).filter(function (x) { return x && x.q; });
+      pollVotes = Object.keys(b).map(function (k) { return b[k]; }).filter(function (x) { return x && x.p; });
+      renderPolls(); return; }
+    if (pollOn) return;
+    if (FB_MODE && !auth.account) return;
+    pollUnsub.forEach(function (u) { u(); }); pollUnsub = [];
+    pollOn = true;
+    function fail() { pollUnsub.forEach(function (u) { u(); }); pollUnsub = []; pollOn = false; }
+    pollUnsub.push(st.collection('polls').onSnapshot(function (snap) {
+      polls = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.q; });
+      renderPolls();
+    }, fail));
+    pollUnsub.push(st.collection('pollvotes').onSnapshot(function (snap) {
+      pollVotes = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.p; });
+      renderPolls();
+    }, fail));
+  }
+  function pollOpen(p) { return !p.closed && (!p.closes || Date.now() < p.closes); }
+  function pollTally(p) {
+    var c = (p.opts || []).map(function () { return 0; }), n = 0, mine = -1, me = auth.account ? auth.account.id : null, who = (p.opts || []).map(function () { return []; });
+    pollVotes.forEach(function (v) { if (v.p === p.id && c[v.choice] !== undefined) { c[v.choice]++; n++; who[v.choice].push(v.member); if (v.member === me) mine = v.choice; } });
+    return { c: c, n: n, mine: mine, who: who };
+  }
+  function pollWhen(ms) {
+    var left = ms - Date.now();
+    if (left <= 0) return 'Closed';
+    var h = Math.round(left / 3600e3);
+    if (h < 1) return 'Closes in under an hour';
+    if (h < 24) return 'Closes in ' + h + (h === 1 ? ' hour' : ' hours');
+    var d = Math.round(h / 24); return 'Closes in ' + d + (d === 1 ? ' day' : ' days');
+  }
+  function pollCard(p) {
+    var open = pollOpen(p), t = pollTally(p), voted = t.mine !== -1, show = !open || voted || canManage();
+    var card = el('div', 'pl-card');
+    card.appendChild(el('p', 'pl-q', p.q));
+    var meta = el('div', 'pl-meta');
+    meta.appendChild(el('span', open ? 'pl-live' : null, open ? (p.closes ? pollWhen(p.closes) : 'Open') : 'Closed' + (p.closes ? ' ' + dateOnly(Math.min(p.closes, p.closedAt || p.closes)) : '')));
+    meta.appendChild(el('span', null, t.n + (t.n === 1 ? ' vote' : ' votes')));
+    if (p.byName) meta.appendChild(el('span', null, 'by ' + p.byName));
+    card.appendChild(meta);
+    var top = Math.max.apply(null, t.c.concat([0]));
+    (p.opts || []).forEach(function (o, i) {
+      var b = el('button', 'pl-opt' + (t.mine === i ? ' on' : '') + (!open && top && t.c[i] === top ? ' win' : '')); b.type = 'button';
+      var pct = t.n ? Math.round(t.c[i] / t.n * 100) : 0;
+      if (show) { var bar = el('i', 'pl-bar'); bar.style.width = pct + '%'; b.appendChild(bar); }
+      b.appendChild(el('span', null, o));
+      if (show) b.appendChild(el('b', null, pct + '%'));
+      if (!open) b.disabled = true;
+      else b.addEventListener('click', function () { castPoll(p, i, b); });
+      card.appendChild(b);
+    });
+    if (open) card.appendChild(el('p', 'pl-voters', voted ? 'You can change your answer until the poll closes.' : 'Tap an answer to vote. Results show after you vote.'));
+    if (canManage()) {
+      if (t.n) {
+        var names = (p.opts || []).map(function (o, i) { return t.who[i].length ? o + ': ' + t.who[i].map(function (id) { var m = memberById(id); return m && m.name ? m.name : id; }).join(', ') : ''; }).filter(Boolean);
+        var det = el('details', 'pl-voters'); det.appendChild(el('summary', null, 'Who voted (only admins see this)'));
+        names.forEach(function (s) { det.appendChild(el('div', null, s)); }); card.appendChild(det);
+      }
+      var acts = el('div', 'pl-acts');
+      if (open) { var cl = el('button', 'btn btn-ghost', 'Close now'); cl.type = 'button'; cl.addEventListener('click', function () { savePoll(Object.assign({}, p, { closed: true, closedAt: Date.now() }), 'Poll closed: ' + p.q); }); acts.appendChild(cl); }
+      var share = el('button', 'btn btn-ghost'); share.type = 'button'; share.appendChild(icon('ic-whatsapp')); share.appendChild(document.createTextNode('Share'));
+      share.addEventListener('click', function () {
+        var txt = open ? '🗳 ' + p.q + '\n' + (p.opts || []).map(function (o) { return '• ' + o; }).join('\n') + '\nVote on the club page: ' + location.origin + location.pathname + '#club'
+          : '🗳 Poll result: ' + p.q + '\n' + (p.opts || []).map(function (o, i) { return '• ' + o + ': ' + t.c[i] + (t.c[i] === 1 ? ' vote' : ' votes'); }).join('\n');
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      });
+      acts.appendChild(share);
+      var del = el('button', 'btn btn-ghost danger-text', 'Delete'); del.type = 'button';
+      del.addEventListener('click', function () {
+        if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; setTimeout(function () { del.dataset.armed = ''; del.textContent = 'Delete'; }, 3000); return; }
+        deletePoll(p);
+      });
+      acts.appendChild(del);
+      card.appendChild(acts);
+    }
+    return card;
+  }
+  function renderPolls() {
+    renderTodo();
+    var box = document.getElementById('club-polls'); if (!box) return;
+    var mgr = canManage() && !auth.viewAsVisitor;
+    var list = polls.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var live = list.filter(pollOpen), past = list.filter(function (p) { return !pollOpen(p); });
+    box.hidden = !auth.account || (!list.length && !mgr);
+    box.textContent = '';
+    if (box.hidden) return;
+    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Polls'));
+    if (mgr) { var nb = el('button', 'btn btn-sm pl-new'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('New poll')); nb.addEventListener('click', function () { openPollForm(nb); }); head.appendChild(nb); }
+    box.appendChild(head);
+    if (!live.length) box.appendChild(el('p', 'pl-empty', past.length ? 'No open polls right now.' : 'No polls yet. Tap New poll to ask the members something.'));
+    live.forEach(function (p) { box.appendChild(pollCard(p)); });
+    if (past.length) {
+      var d = el('details', 'pl-past'); d.appendChild(el('summary', null, 'Past polls (' + past.length + ')'));
+      past.slice(0, 10).forEach(function (p) { d.appendChild(pollCard(p)); });
+      box.appendChild(d);
+    }
+  }
+  function pollLocalReload() { if (!jrStore()) followPolls(); }
+  function savePoll(p, msg) {
+    var body = { q: p.q, opts: p.opts, by: p.by, byName: p.byName || '', at: p.at, closes: p.closes, closed: !!p.closed };
+    if (p.closedAt) body.closedAt = p.closedAt;
+    polls = polls.filter(function (x) { return x.id !== p.id; }).concat([Object.assign({ id: p.id }, body)]); renderPolls();
+    return jrSetDoc('polls/' + p.id, body).then(function () { pollLocalReload(); if (msg) toast(msg); }, function () { toast('Could not save the poll. Check your internet.'); pollOn = false; followPolls(); });
+  }
+  function deletePoll(p) {
+    var mine = pollVotes.filter(function (v) { return v.p === p.id; });
+    polls = polls.filter(function (x) { return x.id !== p.id; }); renderPolls();
+    jrDelDoc('polls/' + p.id).then(function () {
+      return Promise.all(mine.map(function (v) { return jrDelDoc('pollvotes/' + p.id + '__' + v.member).catch(function () {}); }));
+    }).then(function () { pollLocalReload(); toast('Poll deleted: ' + p.q); }, function () { toast('Could not delete. Check your internet.'); });
+  }
+  function castPoll(p, i, btn) {
+    needMember('Sign in to vote.', function () {
+      if (!pollOpen(p)) return toast('This poll has closed.');
+      var id = auth.account.id, v = { p: p.id, member: id, choice: i, at: new Date().toISOString() };
+      if (FB_MODE && fb.auth && fb.auth.currentUser) v.uid = fb.auth.currentUser.uid;
+      pollVotes = pollVotes.filter(function (x) { return !(x.p === p.id && x.member === id); }).concat([v]); renderPolls();
+      jrSetDoc('pollvotes/' + p.id + '__' + id, v).then(function () { pollLocalReload(); toast('Vote saved'); }, function () { toast('Could not save your vote. Check your internet and try again.'); pollOn = false; followPolls(); });
+    }, btn);
+  }
+  var pollModal = document.getElementById('poll-modal');
+  function pollOptRow(val) {
+    var box = document.getElementById('poll-opts'), row = el('div', 'pf-opt-row');
+    var inp = el('input'); inp.type = 'text'; inp.maxLength = 60; inp.value = val || ''; inp.placeholder = 'Answer ' + (box.children.length + 1);
+    var x = el('button', 'ci-x'); x.type = 'button'; x.setAttribute('aria-label', 'Remove answer'); x.appendChild(svgIcon('ic-close'));
+    x.addEventListener('click', function () { if (box.children.length <= 2) { inp.value = ''; return; } row.remove(); pollOptSync(); });
+    row.appendChild(inp); row.appendChild(x); box.appendChild(row); pollOptSync();
+    return inp;
+  }
+  function pollOptSync() {
+    var box = document.getElementById('poll-opts');
+    Array.prototype.forEach.call(box.querySelectorAll('input'), function (inp, i) { inp.placeholder = 'Answer ' + (i + 1); });
+    document.getElementById('poll-add').hidden = box.children.length >= 6;
+  }
+  function openPollForm(trigger) {
+    document.getElementById('poll-form').reset();
+    document.getElementById('poll-opts').textContent = '';
+    pollOptRow(); pollOptRow();
+    document.getElementById('poll-days').value = '3';
+    document.getElementById('poll-err').hidden = true;
+    pollModal.returnFocus = trigger || null; pollModal.hidden = false;
+    setTimeout(function () { document.getElementById('poll-q').focus(); }, 0);
+  }
+  document.getElementById('poll-add').addEventListener('click', function () { pollOptRow().focus(); });
+  document.getElementById('poll-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('poll-err');
+    function fail(m, node) { err.textContent = m; err.hidden = false; if (node) node.focus(); }
+    var q = document.getElementById('poll-q').value.trim();
+    var opts = Array.prototype.map.call(document.querySelectorAll('#poll-opts input'), function (i) { return i.value.trim(); }).filter(Boolean);
+    if (!q) return fail('Type the question.', document.getElementById('poll-q'));
+    if (opts.length < 2) return fail('Add at least two answers.', document.querySelector('#poll-opts input'));
+    var low = opts.map(function (o) { return o.toLowerCase(); });
+    if (low.some(function (o, i) { return low.indexOf(o) !== i; })) return fail('Two answers are the same.');
+    if (!canManage() || !auth.account) return fail('Only admins and managers can start a poll.');
+    var now = Date.now();
+    savePoll({ id: uid(), q: q.slice(0, 200), opts: opts.slice(0, 6), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: now, closes: now + (+document.getElementById('poll-days').value || 3) * 86400e3, closed: false }, 'Poll started: ' + q.slice(0, 120));
+    closeModal(pollModal);
+  });
+  // ---- Event check-in: scan member cards at the door ----
+  var ciRows = [], ciFor = null, ciUnsub = null, ciEvent = null, ciStream = null, ciRaf = 0, ciLast = { code: '', at: 0 }, ciBusy = false;
+  function ciKey(eid, id) { return eid + '__' + id; }
+  function ciCan(e) { return !!e && !!auth.account && evCanEdit(e); }
+  function followCheckins(eid) {
+    if (ciFor === eid && (ciUnsub || !jrStore())) return;
+    if (ciUnsub) { ciUnsub(); ciUnsub = null; }
+    ciFor = eid; ciRows = [];
+    var st = jrStore();
+    if (!st) { ciLoadLocal(); return; }
+    var q = FB_MODE ? st.collection('checkins').where('e', '==', eid) : st.collection('checkins');
+    ciUnsub = q.onSnapshot(function (snap) {
+      ciRows = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.e === ciFor && x.member; });
+      ciPaint();
+    }, function () {});
+  }
+  function ciLoadLocal() {
+    var o = jrLocal('jr.checkins');
+    ciRows = Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x && x.e === ciFor && x.member; });
+    ciPaint();
+  }
+  function ciTime(iso) { var d = new Date(iso); if (isNaN(d)) return ''; var h = d.getHours(); return ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); }
+  function ciSorted() { return ciRows.slice().sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }); }
+  function ciPaint() {
+    var n = ciRows.length;
+    var cnt = document.getElementById('ci-n'); if (cnt) cnt.textContent = String(n);
+    var lbl = document.getElementById('ci-n-l'); if (lbl) lbl.textContent = n === 1 ? 'member checked in' : 'members checked in';
+    if (ciEvent && !document.getElementById('ci-modal').hidden) document.getElementById('ci-sub').textContent = ciEvent.name + ' · ' + n + ' checked in';
+    var ul = document.getElementById('ci-list'); if (!ul) return;
+    var e = evCurrent(), can = ciCan(e);
+    ul.textContent = '';
+    if (!n) { ul.appendChild(el('li', 'ci-empty', 'Nobody has checked in yet.')); return; }
+    ciSorted().forEach(function (r) {
+      var li = el('li', 'ci-row');
+      var av = el('span', 'ac-avatar', (r.name || r.member).charAt(0)); memberPhoto(av, r.member); li.appendChild(av);
+      var who = el('span', 'ci-who'); who.appendChild(el('b', null, r.name || r.member));
+      who.appendChild(el('small', null, r.member + ' · ' + ciTime(r.at) + (r.byName ? ' · by ' + r.byName : '')));
+      li.appendChild(who);
+      if (can) {
+        var x = el('button', 'ci-x'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + (r.name || r.member)); x.appendChild(svgIcon('ic-close'));
+        x.addEventListener('click', function () {
+          if (x.dataset.armed !== '1') { x.dataset.armed = '1'; toast('Tap ✕ again to remove ' + (r.name || r.member)); setTimeout(function () { x.dataset.armed = ''; }, 3000); return; }
+          ciRows = ciRows.filter(function (y) { return y.member !== r.member; }); ciPaint();
+          jrDelDoc('checkins/' + ciKey(r.e, r.member)).then(function () { if (!jrStore()) ciLoadLocal(); toast('Removed ' + (r.name || r.member) + ' from check-in'); }, function () { toast('Could not remove. Check your internet.'); followCheckins(ciFor); });
+        });
+        li.appendChild(x);
+      }
+      ul.appendChild(li);
+    });
+  }
+  function evCheckinTab(e, body) {
+    followCheckins(e.id);
+    var g = el('div', 'pref-group ev-panel');
+    var h = el('h2', 'ev-h-row'); h.appendChild(el('span', null, 'Check-in')); g.appendChild(h);
+    var pad = el('div', 'ev-pad');
+    var top = el('div', 'ci-top');
+    var cnt = el('div', 'ci-count'); var b = el('b', null, String(ciRows.length)); b.id = 'ci-n'; cnt.appendChild(b);
+    var l = el('small', null, ciRows.length === 1 ? 'member checked in' : 'members checked in'); l.id = 'ci-n-l'; cnt.appendChild(l);
+    top.appendChild(cnt);
+    if (ciCan(e)) {
+      var sc = el('button', 'btn ev-solid ci-scan'); sc.type = 'button'; sc.appendChild(icon('ic-qr')); sc.appendChild(document.createTextNode('Scan cards'));
+      sc.addEventListener('click', function () { openScan(e, sc); });
+      top.appendChild(sc);
+    }
+    pad.appendChild(top);
+    if (ciCan(e)) {
+      var f = el('form', 'ci-add'); f.setAttribute('autocomplete', 'off');
+      var inp = el('input', 'input'); inp.placeholder = 'Type a Member ID'; inp.setAttribute('aria-label', 'Member ID'); inp.setAttribute('autocapitalize', 'characters'); inp.spellcheck = false;
+      var go = el('button', 'btn btn-ghost', 'Check in'); go.type = 'submit';
+      f.appendChild(inp); f.appendChild(go);
+      f.addEventListener('submit', function (x) { x.preventDefault(); var v = inp.value.trim(); if (!v) return inp.focus(); ciCheckIn(e, v).then(function (r) { if (r.ok) inp.value = ''; toast(r.text); }); });
+      pad.appendChild(f);
+      pad.appendChild(el('p', 'hint', 'Tap Scan cards and point the camera at a member’s card. Members open their card from Profile, My member card.'));
+    } else pad.appendChild(el('p', 'hint', 'Organisers check members in by scanning their member card.'));
+    g.appendChild(pad);
+    body.appendChild(g);
+    var lg = el('div', 'pref-group ev-panel');
+    var lh = el('h2', 'ev-h-row'); lh.appendChild(el('span', null, 'Who came')); lg.appendChild(lh);
+    var ul = el('ul', 'ci-list'); ul.id = 'ci-list'; lg.appendChild(ul);
+    body.appendChild(lg);
+    ciPaint();
+  }
+  // Find the member, then save the check-in; tells the organiser what happened
+  function ciCheckIn(e, raw) {
+    var mm = /#v-([^#?&]+)/.exec(raw), id = raw;
+    if (mm) { try { id = decodeURIComponent(mm[1]); } catch (x) { id = mm[1]; } }
+    id = String(id).trim();
+    function res(ok, cls, text, m) { return { ok: ok, cls: cls, text: text, m: m, id: id }; }
+    if (!id || id.length > 40 || !validId(id.toUpperCase())) return Promise.resolve(res(false, 'bad', 'That is not a member card.'));
+    if (!ciCan(e)) return Promise.resolve(res(false, 'bad', 'Only the event’s organisers can check people in.'));
+    var have = memberById(id) || memberById(cleanId(id));
+    var find = have ? Promise.resolve(have) : FB_MODE ? fbLookup(id).then(function (m) { return m || (cleanId(id) !== id ? fbLookup(cleanId(id)) : null); }) : Promise.resolve(null);
+    return find.then(function (m) {
+      if (!m) return res(false, 'bad', 'No member with ID ' + id + '.');
+      id = m.id || id;
+      if (!m.joined) return res(false, 'bad', (m.name || id) + ' is not an active member yet.', m);
+      if (ciFor !== e.id) followCheckins(e.id);
+      var old = ciRows.filter(function (r) { return r.member === id; })[0];
+      if (old) return res(false, 'warn', (m.name || id) + ' already checked in at ' + ciTime(old.at) + '.', m);
+      var row = { e: e.id, member: id, name: String(m.name || id).slice(0, 80), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: new Date().toISOString() };
+      ciRows = ciRows.concat([row]); ciPaint();
+      return jrSetDoc('checkins/' + ciKey(e.id, id), row).then(function () {
+        if (!jrStore()) ciLoadLocal();
+        return res(true, 'ok', (m.name || id) + ' checked in', m);
+      }, function () {
+        ciRows = ciRows.filter(function (r) { return r !== row; }); ciPaint();
+        return res(false, 'bad', 'Could not save. Check your internet and try again.', m);
+      });
+    }, function () { return res(false, 'bad', 'No connection. Check your internet and try again.'); });
+  }
+  function ciShow(r) {
+    var box = document.getElementById('ci-res'); box.textContent = ''; box.className = 'ci-res ' + r.cls; box.hidden = false;
+    var av = el('span', 'ac-avatar', ((r.m && r.m.name) || r.id || '?').charAt(0)); if (r.m) memberPhoto(av, r.m.id || r.id); box.appendChild(av);
+    var s = el('span'); s.appendChild(el('b', null, r.cls === 'ok' ? '✓ ' + r.text : r.text));
+    s.appendChild(el('small', null, r.cls === 'ok' ? 'Member ID ' + r.id + ' · ' + ciTime(new Date().toISOString()) : r.cls === 'warn' ? 'No need to scan again.' : 'Ask an admin if this looks wrong.'));
+    box.appendChild(s);
+    try { if (navigator.vibrate) navigator.vibrate(r.cls === 'ok' ? 60 : [40, 60, 40]); } catch (x) {}
+  }
+  var jsqrLoad = null;
+  function loadJsqr() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (!jsqrLoad) jsqrLoad = loadScript('jsqr.min.js').then(function () { if (!window.jsQR) throw new Error('jsQR'); return window.jsQR; }, function (x) { jsqrLoad = null; throw x; });
+    return jsqrLoad;
+  }
+  function openScan(e, trigger) {
+    ciEvent = e; followCheckins(e.id);
+    var mo = document.getElementById('ci-modal'), msg = document.getElementById('ci-msg');
+    document.getElementById('ci-res').hidden = true;
+    document.getElementById('ci-id').value = '';
+    mo.returnFocus = trigger || null; mo.hidden = false; ciPaint();
+    msg.textContent = 'Starting camera…';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the Member ID below.'; return; }
+    Promise.all([loadJsqr(), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })]).then(function (r) {
+      if (mo.hidden) { r[1].getTracks().forEach(function (t) { t.stop(); }); return; }
+      ciStream = r[1];
+      var v = document.getElementById('ci-video'); v.srcObject = ciStream; v.setAttribute('playsinline', ''); v.muted = true;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      msg.textContent = 'Point at the QR code on the member card';
+      ciLoop(r[0]);
+    }, function (x) {
+      msg.textContent = x && x.name === 'NotAllowedError' ? 'Camera blocked. Allow the camera in your phone settings, or type the Member ID below.' : 'Camera not available. Type the Member ID below.';
+    });
+  }
+  var ciCanvas = null;
+  function ciLoop(jsQR) {
+    var v = document.getElementById('ci-video');
+    if (!ciStream) return;
+    ciRaf = requestAnimationFrame(function () { ciLoop(jsQR); });
+    if (ciBusy || v.readyState < 2 || !v.videoWidth) return;
+    var w = Math.min(480, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+    if (!ciCanvas) ciCanvas = document.createElement('canvas');
+    ciCanvas.width = w; ciCanvas.height = h;
+    var x = ciCanvas.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, w, h);
+    var code = jsQR(x.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+    if (!code || !code.data) return;
+    if (code.data === ciLast.code && Date.now() - ciLast.at < 4000) return;
+    ciLast = { code: code.data, at: Date.now() };
+    ciBusy = true;
+    ciCheckIn(ciEvent, code.data).then(function (r) { ciShow(r); ciBusy = false; });
+  }
+  function stopScan() {
+    cancelAnimationFrame(ciRaf); ciRaf = 0; ciBusy = false;
+    if (ciStream) { ciStream.getTracks().forEach(function (t) { t.stop(); }); ciStream = null; }
+    var v = document.getElementById('ci-video'); if (v) v.srcObject = null;
+  }
+  new MutationObserver(function () { if (document.getElementById('ci-modal').hidden) stopScan(); })
+    .observe(document.getElementById('ci-modal'), { attributes: true, attributeFilter: ['hidden'] });
+  document.getElementById('ci-form').addEventListener('submit', function (x) {
+    x.preventDefault();
+    var inp = document.getElementById('ci-id'), v = inp.value.trim(); if (!v || !ciEvent) return inp.focus();
+    ciCheckIn(ciEvent, v).then(function (r) { ciShow(r); if (r.ok) inp.value = ''; });
+  });
+  // On the member check page (a card scanned with the phone camera), organisers can check the member in
+  function ciEventsForMe() {
+    return evSort(events.filter(function (e) { return e.status !== 'done' && e.status !== 'cancelled' && ciCan(e); }));
+  }
+  function ciMemberCheckActions(box, m) {
+    var list = ciEventsForMe(); if (!list.length || !m || !m.joined) return;
+    var wrap = el('div', 'mv-ci'); wrap.appendChild(el('h4', null, 'Check in to an event'));
+    list.slice(0, 4).forEach(function (e) {
+      var b = el('button', 'btn' + (wrap.children.length === 1 ? ' ev-solid' : ' btn-ghost')); b.type = 'button';
+      b.appendChild(icon('ic-check')); b.appendChild(document.createTextNode(e.name));
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        ciCheckIn(e, m.id).then(function (r) { toast(r.text); b.textContent = (r.ok ? '✓ ' : '') + r.text; });
+      });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  }
+  // Scanning a card opens #v-<Member ID>: anyone can check the member is real
+  function verifyId() {
+    var mm = /^#v-(.+)$/.exec(location.hash); if (!mm) return;
+    var id; try { id = decodeURIComponent(mm[1]).trim(); } catch (e) { id = ''; }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var mo = document.getElementById('mv-modal'), body = document.getElementById('mv-body');
+    document.getElementById('mv-sub').textContent = clubName();
+    body.textContent = ''; body.appendChild(el('div', 'mv-wait', 'Checking…'));
+    mo.hidden = false;
+    function show(m) {
+      body.textContent = '';
+      var res = el('div', 'mv-res');
+      var ok = !!(m && m.joined);
+      var name = m && m.name || id;
+      var av = el('span', 'ac-avatar mv-av', (name || '?').charAt(0)); if (m) memberPhoto(av, id); res.appendChild(av);
+      if (m) res.appendChild(el('h3', null, name));
+      res.appendChild(el('span', 'mv-id', 'Member ID ' + id));
+      var title = m && (m.title || titleOf(id));
+      if (ok && title) res.appendChild(posPill('pf-pos mc-pos', title));
+      var st = el('span', ok ? 'mv-ok' : 'mv-bad'); st.appendChild(icon(ok ? 'ic-check' : 'ic-close'));
+      st.appendChild(document.createTextNode(ok ? 'Member of ' + clubName() : m ? 'Not an active member yet' : 'No member with this ID'));
+      res.appendChild(st);
+      if (ok && m.joinedAt) res.appendChild(el('span', 'mv-id', 'Member since ' + dateOnly(m.joinedAt)));
+      if (ok) ciMemberCheckActions(res, Object.assign({ id: id }, m));
+      body.appendChild(res);
+    }
+    if (!id || !validId(id.toUpperCase())) return show(null);
+    var have = memberById(id) || memberById(cleanId(id));
+    if (have) return show(have);
+    if (FB_MODE) return fbLookup(id).then(show, function () { body.textContent = ''; body.appendChild(el('div', 'mv-wait', 'No connection. Check your internet and scan again.')); });
+    var tries = 0;
+    (function wait() { var m = memberById(id); if (m || ++tries > 12) return show(m); setTimeout(wait, 250); })();
+  }
+  window.addEventListener('hashchange', verifyId);
+  setTimeout(verifyId, 0);
+  document.getElementById('ac-card').addEventListener('click', function () { accountModal.hidden = true; openCard(document.getElementById('account-btn')); });
   function renderProfile() {
     var box = document.getElementById('pf-card'); if (!box) return;
     box.textContent = '';
@@ -14607,6 +16201,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       });
     }
     box.appendChild(head);
+    if (auth.account) {
+      var mc = el('button', 'pf-mc'); mc.type = 'button'; mc.appendChild(icon('ic-qr')); mc.appendChild(document.createTextNode('My member card'));
+      mc.addEventListener('click', function (e) { openCard(e.currentTarget); }); box.appendChild(mc);
+    }
     var acts = el('div', 'pf-acts');
     function act(label, ic, cls, fn) {
       var b = el('button', 'btn btn-ghost btn-sm' + (cls ? ' ' + cls : '')); b.type = 'button';
@@ -15854,7 +17452,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); galOn = false; followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
