@@ -2505,6 +2505,9 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .m-tag { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--amber-bg); color: var(--amber-fg); }
 .m-tag.manager { background: color-mix(in srgb, #4a6cc4 16%, transparent); color: #4a6cc4; }
 .m-tag.shared { background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
+.m-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.m-sub small { white-space: nowrap; margin-right: 2px; }
+.m-sub .m-tag { padding: 2px 8px; font-size: 11.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dv-group[hidden] { display: none; }
 .jr-list { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
 .jr-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--teal) 8%, var(--bg-elev, var(--bg))); border: 1px solid color-mix(in srgb, var(--teal) 22%, transparent); }
@@ -4356,7 +4359,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.92</span>
+    <span class="site-ver">Version 2.8.93</span>
   </div>
 </footer>
 
@@ -16626,12 +16629,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       top.appendChild(el('strong', 'm-id', m.id));
       top.appendChild(el('span', 'm-nm', m.name || 'No name yet'));
       info.appendChild(top);
-      info.appendChild(m.resetAsked ? el('small', 'm-ask', 'Wants a new password')
+      // Status and tags share a second line that wraps, so long tags never squeeze the row
+      var sub = el('span', 'm-sub');
+      sub.appendChild(m.resetAsked ? el('small', 'm-ask', 'Wants a new password')
         : el('small', m.joined ? 'm-joined' : null, m.joined ? 'Joined' : 'Pending'));
+      if (isStaff(m)) sub.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : m.role === 'manager' ? 'Manager' : 'Referee'));
+      if (m.title) sub.appendChild(el('span', 'm-tag pos', m.title));
+      if (phoneMates(m.id).length) sub.appendChild(el('span', 'm-tag shared', 'Shared phone'));
+      info.appendChild(sub);
       head.appendChild(info);
-      if (isStaff(m)) head.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : m.role === 'manager' ? 'Manager' : 'Referee'));
-      if (m.title) head.appendChild(el('span', 'm-tag pos', m.title));
-      if (phoneMates(m.id).length) head.appendChild(el('span', 'm-tag shared', 'Shared phone'));
       head.appendChild(icon('ic-down'));
       head.addEventListener('click', function () {
         if (mSelect) {
