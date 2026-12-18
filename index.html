@@ -3066,6 +3066,19 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 .lb-silver .lb-base { height: 68px; background: linear-gradient(180deg, #bfc8d0, #8f9aa4); }
 .lb-bronze .lb-base { height: 52px; background: linear-gradient(180deg, #d79a6a, #a8622f); }
 .lb-step.is-me .lb-name { color: var(--teal); }
+.lb-base { align-content: center; gap: 0; line-height: 1; }
+.lb-base .lb-joint { font: 700 10px var(--font-body); letter-spacing: .14em; text-transform: uppercase; opacity: .85; margin-top: 3px; }
+.lb-tiebar { display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, #e0b21a 16%, transparent); color: #c9962a; }
+.lb-tiebar svg.i { width: 16px; height: 16px; flex: none; }
+.lb-tiebar + .lb-podium { margin-top: 30px; }
+/* Everyone on the podium tied: one shared stage */
+.lb-podium.lb-alltie { column-gap: 0; }
+.lb-alltie .lb-step .lb-name, .lb-alltie .lb-step .lb-pts { padding: 0 4px; }
+.lb-alltie .lb-p1 .lb-base { border-radius: 14px 0 0 6px; }
+.lb-alltie .lb-p0 .lb-base { border-radius: 0; }
+.lb-alltie .lb-p2 .lb-base { border-radius: 0 14px 6px 0; }
+.lb-alltie.lb-n2 .lb-p0 .lb-base { border-radius: 0 14px 6px 0; }
+.lb-alltie .lb-step + .lb-step .lb-base { box-shadow: inset 1px 0 0 rgba(255,255,255,.35); }
 /* With a photo, the medal colour stays as a ring */
 .lb-gold .lb-av.has-photo { border-color: #e0b21a; }
 .lb-silver .lb-av.has-photo { border-color: #b4bec7; }
@@ -3889,7 +3902,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="wrap">
       <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
       <h1 class="detail-title">Leaderboard</h1>
-      <p class="hf-sub">Top predictors across every tournament. Exact score 3 points, right result or reversed score 1 point, plus tournament picks.</p>
+      <p class="hf-sub">Top predictors across every tournament. Exact score 5 points, right winner and goal difference 3, right result 2, plus tournament picks.</p>
       <div id="lb-body"></div>
     </div>
   </section>
@@ -4371,7 +4384,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.94</span>
+    <span class="site-ver">Version 2.8.95</span>
   </div>
 </footer>
 
@@ -5492,7 +5505,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <span>:</span>
         <label class="field"><span id="pf-as-label">Away</span><input id="pf-as" type="number" min="0" max="99" inputmode="numeric"></label>
       </div>
-      <small class="hint">Exact score earns 3 points. The right result, or the exact score reversed (2–1 for 1–2), earns 1.</small>
+      <small class="hint">Exact score earns 5 points. The right winner and goal difference (3–2 for 2–1) earns 3. The right result only earns 2.</small>
       <em class="err" id="pf-err" hidden>Add your name and both scores.</em>
     </div>
     <div class="sheet-actions">
@@ -10174,11 +10187,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function predPoints(p, m) {
     if (!played(m)) return null;
     if (isLate('p|' + p.match + '|' + whoKey(p))) return 0;
-    if (p.hs === m.hs && p.as === m.as) return 3;
-    // Reversed score (picked 2–1, ended 1–2) also earns 1
-    if (p.hs === m.as && p.as === m.hs) return 1;
-    return Math.sign(p.hs - p.as) === Math.sign(m.hs - m.as) ? 1 : 0;
+    if (p.hs === m.hs && p.as === m.as) return PT_EXACT;
+    if (Math.sign(p.hs - p.as) !== Math.sign(m.hs - m.as)) return 0;
+    // Right winner and the right margin (picked 2–1, ended 3–2), or right result only
+    return p.hs - p.as === m.hs - m.as ? PT_GD : PT_RES;
   }
+  // Exact score 5, right winner and goal difference 3, right result 2
+  var PT_EXACT = 5, PT_GD = 3, PT_RES = 2;
   // Tournament-wide picks: champion, top scorer, best player and best 5
   function sameName(a, b) { return !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase(); }
   // Picks close on their own when the final kicks off (or gets a result).
@@ -10306,7 +10321,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       sec2.appendChild(el('h4', null, 'Match predictions'));
       seen.forEach(function (x) {
         var h = teamById(t, x.m.home), a = teamById(t, x.m.away), done = x.pts != null;
-        var st = !done ? 'wait' : x.pts === 3 ? 'won' : x.pts ? 'right' : 'lost';
+        var st = !done ? 'wait' : x.pts === PT_EXACT ? 'won' : x.pts ? 'right' : 'lost';
         var row = el('div', 'pm-row pm-' + st);
         var tx = el('div', 'pm-tx');
         tx.appendChild(el('b', null, (h ? h.name : 'Home') + ' v ' + (a ? a.name : 'Away')));
@@ -10592,7 +10607,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!m) return;
       made++;
       var key = whoKey(p);
-      if (!board[key]) board[key] = { key: key, name: p.name, n: 0, settled: 0, pts: 0, exact: 0, right: 0, bonus: 0, picks: [] };
+      if (!board[key]) board[key] = { key: key, name: p.name, n: 0, settled: 0, pts: 0, exact: 0, gd: 0, right: 0, bonus: 0, picks: [] };
       var r = board[key], pts = predPoints(p, m);
       if (p.member) r.mid = p.member;
       r.n++;
@@ -10600,22 +10615,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (pts == null) return;
       r.settled++;
       r.pts += pts;
-      if (pts === 3) r.exact++;
+      if (pts === PT_EXACT) r.exact++;
+      if (pts >= PT_GD) r.gd++;
       if (pts) r.right++;
     });
     (t.bonus || []).forEach(function (b) {
       var key = whoKey(b);
-      if (!board[key]) board[key] = { key: key, name: b.name, n: 0, settled: 0, pts: 0, exact: 0, right: 0, bonus: 0, picks: [] };
+      if (!board[key]) board[key] = { key: key, name: b.name, n: 0, settled: 0, pts: 0, exact: 0, gd: 0, right: 0, bonus: 0, picks: [] };
       var got = bonusScore(t, b).pts;
       board[key].bonus = got; board[key].pts += got; board[key].b = b;
       if (b.member && !board[key].mid) board[key].mid = b.member;
     });
     var rows = Object.keys(board).map(function (k) { return board[k]; })
-      .sort(function (a, b) { return b.pts - a.pts || b.exact - a.exact || a.name.localeCompare(b.name); });
-    // Players level on points and exact scores share a rank
+      .sort(function (a, b) { return b.pts - a.pts || b.exact - a.exact || b.gd - a.gd || a.name.localeCompare(b.name); });
+    // Players level on points, exact scores and goal differences share a rank
     rows.forEach(function (r, i) {
       var prev = rows[i - 1];
-      r.rank = prev && prev.pts === r.pts && prev.exact === r.exact ? prev.rank : prev ? prev.rank + 1 : 1; // ties share a place, next one follows on (1, 1, 2)
+      r.rank = prev && prev.pts === r.pts && prev.exact === r.exact && prev.gd === r.gd ? prev.rank : prev ? prev.rank + 1 : 1; // ties share a place, next one follows on (1, 1, 2)
     });
     var playedCount = ms.filter(played).length;
 
@@ -10702,8 +10718,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var done = mine.picks.filter(function (x) { return x.pts != null; });
       if (done.length) {
         var yp = el('div', 'pd-board yr');
-        var ex = done.filter(function (x) { return x.pts === 3; }).length;
-        var rt = done.filter(function (x) { return x.pts === 1; }).length;
+        var ex = done.filter(function (x) { return x.pts === PT_EXACT; }).length;
+        var rt = done.filter(function (x) { return x.pts && x.pts < PT_EXACT; }).length;
         var earned = done.reduce(function (n, x) { return n + x.pts; }, 0);
         var head = el('div', 'yr-head');
         var ht = el('div'); ht.appendChild(el('h3', null, 'Your results'));
@@ -10722,7 +10738,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         done.slice().reverse().forEach(function (x) {
           var h = teamById(t, x.m.home), a = teamById(t, x.m.away);
           var off = Math.abs(x.p.hs - x.m.hs) + Math.abs(x.p.as - x.m.as);
-          var kind = x.pts === 3 ? 'exact' : x.pts === 1 ? 'right' : 'miss';
+          var kind = x.pts === PT_EXACT ? 'exact' : x.pts ? 'right' : 'miss';
           var li = el('li', 'yr-card yr-' + kind);
           var top = el('div', 'yr-top');
           var tag = el('span', 'yr-tag');
@@ -10748,7 +10764,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       }
     }
     root.appendChild(dash);
-    root.appendChild(el('p', 'table-note', 'Exact score earns 3 points. The right result, or the exact score reversed (2–1 for 1–2), earns 1.'));
+    root.appendChild(el('p', 'table-note', 'Exact score earns 5 points. The right winner and goal difference (3–2 for 2–1) earns 3. The right result only earns 2. Level on points? More exact scores, then more right goal differences, ranks higher.'));
     if (!ms.length) return true;
     var open = ms.filter(predOpen);
     var sec = el('section', 'fx-stage');
@@ -10819,8 +10835,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (mp) {
         var pts = predPoints(mp, m);
         row.classList.add('fx-mine');
-        var tag = el('span', 'fx-done fx-pts fx-pts' + pts); tag.appendChild(document.createTextNode('+' + pts + (pts === 1 ? ' pt' : ' pts'))); row.appendChild(tag);
-        meta.textContent = 'Your pick ' + mp.hs + '–' + mp.as + (pts === 3 ? ' · Spot on!' : pts === 1 ? (mp.hs === m.as && mp.as === m.hs && mp.hs !== mp.as ? ' · Reversed score' : ' · Right result') : '');
+        var tag = el('span', 'fx-done fx-pts fx-pts' + (pts === PT_EXACT ? 3 : pts ? 1 : 0)); tag.appendChild(document.createTextNode('+' + pts + (pts === 1 ? ' pt' : ' pts'))); row.appendChild(tag);
+        meta.textContent = 'Your pick ' + mp.hs + '–' + mp.as + (pts === PT_EXACT ? ' · Spot on!' : pts === PT_GD ? ' · Right goal difference' : pts ? ' · Right result' : '');
       } else meta.textContent = (me ? 'You did not predict this match' : 'Predictions closed');
       // Goals and Man of the Match fold away; tap the card to open or close them
       var evs = row.querySelector('.fx-events');
@@ -11886,13 +11902,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var rw = row(p.name, p), pts = predPoints(p, m);
         rw.n++; if (p.member && !rw.mid) rw.mid = p.member;
         if (pts == null) return;
-        rw.pts += pts; if (pts === 3) rw.exact++; if (pts) rw.right++;
+        rw.pts += pts; if (pts === PT_EXACT) rw.exact++; if (pts >= PT_GD) rw.gd = (rw.gd || 0) + 1; if (pts) rw.right++;
       });
       (t.bonus || []).forEach(function (b) { if (!b.name) return; var rb = row(b.name, b); var bs = bonusScore(t, b).pts; rb.pts += bs; rb.bonus = (rb.bonus || 0) + bs; if (b.member && !rb.mid) rb.mid = b.member; });
     });
     var rows = Object.keys(board).map(function (k) { return board[k]; })
-      .sort(function (a, b) { return b.pts - a.pts || b.exact - a.exact || a.name.localeCompare(b.name); });
-    rows.forEach(function (rw, i) { var pv = rows[i - 1]; rw.rank = pv && pv.pts === rw.pts && pv.exact === rw.exact ? pv.rank : pv ? pv.rank + 1 : 1; });
+      .sort(function (a, b) { return b.pts - a.pts || b.exact - a.exact || (b.gd || 0) - (a.gd || 0) || a.name.localeCompare(b.name); });
+    rows.forEach(function (rw, i) { var pv = rows[i - 1]; rw.rank = pv && pv.pts === rw.pts && pv.exact === rw.exact && (pv.gd || 0) === (rw.gd || 0) ? pv.rank : pv ? pv.rank + 1 : 1; });
     return rows;
   }
   function inkText(x, ch, cx, cy) {
@@ -12028,7 +12044,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
       var statsEl = document.getElementById('lbp-stats');
       statsEl.textContent = '';
-      [[rw.pts, 'Total pts'], [rw.exact, 'Exact (+3)'], [rw.right, 'Right (+1)'], [bonusTotal, 'Bonus pts']].forEach(function (x) {
+      [[rw.pts, 'Total pts'], [rw.exact, 'Exact (+5)'], [rw.right, 'Right'], [bonusTotal, 'Bonus pts']].forEach(function (x) {
         var d = el('div');
         d.appendChild(el('strong', null, String(x[0])));
         d.appendChild(el('small', null, x[1]));
@@ -12088,17 +12104,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return;
     }
     // Podium: 2nd, 1st, 3rd
-    var pod = el('div', 'lb-podium' + (rows.length < 3 ? ' lb-n' + rows.length : ''));
+    // Colours and heights follow the rank, so people on the same points stand on the same step
+    var podRows = rows.slice(0, 3), allTie = podRows.length > 1 && podRows.every(function (r) { return r.rank === podRows[0].rank; });
+    var tieN = rows.filter(function (r) { return r.rank === 1; }).length;
+    if (tieN > 1) {
+      var tb = el('div', 'lb-tiebar'); tb.appendChild(svgIcon('ic-crown'));
+      tb.appendChild(el('span', null, (tieN === 2 ? 'Two-way' : tieN === 3 ? 'Three-way' : tieN + '-way') + ' tie for 1st · ' + rows[0].pts + ' pts'));
+      root.appendChild(tb);
+    }
+    var pod = el('div', 'lb-podium' + (rows.length < 3 ? ' lb-n' + rows.length : '') + (allTie ? ' lb-alltie' : ''));
     [1, 0, 2].forEach(function (i) {
       var rw = rows[i]; if (!rw) return;
-      var place = ['lb-gold', 'lb-silver', 'lb-bronze'][i];
+      var place = ['lb-gold', 'lb-silver', 'lb-bronze'][Math.min(rw.rank, 3) - 1] + (allTie ? ' lb-p' + i : '');
       var c = el('div', 'lb-step ' + place + (rw.key === me ? ' is-me' : ''));
       var av = avatar(rw); c.appendChild(av);
-      if (i === 0) { var cr = el('span', 'lb-crown'); cr.appendChild(svgIcon('ic-crown')); c.appendChild(cr); }
+      if (rw.rank === 1) { var cr = el('span', 'lb-crown'); cr.appendChild(svgIcon('ic-crown')); c.appendChild(cr); }
       c.appendChild(textDir(el('b', 'lb-name', rw.name), rw.name));
       addPos(c, rw);
       c.appendChild(el('span', 'lb-pts', rw.pts + ' pts'));
-      var base = el('div', 'lb-base'); base.appendChild(el('span', null, String(rw.rank))); c.appendChild(base);
+      var base = el('div', 'lb-base'); base.appendChild(el('span', null, String(rw.rank)));
+      if (rows.filter(function (r) { return r.rank === rw.rank; }).length > 1) base.appendChild(el('small', 'lb-joint', 'Joint'));
+      c.appendChild(base);
       wireTap(c, rw);
       pod.appendChild(c);
     });
