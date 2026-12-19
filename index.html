@@ -1556,7 +1556,7 @@ html { -webkit-tap-highlight-color: transparent; }
 #ad-set-h { scroll-margin-top: 80px; }
 
 .pf-tiles:not(:has(.pf-tile:not([hidden]))) { display: none; }
-:root:not(.role-site) .pf-tiles:not(:has(.pref-fund, .pref-events)) { display: none; }
+:root:not(.role-site):not(.can-events) .pf-tiles:not(:has(.pref-fund:not([hidden]))) { display: none; }
 @media (max-width: 820px) {
   .pf-card { position: relative; overflow: hidden; border: 0; border-radius: 24px; padding: 20px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.16), transparent 55%), linear-gradient(140deg, #0b4650, #11707a 55%, #1b938f); box-shadow: 0 14px 30px -18px rgba(11,70,80,.7); }
   .pf-card .pf-av { width: 64px; height: 64px; font-size: 26px; box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
@@ -4334,7 +4334,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
       <nav class="pf-tiles" aria-label="Club tools">
         <a class="pf-tile pf-admin" href="#admin" data-site><span class="pf-ti ti-adm"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span><strong>Admin portal</strong><small>To-dos and every tool</small><b class="fb-badge pf-sum" hidden></b></a>
-        <a class="pf-tile pref-fund" href="fund.html"><span class="pf-ti ti-fund"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg></span><strong>Club fund</strong><small>Your months and slips</small></a>
+        <a class="pf-tile pref-fund" href="fund.html" hidden><span class="pf-ti ti-fund"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg></span><strong>Club fund</strong><small>Your months and slips</small></a>
         <a class="pf-tile pref-events" href="#events"><span class="pf-ti ti-ev"><svg class="i" aria-hidden="true"><use href="#ic-clipboard"/></svg></span><strong>Event manager</strong><small>Budget, tasks, teams</small></a>
         <a class="pf-tile" href="#members" data-site><span class="pf-ti ti-mem"><svg class="i" aria-hidden="true"><use href="#ic-users"/></svg></span><strong>Members</strong><small>IDs and roles</small><b class="fb-badge rs-badge" hidden></b></a>
         <a class="pf-tile" href="#feedback" data-site><span class="pf-ti ti-fb"><svg class="i" aria-hidden="true"><use href="#ic-chat"/></svg></span><strong>Feedback</strong><small>What members say</small><b class="fb-badge fb-badge-b" hidden></b></a>
@@ -4725,7 +4725,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.5</span>
+    <span class="site-ver">Version 2.9.6</span>
   </div>
 </footer>
 
@@ -15631,6 +15631,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     root.classList.toggle('role-site', isSiteAdmin());
     root.classList.toggle('can-events', canEventsAny());
     root.classList.toggle('has-acct', !!member());
+    fundVis();
     followCommittee();
     followJoinReqs();
     if (pollUnsub) { followPolls(); renderPolls(); }
@@ -16353,7 +16354,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('alog-who').addEventListener('change', renderAlog);
   document.querySelector('#alog-group > h2').addEventListener('click', function () { setTimeout(function () { if (!document.getElementById('alog-group').classList.contains('pg-closed')) followAlog(); }, 0); });
   // ---- Reminders: things a signed-in member still has to do (Man of the Match vote, polls, club fund) ----
-  var todoFund = null, todoFundAt = 0, todoFundFor = null;
+  var todoFund = null, todoFundAt = 0, todoFundFor = null, fundMine = null;
+  // Club fund tile on Profile: only for members on the fund list, collectors and admins
+  function fundVis() {
+    var a = auth.account, m = accountMember() || {}, ok = !!a && ((fundMine === (a && a.id)) || canAdmin() || canManage() || !!m.fund);
+    document.querySelectorAll('.pref-fund').forEach(function (x) { x.hidden = !ok; });
+  }
   function todoHidden() { var o = jrLocal('todo.hide'), now = Date.now(), out = {}; Object.keys(o).forEach(function (k) { if (o[k] > now) out[k] = o[k]; }); return out; }
   function todoHide(id) { var o = todoHidden(); o[id] = Date.now() + 20 * 3600e3; jrLocal('todo.hide', o); renderTodo(); }
   function ymNow() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -16372,6 +16378,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ]).then(function (r) {
       if (!auth.account || auth.account.id !== id) return;
       var pub = r[0] || {}, mine = r[1], slips = r[2] || [];
+      fundMine = (mine && /^\d{4}-\d{2}$/.test(mine.from || '')) ? id : null; fundVis();
       if (!mine || !/^\d{4}-\d{2}$/.test(mine.from || '') || !(+pub.fee > 0)) { todoFund = null; renderTodo(); return; }
       var paid = {}; (mine.months || []).forEach(function (x) { if (x && x.k) paid[x.k] = true; });
       var wait = {}; slips.forEach(function (s) { if (s && s.status === 'pending' && /^\d{4}-\d{2}$/.test(s.from || '')) for (var i = 0; i < Math.min(24, +s.n || 1); i++) wait[ymAdd(s.from, i)] = true; });
