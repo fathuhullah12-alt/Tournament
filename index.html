@@ -4384,7 +4384,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.95</span>
+    <span class="site-ver">Version 2.8.96</span>
   </div>
 </footer>
 
@@ -16569,8 +16569,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
   }
   function devMs(v) { return typeof v === 'string' ? Date.parse(v) : stampMs(v); }
+  // Only IDs that are still members count, so removed members drop off the list
+  function devIds(d) {
+    var have = {}; (members || []).forEach(function (m) { have[m.id] = true; });
+    return Object.keys(d.ids || {}).filter(function (k) { return have[k]; });
+  }
   function sharedDevices() {
-    return devices.filter(function (d) { return d.ids && Object.keys(d.ids).length > 1; })
+    return devices.filter(function (d) { return devIds(d).length > 1; })
       .sort(function (a, b) { return (devMs(b.at) || 0) - (devMs(a.at) || 0); });
   }
   // Other member IDs that signed in on the same phone as this one
@@ -16578,19 +16583,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var out = {};
     devices.forEach(function (d) {
       if (!d.ids || !d.ids[id]) return;
-      Object.keys(d.ids).forEach(function (k) { if (k !== id) out[k] = true; });
+      devIds(d).forEach(function (k) { if (k !== id) out[k] = true; });
     });
     return Object.keys(out);
   }
   function devicesOf(id) { return devices.filter(function (d) { return d.ids && d.ids[id]; }); }
-  function memberLabel(id) { var m = members.filter(function (x) { return x.id === id; })[0]; return m && m.name ? m.name : 'Unknown'; }
+  function memberLabel(id) { var m = members.filter(function (x) { return x.id === id; })[0]; return m && m.name ? m.name : m ? 'No name yet' : 'Removed'; }
   function renderSharedPhones() {
     var grp = document.getElementById('dv-group'), ul = document.getElementById('dv-list'), sh = sharedDevices();
     grp.hidden = !sh.length || !isSiteAdmin();
     document.getElementById('dv-count').textContent = sh.length;
     ul.textContent = '';
     sh.forEach(function (d) {
-      var li = el('li', 'dv-item'), ids = Object.keys(d.ids).sort(function (a, b) { return (devMs(d.ids[b]) || 0) - (devMs(d.ids[a]) || 0); });
+      var li = el('li', 'dv-item'), ids = devIds(d).sort(function (a, b) { return (devMs(d.ids[b]) || 0) - (devMs(d.ids[a]) || 0); });
       var at = devMs(d.at);
       li.appendChild(el('small', null, (d.ua || 'Phone') + ' · ' + ids.length + ' IDs' + (at ? ' · last ' + joinedText(new Date(at).toISOString()) : '')));
       var row = el('div', 'dv-ids');
