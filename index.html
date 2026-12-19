@@ -581,6 +581,26 @@ section.block { padding-block: 48px 8px; }
 .gv-cap { position: relative; z-index: 2; }
 .gv-pp .i { width: 16px; height: 16px; }
 
+
+/* ---- Team picker ---- */
+.tk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
+.tk-row .segmented button { min-width: 44px; }
+.tk-hint { margin: 0; font-size: 13px; color: var(--fg-muted); line-height: 1.4; }
+.tk-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.tk-p { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 7px 12px; font: 600 13.5px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tk-p.star { border-color: #e0b21a; background: color-mix(in srgb, #e0b21a 14%, var(--bg)); }
+.tk-p.gk { border-color: #2a6fc9; background: color-mix(in srgb, #2a6fc9 14%, var(--bg)); }
+.tk-make { width: 100%; justify-content: center; background: var(--teal); border-color: var(--teal); color: #fff; }
+.tk-teams, .su-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.tk-team { border-radius: 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); background: color-mix(in srgb, var(--c) 7%, var(--bg)); animation: tpIn .35s ease both; }
+.tk-team:nth-child(2) { animation-delay: .08s; } .tk-team:nth-child(3) { animation-delay: .16s; } .tk-team:nth-child(4) { animation-delay: .24s; }
+@keyframes tpIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tk-team { animation: none; } }
+.tk-team h4 { margin: 0; padding: 7px 12px; background: var(--c); color: #fff; font: 800 14px var(--font-display); letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; }
+.tk-team h4 small { font: 700 12px var(--font-body); opacity: .85; letter-spacing: 0; text-transform: none; }
+.tk-team ol { margin: 0; padding: 8px 12px 10px 30px; display: grid; gap: 3px; font-size: 14px; }
+.tk-team li.me { font-weight: 800; color: var(--c); }
+.su-teams-h { margin: 2px 0 -2px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-muted); }
 /* ---- "I'm in" sign-ups ---- */
 .club-sign { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-sign[hidden] { display: none; }
@@ -1358,6 +1378,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .ti-adm { background: linear-gradient(140deg, #0b4650, #1b938f); }
 .ti-su { background: linear-gradient(140deg, #0e7490, #38bdf8); }
 .ad-set { display: grid; gap: 12px; }
+#ad-set > .pref-group:not(.ad-show) { display: none; }
+#ad-set > .pref-group.ad-show { animation: tkIn .3s ease both; }
+.ad-tool.on { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); background: color-mix(in srgb, var(--teal) 7%, var(--bg-raised)); }
 #ad-set-h { scroll-margin-top: 80px; }
 
 .pf-tiles:not(:has(.pf-tile:not([hidden]))) { display: none; }
@@ -2573,6 +2596,20 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .fx:disabled, .squad-grid button:disabled { cursor: default; color: var(--fg); opacity: 1; }
 .fx:disabled:hover, .squad-grid button:disabled:hover { border-color: var(--line); }
 .site-header .btn { white-space: nowrap; }
+/* Computer: New tournament is a small icon like the other top-bar buttons */
+@media (min-width: 821px) {
+  .site-header .btn.hdr-new { position: relative; width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; border-radius: 12px; background: color-mix(in srgb, var(--teal) 14%, transparent); border-color: transparent; color: var(--teal); box-shadow: none; }
+  .site-header .btn.hdr-new:hover { background: var(--teal); color: #fff; }
+  .site-header .btn.hdr-new svg { width: 22px; height: 22px; }
+  .site-header .btn.hdr-new > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .site-header .btn.hdr-new::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 5px 9px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 30; }
+  .site-header .btn.hdr-new:hover::after, .site-header .btn.hdr-new:focus-visible::after { opacity: 1; }
+}
+/* No live tournament: no live-match alert banner */
+:root.no-live #push-banner { display: none !important; }
+/* Admins reach Members, Feedback and Events from the Admin portal, so the top bar and Profile don't repeat them */
+:root.role-site #nav a[href="#members"], :root.role-site #nav a[href="#feedback"], :root.role-site #nav a[href="#events"],
+:root.role-site .pf-tiles .pf-tile[href="#members"], :root.role-site .pf-tiles .pf-tile[href="#feedback"], :root.role-site .pf-tiles .pref-events { display: none !important; }
 @media (max-width: 1000px) {
   .site-header .wrap { gap: 16px; }
   .nav { gap: 16px; }
@@ -3067,7 +3104,9 @@ html.modal-lock, html.modal-lock body { overflow: hidden; overscroll-behavior: n
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8885' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4-4 4 4M8 14l4 4 4-4'/%3E%3C/svg%3E");
   background-position: right 14px center; background-size: 20px 20px; background-repeat: no-repeat;
 }
-.field textarea { resize: vertical; min-height: 104px; line-height: 1.45; }
+.field textarea { resize: vertical; min-height: 104px; line-height: 1.45; font-weight: 400; font-size: 16px; }
+/* Typed text in boxes is regular weight, not bold */
+.field input, .field select { font-weight: 400; }
 .field input:focus, .field select:focus, .field textarea:focus, .bp-slot input:focus {
   outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-ring);
 }
@@ -3855,7 +3894,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a href="#hall"><span class="nav-ic"><svg class="i"><use href="#ic-trophy"/></svg></span><span>Hall of Fame</span></a>
       <a href="#preferences"><span class="nav-ic"><svg class="i"><use href="#ic-gear"/></svg></span><span>Settings</span></a>
     </nav>
-    <button class="btn" type="button" data-new data-admin><svg class="i"><use href="#ic-plus"/></svg>New tournament</button>
+    <button class="btn hdr-new" type="button" data-new data-admin aria-label="New tournament" data-tip="New tournament"><svg class="i"><use href="#ic-plus"/></svg><span>New tournament</span></button>
     <button class="account-btn signed-out" type="button" id="account-btn">Sign in</button>
     <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg></button>
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#ic-menu"/></svg></button>
@@ -4265,6 +4304,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <h2 class="ad-h">Tools</h2>
       <nav class="ad-tools" id="ad-tools" aria-label="Admin tools"></nav>
       <h2 class="ad-h" id="ad-set-h">Settings</h2>
+      <nav class="ad-tools" id="ad-set-tiles" aria-label="Settings"></nav>
       <div class="ad-set" id="ad-set"></div>
     </div>
   </section>
@@ -4505,7 +4545,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.98</span>
+    <span class="site-ver">Version 2.8.99</span>
   </div>
 </footer>
 
@@ -5252,6 +5292,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="ci-cam"><video id="ci-video" playsinline muted autoplay></video><div class="ci-cam-msg" id="ci-msg">Starting camera…</div></div>
       <div class="ci-res" id="ci-res" hidden></div>
       <form class="ci-add" id="ci-form" autocomplete="off"><input class="input" id="ci-id" placeholder="Or type a Member ID" aria-label="Member ID" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Check in</button></form>
+    </div>
+  </div>
+</div>
+<div class="modal" id="tk-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-labelledby="tk-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="tk-title">Make teams</h2>
+        <p class="sheet-sub" id="tk-sub"></p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="tk-row"><span>Teams</span><div class="segmented" role="group" aria-label="Number of teams" id="tk-n"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
+      <p class="tk-hint">Tap a name to mark it: once for ⭐ strong player, twice for 🧤 goalkeeper. They get spread out evenly.</p>
+      <div class="tk-people" id="tk-people"></div>
+      <button class="btn tk-make" type="button" id="tk-make"><svg class="i"><use href="#ic-users"/></svg>Make teams</button>
+      <div class="tk-teams" id="tk-teams"></div>
+    </div>
+    <div class="sheet-actions" id="tk-acts" hidden>
+      <button class="btn btn-ghost" type="button" id="tk-share"><svg class="i"><use href="#ic-whatsapp"/></svg>Share</button>
+      <button class="btn" type="button" id="tk-save">Show to members</button>
     </div>
   </div>
 </div>
@@ -6537,6 +6600,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     a.onclick = function () { openOnTab = 'Predictions'; };
   }
   function render() {
+    root.classList.toggle('no-live', !tournaments.some(function (t) { return visibleTo(t) && statusOf(t) === 'live'; }));
     renderToday();
     renderNudge();
     if (galFull) renderTodo();
@@ -15395,6 +15459,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var box = document.getElementById('ad-set');
     document.querySelectorAll('#preferences .pref-group[data-site]').forEach(function (g) { box.appendChild(g); });
   })();
+  // Settings as tiles: tap one to open just that section underneath
+  var AD_SET = { 'Send a push': ['Announce to phones', 'ti-su'], 'Club': ['Admin number, live link', 'ti-tour'], 'Download data': ['Predictions, full backup', 'ti-mem'], 'Brand': ['Site name and logo', 'ti-gal'], 'New tournaments': ['Default type and teams', 'ti-ev'], 'Data': ['Delete tournaments', 'ti-fb'], 'Activity log': ['Who changed what', 'ti-log'] };
+  function adOpenSet(g, scroll) {
+    var box = document.getElementById('ad-set'); if (!g) return;
+    var was = g.classList.contains('ad-show');
+    Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('ad-show'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#ad-set-tiles .ad-tool'), function (t) { t.classList.toggle('on', !was && t._g === g); });
+    if (was) return;
+    g.classList.add('ad-show'); g.classList.remove('pg-closed');
+    if (g.id === 'alog-group') followAlog();
+    if (scroll !== false) setTimeout(function () { g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
+  }
+  (function () {
+    var tiles = document.getElementById('ad-set-tiles');
+    Array.prototype.forEach.call(document.querySelectorAll('#ad-set > .pref-group'), function (g) {
+      var h = g.querySelector(':scope > h2'), name = h ? h.textContent.trim() : 'Settings', u = h && h.querySelector('use'), info = AD_SET[name] || ['', 'ti-set'];
+      var a = el('a', 'ad-tool'); a.href = '#admin'; a._g = g;
+      var ti = el('span', 'pf-ti ' + info[1]); ti.appendChild(icon(u ? u.getAttribute('href').slice(1) : 'ic-gear')); a.appendChild(ti);
+      a.appendChild(el('strong', null, name)); if (info[0]) a.appendChild(el('small', null, info[0]));
+      a.addEventListener('click', function (e) { e.preventDefault(); adOpenSet(g); });
+      tiles.appendChild(a);
+    });
+  })();
   // Admin settings groups fold shut so the page stays short; tap a heading to open it
   (function () {
     var KEY = 'pfOpen', open = {};
@@ -16305,6 +16392,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       go.addEventListener('click', function () { suJoin(s, go); });
       card.appendChild(go);
     }
+    if (s.teams && s.teams.length) {
+      card.appendChild(el('p', 'su-teams-h', 'Teams'));
+      var tw = el('div', 'su-teams'); tkTeamsEl(s.teams.map(function (t) { return t.ids || []; }), tw); card.appendChild(tw);
+    }
     if (n || p.wait.length) {
       var det = el('details', 'su-list'); det.appendChild(el('summary', null, 'See who is in'));
       var ol = el('ol'); p.going.forEach(function (r) { ol.appendChild(el('li', null, suName(r))); }); det.appendChild(ol);
@@ -16323,6 +16414,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
       });
       acts.appendChild(sh);
+      if (n >= 2) { var mt = el('button', 'btn btn-ghost btn-sm'); mt.type = 'button'; mt.appendChild(icon('ic-users')); mt.appendChild(document.createTextNode(s.teams && s.teams.length ? 'Teams' : 'Make teams')); mt.addEventListener('click', function () { openTeamPicker(s, mt); }); acts.appendChild(mt); }
       if (!suOver(s)) { var cl = el('button', 'btn btn-ghost btn-sm', s.closed ? 'Reopen' : 'Close sign-up'); cl.type = 'button'; cl.addEventListener('click', function () { suSave(Object.assign({}, s, { closed: !s.closed }), s.closed ? 'Sign-up reopened: ' + s.title : 'Sign-up closed: ' + s.title); }); acts.appendChild(cl); }
       var del = el('button', 'btn btn-ghost btn-sm danger-text', 'Delete'); del.type = 'button';
       del.addEventListener('click', function () {
@@ -16356,6 +16448,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function suSave(s, msg) {
     var body = { title: s.title, date: s.date, time: s.time || '', place: s.place || '', limit: s.limit || 0, by: s.by, byName: s.byName || '', at: s.at, closed: !!s.closed };
+    if (s.teams && s.teams.length) body.teams = s.teams;
     signups = signups.filter(function (x) { return x.id !== s.id; }).concat([Object.assign({ id: s.id }, body)]); renderSignups();
     return jrSetDoc('signups/' + s.id, body).then(function () { suReload(); if (msg) toast(msg); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); });
   }
@@ -16382,6 +16475,74 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     suRes = suRes.filter(function (x) { return !(x.s === s.id && x.member === id); }); renderSignups();
     jrDelDoc('signupres/' + s.id + '__' + id).then(function () { suReload(); toast('Taken off: ' + s.title); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); });
   }
+  // ---- Team picker: fair teams from the people who are in ----
+  var TK_TEAMS = [['Teal', '#14857f'], ['Orange', '#d0703f'], ['Purple', '#7a4cc4'], ['Gold', '#c9962a']];
+  var tkModal = document.getElementById('tk-modal'), tkSt = { s: null, n: 2, mark: {}, teams: null };
+  function tkShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function tkMake(ids, n, mark) {
+    var teams = []; for (var i = 0; i < n; i++) teams.push({ ids: [], stars: 0 });
+    function put(id, star) {
+      var best = teams.slice().sort(function (a, b) { return a.ids.length - b.ids.length || (star ? a.stars - b.stars : 0) || (Math.random() - .5); })[0];
+      best.ids.push(id); if (star) best.stars++;
+    }
+    var gk = tkShuffle(ids.filter(function (id) { return mark[id] === 2; })), st = tkShuffle(ids.filter(function (id) { return mark[id] === 1; })), rest = tkShuffle(ids.filter(function (id) { return !mark[id]; }));
+    // Goalkeepers first, one per team, then strong players, then everyone else
+    gk.forEach(function (id, i) { if (i < n) { teams[i].ids.push(id); } else put(id, false); });
+    st.forEach(function (id) { put(id, true); });
+    rest.forEach(function (id) { put(id, false); });
+    return teams.map(function (t) { return t.ids; });
+  }
+  function tkTeamsEl(teams, box) {
+    box.textContent = '';
+    var me = auth.account ? auth.account.id : null;
+    teams.forEach(function (ids, i) {
+      var c = TK_TEAMS[i % 4], t = el('div', 'tk-team'); t.style.setProperty('--c', c[1]);
+      var h = el('h4', null, 'Team ' + c[0]); h.appendChild(el('small', null, ids.length + (ids.length === 1 ? ' player' : ' players'))); t.appendChild(h);
+      var ol = el('ol'); ids.forEach(function (id) { var nm = suName({ member: id }); ol.appendChild(el('li', id === me ? 'me' : null, nm + (tkSt.mark[id] === 2 && box.id === 'tk-teams' ? ' 🧤' : tkSt.mark[id] === 1 && box.id === 'tk-teams' ? ' ⭐' : ''))); });
+      t.appendChild(ol); box.appendChild(t);
+    });
+  }
+  function tkPaint() {
+    var s = tkSt.s, ids = suPeople(s).going.map(function (r) { return r.member; });
+    document.getElementById('tk-sub').textContent = s.title + ' · ' + ids.length + ' people in';
+    Array.prototype.forEach.call(document.querySelectorAll('#tk-n button'), function (b) { b.setAttribute('aria-pressed', +b.dataset.n === tkSt.n ? 'true' : 'false'); b.disabled = ids.length < +b.dataset.n * 1; });
+    var pp = document.getElementById('tk-people'); pp.textContent = '';
+    ids.forEach(function (id) {
+      var m = tkSt.mark[id] || 0, b = el('button', 'tk-p' + (m === 1 ? ' star' : m === 2 ? ' gk' : ''), (m === 1 ? '⭐ ' : m === 2 ? '🧤 ' : '') + suName({ member: id })); b.type = 'button';
+      b.addEventListener('click', function () { tkSt.mark[id] = ((tkSt.mark[id] || 0) + 1) % 3; tkPaint(); });
+      pp.appendChild(b);
+    });
+    var tb = document.getElementById('tk-teams');
+    if (tkSt.teams) tkTeamsEl(tkSt.teams, tb); else tb.textContent = '';
+    document.getElementById('tk-make').lastChild.textContent = tkSt.teams ? 'Shuffle again' : 'Make teams';
+    document.getElementById('tk-acts').hidden = !tkSt.teams;
+  }
+  function openTeamPicker(s, trigger) {
+    tkSt.s = s; tkSt.teams = null; tkSt.mark = (s.marks && typeof s.marks === 'object') ? Object.assign({}, s.marks) : {};
+    var n = suPeople(s).going.length; tkSt.n = n >= 20 ? 4 : n >= 15 ? 3 : 2;
+    if (s.teams && s.teams.length) { tkSt.teams = s.teams.map(function (t) { return (t.ids || []).slice(); }); tkSt.n = tkSt.teams.length; }
+    tkPaint();
+    tkModal.returnFocus = trigger || null; tkModal.hidden = false;
+  }
+  document.getElementById('tk-n').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; tkSt.n = +b.dataset.n; tkSt.teams = null; tkPaint(); });
+  document.getElementById('tk-make').addEventListener('click', function () {
+    var ids = suPeople(tkSt.s).going.map(function (r) { return r.member; });
+    if (ids.length < tkSt.n) return toast('Not enough people for ' + tkSt.n + ' teams.');
+    tkSt.teams = tkMake(ids, tkSt.n, tkSt.mark); tkPaint();
+  });
+  document.getElementById('tk-share').addEventListener('click', function () {
+    if (!tkSt.teams) return;
+    var txt = '⚽ ' + tkSt.s.title + '\n🗓 ' + suDateText(tkSt.s) + (tkSt.s.place ? '\n📍 ' + tkSt.s.place : '') + '\n\n' + tkSt.teams.map(function (ids, i) {
+      return ['🟢', '🟠', '🟣', '🟡'][i % 4] + ' Team ' + TK_TEAMS[i % 4][0] + '\n' + ids.map(function (id, k) { return (k + 1) + '. ' + suName({ member: id }); }).join('\n');
+    }).join('\n\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  });
+  document.getElementById('tk-save').addEventListener('click', function () {
+    if (!tkSt.teams) return;
+    var s = Object.assign({}, tkSt.s, { teams: tkSt.teams.map(function (ids) { return { ids: ids }; }) });
+    suSave(s, 'Teams are up for ' + s.title);
+    closeModal(tkModal);
+  });
   var suModal = document.getElementById('su-modal');
   function openSuForm(trigger) {
     document.getElementById('su-form').reset();
@@ -17036,9 +17197,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ['Sign-ups', "Who's in for games", 'ic-user-plus', 'ti-su', function () { adGo('#club', 'club-sign'); }],
       ['Polls', 'Ask the club', 'ic-rank', 'ti-poll', function () { adGo('#club', 'club-polls'); }],
       ['Gallery', 'Albums and photos', 'ic-upload', 'ti-gal', function () { adGo('#club', 'club-gal'); }],
-      ['Calendar', 'Club dates', 'ic-calendar', 'ti-cal', function () { adGo('#club', 'club-cal'); }],
-      ['Activity log', 'Who changed what', 'ic-doc', 'ti-log', function () { adGo('#admin', 'alog-group', true); }],
-      ['Site settings', 'Club, brand, push, data', 'ic-gear', 'ti-set', function () { adGo('#admin', 'ad-set-h'); }]
+      ['Calendar', 'Club dates', 'ic-calendar', 'ti-cal', function () { adGo('#club', 'club-cal'); }]
     ].forEach(function (x) {
       var a = el('a', 'ad-tool');
       if (typeof x[4] === 'string') a.href = x[4]; else { a.href = '#admin'; a.addEventListener('click', function (e) { e.preventDefault(); x[4](); }); }
