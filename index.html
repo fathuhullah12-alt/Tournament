@@ -543,9 +543,15 @@ section.block { padding-block: 48px 8px; }
 .gal-albs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gal-alb { position: relative; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 0; padding: 0; cursor: pointer; background: #0b1b1e; color: #fff; text-align: left; isolation: isolate; }
 .gal-albs .gal-alb:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
-.gal-alb-img { position: absolute; inset: -2%; background: center / cover no-repeat; animation: galPan 14s ease-in-out infinite alternate; z-index: -1; transition: opacity .9s ease; }
-.gal-alb-img.off { opacity: 0; }
-.gal-alb:nth-child(2n) .gal-alb-img { animation-delay: -7s; }
+/* Cover photos slide in from the right, each with a slow pan */
+.gal-alb-img { position: absolute; inset: 0; overflow: hidden; z-index: -1; transform: translateX(0); transition: transform .85s cubic-bezier(.65, 0, .35, 1); }
+.gal-alb-img.wait { transform: translateX(100%); }
+.gal-alb-img.out { transform: translateX(-100%); }
+.gal-alb-pic { position: absolute; inset: -2%; background: center / cover no-repeat; animation: galPan 14s ease-in-out infinite alternate; }
+.gal-alb:nth-child(2n) .gal-alb-pic { animation-delay: -7s; }
+.gal-alb-dots { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.gal-alb-dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 1px 4px rgba(0,0,0,.4); transition: width .3s ease, background .3s ease; }
+.gal-alb-dots i.on { width: 16px; background: #fff; }
 @keyframes galPan { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.14) translate(-3%, -2%); } }
 .gal-alb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.78)); z-index: -1; }
 .gal-alb-txt { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 2px; }
@@ -555,7 +561,7 @@ section.block { padding-block: 48px 8px; }
 .gal-alb-play svg { width: 14px; height: 14px; margin-left: 2px; }
 .gal-alb-n { position: absolute; top: 10px; left: 10px; display: flex; }
 .gal-alb-n i { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #fff; background: center / cover no-repeat; margin-right: -8px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-@media (prefers-reduced-motion: reduce) { .gal-alb-img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gal-alb-pic { animation: none; } }
 .gv-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(36px) brightness(.45) saturate(1.2); transform: scale(1.1); transition: background-image .9s; }
 .gv-slides { position: absolute; inset: 0; overflow: hidden; }
 .gv-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .8s ease; will-change: opacity, transform; user-select: none; -webkit-user-drag: none; }
@@ -574,6 +580,49 @@ section.block { padding-block: 48px 8px; }
 .gv-wait { z-index: 2; }
 .gv-cap { position: relative; z-index: 2; }
 .gv-pp .i { width: 16px; height: 16px; }
+
+/* ---- "I'm in" sign-ups ---- */
+.club-sign { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.club-sign[hidden] { display: none; }
+#club .club-sign .su-new { flex: none; background: var(--teal); border-color: var(--teal); color: #fff; }
+.su-card { position: relative; display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line-soft, var(--line)); overflow: hidden; }
+.su-card.is-in { border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); background: color-mix(in srgb, var(--teal) 6%, var(--bg)); }
+.su-top { display: flex; gap: 12px; align-items: flex-start; }
+.su-date { flex: none; width: 52px; border-radius: 14px; overflow: hidden; text-align: center; background: var(--bg-raised); border: 1px solid var(--line); }
+.su-date small { display: block; padding: 3px 0; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--teal); }
+.su-date b { display: block; padding: 4px 0 5px; font: 800 22px/1 var(--font-display); }
+.su-tx { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.su-tx strong { font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.su-tx span { font-size: 13px; color: var(--fg-muted); }
+.su-count { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--fg-muted); }
+.su-count b { font: 800 20px/1 var(--font-display); color: var(--fg); }
+.su-count .su-left { font-weight: 700; color: var(--teal); }
+.su-count .su-left.full { color: #d0703f; }
+.su-bar { height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.su-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal), #4cc58a); transition: width .4s ease; }
+.su-bar.full i { background: linear-gradient(90deg, #d0703f, #eaa25a); }
+.su-faces { display: flex; align-items: center; padding-left: 6px; }
+.su-faces .ac-avatar { width: 30px; height: 30px; font-size: 12px; margin-left: -6px; border: 2px solid var(--bg); }
+.su-faces .su-more { margin-left: 6px; font-size: 12.5px; font-weight: 700; color: var(--fg-muted); }
+.su-go { width: 100%; justify-content: center; padding: 13px; font-size: 16px; }
+.su-go.in { background: var(--teal); border-color: var(--teal); color: #fff; }
+.su-go.wl { background: #d0703f; border-color: #d0703f; color: #fff; }
+.su-state { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14.5px; }
+.su-state.ok { background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
+.su-state.wait { background: color-mix(in srgb, #d0703f 14%, transparent); color: #d0703f; }
+.su-state .i { width: 18px; height: 18px; flex: none; }
+.su-state span { flex: 1; }
+.su-state button { flex: none; border: 0; background: none; color: var(--fg-muted); font: 600 13px var(--font-body); text-decoration: underline; cursor: pointer; padding: 4px; }
+.su-list { font-size: 14px; }
+.su-list summary { cursor: pointer; color: var(--fg-muted); font-weight: 600; font-size: 13.5px; }
+.su-list ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; }
+.su-list h4 { margin: 10px 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #d0703f; }
+.su-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.su-acts .btn { flex: 1 1 auto; justify-content: center; }
+.su-closed { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-muted); }
+.su-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.su-row2 .field { min-width: 0; }
+.su-row2 input { min-width: 0; width: 100%; }
 /* ---- Club polls ---- */
 .club-polls { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-polls[hidden] { display: none; }
@@ -1307,6 +1356,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .ti-set { background: linear-gradient(140deg, #334155, #64748b); }
 .ti-tour { background: linear-gradient(140deg, #0f766e, #2dd4bf); }
 .ti-adm { background: linear-gradient(140deg, #0b4650, #1b938f); }
+.ti-su { background: linear-gradient(140deg, #0e7490, #38bdf8); }
+.ad-set { display: grid; gap: 12px; }
+#ad-set-h { scroll-margin-top: 80px; }
 
 .pf-tiles:not(:has(.pf-tile:not([hidden]))) { display: none; }
 :root:not(.role-site) .pf-tiles:not(:has(.pref-fund, .pref-events)) { display: none; }
@@ -3769,6 +3821,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <symbol id="ic-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1.5M20.5 14v1.5"/></symbol>
     <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
     <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="M8.5 10.5l1.5 1.5 3-3M8.5 16h7"/></symbol>
     <symbol id="ic-crown" viewBox="0 0 24 24"><path d="M4 8l4 4 4-6 4 6 4-4-1.5 10h-13Z"/><path d="M5.5 20.5h13"/></symbol>
@@ -3972,6 +4025,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           </div>
           <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false"><span id="club-hero-lbl">Read more</span><svg class="chev-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </article>
+        <article class="club-sign" id="club-sign" hidden></article>
         <article class="club-polls" id="club-polls" hidden></article>
         <article class="club-cal" id="club-cal" hidden></article>
         <article class="club-gal" id="club-gal" hidden></article>
@@ -4210,6 +4264,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="ad-stats" id="ad-stats"></div>
       <h2 class="ad-h">Tools</h2>
       <nav class="ad-tools" id="ad-tools" aria-label="Admin tools"></nav>
+      <h2 class="ad-h" id="ad-set-h">Settings</h2>
+      <div class="ad-set" id="ad-set"></div>
     </div>
   </section>
   <section class="block detail" id="members-page" hidden>
@@ -4449,7 +4505,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.97</span>
+    <span class="site-ver">Version 2.8.98</span>
   </div>
 </footer>
 
@@ -5198,6 +5254,32 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <form class="ci-add" id="ci-form" autocomplete="off"><input class="input" id="ci-id" placeholder="Or type a Member ID" aria-label="Member ID" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Check in</button></form>
     </div>
   </div>
+</div>
+<div class="modal" id="su-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="su-form" novalidate aria-labelledby="su-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="su-title">New sign-up</h2>
+        <p class="sheet-sub">Members tap "I'm in". When the spots fill up, the rest go on a waiting list.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>What is it?</span><input id="su-name" type="text" maxlength="100" placeholder="e.g. Futsal night"></label>
+      <div class="su-row2">
+        <label class="field"><span>Date</span><input id="su-date" type="date"></label>
+        <label class="field"><span>Time</span><input id="su-time" type="time"></label>
+      </div>
+      <label class="field"><span>Place (optional)</span><input id="su-place" type="text" maxlength="80" placeholder="e.g. Manadhoo futsal ground"></label>
+      <label class="field"><span>Spots</span><select id="su-limit"><option value="0">No limit</option><option value="10">10</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="20">20</option><option value="24">24</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select></label>
+      <em class="err" id="su-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit">Open sign-up</button>
+    </div>
+  </form>
 </div>
 <div class="modal" id="poll-modal" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -14242,7 +14324,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       adminSection.hidden = false;
-      renderAdmin();
+      document.getElementById('p-confirm').hidden = true;
+      document.getElementById('p-logo-err').hidden = true;
+      renderPrefs(); renderAdmin();
+      if (!document.getElementById('alog-group').classList.contains('pg-closed')) followAlog();
     } else if (location.hash === '#feedback' && isSiteAdmin()) {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -14269,7 +14354,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       clubSection.hidden = false;
-      followPolls(); renderPolls(); followGallery(); renderGallery(); followCal(); renderCal();
+      followSignups(); renderSignups(); followPolls(); renderPolls(); followGallery(); renderGallery(); followCal(); renderCal();
     } else if (location.hash === '#hall') {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -14737,7 +14822,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -14813,6 +14898,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     followCommittee();
     followJoinReqs();
     if (pollUnsub) { followPolls(); renderPolls(); }
+    if (suUnsub) { followSignups(); renderSignups(); }
     if (galFull) { if (!clubSection.hidden) followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
     if (calItems) { followCal(); renderCal(); }
     root.classList.toggle('ev-full', canEvents());
@@ -15304,11 +15390,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     applyRole();
   }
 
-  // Profile: admin settings groups fold shut so the page stays short; tap a heading to open it
+  // Admin settings live in the Admin portal, not on Profile
+  (function () {
+    var box = document.getElementById('ad-set');
+    document.querySelectorAll('#preferences .pref-group[data-site]').forEach(function (g) { box.appendChild(g); });
+  })();
+  // Admin settings groups fold shut so the page stays short; tap a heading to open it
   (function () {
     var KEY = 'pfOpen', open = {};
     try { open = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
-    document.querySelectorAll('#preferences .pref-group[data-site]').forEach(function (g) {
+    document.querySelectorAll('#ad-set .pref-group[data-site]').forEach(function (g) {
       var h = g.querySelector(':scope > h2'); if (!h) return;
       var name = h.textContent.trim();
       g.classList.add('pg-fold'); if (!open[name]) g.classList.add('pg-closed');
@@ -15541,6 +15632,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           go: 'Vote', act: function (btn) { openMotm(t, m, btn); }, at: Date.parse(m.date) });
       });
     });
+    // Open sign-ups I have not joined
+    (signups || []).forEach(function (s) {
+      if (!suOpen(s) || suWhen(s) - Date.now() > 7 * 864e5) return;
+      var p = suPeople(s); if (p.mineGoing || p.mineWait) return;
+      var full = s.limit && p.going.length >= s.limit;
+      out.push({ id: 'su|' + s.id, icon: '🙋', cls: 'td-poll', title: s.title + ': are you in?', sub: suDateText(s) + (s.limit ? ' · ' + (full ? 'full, waiting list open' : (s.limit - p.going.length) + ' spots left') : ''), go: "I'm in", href: '#club', at: s.at || 0 });
+    });
     // Polls I have not answered
     (polls || []).forEach(function (p) {
       if (!pollOpen(p) || pollTally(p).mine !== -1) return;
@@ -15613,8 +15711,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!list.length) return;
       var b = el('button', 'gal-alb'); b.type = 'button';
       b.setAttribute('aria-label', 'Play album ' + a.name + ', ' + list.length + (list.length === 1 ? ' photo' : ' photos'));
-      var cover = el('span', 'gal-alb-img'); cover.style.backgroundImage = 'url("' + list[0].thumb + '")'; b.appendChild(cover);
-      if (list.length > 1) { var c2 = el('span', 'gal-alb-img off'); b.appendChild(c2); b._thumbs = list.map(function (p) { return p.thumb; }); b._k = 0; }
+      var cover = el('span', 'gal-alb-img cur'), pic = el('span', 'gal-alb-pic'); pic.style.backgroundImage = 'url("' + list[0].thumb + '")'; cover.appendChild(pic); b.appendChild(cover);
+      if (list.length > 1) {
+        var c2 = el('span', 'gal-alb-img wait'); c2.appendChild(el('span', 'gal-alb-pic')); b.appendChild(c2);
+        b._thumbs = list.map(function (p) { return p.thumb; }); b._k = 0;
+        if (list.length <= 8) { var dots = el('span', 'gal-alb-dots'); list.forEach(function (p, i) { dots.appendChild(el('i', i ? null : 'on')); }); b.appendChild(dots); }
+      }
       if (list.length > 1) { var st = el('span', 'gal-alb-n'); list.slice(1, 4).forEach(function (p) { var i = el('i'); i.style.backgroundImage = 'url("' + p.thumb + '")'; st.appendChild(i); }); b.appendChild(st); }
       var pl = el('span', 'gal-alb-play'); pl.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>'; b.appendChild(pl);
       var tx = el('span', 'gal-alb-txt'); tx.appendChild(el('b', null, a.name));
@@ -15711,10 +15813,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (document.hidden || clubSection.hidden) return;
     document.querySelectorAll('#club-gal .gal-alb').forEach(function (b) {
       if (!b._thumbs) return;
-      var layers = b.querySelectorAll('.gal-alb-img'), on = layers[0].classList.contains('off') ? layers[1] : layers[0], off = on === layers[0] ? layers[1] : layers[0];
+      var on = b.querySelector('.gal-alb-img.cur'), nx = b.querySelector('.gal-alb-img:not(.cur)'); if (!on || !nx) return;
       b._k = (b._k + 1) % b._thumbs.length;
-      off.style.backgroundImage = 'url("' + b._thumbs[b._k] + '")';
-      off.classList.remove('off'); on.classList.add('off');
+      // Park the next photo off to the right, then slide both across
+      nx.style.transition = 'none'; nx.className = 'gal-alb-img wait';
+      nx.firstChild.style.backgroundImage = 'url("' + b._thumbs[b._k] + '")';
+      void nx.offsetWidth; nx.style.transition = '';
+      nx.className = 'gal-alb-img cur'; on.className = 'gal-alb-img out';
+      var ds = b.querySelectorAll('.gal-alb-dots i'); for (var i = 0; i < ds.length; i++) ds[i].className = i === b._k ? 'on' : '';
     });
   }, 3000);
   // Full-screen slideshow: photos fade into each other with a slow zoom, and move on by themselves
@@ -16124,6 +16230,178 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var now = Date.now();
     savePoll({ id: uid(), q: q.slice(0, 200), opts: opts.slice(0, 6), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: now, closes: now + (+document.getElementById('poll-days').value || 3) * 86400e3, closed: false }, 'Poll started: ' + q.slice(0, 120));
     closeModal(pollModal);
+  });
+  // ---- "I'm in" sign-ups: members join a game or trip; spots fill up, then a waiting list ----
+  var signups = [], suRes = [], suUnsub = [], suOn = false;
+  function followSignups() {
+    var st = jrStore();
+    if (!st) { var a = jrLocal('jr.signups'), b = jrLocal('jr.signupres');
+      signups = Object.keys(a).map(function (k) { return a[k]; }).filter(function (x) { return x && x.title; });
+      suRes = Object.keys(b).map(function (k) { return b[k]; }).filter(function (x) { return x && x.s; });
+      renderSignups(); return; }
+    if (suOn) return;
+    if (FB_MODE && !auth.account) return;
+    suUnsub.forEach(function (u) { u(); }); suUnsub = [];
+    suOn = true;
+    function fail() { suUnsub.forEach(function (u) { u(); }); suUnsub = []; suOn = false; }
+    suUnsub.push(st.collection('signups').onSnapshot(function (snap) {
+      signups = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.title; });
+      renderSignups();
+    }, fail));
+    suUnsub.push(st.collection('signupres').onSnapshot(function (snap) {
+      suRes = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.s; });
+      renderSignups();
+    }, fail));
+  }
+  function suReload() { if (!jrStore()) followSignups(); }
+  function suWhen(s) { return Date.parse(s.date + 'T' + (s.time || '23:59')) || 0; }
+  function suOver(s) { return suWhen(s) + 6 * 3600e3 < Date.now(); }
+  function suOpen(s) { return !s.closed && !suOver(s); }
+  // People in, oldest first: the first ones fill the spots, the rest wait
+  function suPeople(s) {
+    var all = suRes.filter(function (r) { return r.s === s.id; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    var lim = s.limit || 0, me = auth.account ? auth.account.id : null;
+    var going = lim ? all.slice(0, lim) : all, wait = lim ? all.slice(lim) : [];
+    var gi = going.map(function (r) { return r.member; }).indexOf(me), wi = wait.map(function (r) { return r.member; }).indexOf(me);
+    return { going: going, wait: wait, mineGoing: gi >= 0, mineWait: wi >= 0 ? wi + 1 : 0 };
+  }
+  function suName(r) { var m = memberById(r.member); return (m && m.name) || r.name || r.member; }
+  function suDateText(s) {
+    var d = new Date(s.date + 'T' + (s.time || '00:00'));
+    if (isNaN(d)) return s.date;
+    var t = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+    if (s.time) { var h = d.getHours(); t += ' · ' + ((h % 12) || 12) + ':' + pad2(d.getMinutes()) + (h < 12 ? ' am' : ' pm'); }
+    return t;
+  }
+  function suCard(s) {
+    var p = suPeople(s), open = suOpen(s), lim = s.limit || 0, n = p.going.length, mgr = canManage() && !auth.viewAsVisitor;
+    var card = el('div', 'su-card' + (p.mineGoing ? ' is-in' : ''));
+    var top = el('div', 'su-top'), d = new Date(s.date + 'T00:00');
+    var cal = el('div', 'su-date'); cal.appendChild(el('small', null, isNaN(d) ? '' : MONTHS[d.getMonth()].slice(0, 3))); cal.appendChild(el('b', null, isNaN(d) ? '?' : String(d.getDate()))); top.appendChild(cal);
+    var tx = el('div', 'su-tx'); tx.appendChild(el('strong', null, s.title)); tx.appendChild(el('span', null, suDateText(s)));
+    if (s.place) tx.appendChild(el('span', null, '📍 ' + s.place));
+    if (!open) tx.appendChild(el('span', 'su-closed', suOver(s) ? 'Finished' : 'Sign-up closed'));
+    top.appendChild(tx); card.appendChild(top);
+    var cnt = el('div', 'su-count'), l = el('span'); l.appendChild(el('b', null, String(n))); l.appendChild(document.createTextNode(lim ? ' of ' + lim + ' in' : (n === 1 ? ' person in' : ' people in')));
+    cnt.appendChild(l);
+    if (lim) cnt.appendChild(el('span', 'su-left' + (n >= lim ? ' full' : ''), n >= lim ? 'Full' + (p.wait.length ? ' · ' + p.wait.length + ' waiting' : '') : (lim - n) + (lim - n === 1 ? ' spot left' : ' spots left')));
+    card.appendChild(cnt);
+    if (lim) { var bar = el('div', 'su-bar' + (n >= lim ? ' full' : '')), bi = el('i'); bi.style.width = Math.min(100, Math.round(n / lim * 100)) + '%'; bar.appendChild(bi); card.appendChild(bar); }
+    if (n) {
+      var faces = el('div', 'su-faces');
+      p.going.slice(0, 10).forEach(function (r) { var nm = suName(r); var a = el('span', 'ac-avatar', nm.charAt(0).toUpperCase()); a.title = nm; memberPhoto(a, r.member); faces.appendChild(a); });
+      if (n > 10) faces.appendChild(el('span', 'su-more', '+' + (n - 10)));
+      card.appendChild(faces);
+    }
+    // My button
+    if (p.mineGoing || p.mineWait) {
+      var stt = el('div', 'su-state ' + (p.mineGoing ? 'ok' : 'wait')); stt.appendChild(icon(p.mineGoing ? 'ic-check' : 'ic-clock'));
+      stt.appendChild(el('span', null, p.mineGoing ? "You're in!" : "You're #" + p.mineWait + ' on the waiting list'));
+      if (open) { var lv = el('button', null, "Can't make it"); lv.type = 'button'; lv.addEventListener('click', function () { suLeave(s); }); stt.appendChild(lv); }
+      card.appendChild(stt);
+    } else if (open) {
+      var full = lim && n >= lim;
+      var go = el('button', 'btn su-go ' + (full ? 'wl' : 'in'), full ? 'Join the waiting list' : "I'm in"); go.type = 'button';
+      go.addEventListener('click', function () { suJoin(s, go); });
+      card.appendChild(go);
+    }
+    if (n || p.wait.length) {
+      var det = el('details', 'su-list'); det.appendChild(el('summary', null, 'See who is in'));
+      var ol = el('ol'); p.going.forEach(function (r) { ol.appendChild(el('li', null, suName(r))); }); det.appendChild(ol);
+      if (p.wait.length) { det.appendChild(el('h4', null, 'Waiting list')); var ow = el('ol'); p.wait.forEach(function (r) { ow.appendChild(el('li', null, suName(r))); }); det.appendChild(ow); }
+      card.appendChild(det);
+    }
+    if (mgr) {
+      var acts = el('div', 'su-acts');
+      var sh = el('button', 'btn btn-ghost btn-sm'); sh.type = 'button'; sh.appendChild(icon('ic-whatsapp')); sh.appendChild(document.createTextNode('Share'));
+      sh.addEventListener('click', function () {
+        var link = location.origin + location.pathname + '#club';
+        var txt = '⚽ ' + s.title + '\n🗓 ' + suDateText(s) + (s.place ? '\n📍 ' + s.place : '') + '\n\n' +
+          (n ? '✅ In (' + n + (lim ? '/' + lim : '') + '):\n' + p.going.map(function (r, i) { return (i + 1) + '. ' + suName(r); }).join('\n') : 'Nobody yet. Be the first!') +
+          (p.wait.length ? '\n\n⏳ Waiting list:\n' + p.wait.map(function (r, i) { return (i + 1) + '. ' + suName(r); }).join('\n') : '') +
+          (open ? '\n\nTap "I\'m in" on the club page: ' + link : '');
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      });
+      acts.appendChild(sh);
+      if (!suOver(s)) { var cl = el('button', 'btn btn-ghost btn-sm', s.closed ? 'Reopen' : 'Close sign-up'); cl.type = 'button'; cl.addEventListener('click', function () { suSave(Object.assign({}, s, { closed: !s.closed }), s.closed ? 'Sign-up reopened: ' + s.title : 'Sign-up closed: ' + s.title); }); acts.appendChild(cl); }
+      var del = el('button', 'btn btn-ghost btn-sm danger-text', 'Delete'); del.type = 'button';
+      del.addEventListener('click', function () {
+        if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; setTimeout(function () { del.dataset.armed = ''; del.textContent = 'Delete'; }, 3000); return; }
+        suDelete(s);
+      });
+      acts.appendChild(del);
+      card.appendChild(acts);
+    }
+    return card;
+  }
+  function renderSignups() {
+    renderTodo();
+    var box = document.getElementById('club-sign'); if (!box) return;
+    var mgr = canManage() && !auth.viewAsVisitor;
+    var list = signups.slice().sort(function (a, b) { return suWhen(a) - suWhen(b); });
+    var live = list.filter(function (s) { return !suOver(s); }), past = list.filter(suOver).reverse();
+    box.hidden = !auth.account || (!list.length && !mgr);
+    box.textContent = '';
+    if (box.hidden) return;
+    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Sign-ups'));
+    if (mgr) { var nb = el('button', 'btn btn-sm su-new'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('New sign-up')); nb.addEventListener('click', function () { openSuForm(nb); }); head.appendChild(nb); }
+    box.appendChild(head);
+    if (!live.length) box.appendChild(el('p', 'pl-empty', past.length ? 'Nothing to sign up for right now.' : 'No sign-ups yet. Tap New sign-up for a game, trip or event.'));
+    live.forEach(function (s) { box.appendChild(suCard(s)); });
+    if (past.length) {
+      var d = el('details', 'pl-past'); d.appendChild(el('summary', null, 'Past sign-ups (' + past.length + ')'));
+      past.slice(0, 8).forEach(function (s) { d.appendChild(suCard(s)); });
+      box.appendChild(d);
+    }
+  }
+  function suSave(s, msg) {
+    var body = { title: s.title, date: s.date, time: s.time || '', place: s.place || '', limit: s.limit || 0, by: s.by, byName: s.byName || '', at: s.at, closed: !!s.closed };
+    signups = signups.filter(function (x) { return x.id !== s.id; }).concat([Object.assign({ id: s.id }, body)]); renderSignups();
+    return jrSetDoc('signups/' + s.id, body).then(function () { suReload(); if (msg) toast(msg); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); });
+  }
+  function suDelete(s) {
+    var rs = suRes.filter(function (r) { return r.s === s.id; });
+    signups = signups.filter(function (x) { return x.id !== s.id; }); renderSignups();
+    jrDelDoc('signups/' + s.id).then(function () {
+      return Promise.all(rs.map(function (r) { return jrDelDoc('signupres/' + s.id + '__' + r.member).catch(function () {}); }));
+    }).then(function () { suReload(); toast('Sign-up deleted: ' + s.title); }, function () { toast('Could not delete. Check your internet.'); });
+  }
+  function suJoin(s, btn) {
+    needMember('Sign in to join.', function () {
+      if (!suOpen(s)) return toast('This sign-up has closed.');
+      var id = auth.account.id, r = { s: s.id, member: id, name: String(auth.account.name || '').slice(0, 80), at: Date.now() };
+      if (FB_MODE && fb.auth && fb.auth.currentUser) r.uid = fb.auth.currentUser.uid;
+      suRes = suRes.filter(function (x) { return !(x.s === s.id && x.member === id); }).concat([r]); renderSignups();
+      var p = suPeople(s);
+      jrSetDoc('signupres/' + s.id + '__' + id, r).then(function () { suReload(); toast(p.mineGoing ? "You're in: " + s.title : "You're on the waiting list for " + s.title); },
+        function () { toast('Could not save. Check your internet and try again.'); suOn = false; followSignups(); });
+    }, btn);
+  }
+  function suLeave(s) {
+    var id = auth.account && auth.account.id; if (!id) return;
+    suRes = suRes.filter(function (x) { return !(x.s === s.id && x.member === id); }); renderSignups();
+    jrDelDoc('signupres/' + s.id + '__' + id).then(function () { suReload(); toast('Taken off: ' + s.title); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); });
+  }
+  var suModal = document.getElementById('su-modal');
+  function openSuForm(trigger) {
+    document.getElementById('su-form').reset();
+    var t = new Date(Date.now() + 864e5); document.getElementById('su-date').value = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+    document.getElementById('su-time').value = '20:00';
+    document.getElementById('su-err').hidden = true;
+    suModal.returnFocus = trigger || null; suModal.hidden = false;
+    setTimeout(function () { document.getElementById('su-name').focus(); }, 0);
+  }
+  document.getElementById('su-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('su-err');
+    function fail(m, id) { err.textContent = m; err.hidden = false; if (id) document.getElementById(id).focus(); }
+    var title = document.getElementById('su-name').value.trim(), date = document.getElementById('su-date').value, time = document.getElementById('su-time').value;
+    if (!title) return fail('Type what the sign-up is for.', 'su-name');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Pick a date.', 'su-date');
+    if (time && !/^\d{2}:\d{2}$/.test(time)) time = '';
+    if (!canManage() || !auth.account) return fail('Only admins and managers can open a sign-up.');
+    suSave({ id: uid(), title: title.slice(0, 100), date: date, time: time, place: document.getElementById('su-place').value.trim().slice(0, 80), limit: +document.getElementById('su-limit').value || 0, by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: Date.now(), closed: false }, 'Sign-up open: ' + title.slice(0, 80));
+    closeModal(suModal);
   });
   // ---- Event check-in: scan member cards at the door ----
   var ciRows = [], ciFor = null, ciUnsub = null, ciEvent = null, ciStream = null, ciRaf = 0, ciLast = { code: '', at: 0 }, ciBusy = false;
@@ -16755,11 +17033,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ['Feedback', 'What members say', 'ic-chat', 'ti-fb', function () { adGo('#feedback'); }],
       ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', 'fund.html'],
       ['New tournament', 'Set up a competition', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
+      ['Sign-ups', "Who's in for games", 'ic-user-plus', 'ti-su', function () { adGo('#club', 'club-sign'); }],
       ['Polls', 'Ask the club', 'ic-rank', 'ti-poll', function () { adGo('#club', 'club-polls'); }],
       ['Gallery', 'Albums and photos', 'ic-upload', 'ti-gal', function () { adGo('#club', 'club-gal'); }],
       ['Calendar', 'Club dates', 'ic-calendar', 'ti-cal', function () { adGo('#club', 'club-cal'); }],
-      ['Activity log', 'Who changed what', 'ic-doc', 'ti-log', function () { adGo('#preferences', 'alog-group', true); }],
-      ['Site settings', 'Name, logo, sponsors', 'ic-gear', 'ti-set', function () { var g = document.querySelector('#preferences .pref-group[data-site]'); if (g && !g.id) g.id = 'site-set-first'; adGo('#preferences', 'site-set-first'); }]
+      ['Activity log', 'Who changed what', 'ic-doc', 'ti-log', function () { adGo('#admin', 'alog-group', true); }],
+      ['Site settings', 'Club, brand, push, data', 'ic-gear', 'ti-set', function () { adGo('#admin', 'ad-set-h'); }]
     ].forEach(function (x) {
       var a = el('a', 'ad-tool');
       if (typeof x[4] === 'string') a.href = x[4]; else { a.href = '#admin'; a.addEventListener('click', function (e) { e.preventDefault(); x[4](); }); }
@@ -17726,7 +18005,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
