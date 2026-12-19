@@ -738,6 +738,7 @@ section.block { padding-block: 48px 8px; }
 .ch-joinbtn { width: 100%; justify-content: center; background: #7a4cc4; border-color: #7a4cc4; color: #fff; font-size: 16px; padding-top: 12px; padding-bottom: 12px; }
 .ch-jopts { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); }
 .ch-jopts .pref-row { padding: 0; border: 0; }
+.ch-hint { font-size: 12.5px; color: var(--fg-muted); font-weight: 400; }
 .ch-joined { flex: none; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, #7a4cc4 14%, transparent); color: #7a4cc4; font-weight: 700; }
 .ch-add { display: flex; gap: 8px; }
 .ch-add input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); color: var(--fg); font: 400 16px var(--font-body); }
@@ -4724,7 +4725,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.3</span>
+    <span class="site-ver">Version 2.9.4</span>
   </div>
 </footer>
 
@@ -7573,7 +7574,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     return rounds;
   }
-  function chSave(t, msg) { save(tournaments); renderDetail(); if (msg) toast(msg); }
+  function chSave(t, msg) { save(tournaments); render(); renderDetail(); if (msg) toast(msg); }
   function chAv(p) { return memberPhoto(el('span', 'lb-av sm', (p.name || '?').trim().charAt(0).toUpperCase()), p.member || null); }
   function chessCardLine(t) {
     var c = chOf(t), box = el('div', 'ch-cardline'), rows = chTable(t);
@@ -7793,12 +7794,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var sw = el('button', 'switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', c.open === false ? 'false' : 'true'); sw.setAttribute('aria-label', 'Members can join'); sw.appendChild(el('span'));
       sw.addEventListener('click', function () { c.open = c.open === false; chSave(t, c.open ? 'Members can join' : 'Joining turned off'); });
       row.appendChild(sw); jo.appendChild(row);
-      if (c.open !== false) {
-        var dl2 = el('label', 'field ch-until'); dl2.appendChild(el('span', null, 'Joining closes (optional)'));
+      {
+        var dl2 = el('label', 'field ch-until'); dl2.appendChild(el('span', null, 'Joining closing time'));
         var di = el('input'); di.type = 'datetime-local';
         if (c.until) { var u = new Date(c.until); di.value = u.getFullYear() + '-' + pad2(u.getMonth() + 1) + '-' + pad2(u.getDate()) + 'T' + pad2(u.getHours()) + ':' + pad2(u.getMinutes()); }
-        di.addEventListener('change', function () { var v = di.value ? new Date(di.value).getTime() : 0; if (isNaN(v)) v = 0; if (v) c.until = v; else delete c.until; chSave(t, v ? 'Joining closes ' + chUntilText(v) : 'No closing time'); });
-        dl2.appendChild(di); jo.appendChild(dl2);
+        di.addEventListener('change', function () { var v = di.value ? new Date(di.value).getTime() : 0; if (isNaN(v)) v = 0; if (v) { c.until = v; if (v > Date.now()) c.open = true; } else delete c.until; chSave(t, v ? (v > Date.now() ? 'Joining closes ' + chUntilText(v) : 'Joining closed') : 'No closing time'); });
+        dl2.appendChild(el('small', 'ch-hint', 'Members can join until this time. Leave it empty to keep joining open until round 1.'));
+        dl2.insertBefore(di, dl2.querySelector('.ch-hint')); jo.appendChild(dl2);
       }
       wrap.appendChild(jo);
     }
@@ -10165,6 +10167,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       x.fillStyle = '#c9d0ce'; x.font = '600 44px ' + FB;
       if (when) { y += 90; x.fillText(when, W / 2, y); }
       if (t.location) { y += 62; x.fillStyle = '#9aa5a2'; x.font = '600 38px ' + FB; x.fillText(t.location, W / 2, y); }
+      // Chess: a big piece, the format and how many are in
+      if (typeOf(t.category).chess) {
+        var ca = chAll(t), cfm = t.format === 'rr' ? 'Round robin' : t.format === 'ko' ? 'Knockout' : 'Swiss · ' + chTotal(t) + ' rounds';
+        y += 150; x.fillStyle = '#f2f4f3'; x.font = '400 150px serif'; x.fillText('\u265E', W / 2, y + 40);
+        y += 130; x.fillStyle = '#e8ecea'; x.font = '700 46px ' + FB; x.fillText(cfm, W / 2, y);
+        y += 62; x.fillStyle = '#9aa5a2'; x.font = '600 38px ' + FB; x.fillText(ca.length + (ca.length === 1 ? ' player' : ' players') + ' in' + (t.teams ? ' · ' + Math.max(0, t.teams - ca.length) + ' spots left' : ''), W / 2, y);
+        if (chJoinOpen(t) && t.chess && t.chess.until) { y += 58; x.fillStyle = accent; x.font = '700 38px ' + FB; x.fillText('Joining closes ' + chUntilText(t.chess.until), W / 2, y); }
+      }
       // Team crests
       if (teams.length) {
         var per = Math.min(teams.length, 6), rowsN = Math.ceil(teams.length / per), rad = 46, gap = 26;
@@ -10183,7 +10193,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         y += rowsN * (rad * 2 + 22);
       }
       // Call to action pill
-      var cta = typeOf(t.category).quiz ? 'Play the quiz & win' : 'Predict the scores & win';
+      var cta = typeOf(t.category).quiz ? 'Play the quiz & win' : typeOf(t.category).chess ? (chJoinOpen(t) ? 'Join & play' : 'Follow the games') : 'Predict the scores & win';
       var FH = Math.min(H, Math.max(1350, y + 80 + 96 + 170));
       x.font = '700 46px ' + FB; var cw = x.measureText(cta).width + 110, cyp = FH - 280;
       x.fillStyle = accent; x.beginPath(); if (x.roundRect) x.roundRect((W - cw) / 2, cyp, cw, 96, 48); else x.rect((W - cw) / 2, cyp, cw, 96); x.fill();
@@ -10605,7 +10615,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     bar.appendChild(b); return bar;
   }
   function openInvite(t, trigger) {
-    shText = 'Join ' + t.name + (t.date ? ' · ' + formatDate(t.date) : '') + (typeOf(t.category).quiz ? '. Play the quiz and win!' : '. Predict the scores and win!');
+    shText = 'Join ' + t.name + (t.date ? ' · ' + formatDate(t.date) : '') + (typeOf(t.category).quiz ? '. Play the quiz and win!' : typeOf(t.category).chess ? (chJoinOpen(t) ? '. Join and play!' : '. Follow the games live!') : '. Predict the scores and win!');
     shLink = 'https://noonuprc.com/#t-' + t.id;
     showSharePic(function (logos) { return invitePicture(t, logos); }, (t.name || 'invite').replace(/[^\wހ-޿-]+/g, '-') + '-invite.png', trigger, 'Invite friends', 'Send this poster to WhatsApp groups and your status.');
   }
