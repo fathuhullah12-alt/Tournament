@@ -1432,6 +1432,11 @@ html { -webkit-tap-highlight-color: transparent; }
 .pref-group h2 { margin: 0; padding: 14px 18px 4px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-dim); }
 .pref-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 18px; border-top: 1px solid var(--line-soft); }
 .pref-group h2 + .pref-row { border-top: 0; }
+.p-tlist .pref-row { flex-wrap: nowrap; gap: 12px; padding: 10px 18px; }
+.p-tlist .pref-row > div { min-width: 0; }
+.p-tlist .pref-row strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.p-tlist .pref-row .btn { flex: none; }
+.p-tlist .pref-row .btn.sure { background: var(--danger, #b4533f); border-color: transparent; color: #fff; }
 .t-phone { display: none; }
 @media (max-width: 820px) { .t-desk { display: none; } .t-phone { display: inline; } h2.pf-sub.t-phone { display: block; } }
 .pf-card { display: none; }
@@ -4445,6 +4450,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <div><strong>Tournaments</strong><small id="p-count"></small></div>
           <button class="btn btn-ghost btn-sm danger-text" type="button" id="p-clear">Delete all tournaments</button>
         </div>
+        <div id="p-tlist" class="p-tlist"></div>
         <div class="confirm pref-confirm" id="p-confirm" hidden>
           <strong>Delete every tournament and quiz?</strong>
           <small>This removes all their teams, awards and questions. It can't be undone.</small>
@@ -4725,7 +4731,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.6</span>
+    <span class="site-ver">Version 2.9.7</span>
   </div>
 </footer>
 
@@ -12648,6 +12654,28 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var n = tournaments.length;
     document.getElementById('p-count').textContent = n ? n + (n === 1 ? ' tournament' : ' tournaments') + (cloud ? ' saved online.' : ' saved on this device.') : 'No tournaments saved yet.';
     document.getElementById('p-clear').disabled = !n;
+    // Each tournament on its own row, so one can be deleted without the rest (tap Delete, then tap again to confirm)
+    var tl = document.getElementById('p-tlist'); tl.textContent = '';
+    tournaments.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (t) {
+      var row = el('div', 'pref-row'), tx = el('div');
+      tx.appendChild(textDir(el('strong', null, t.name || 'Untitled'), t.name || ''));
+      tx.appendChild(el('small', null, (t.category || '') + (t.date ? ' · ' + formatDate(t.date) : '') + ' · ' + (STATUSES[statusOf(t)] ? STATUSES[statusOf(t)].label || statusOf(t) : statusOf(t))));
+      var b = el('button', 'btn btn-ghost btn-sm danger-text', 'Delete'), tm = null; b.type = 'button';
+      b.setAttribute('aria-label', 'Delete ' + (t.name || 'tournament'));
+      b.addEventListener('click', function () {
+        if (!b.classList.contains('sure')) {
+          b.classList.add('sure'); b.textContent = 'Tap to confirm';
+          tm = setTimeout(function () { b.classList.remove('sure'); b.textContent = 'Delete'; }, 4000);
+          return;
+        }
+        clearTimeout(tm);
+        tomb[t.id] = Date.now(); saveTomb();
+        tournaments = tournaments.filter(function (x) { return x.id !== t.id; });
+        save(tournaments); render(); renderPrefs();
+        toast('Deleted ' + (t.name || 'tournament'));
+      });
+      row.appendChild(tx); row.appendChild(b); tl.appendChild(row);
+    });
   }
   document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -13113,7 +13141,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var byYear = {};
     done.forEach(function (t) {
       var isQuiz = typeOf(t.category).quiz, rows = [];
-      if (isQuiz) {
+      if (typeOf(t.category).chess && t.chess) {
+        // Chess: champion and runner-up, from the final (knockout) or the standings (Swiss, round robin)
+        var cc = chOf(t), cst = cc.rounds.length ? chTable(t) : [], cpt = function (r) { return r ? chFmt(r.pts) + (r.pts === 1 ? ' point' : ' points') : ''; };
+        if (t.format === 'ko') {
+          var cf = cc.rounds[cc.rounds.length - 1], cg = cf && cf.length === 1 && cf[0].b ? cf[0] : null, cwn = cg ? chWinner(cg) : null;
+          if (cwn) { rows.push(['champ', 'Champion', chName(t, cwn), 'Won the final']); rows.push(['', 'Runner-up', chName(t, cwn === cg.w ? cg.b : cg.w), 'Lost the final']); }
+        } else if (cst[0] && cst[0].pts > 0) {
+          rows.push(['champ', 'Champion', cst[0].p.name, cpt(cst[0])]);
+          if (cst[1] && cst[1].pts > 0) rows.push(['', 'Runner-up', cst[1].p.name, cpt(cst[1])]);
+          if (cst[2] && cst[2].pts > 0) rows.push(['', 'Third place', cst[2].p.name, cpt(cst[2])]);
+        }
+      } else if (isQuiz) {
         var board = quizBoard(t).filter(function (r) { return r.correct > 0; });
         board.filter(function (r) { return r.rank === 1; }).forEach(function (r) { rows.push(['champ', 'Quiz winner', r.name, r.correct + ' right']); });
         board.filter(function (r) { return r.rank === 2; }).forEach(function (r) { rows.push(['', 'Runner-up', r.name, r.correct + ' right']); });
