@@ -681,6 +681,74 @@ section.block { padding-block: 48px 8px; }
 .sr-tx small { font-size: 12.5px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-tx mark { background: color-mix(in srgb, #e0b21a 35%, transparent); color: inherit; border-radius: 3px; }
 .sr-empty { margin: 18px 8px; text-align: center; color: var(--fg-muted); font-size: 14px; }
+/* ---- Chess ---- */
+.t-violet { color: #7a4cc4; background: color-mix(in srgb, #7a4cc4 14%, transparent); }
+:root.is-dark .t-violet { color: #b99cf0; }
+#detail.is-chess #d-tabs, #detail.is-chess #d-pred, #detail.is-chess #d-predsw, #detail.is-chess #d-teambar, #detail.is-chess #d-awards, #detail.is-chess #d-panel, #detail.is-chess #d-kick, #detail.is-chess #d-remind { display: none !important; }
+.ch-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.ch-round, .ch-game, .ch-row { min-width: 0; }
+.ch-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.ch-champ { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, #e3b53c 22%, var(--bg-raised)), color-mix(in srgb, #7a4cc4 14%, var(--bg-raised))); border: 1px solid color-mix(in srgb, #e3b53c 45%, var(--line)); }
+.ch-champ .ch-cup { font-size: 34px; line-height: 1; }
+.ch-champ small { display: block; font: 800 11.5px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); }
+.ch-champ b { display: block; font: 800 22px/1.15 var(--font-display); text-transform: uppercase; }
+.ch-champ span { font-size: 13px; color: var(--fg-muted); }
+.ch-note { margin: 0; font-size: 14px; color: var(--fg-muted); line-height: 1.45; }
+.ch-table { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--bg-raised); }
+.ch-table li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.ch-table li:first-child { border-top: 0; }
+.ch-table li.ch-hd { padding: 8px 14px; font: 800 11px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-muted); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.ch-rk { flex: none; width: 26px; text-align: center; font: 800 16px var(--font-display); color: var(--fg-muted); }
+.ch-rk.r1 { color: #c9962a; } .ch-rk.r2 { color: #8d99a5; } .ch-rk.r3 { color: #b0703f; }
+.ch-table .lb-av.sm { border-width: 0; }
+.ch-who { flex: 1; min-width: 0; display: grid; }
+.ch-who b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-who small { font-size: 12px; color: var(--fg-muted); }
+.ch-pt { flex: none; min-width: 40px; text-align: right; font: 800 20px var(--font-display); }
+.ch-hd .ch-pt { font: inherit; }
+.ch-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ch-acts .btn { flex: 1 1 auto; justify-content: center; }
+.ch-round { display: grid; gap: 8px; }
+.ch-round h3 { margin: 4px 0 0; display: flex; justify-content: space-between; align-items: baseline; font: 800 13px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); }
+.ch-round h3 small { letter-spacing: 0; text-transform: none; font-weight: 700; }
+.ch-game { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); }
+.ch-row { display: flex; align-items: center; gap: 10px; }
+.ch-bd { flex: none; width: 22px; font: 800 12px var(--font-body); color: var(--fg-muted); }
+.ch-side { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14.5px; }
+.ch-side span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-side.bl { justify-content: flex-end; text-align: right; }
+.ch-side i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--fg-muted); }
+.ch-side.wh i { background: #fff; }
+.ch-side.bl i { background: #222; border-color: #222; }
+.ch-res button { min-width: 0; padding-left: 4px; padding-right: 4px; }
+:root.is-dark .ch-side.bl i { border-color: #888; }
+.ch-side.win span { color: var(--teal); }
+.ch-sc { flex: none; min-width: 52px; text-align: center; font: 800 16px var(--font-display); letter-spacing: .02em; }
+.ch-sc.tbd { color: var(--fg-dim); font-size: 13px; font-family: var(--font-body); font-weight: 700; }
+.ch-res { display: grid; grid-template-columns: repeat(3, 1fr); }
+.ch-res button { font-size: 13.5px; }
+.ch-tb { grid-template-columns: auto 1fr 1fr; align-items: center; }
+.ch-tbl { padding: 0 8px; font: 700 12.5px var(--font-body); color: var(--fg-muted); }
+.ch-tb button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-bye { margin: 0; font-size: 13.5px; color: var(--fg-muted); padding: 4px 2px; }
+.ch-join { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 14px; border-radius: 18px; border: 1px dashed color-mix(in srgb, #7a4cc4 45%, var(--line)); background: color-mix(in srgb, #7a4cc4 7%, var(--bg-raised)); }
+.ch-join.in { border-style: solid; border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); background: color-mix(in srgb, var(--teal) 8%, var(--bg-raised)); }
+.ch-join strong { font-size: 16px; color: var(--teal); }
+.ch-join small { font-size: 12.5px; color: var(--fg-muted); }
+.ch-joinbtn { width: 100%; justify-content: center; background: #7a4cc4; border-color: #7a4cc4; color: #fff; font-size: 16px; padding-top: 12px; padding-bottom: 12px; }
+.ch-jopts { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); }
+.ch-jopts .pref-row { padding: 0; border: 0; }
+.ch-joined { flex: none; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, #7a4cc4 14%, transparent); color: #7a4cc4; font-weight: 700; }
+.ch-add { display: flex; gap: 8px; }
+.ch-add input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); color: var(--fg); font: 400 16px var(--font-body); }
+.ch-pl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ch-pl li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-raised); }
+.ch-pl li b { flex: 1; min-width: 0; font-size: 14.5px; }
+.ch-pl li small { color: var(--fg-muted); font-size: 12px; }
+.ch-pl .ch-x { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--fg-muted); font-size: 18px; cursor: pointer; }
+.ch-cardline { position: relative; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #7a4cc4 9%, var(--bg)); font-size: 13.5px; }
+.ch-cardline b { font-weight: 800; }
+.ch-cardline .ch-ic { font-size: 20px; line-height: 1; }
 /* ---- Team picker ---- */
 .tk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
 .tk-row .segmented button { min-width: 44px; }
@@ -3947,6 +4015,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <!-- Category icons, thin line style -->
     <symbol id="ic-whistle" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.5"/><path d="M12.5 9.7 21 6.5V10l-5.6 2"/><path d="M4 5l2 2M8 3v2.5"/></symbol>
     <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.2l1.6 4.2-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 2.5 6.2 2.5 2.5 0 0 1 5 3.5Z"/></symbol>
+    <symbol id="ic-chess" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.6"/><path d="M9.2 10.4h5.6M10.2 10.4 9 16.8h6l-1.2-6.4M6.8 20.6h10.4l-.9-3.8H7.7z"/></symbol>
     <symbol id="ic-futsal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 8l3.4 2.5-1.3 4h-4.2l-1.3-4Z"/><path d="M12 8V2.5M15.4 10.5l5-1.7M14.1 14.5l3 4.4M9.9 14.5l-3 4.4M8.6 10.5l-5-1.7"/></symbol>
     <symbol id="ic-basketball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5v19"/><path d="M5.3 5.3a10 10 0 0 1 0 13.4M18.7 5.3a10 10 0 0 0 0 13.4"/></symbol>
     <symbol id="ic-volleyball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c0 5 2 8 6 10.5M12 12c-4.3 2.5-8 2.3-9.3 1.4M12 12c4.3 2.5 5.5 6 5.2 7.4"/></symbol>
@@ -4080,6 +4149,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button type="button" data-type="all" aria-pressed="true">All</button>
           <button type="button" data-type="Quiz" aria-pressed="false">Quiz</button>
           <button type="button" data-type="Football" aria-pressed="false">Football</button>
+          <button type="button" data-type="Chess" aria-pressed="false">Chess</button>
           <button type="button" data-type="Futsal" aria-pressed="false">Futsal</button>
         </div>
       </div>
@@ -4654,7 +4724,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.2</span>
+    <span class="site-ver">Version 2.9.3</span>
   </div>
 </footer>
 
@@ -4714,7 +4784,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </label>
       <div class="field-row" id="row-teams">
         <label class="field">
-          <span>Maximum teams</span>
+          <span id="f-teams-l">Maximum teams</span>
           <input id="f-teams" name="teams" type="number" min="2" max="128" value="8" inputmode="numeric">
           <em class="err" id="err-teams" hidden>Enter between 2 and 128 teams.</em>
         </label>
@@ -4733,6 +4803,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <option value="single">Single match</option>
         </select>
       </label>
+      <div class="field-row" id="row-chess" hidden>
+        <label class="field">
+          <span>Chess format</span>
+          <select id="f-cfmt"><option value="swiss">Swiss rounds</option><option value="rr">Round robin (everyone plays everyone)</option><option value="ko">Knockout</option></select>
+        </label>
+        <label class="field" id="row-crounds">
+          <span>Rounds</span>
+          <input id="f-crounds" type="number" min="1" max="15" value="5" inputmode="numeric">
+        </label>
+      </div>
       <div class="field-row" id="row-single" hidden>
         <label class="field">
           <span>Home team</span>
@@ -6025,6 +6105,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Tournaments: created from the form, saved online when the page can reach its database
   var TYPES = [
     { name: 'Quiz', tag: 'Daily quiz', tone: 'amber', quiz: true, aliases: ['Daily quiz'] },
+    { name: 'Chess', tag: 'Chess', tone: 'violet', chess: true },
     { name: 'Football', tag: 'Football', tone: 'blue' },
     { name: 'Futsal', tag: 'Futsal', tone: 'green' }
   ];
@@ -6102,6 +6183,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Saved status wins; older tournaments fall back to their date
   function statusOf(t) {
     // Once the first match has kicked off (or has a result) the tournament is Live until it is marked Completed
+    if (t.status !== 'completed' && t.chess && (t.chess.rounds || []).length) return 'live';
     if (t.status !== 'completed' && (t.matches || []).some(function (m) { return m.started || (m.goals || []).length || (m.hs != null && m.as != null); })) return 'live';
     if (t.status && STATUSES[t.status]) return t.status;
     var today = todayISO();
@@ -6178,7 +6260,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (t.color) { card.classList.add('has-color'); card.style.setProperty('--tc', t.color); }
     // A big faint sport icon in the corner: a ball for futsal, a quiz mark for quizzes
     var wm = el('span', 'card-wm'); wm.setAttribute('aria-hidden', 'true');
-    wm.appendChild(svgIcon(type.quiz ? 'ic-quiz' : 'ic-futsal'));
+    wm.appendChild(svgIcon(type.quiz ? 'ic-quiz' : type.chess ? 'ic-chess' : 'ic-futsal'));
     card.appendChild(wm);
     var top = el('div', 'card-top');
     top.appendChild(el('span', 'tag t-' + type.tone, type.tag));
@@ -6229,6 +6311,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var s2 = el('span', 'sm-team sm-away'); s2.appendChild(el('b', null, fa ? fa.name : 'Away')); if (fa) s2.appendChild(crest(fa, 'sm'));
       fr.appendChild(s1); fr.appendChild(el('strong', 'sm-score', fm.hs + '–' + fm.as)); fr.appendChild(s2);
       ft.appendChild(fr); card.appendChild(ft);
+    } else if (type.chess) {
+      card.appendChild(chessCardLine(t));
     } else if (championOf(t)) {
       // Tournament decided: the card shows the winners instead of a countdown
       var champ = championOf(t), cb = el('div', 'card-champ');
@@ -6875,18 +6959,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var b = e.currentTarget; b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
   });
   function syncFields() {
-    var quiz = typeOf(f.cat.value).quiz;
+    var quiz = typeOf(f.cat.value).quiz, chess = !!typeOf(f.cat.value).chess;
     document.getElementById('row-loc').hidden = !!quiz;
-    var single = !quiz && f.format.value === 'single';
+    var single = !quiz && !chess && f.format.value === 'single';
+    document.getElementById('row-chess').hidden = !chess;
+    document.getElementById('row-crounds').hidden = !chess || document.getElementById('f-cfmt').value !== 'swiss';
+    document.getElementById('f-teams-l').textContent = chess ? 'Maximum players' : 'Maximum teams';
+    document.getElementById('f-cfmt').disabled = !!(chess && editing && editing.chess && (editing.chess.rounds || []).length);
     document.getElementById('row-teams').hidden = !!quiz || single;
-    document.getElementById('row-format').hidden = !!quiz || !!(editing && editing.format === 'single');
-    document.getElementById('row-groups').hidden = !!quiz || f.format.value !== 'groups';
+    document.getElementById('row-format').hidden = !!quiz || chess || !!(editing && editing.format === 'single');
+    document.getElementById('row-groups').hidden = !!quiz || chess || f.format.value !== 'groups';
     document.getElementById('row-single').hidden = !single;
     document.getElementById('row-time').hidden = !single;
     document.getElementById('form-title').textContent = (editing ? 'Edit ' : 'New ') + (single ? 'match' : 'tournament');
   }
   f.cat.addEventListener('change', syncFields);
   f.format.addEventListener('change', syncFields);
+  document.getElementById('f-cfmt').addEventListener('change', syncFields);
 
   var ERRORS = [['name', 'err-name'], ['date', 'err-date'], ['teams', 'err-teams'], ['groups', 'err-groups'], ['home', 'err-home'], ['away', 'err-away']];
   function setError(input, errId, show) {
@@ -6944,6 +7033,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       f.name.value = t.name; f.cat.value = typeOf(t.category).name; f.date.value = t.date;
       f.loc.value = t.location || ''; f.teams.value = t.teams || 8;
       f.format.value = t.format || 'league'; f.groups.value = t.groups || 2; f.desc.value = t.description || '';
+      if (typeOf(t.category).chess) { f.format.value = 'league'; document.getElementById('f-cfmt').value = t.format === 'rr' || t.format === 'ko' ? t.format : 'swiss'; document.getElementById('f-crounds').value = t.rounds || 5; }
       if (t.format === 'single') {
         var sq = t.squads || [], m0 = (t.matches || [])[0];
         f.home.value = sq[0] ? sq[0].name : ''; f.away.value = sq[1] ? sq[1].name : '';
@@ -7287,8 +7377,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var quiz = typeOf(f.cat.value).quiz;
-    var format = f.format.value;
+    var quiz = typeOf(f.cat.value).quiz, chess = !!typeOf(f.cat.value).chess;
+    var format = chess ? document.getElementById('f-cfmt').value : f.format.value;
+    var crounds = Math.min(15, Math.max(1, parseInt(document.getElementById('f-crounds').value, 10) || 5));
     var name = f.name.value.trim();
     var teams = parseInt(f.teams.value, 10);
     var groups = parseInt(f.groups.value, 10);
@@ -7316,7 +7407,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       editing.date = f.date.value;
       editing.location = quiz ? '' : f.loc.value.trim();
       editing.teams = quiz ? 0 : teams;
-      editing.format = quiz ? '' : format;
+      if (!(chess && editing.chess && (editing.chess.rounds || []).length)) editing.format = quiz ? '' : format;
+      if (chess) { chOf(editing); editing.rounds = crounds; editing.predOff = true; }
       editing.groups = !quiz && format === 'groups' ? groups : 0;
       editing.description = f.desc.value.trim();
       editing.hidden = document.getElementById('f-hidden').getAttribute('aria-checked') === 'true';
@@ -7359,6 +7451,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       added.matches = [sm];
       added.predOff = true;
     }
+    if (chess) { added.chess = { players: [], rounds: [], open: true }; added.rounds = crounds; added.predOff = true; }
     if (formLogo) added.logo = formLogo;
     if (formColor) added.color = formColor;
     view.tab = isArchived(added) ? 'archive' : 'current';
@@ -7368,6 +7461,384 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     modal.hidden = true;
     document.getElementById('tournaments').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  // ---- Chess: players, Swiss or round-robin pairings, results 1-0 / ½-½ / 0-1 ----
+  var chessTab = 'Standings', chessFor = null;
+  function chOf(t) { if (!t.chess || typeof t.chess !== 'object') t.chess = { players: [], rounds: [] }; if (!t.chess.players) t.chess.players = []; if (!t.chess.rounds) t.chess.rounds = []; if (t.chess.rounds.some(function (rd) { return !Array.isArray(rd); })) t.chess.rounds = t.chess.rounds.map(function (rd) { return Array.isArray(rd) ? rd : (rd && rd.g) || []; }); return t.chess; }
+  function chPl(t, id) { return chOf(t).players.filter(function (p) { return p.id === id; })[0] || null; }
+  function chName(t, id) { var p = chPl(t, id); return p ? p.name : 'Withdrawn'; }
+  function chFmt(x) { var w = Math.floor(x), h = x - w >= .5; return w ? w + (h ? '½' : '') : h ? '½' : '0'; }
+  // White's points for a game: 1, ½ or 0 (null while not played)
+  function chW(g) { return g.r === '1-0' ? 1 : g.r === '0-1' ? 0 : g.r === 'd' ? .5 : null; }
+  function chTotal(t) { var n = (chOf(t).rounds.length ? chOf(t).players : chAll(t)).length; if (t.format === 'ko') { var k = 0; while ((1 << k) < n) k++; return Math.max(1, k); } return t.format === 'rr' ? (n % 2 ? n : n - 1) : Math.max(1, +t.rounds || 5); }
+  // Knockout: who goes through (a drawn game is settled by a tiebreak)
+  function chWinner(g) { if (!g.b) return g.w; var w = chW(g); if (w === 1) return g.w; if (w === 0) return g.b; if (w === .5 && g.t) return g.t === 'w' ? g.w : g.b; return null; }
+  function chKoName(n) { return n <= 2 ? 'Final' : n <= 4 ? 'Semi-finals' : n <= 8 ? 'Quarter-finals' : 'Round of ' + n; }
+  function chRoundLabel(t, i) { if (t.format !== 'ko') return 'Round ' + (i + 1) + ' of ' + (t.format === 'rr' ? chOf(t).rounds.length : chTotal(t)); return chKoName(Math.pow(2, chTotal(t) - i)); }
+  function chPairKO(t) {
+    var c = chOf(t), out = [], list;
+    if (!c.rounds.length) {
+      list = c.players.map(function (p) { return p.id; });
+      var size = Math.pow(2, chTotal(t)), byes = size - list.length, top = list.slice(0, byes), rest = list.slice(byes);
+      top.forEach(function (id) { out.push({ w: id, b: null, r: 'bye', k: 1 }); });
+      for (var i = 0; i < rest.length / 2; i++) out.push({ w: rest[i], b: rest[rest.length - 1 - i], r: '', k: 1 });
+      return out;
+    }
+    list = c.rounds[c.rounds.length - 1].map(chWinner);
+    for (var j = 0; j < list.length; j += 2) out.push({ w: list[j], b: list[j + 1], r: '', k: 1 });
+    return out;
+  }
+  function chChampion(t) { var c = chOf(t); if (!chDone(t)) return null; if (t.format === 'ko') { var f = c.rounds[c.rounds.length - 1]; return f && f.length === 1 ? chPl(t, chWinner(f[0])) : null; } var rows = chTable(t); return rows[0] && rows[0].pts > 0 ? rows[0].p : null; }
+  function chRoundDone(rd) { return rd.every(function (g) { return !g.b || (chW(g) != null && (!g.k || g.r !== 'd' || !!g.t)); }); }
+  function chDone(t) { var c = chOf(t); return c.rounds.length >= chTotal(t) && c.rounds.length > 0 && c.rounds.every(chRoundDone); }
+  function chTable(t) {
+    var c = chOf(t), S = {}, rr = t.format === 'rr';
+    c.players.forEach(function (p) { S[p.id] = { p: p, pts: 0, w: 0, d: 0, l: 0, n: 0, opp: [], res: [], whites: 0, blacks: 0, bye: 0, last: '' }; });
+    c.rounds.forEach(function (rd) {
+      rd.forEach(function (g) {
+        var a = S[g.w], b = g.b ? S[g.b] : null; if (!a) return;
+        if (!g.b) { a.bye++; if (!rr && !g.k) a.pts += 1; return; }
+        if (!b) return;
+        a.opp.push(g.b); b.opp.push(g.w); a.whites++; b.blacks++; a.last = 'w'; b.last = 'b';
+        var pw = chW(g); if (pw == null) return;
+        a.pts += pw; b.pts += 1 - pw; a.n++; b.n++;
+        if (pw === 1) { a.w++; b.l++; } else if (pw === 0) { a.l++; b.w++; } else { a.d++; b.d++; }
+        a.res.push({ o: g.b, s: pw }); b.res.push({ o: g.w, s: 1 - pw });
+      });
+    });
+    var rows = Object.keys(S).map(function (k) { return S[k]; });
+    rows.forEach(function (r) {
+      r.buch = r.opp.reduce(function (s, o) { return s + (S[o] ? S[o].pts : 0); }, 0);
+      r.sb = r.res.reduce(function (s, x) { return s + (S[x.o] ? x.s * S[x.o].pts : 0); }, 0);
+    });
+    rows.sort(function (a, b) { return b.pts - a.pts || b.buch - a.buch || b.sb - a.sb || b.w - a.w || a.p.name.localeCompare(b.p.name); });
+    rows.forEach(function (r, i) { var pv = rows[i - 1]; r.rank = pv && pv.pts === r.pts && pv.buch === r.buch && pv.sb === r.sb && pv.w === r.w ? pv.rank : i + 1; });
+    return rows;
+  }
+  // Colours: whoever has had White less often gets White; otherwise swap from last time
+  function chGame(a, b, board) {
+    var da = a.whites - a.blacks, db = b.whites - b.blacks, aw;
+    if (da !== db) aw = da < db;
+    else if (a.last !== b.last && a.last && b.last) aw = a.last === 'b';
+    else aw = board % 2 === 0;
+    return { w: (aw ? a : b).p.id, b: (aw ? b : a).p.id, r: '' };
+  }
+  function chPairSwiss(t) {
+    var c = chOf(t), first = !c.rounds.length, rows = chTable(t), list;
+    if (first) { var at = {}; rows.forEach(function (r) { at[r.p.id] = r; }); list = c.players.map(function (p) { return at[p.id]; }); }
+    else list = rows.slice();
+    var out = [], bye = null;
+    if (list.length % 2) {
+      var i = list.length - 1; while (i >= 0 && list[i].bye) i--; if (i < 0) i = list.length - 1;
+      bye = list[i]; list.splice(i, 1);
+    }
+    var pairs = [];
+    if (first) { var h = list.length / 2; for (var j = 0; j < h; j++) pairs.push([list[j], list[j + h]]); }
+    else {
+      var steps = 0;
+      var go = function (l) {
+        if (!l.length) return [];
+        if (++steps > 40000) return null;
+        var a = l[0];
+        for (var k = 1; k < l.length; k++) {
+          if (a.opp.indexOf(l[k].p.id) >= 0) continue;
+          var sub = go(l.slice(1, k).concat(l.slice(k + 1)));
+          if (sub) return [[a, l[k]]].concat(sub);
+        }
+        return null;
+      };
+      pairs = go(list);
+      // Everyone has met already: pair in table order
+      if (!pairs) { pairs = []; for (var m = 0; m < list.length; m += 2) pairs.push([list[m], list[m + 1]]); }
+    }
+    pairs.forEach(function (pr, k) { out.push(chGame(pr[0], pr[1], k)); });
+    if (bye) out.push({ w: bye.p.id, b: null, r: 'bye' });
+    return out;
+  }
+  // Round robin: everyone meets everyone (circle method); with an odd number one player rests each round
+  function chRoundRobin(t) {
+    var ids = chOf(t).players.map(function (p) { return p.id; });
+    if (ids.length % 2) ids.push(null);
+    var n = ids.length, rounds = [];
+    for (var r = 0; r < n - 1; r++) {
+      var rd = [];
+      for (var i = 0; i < n / 2; i++) {
+        var a = ids[i], b = ids[n - 1 - i];
+        if (a == null || b == null) { rd.push({ w: a == null ? b : a, b: null, r: 'rest' }); continue; }
+        var flip = i === 0 ? r % 2 === 1 : i % 2 === 1;
+        rd.push({ w: flip ? b : a, b: flip ? a : b, r: '' });
+      }
+      rounds.push(rd);
+      ids.splice(1, 0, ids.pop());
+    }
+    return rounds;
+  }
+  function chSave(t, msg) { save(tournaments); renderDetail(); if (msg) toast(msg); }
+  function chAv(p) { return memberPhoto(el('span', 'lb-av sm', (p.name || '?').trim().charAt(0).toUpperCase()), p.member || null); }
+  function chessCardLine(t) {
+    var c = chOf(t), box = el('div', 'ch-cardline'), rows = chTable(t);
+    var champ = chChampion(t);
+    if (champ) {
+      box.appendChild(el('span', 'ch-ic', '🏆'));
+      var tx = el('span'); tx.appendChild(document.createTextNode('Champion: ')); tx.appendChild(el('b', null, t.format !== 'ko' && rows[1] && rows[1].rank === 1 ? rows[0].p.name + ' and ' + rows[1].p.name : champ.name)); box.appendChild(tx);
+    } else if (c.rounds.length && t.format === 'ko') {
+      box.appendChild(el('span', 'ch-ic', '♟️'));
+      box.appendChild(el('span', null, chRoundLabel(t, c.rounds.length - 1) + ' · ' + c.rounds[c.rounds.length - 1].filter(function (g) { return g.b; }).length + ' games'));
+    } else if (c.rounds.length) {
+      box.appendChild(el('span', 'ch-ic', '♟️'));
+      var t2 = el('span'); t2.appendChild(document.createTextNode('Round ' + c.rounds.length + ' of ' + chTotal(t) + ' · Leader: '));
+      t2.appendChild(el('b', null, rows[0] ? rows[0].p.name + ' (' + chFmt(rows[0].pts) + ')' : '')); box.appendChild(t2);
+    } else {
+      box.appendChild(el('span', 'ch-ic', '♟️'));
+      box.appendChild(el('span', null, chAll(t).length + (chAll(t).length === 1 ? ' player' : ' players') + (chJoinOpen(t) ? ' · open to join' : '') + ' · ' + (t.format === 'rr' ? 'Round robin' : t.format === 'ko' ? 'Knockout' : 'Swiss, ' + chTotal(t) + ' rounds')));
+    }
+    return box;
+  }
+  // Members join a chess tournament themselves (until the closing time); organisers' list + joins = everyone in
+  var cjRows = [], cjOn = false, cjUnsub = null;
+  function followChessJoin() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.chessjoin'); cjRows = Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x && x.t && x.member; }); chJoinRefresh(); return; }
+    if (cjOn) return;
+    if (FB_MODE && !auth.account) return;
+    if (cjUnsub) { cjUnsub(); cjUnsub = null; }
+    cjOn = true;
+    cjUnsub = st.collection('chessjoin').onSnapshot(function (snap) {
+      cjRows = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.t && x.member; });
+      chJoinRefresh();
+    }, function () { cjOn = false; cjUnsub = null; });
+  }
+  function chJoinRefresh() { renderTodo(); var t = current(); if (t && !detailSection.hidden && typeOf(t.category).chess) renderDetail(); }
+  function chAll(t) {
+    var c = chOf(t); if (c.rounds.length) return c.players;
+    var have = {}; c.players.forEach(function (p) { if (p.member) have[p.member] = 1; });
+    return c.players.concat(cjRows.filter(function (j) { return j.t === t.id && !have[j.member]; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); })
+      .map(function (j) { return { id: 'j_' + j.member, name: j.name || j.member, member: j.member, j: true }; }));
+  }
+  function chJoinOpen(t) { var c = chOf(t); return !c.rounds.length && c.open !== false && (!c.until || Date.now() < c.until) && statusOf(t) !== 'completed'; }
+  function chUntilText(ms) { var d = new Date(ms), h = d.getHours(); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + ((h % 12) || 12) + ':' + pad2(d.getMinutes()) + (h < 12 ? ' am' : ' pm'); }
+  function chJoin(t, btn) {
+    needMember('Sign in to join.', function () {
+      if (!chJoinOpen(t)) return toast('Joining has closed.');
+      var c = chOf(t), id = auth.account.id;
+      if (chAll(t).length >= (t.teams || 64)) return toast('This tournament is full.');
+      var r = { t: t.id, member: id, name: String(auth.account.name || '').slice(0, 80), at: Date.now() };
+      if (FB_MODE && fb.auth && fb.auth.currentUser) r.uid = fb.auth.currentUser.uid;
+      cjRows = cjRows.filter(function (x) { return !(x.t === t.id && x.member === id); }).concat([r]); chJoinRefresh();
+      jrSetDoc('chessjoin/' + t.id + '__' + id, r).then(function () { if (!jrStore()) followChessJoin(); toast("You're in: " + t.name); },
+        function () { cjRows = cjRows.filter(function (x) { return !(x.t === t.id && x.member === id); }); chJoinRefresh(); toast('Could not join. Check your internet and try again.'); });
+    }, btn);
+  }
+  function chUnjoin(t, member) {
+    cjRows = cjRows.filter(function (x) { return !(x.t === t.id && x.member === member); }); chJoinRefresh();
+    jrDelDoc('chessjoin/' + t.id + '__' + member).then(function () { if (!jrStore()) followChessJoin(); toast(member === (auth.account && auth.account.id) ? 'You left ' + t.name : 'Taken off'); }, function () { toast('Could not save. Check your internet.'); cjOn = false; followChessJoin(); });
+  }
+  function renderChess(t) {
+    var root = document.getElementById('d-content'); root.textContent = '';
+    var c = chOf(t), ed = canEdit();
+    if (chessFor !== t.id) { chessFor = t.id; chessTab = c.rounds.length ? 'Standings' : 'Players'; }
+    var wrap = el('div', 'ch-wrap');
+    var tabs = el('div', 'segmented ch-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Chess view');
+    ['Standings', 'Rounds', 'Players'].forEach(function (n) {
+      var b = el('button', null, n); b.type = 'button'; b.setAttribute('aria-pressed', n === chessTab ? 'true' : 'false');
+      b.addEventListener('click', function () { chessTab = n; renderChess(t); });
+      tabs.appendChild(b);
+    });
+    wrap.appendChild(tabs);
+    if (chessTab === 'Players') chPlayersView(t, wrap, ed);
+    else if (chessTab === 'Rounds') chRoundsView(t, wrap, ed);
+    else chStandView(t, wrap, ed);
+    root.appendChild(wrap);
+  }
+  function chStandView(t, wrap, ed) {
+    var c = chOf(t), rows = chTable(t);
+    if (!c.players.length) { wrap.appendChild(el('p', 'ch-note', ed ? 'Add the players first, on the Players tab.' : 'Players will be added soon.')); return; }
+    if (t.format === 'ko') { chKoStand(t, wrap); return; }
+    if (chDone(t) && rows[0] && rows[0].pts > 0) {
+      var ch = el('div', 'ch-champ'); ch.appendChild(el('span', 'ch-cup', '🏆'));
+      var tx = el('div'); tx.appendChild(el('small', null, rows[1] && rows[1].rank === 1 ? 'Joint champions' : 'Champion'));
+      tx.appendChild(el('b', null, rows.filter(function (r) { return r.rank === 1; }).map(function (r) { return r.p.name; }).join(' & ')));
+      tx.appendChild(el('span', null, chFmt(rows[0].pts) + ' points from ' + c.rounds.length + ' rounds'));
+      ch.appendChild(tx); wrap.appendChild(ch);
+    } else if (!c.rounds.length) wrap.appendChild(el('p', 'ch-note', 'The table fills in once round 1 is played.'));
+    var ol = el('ol', 'ch-table');
+    var hd = el('li', 'ch-hd'); hd.appendChild(el('span', 'ch-rk', '#')); hd.appendChild(el('span', 'ch-who', 'Player')); hd.appendChild(el('span', 'ch-pt', 'Pts')); ol.appendChild(hd);
+    rows.forEach(function (r) {
+      var li = el('li'); li.appendChild(el('span', 'ch-rk' + (r.rank <= 3 && r.pts > 0 ? ' r' + r.rank : ''), String(r.rank)));
+      li.appendChild(chAv(r.p));
+      var w = el('span', 'ch-who'); w.appendChild(textDir(el('b', null, r.p.name), r.p.name));
+      w.appendChild(el('small', null, r.w + 'W ' + r.d + 'D ' + r.l + 'L' + (r.bye && t.format !== 'rr' ? ' · bye' : '') + (c.rounds.length ? ' · Buchholz ' + chFmt(r.buch) : '')));
+      li.appendChild(w); li.appendChild(el('strong', 'ch-pt', chFmt(r.pts)));
+      ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+    wrap.appendChild(el('p', 'ch-note', 'Win 1 point, draw ½, loss 0' + (t.format === 'rr' ? '.' : ', a bye 1.') + ' Ties are split by Buchholz (the total score of the players you met).'));
+  }
+  // Knockout: the champion, then everyone by how far they went
+  function chKoStand(t, wrap) {
+    var c = chOf(t), champ = chChampion(t), reach = {};
+    c.players.forEach(function (p) { reach[p.id] = { p: p, r: -1, out: false }; });
+    c.rounds.forEach(function (rd, i) { rd.forEach(function (g) {
+      [g.w, g.b].forEach(function (id) { if (id && reach[id]) reach[id].r = i; });
+      var win = chWinner(g); if (g.b && win) { var lo = win === g.w ? g.b : g.w; if (reach[lo]) reach[lo].out = true; }
+    }); });
+    if (champ) {
+      var fin = c.rounds[c.rounds.length - 1][0], ru = chPl(t, chWinner(fin) === fin.w ? fin.b : fin.w);
+      var ch = el('div', 'ch-champ'); ch.appendChild(el('span', 'ch-cup', '🏆'));
+      var tx = el('div'); tx.appendChild(el('small', null, 'Champion')); tx.appendChild(el('b', null, champ.name));
+      tx.appendChild(el('span', null, ru ? 'Beat ' + ru.name + ' in the final' : 'Won the final')); ch.appendChild(tx); wrap.appendChild(ch);
+    } else if (!c.rounds.length) wrap.appendChild(el('p', 'ch-note', 'Knockout: lose a game and you are out. A drawn game is settled by a tiebreak game.'));
+    var rows = Object.keys(reach).map(function (k) { return reach[k]; }).sort(function (a, b) { return (a.out ? 1 : 0) - (b.out ? 1 : 0) || b.r - a.r || a.p.name.localeCompare(b.p.name); });
+    var ol = el('ol', 'ch-table');
+    rows.forEach(function (x) {
+      var li = el('li'), isCh = champ && champ.id === x.p.id;
+      li.appendChild(el('span', 'ch-rk' + (isCh ? ' r1' : ''), isCh ? '🏆' : x.out ? '✕' : '●'));
+      li.appendChild(chAv(x.p));
+      var w = el('span', 'ch-who'); w.appendChild(textDir(el('b', null, x.p.name), x.p.name));
+      w.appendChild(el('small', null, isCh ? 'Champion' : x.out ? 'Out in the ' + chRoundLabel(t, x.r).toLowerCase().replace(/s$/, '') : c.rounds.length ? 'Still in' : 'Waiting for round 1'));
+      li.appendChild(w); ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+  }
+  function chRoundsView(t, wrap, ed) {
+    var c = chOf(t), total = chTotal(t), n = chAll(t).length, last = c.rounds[c.rounds.length - 1];
+    var acts = el('div', 'ch-acts');
+    function act(label, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); }
+    if (ed) {
+      if (!c.rounds.length) {
+        if (n >= 2) act(t.format === 'rr' ? 'Make all ' + (n % 2 ? n : n - 1) + ' rounds' : t.format === 'ko' ? 'Make the ' + chKoName(Math.pow(2, chTotal(t))).toLowerCase() : 'Pair round 1', '', function () {
+          c.players = chAll(t).map(function (p) { var q = { id: p.id, name: p.name }; if (p.member) q.member = p.member; return q; });
+          if (t.format === 'rr') c.rounds = chRoundRobin(t); else if (t.format === 'ko') c.rounds = [chPairKO(t)]; else c.rounds = [chPairSwiss(t)];
+          chSave(t, t.format === 'rr' ? 'All rounds are ready' : 'Round 1 is paired');
+        });
+      } else if (t.format === 'ko' && c.rounds.length < total && chRoundDone(last)) act('Make the ' + chRoundLabel(t, c.rounds.length).toLowerCase(), '', function () { c.rounds.push(chPairKO(t)); chSave(t, chRoundLabel(t, c.rounds.length - 1) + ' ready'); });
+      else if (t.format !== 'rr' && t.format !== 'ko' && c.rounds.length < total && chRoundDone(last)) act('Pair round ' + (c.rounds.length + 1), '', function () { c.rounds.push(chPairSwiss(t)); chSave(t, 'Round ' + c.rounds.length + ' is paired'); });
+      if (t.format !== 'rr' && last && last.every(function (g) { return !g.b || chW(g) == null; })) act(t.format === 'ko' ? 'Undo the ' + chRoundLabel(t, c.rounds.length - 1).toLowerCase() : 'Undo round ' + c.rounds.length, 'btn-ghost', function () { c.rounds.pop(); chSave(t, 'Round removed'); });
+      if (chDone(t) && t.status !== 'completed') act('Finish tournament', '', function () { t.status = 'completed'; save(tournaments); render(); renderDetail(); toast('Tournament finished'); });
+    }
+    if (acts.children.length) wrap.appendChild(acts);
+    if (!c.rounds.length) { wrap.appendChild(el('p', 'ch-note', n < 2 ? 'Add at least 2 players on the Players tab first.' : t.format === 'ko' ? 'Knockout: ' + total + (total === 1 ? ' round' : ' rounds') + '. A draw is settled by a tiebreak game.' + (Math.pow(2, total) > n ? ' ' + (Math.pow(2, total) - n) + ' player' + (Math.pow(2, total) - n === 1 ? ' gets' : 's get') + ' a bye into the next round.' : '') : t.format === 'rr' ? 'Everyone plays everyone once. ' + (ed ? 'Tap the button to make every round.' : 'Rounds will show here.') : 'Swiss: ' + total + ' rounds, and players with the same score meet each round. ' + (ed ? 'Pair round 1 when everyone is ready.' : 'Pairings will show here.'))); return; }
+    if (t.format !== 'rr' && c.rounds.length < total && !chRoundDone(last)) wrap.appendChild(el('p', 'ch-note', t.format === 'ko' ? 'The ' + chRoundLabel(t, c.rounds.length).toLowerCase() + ' is made once every result is in.' : 'Round ' + (c.rounds.length + 1) + ' is paired once every result of round ' + c.rounds.length + ' is in.'));
+    // Newest round first for Swiss; round robin shows the first unfinished round first
+    var order = c.rounds.map(function (rd, i) { return i; });
+    if (t.format === 'rr') { var cur = c.rounds.findIndex(function (rd) { return !chRoundDone(rd); }); if (cur > 0) order = order.slice(cur).concat(order.slice(0, cur)); }
+    else order.reverse();
+    order.forEach(function (i) {
+      var rd = c.rounds[i], sec = el('section', 'ch-round');
+      var done = rd.filter(function (g) { return g.b && chW(g) != null; }).length, games = rd.filter(function (g) { return g.b; }).length;
+      var h = el('h3', null, chRoundLabel(t, i)); h.appendChild(el('small', null, done === games ? 'Done' : done + ' of ' + games + ' results')); sec.appendChild(h);
+      var board = 0;
+      rd.forEach(function (g) {
+        if (!g.b) { sec.appendChild(el('p', 'ch-bye', g.r === 'rest' ? '☕ ' + chName(t, g.w) + ' rests this round' : g.k ? '➡️ ' + chName(t, g.w) + ' goes straight through (bye)' : '➕ ' + chName(t, g.w) + ' has a bye (+1 point)')); return; }
+        board++;
+        var card = el('div', 'ch-game'), row = el('div', 'ch-row'), pw = chW(g);
+        row.appendChild(el('span', 'ch-bd', String(board)));
+        var wn = chName(t, g.w), bn = chName(t, g.b);
+        var kw = g.k ? chWinner(g) : null;
+        var ws = el('span', 'ch-side wh' + (pw === 1 || (kw && kw === g.w) ? ' win' : '')); ws.appendChild(el('i')); ws.appendChild(textDir(el('span', null, wn), wn));
+        var bs = el('span', 'ch-side bl' + (pw === 0 || (kw && kw === g.b) ? ' win' : '')); bs.appendChild(textDir(el('span', null, bn), bn)); bs.appendChild(el('i'));
+        row.appendChild(ws);
+        row.appendChild(el('span', 'ch-sc' + (pw == null ? ' tbd' : ''), pw == null ? 'vs' : pw === 1 ? '1 – 0' : pw === 0 ? '0 – 1' : '½ – ½'));
+        row.appendChild(bs); card.appendChild(row);
+        if (g.k && g.r === 'd' && !ed) card.appendChild(el('p', 'ch-bye', g.t ? 'Drawn. ' + (g.t === 'w' ? wn : bn) + ' won the tiebreak.' : 'Drawn. Tiebreak to come.'));
+        if (ed) {
+          var seg = el('div', 'segmented ch-res'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Result of board ' + board);
+          [['1-0', 'White wins'], ['d', 'Draw'], ['0-1', 'Black wins']].forEach(function (o) {
+            var b = el('button', null, o[1]); b.type = 'button'; b.setAttribute('aria-pressed', g.r === o[0] ? 'true' : 'false');
+            b.addEventListener('click', function () {
+              // Results of earlier Swiss rounds are locked once the next round is paired
+              if (t.format !== 'rr' && i < c.rounds.length - 1) { toast('Undo the later round first to change this result.'); return; }
+              g.r = g.r === o[0] ? '' : o[0]; if (g.r !== 'd') delete g.t; chSave(t);
+            });
+            seg.appendChild(b);
+          });
+          card.appendChild(seg);
+          if (g.k && g.r === 'd') {
+            var tb = el('div', 'segmented ch-res ch-tb'); tb.setAttribute('role', 'group'); tb.setAttribute('aria-label', 'Tiebreak winner');
+            tb.appendChild(el('span', 'ch-tbl', 'Tiebreak:'));
+            [['w', wn], ['b', bn]].forEach(function (o) {
+              var b = el('button', null, o[1]); b.type = 'button'; b.setAttribute('aria-pressed', g.t === o[0] ? 'true' : 'false');
+              b.addEventListener('click', function () { if (i < c.rounds.length - 1) { toast('Undo the later round first to change this result.'); return; } g.t = o[0]; chSave(t); });
+              tb.appendChild(b);
+            });
+            card.appendChild(tb);
+          }
+        }
+        sec.appendChild(card);
+      });
+      wrap.appendChild(sec);
+    });
+  }
+  function chPlayersView(t, wrap, ed) {
+    var c = chOf(t), max = t.teams || 64, started = c.rounds.length > 0, all = chAll(t), me = auth.account ? auth.account.id : null;
+    // Join panel for members
+    if (me && !started) {
+      var jp = el('div', 'ch-join'), mine = all.filter(function (p) { return p.member === me; })[0];
+      if (mine) {
+        jp.classList.add('in'); jp.appendChild(el('strong', null, "✓ You're in"));
+        jp.appendChild(el('small', null, mine.j ? (chJoinOpen(t) ? 'You can leave until joining closes.' : 'Joining has closed.') : 'Added by an organiser.'));
+        if (mine.j && chJoinOpen(t)) { var lv = el('button', 'btn btn-ghost btn-sm', 'Leave'); lv.type = 'button'; lv.addEventListener('click', function () { chUnjoin(t, me); }); jp.appendChild(lv); }
+      } else if (chJoinOpen(t) && all.length < max) {
+        var jb = el('button', 'btn ch-joinbtn', '♟️ Join this tournament'); jb.type = 'button'; jb.addEventListener('click', function () { chJoin(t, jb); }); jp.appendChild(jb);
+        if (c.until) jp.appendChild(el('small', null, 'Joining closes ' + chUntilText(c.until)));
+      } else jp.appendChild(el('small', null, all.length >= max ? 'This tournament is full.' : 'Joining is closed. Ask an organiser to add you.'));
+      wrap.appendChild(jp);
+    }
+    // Organisers: open or close joining, and the closing time
+    if (ed && !started) {
+      var jo = el('div', 'ch-jopts');
+      var row = el('div', 'pref-row'); var tx = el('div'); tx.appendChild(el('strong', null, 'Members can join'));
+      tx.appendChild(el('small', null, c.open === false ? 'Off. Only you add players.' : c.until ? (Date.now() < c.until ? 'Open until ' + chUntilText(c.until) : 'Closed at ' + chUntilText(c.until)) : 'Open until round 1 starts'));
+      row.appendChild(tx);
+      var sw = el('button', 'switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', c.open === false ? 'false' : 'true'); sw.setAttribute('aria-label', 'Members can join'); sw.appendChild(el('span'));
+      sw.addEventListener('click', function () { c.open = c.open === false; chSave(t, c.open ? 'Members can join' : 'Joining turned off'); });
+      row.appendChild(sw); jo.appendChild(row);
+      if (c.open !== false) {
+        var dl2 = el('label', 'field ch-until'); dl2.appendChild(el('span', null, 'Joining closes (optional)'));
+        var di = el('input'); di.type = 'datetime-local';
+        if (c.until) { var u = new Date(c.until); di.value = u.getFullYear() + '-' + pad2(u.getMonth() + 1) + '-' + pad2(u.getDate()) + 'T' + pad2(u.getHours()) + ':' + pad2(u.getMinutes()); }
+        di.addEventListener('change', function () { var v = di.value ? new Date(di.value).getTime() : 0; if (isNaN(v)) v = 0; if (v) c.until = v; else delete c.until; chSave(t, v ? 'Joining closes ' + chUntilText(v) : 'No closing time'); });
+        dl2.appendChild(di); jo.appendChild(dl2);
+      }
+      wrap.appendChild(jo);
+    }
+    if (ed && !started) {
+      var form = el('form', 'ch-add'); form.setAttribute('novalidate', '');
+      var inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Player name or Member ID'; inp.setAttribute('aria-label', 'Player name'); inp.setAttribute('list', 'ch-members');
+      var dl = el('datalist'); dl.id = 'ch-members';
+      (members || []).forEach(function (m) { if (m && m.name) { var o = el('option'); o.value = m.name; dl.appendChild(o); } });
+      var add = el('button', 'btn', 'Add'); add.type = 'submit';
+      form.appendChild(inp); form.appendChild(add); form.appendChild(dl);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = inp.value.trim(); if (!v) { inp.focus(); return; }
+        if (chAll(t).length >= max) { toast('This tournament is full (' + max + ' players). Edit it to allow more.'); return; }
+        var m = memberById(v) || (members || []).filter(function (x) { return x && sameName(x.name, v); })[0] || null;
+        var name = m ? m.name : v;
+        if (chAll(t).some(function (p) { return (m && p.member === m.id) || sameName(p.name, name); })) { toast(name + ' is already in.'); return; }
+        var p = { id: uid(), name: name.slice(0, 40) }; if (m) p.member = m.id;
+        c.players.push(p); chSave(t, name + ' added');
+        setTimeout(function () { var x = document.querySelector('.ch-add input'); if (x) x.focus(); }, 0);
+      });
+      wrap.appendChild(form);
+    }
+    wrap.appendChild(el('p', 'ch-note', all.length + ' of ' + max + ' players' + (started ? ' · the list is locked once round 1 is paired' : '')));
+    if (!all.length) { wrap.appendChild(el('p', 'ch-note', ed ? 'Type a name above. Club members are suggested as you type.' : 'No players yet.')); return; }
+    var ul = el('ul', 'ch-pl');
+    all.forEach(function (p) {
+      var li = el('li'); li.appendChild(chAv(p));
+      li.appendChild(textDir(el('b', null, p.name), p.name));
+      if (p.j) li.appendChild(el('small', 'ch-joined', 'Joined'));
+      if (p.member && isSiteAdmin()) li.appendChild(el('small', null, p.member));
+      if (ed && !started) {
+        var x = el('button', 'ch-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + p.name);
+        x.addEventListener('click', function () { if (p.j) { chUnjoin(t, p.member); return; } c.players = c.players.filter(function (q) { return q.id !== p.id; }); chSave(t, p.name + ' removed'); });
+        li.appendChild(x);
+      }
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+  }
 
   // Tournament page
   var DETAIL_TABS = ['Standings', 'Groups', 'Fixtures', 'Stats', 'Players', 'Teams'];
@@ -7534,7 +8005,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var sub = [['calendar', narrow ? formatDate(t.date).replace(/^[^,]*,\s*/, '') : formatDate(t.date)]];
     if (t.location) sub.push(['pin', t.location]);
     var isSingle = t.format === 'single';
-    sub.push(isSingle ? ['users', 'Single match'] : ['users', (t.squads || []).length + '/' + t.teams + ' teams']);
+    sub.push(type.chess ? ['users', chAll(t).length + '/' + t.teams + ' players'] : isSingle ? ['users', 'Single match'] : ['users', (t.squads || []).length + '/' + t.teams + ' teams']);
     // Single match: Fixtures, Stats, Players, Teams only
     if (isSingle && (detail.tab === 'Standings' || detail.tab === 'Groups')) detail.tab = 'Fixtures';
     if (t.predOff && detail.tab === 'Predictions') detail.tab = isSingle ? 'Fixtures' : 'Standings';
@@ -7559,6 +8030,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     detailLocked = lockedFor(t);
     document.getElementById('detail').classList.toggle('locked', detailLocked);
     document.getElementById('d-lock').hidden = !(detailLocked && isAdmin());
+    document.getElementById('detail').classList.toggle('is-chess', !!type.chess);
+    if (type.chess) { renderChess(t); return; }
     document.getElementById('d-awards').hidden = st !== 'completed' && !championOf(t);
     var rows = awardRows(t);
     document.getElementById('d-awards-empty').hidden = rows.length > 0;
@@ -14622,7 +15095,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       detailSection.hidden = true; quizSection.hidden = true;
       listSection.hidden = false;
-      if (!jrStore()) { followNews(); followBdays(); }
+      if (!jrStore()) { followNews(); followBdays(); followChessJoin(); }
     }
     if (location.hash !== '#preferences') prefsSection.hidden = true;
     if (location.hash !== '#hall') hallSection.hidden = true;
@@ -14720,6 +15193,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var c = {};
     Object.keys(t).forEach(function (k) { if (MEMBER_KEYS.indexOf(k) === -1) c[k] = t[k]; });
     if (t.questions) c.questions = t.questions.map(function (q, i) { return publicQ(t, i); });
+    // Firestore cannot hold a list inside a list: chess rounds are saved as { g: [games] }
+    if (c.chess && Array.isArray(c.chess.rounds)) c.chess = Object.assign({}, c.chess, { rounds: c.chess.rounds.map(function (rd) { return Array.isArray(rd) ? { g: rd } : rd; }) });
     return c;
   }
 
@@ -15073,7 +15548,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -15152,6 +15627,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (suUnsub) { followSignups(); renderSignups(); }
     if (typeof newsAll === 'boolean') renderNews();
     if (typeof bdOn === 'boolean') { followBdays(); renderBdays(); }
+    if (typeof cjOn === 'boolean') followChessJoin();
     if (galFull) { if (!clubSection.hidden) followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
     if (calItems) { followCal(); renderCal(); }
     root.classList.toggle('ev-full', canEvents());
@@ -15914,6 +16390,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var p = suPeople(s); if (p.mineGoing || p.mineWait) return;
       var full = s.limit && p.going.length >= s.limit;
       out.push({ id: 'su|' + s.id, icon: '🙋', cls: 'td-poll', title: s.title + ': are you in?', sub: suDateText(s) + (s.limit ? ' · ' + (full ? 'full, waiting list open' : (s.limit - p.going.length) + ' spots left') : ''), go: "I'm in", href: '#club', at: s.at || 0 });
+    });
+    // Chess tournaments open to join that I am not in
+    tournaments.forEach(function (t) {
+      if (!visibleTo(t) || !typeOf(t.category).chess || !t.chess || !chJoinOpen(t)) return;
+      var all = chAll(t); if (all.some(function (p) { return p.member === acc.id; }) || all.length >= (t.teams || 64)) return;
+      var cc = t.chess;
+      out.push({ id: 'cj|' + t.id, icon: '♟️', cls: 'td-poll', title: 'Play in ' + t.name + '?', sub: all.length + (all.length === 1 ? ' player' : ' players') + ' in' + (cc.until ? ' · joining closes ' + chUntilText(cc.until) : ' · starts ' + formatDate(t.date)), go: 'Join', href: '#t-' + t.id, at: Date.parse(t.date) || 0 });
     });
     // Polls I have not answered
     (polls || []).forEach(function (p) {
@@ -16982,6 +17465,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     tournaments.forEach(function (t) {
       if (!visibleTo(t)) return;
       add('tour', t.name, [t.category, stLabel[statusOf(t)] || '', (t.date || '').slice(0, 4)].filter(Boolean).join(' · '), function () { srGoT(t); });
+      if (t.chess) (t.chess.players || []).forEach(function (p) { add('player', p.name, 'Chess · ' + t.name, function () { srGoT(t, function () { chessFor = t.id; chessTab = 'Standings'; renderDetail(); }); }); });
       (t.squads || []).forEach(function (team) {
         add('team', team.name, t.name, function () { srGoT(t, function () { openTeamPage(t, team, null); }); });
         (team.players || []).forEach(function (p) { add('player', p.name, team.name + ' · ' + t.name, function () { srGoT(t, function () { openProfile(t, team, p, null); }); }); });
@@ -18789,7 +19273,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
