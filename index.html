@@ -582,6 +582,31 @@ section.block { padding-block: 48px 8px; }
 .gv-pp .i { width: 16px; height: 16px; }
 
 
+
+/* ---- Club news board ---- */
+.news-board { display: grid; gap: 8px; margin: 0 0 14px; }
+.news-board[hidden] { display: none; }
+.nw-head { display: flex; align-items: center; gap: 8px; }
+.nw-head h3 { margin: 0; flex: 1; font: 800 13px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); }
+.nw-head button { border: 1px solid var(--line); background: var(--bg-raised); color: var(--teal); border-radius: 999px; padding: 5px 12px; font: 700 13px var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.nw-head button .i { width: 14px; height: 14px; }
+.nw-card { --c: var(--teal); position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--c) 9%, var(--bg-raised)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); border-left: 4px solid var(--c); animation: tkIn .3s ease both; }
+.nw-card.alert { --c: #d0703f; }
+.nw-card.good { --c: #1f9a6e; }
+.nw-ic { flex: none; font-size: 20px; line-height: 1.2; }
+.nw-tx { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.nw-tx p { margin: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+.nw-tx small { font-size: 12px; color: var(--fg-muted); }
+.nw-tx small b { color: var(--c); font-weight: 800; letter-spacing: .04em; }
+.nw-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--fg-muted); font-size: 18px; cursor: pointer; }
+.nw-mgr { display: flex; gap: 10px; margin-top: 2px; }
+.nw-mgr button { border: 0; background: none; padding: 0; color: var(--fg-muted); font: 600 12.5px var(--font-body); text-decoration: underline; cursor: pointer; }
+.nw-mgr button.danger-text { color: #c0392b; }
+.nw-more { justify-self: start; border: 0; background: none; color: var(--teal); font: 700 13px var(--font-body); cursor: pointer; padding: 2px 4px; }
+.nw-pin { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.nw-pin input { width: 18px; height: 18px; accent-color: var(--teal); }
+.nw-tone { display: grid; grid-template-columns: repeat(3, 1fr); }
+.nw-tone button { min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; font-size: 13px; }
 /* ---- Team picker ---- */
 .tk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
 .tk-row .segmented button { min-width: 44px; }
@@ -3924,6 +3949,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
       <div class="pred-nudge" id="pred-nudge" role="status" hidden></div>
+      <div class="news-board" id="news-board" hidden></div>
       <div class="todo-list" id="todo-list" hidden></div>
       <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song">
         <audio id="tour-audio" preload="metadata" loop src="audio/tournament-song.mp3"></audio>
@@ -4545,7 +4571,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.8.99</span>
+    <span class="site-ver">Version 2.9.0</span>
   </div>
 </footer>
 
@@ -5317,6 +5343,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="btn" type="button" id="tk-save">Show to members</button>
     </div>
   </div>
+</div>
+<div class="modal" id="nw-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="nw-form" novalidate aria-labelledby="nw-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="nw-title">Post a notice</h2>
+        <p class="sheet-sub">Shows at the top of the home page for everyone.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>Notice</span><textarea id="nw-text" rows="3" maxlength="300" placeholder="e.g. Ground closed on Friday for maintenance."></textarea></label>
+      <div class="field"><span>Type</span><div class="segmented nw-tone" role="group" aria-label="Type" id="nw-tone"><button type="button" data-t="info" aria-pressed="true">📢 News</button><button type="button" data-t="alert">⚠️ Important</button><button type="button" data-t="good">🎉 Good news</button></div></div>
+      <label class="field"><span>Show for</span><select id="nw-days"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>1 week</option><option value="14">2 weeks</option><option value="30">1 month</option></select></label>
+      <label class="nw-pin"><input type="checkbox" id="nw-pin"> <span>Pin it to the top</span></label>
+      <em class="err" id="nw-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit">Post</button>
+    </div>
+  </form>
 </div>
 <div class="modal" id="su-modal" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -14436,6 +14485,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       detailSection.hidden = true; quizSection.hidden = true;
       listSection.hidden = false;
+      if (!jrStore()) followNews();
     }
     if (location.hash !== '#preferences') prefsSection.hidden = true;
     if (location.hash !== '#hall') hallSection.hidden = true;
@@ -14886,7 +14936,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -14963,6 +15013,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     followJoinReqs();
     if (pollUnsub) { followPolls(); renderPolls(); }
     if (suUnsub) { followSignups(); renderSignups(); }
+    if (typeof newsAll === 'boolean') renderNews();
     if (galFull) { if (!clubSection.hidden) followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
     if (calItems) { followCal(); renderCal(); }
     root.classList.toggle('ev-full', canEvents());
@@ -16450,7 +16501,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var body = { title: s.title, date: s.date, time: s.time || '', place: s.place || '', limit: s.limit || 0, by: s.by, byName: s.byName || '', at: s.at, closed: !!s.closed };
     if (s.teams && s.teams.length) body.teams = s.teams;
     signups = signups.filter(function (x) { return x.id !== s.id; }).concat([Object.assign({ id: s.id }, body)]); renderSignups();
-    return jrSetDoc('signups/' + s.id, body).then(function () { suReload(); if (msg) toast(msg); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); });
+    return jrSetDoc('signups/' + s.id, body).then(function () { suReload(); if (msg) toast(msg); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); newsOn = false; followNews(); });
   }
   function suDelete(s) {
     var rs = suRes.filter(function (r) { return r.s === s.id; });
@@ -16467,14 +16518,98 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       suRes = suRes.filter(function (x) { return !(x.s === s.id && x.member === id); }).concat([r]); renderSignups();
       var p = suPeople(s);
       jrSetDoc('signupres/' + s.id + '__' + id, r).then(function () { suReload(); toast(p.mineGoing ? "You're in: " + s.title : "You're on the waiting list for " + s.title); },
-        function () { toast('Could not save. Check your internet and try again.'); suOn = false; followSignups(); });
+        function () { toast('Could not save. Check your internet and try again.'); suOn = false; followSignups(); newsOn = false; followNews(); });
     }, btn);
   }
   function suLeave(s) {
     var id = auth.account && auth.account.id; if (!id) return;
     suRes = suRes.filter(function (x) { return !(x.s === s.id && x.member === id); }); renderSignups();
-    jrDelDoc('signupres/' + s.id + '__' + id).then(function () { suReload(); toast('Taken off: ' + s.title); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); });
+    jrDelDoc('signupres/' + s.id + '__' + id).then(function () { suReload(); toast('Taken off: ' + s.title); }, function () { toast('Could not save. Check your internet.'); suOn = false; followSignups(); newsOn = false; followNews(); });
   }
+  // ---- Club news board: short notices from admins at the top of the home page ----
+  var news = [], newsOn = false, newsUnsub = null, newsAll = false;
+  var NW_TONE = { info: ['📢', 'News'], alert: ['⚠️', 'Important'], good: ['🎉', 'Good news'] };
+  function followNews() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.notices'); news = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.text; }); renderNews(); return; }
+    if (newsOn) return;
+    newsOn = true;
+    if (newsUnsub) { newsUnsub(); newsUnsub = null; }
+    newsUnsub = st.collection('notices').onSnapshot(function (snap) {
+      news = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.text; });
+      renderNews();
+    }, function () { newsOn = false; newsUnsub = null; });
+  }
+  function nwHidden() { try { return JSON.parse(localStorage.getItem('nw.hide') || '{}') || {}; } catch (e) { return {}; } }
+  function nwAgo(ms) {
+    var m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+    var d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago';
+  }
+  function renderNews() {
+    var box = document.getElementById('news-board'); if (!box) return;
+    var mgr = canManage() && !auth.viewAsVisitor, hide = nwHidden(), now = Date.now();
+    var list = news.filter(function (n) { return (!n.until || n.until > now) && (mgr || !hide[n.id]); })
+      .sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.at || 0) - (a.at || 0); });
+    box.textContent = '';
+    box.hidden = !list.length && !mgr;
+    if (box.hidden) return;
+    var head = el('div', 'nw-head'); head.appendChild(el('h3', null, 'Club news'));
+    if (mgr) { var nb = el('button'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('Post notice')); nb.addEventListener('click', function () { openNews(nb); }); head.appendChild(nb); }
+    box.appendChild(head);
+    if (!list.length) { box.appendChild(el('p', 'pl-empty', 'No notices right now.')); return; }
+    var shown = newsAll ? list : list.slice(0, 2);
+    shown.forEach(function (n) {
+      var t = NW_TONE[n.tone] || NW_TONE.info, c = el('div', 'nw-card ' + (n.tone || 'info'));
+      c.appendChild(el('span', 'nw-ic', n.pinned ? '📌' : t[0]));
+      var tx = el('div', 'nw-tx'); tx.appendChild(el('p', null, n.text));
+      var meta = el('small'); meta.appendChild(el('b', null, t[1].toUpperCase())); meta.appendChild(document.createTextNode(' · ' + nwAgo(n.at || now) + (n.byName ? ' · ' + n.byName : ''))); tx.appendChild(meta);
+      if (mgr) {
+        var mg = el('div', 'nw-mgr');
+        var pin = el('button', null, n.pinned ? 'Unpin' : 'Pin'); pin.type = 'button'; pin.addEventListener('click', function () { nwSave(Object.assign({}, n, { pinned: !n.pinned }), n.pinned ? 'Unpinned' : 'Pinned to the top'); }); mg.appendChild(pin);
+        var sh = el('button', null, 'Share'); sh.type = 'button'; sh.addEventListener('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(t[0] + ' ' + n.text + '\n\n' + clubName() + ' · ' + location.origin + location.pathname), '_blank', 'noopener'); }); mg.appendChild(sh);
+        var del = el('button', 'danger-text', 'Delete'); del.type = 'button';
+        del.addEventListener('click', function () {
+          if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; setTimeout(function () { del.dataset.armed = ''; del.textContent = 'Delete'; }, 3000); return; }
+          news = news.filter(function (x) { return x.id !== n.id; }); renderNews();
+          jrDelDoc('notices/' + n.id).then(function () { if (!jrStore()) followNews(); toast('Notice deleted'); }, function () { toast('Could not delete. Check your internet.'); });
+        });
+        mg.appendChild(del); tx.appendChild(mg);
+      }
+      c.appendChild(tx);
+      if (!mgr && !n.pinned) {
+        var x = el('button', 'nw-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Hide this notice');
+        x.addEventListener('click', function () { var h = nwHidden(); h[n.id] = 1; try { localStorage.setItem('nw.hide', JSON.stringify(h)); } catch (e) {} renderNews(); });
+        c.appendChild(x);
+      }
+      box.appendChild(c);
+    });
+    if (list.length > 2) { var mo = el('button', 'nw-more', newsAll ? 'Show less' : 'Show all ' + list.length + ' notices'); mo.type = 'button'; mo.addEventListener('click', function () { newsAll = !newsAll; renderNews(); }); box.appendChild(mo); }
+  }
+  function nwSave(n, msg) {
+    var body = { text: n.text, tone: n.tone || 'info', pinned: !!n.pinned, until: n.until || 0, by: n.by, byName: n.byName || '', at: n.at };
+    news = news.filter(function (x) { return x.id !== n.id; }).concat([Object.assign({ id: n.id }, body)]); renderNews();
+    return jrSetDoc('notices/' + n.id, body).then(function () { if (!jrStore()) followNews(); if (msg) toast(msg); }, function () { toast('Could not save. Check your internet.'); newsOn = false; followNews(); });
+  }
+  var nwModal = document.getElementById('nw-modal'), nwTone = 'info';
+  function openNews(trigger) {
+    document.getElementById('nw-form').reset(); nwTone = 'info'; nwToneSync();
+    document.getElementById('nw-err').hidden = true;
+    nwModal.returnFocus = trigger || null; nwModal.hidden = false;
+    setTimeout(function () { document.getElementById('nw-text').focus(); }, 0);
+  }
+  function nwToneSync() { Array.prototype.forEach.call(document.querySelectorAll('#nw-tone button'), function (b) { b.setAttribute('aria-pressed', b.dataset.t === nwTone ? 'true' : 'false'); }); }
+  document.getElementById('nw-tone').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; nwTone = b.dataset.t; nwToneSync(); });
+  document.getElementById('nw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('nw-err'), text = document.getElementById('nw-text').value.trim();
+    if (!text) { err.textContent = 'Type the notice.'; err.hidden = false; return; }
+    if (!canManage() || !auth.account) { err.textContent = 'Only admins and managers can post notices.'; err.hidden = false; return; }
+    var now = Date.now();
+    nwSave({ id: uid(), text: text.slice(0, 300), tone: nwTone, pinned: document.getElementById('nw-pin').checked, until: now + (+document.getElementById('nw-days').value || 7) * 864e5, by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: now }, 'Notice posted');
+    closeModal(nwModal);
+  });
   // ---- Team picker: fair teams from the people who are in ----
   var TK_TEAMS = [['Teal', '#14857f'], ['Orange', '#d0703f'], ['Purple', '#7a4cc4'], ['Gold', '#c9962a']];
   var tkModal = document.getElementById('tk-modal'), tkSt = { s: null, n: 2, mark: {}, teams: null };
@@ -17194,6 +17329,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ['Feedback', 'What members say', 'ic-chat', 'ti-fb', function () { adGo('#feedback'); }],
       ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', 'fund.html'],
       ['New tournament', 'Set up a competition', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
+      ['News board', 'Post a notice', 'ic-bell', 'ti-fb', function () { adGo('#top'); setTimeout(function () { openNews(); }, 400); }],
       ['Sign-ups', "Who's in for games", 'ic-user-plus', 'ti-su', function () { adGo('#club', 'club-sign'); }],
       ['Polls', 'Ask the club', 'ic-rank', 'ti-poll', function () { adGo('#club', 'club-polls'); }],
       ['Gallery', 'Albums and photos', 'ic-upload', 'ti-gal', function () { adGo('#club', 'club-gal'); }],
@@ -18164,7 +18300,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
