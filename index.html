@@ -607,6 +607,80 @@ section.block { padding-block: 48px 8px; }
 .nw-pin input { width: 18px; height: 18px; accent-color: var(--teal); }
 .nw-tone { display: grid; grid-template-columns: repeat(3, 1fr); }
 .nw-tone button { min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; font-size: 13px; }
+/* ---- Badges and streaks ---- */
+.bd-box { display: grid; gap: 10px; }
+.bd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bd-head h3 { margin: 0; font: 800 13px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); }
+.bd-head small { font-size: 12.5px; color: var(--fg-muted); font-weight: 700; }
+.bd-streak { margin: 0; font-size: 14px; font-weight: 700; }
+.bd-streak span { color: var(--fg-muted); font-weight: 600; }
+.bd-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.bd { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, #e0b21a 50%, var(--line)); background: color-mix(in srgb, #e0b21a 13%, var(--bg-raised)); color: var(--fg); font: 700 13px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bd-e { font-size: 16px; line-height: 1; }
+.bd.off { border-color: var(--line); background: var(--bg); color: var(--fg-dim); font-weight: 600; }
+.bd.off .bd-e { filter: grayscale(1); opacity: .45; }
+.bd-tip { margin: 0; font-size: 13px; color: var(--fg-muted); line-height: 1.4; }
+.bd-none { margin: 0; font-size: 13.5px; color: var(--fg-muted); }
+.pf-badges { padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.pf-badges[hidden] { display: none; }
+#lbp-badges { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; }
+#lbp-badges:empty { display: none; }
+/* ---- Birthday wall ---- */
+.club-bday { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.club-bday[hidden] { display: none; }
+.bdy-today { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, #e84f8a 15%, var(--bg-raised)), color-mix(in srgb, #e0b21a 15%, var(--bg-raised))); border: 1px solid color-mix(in srgb, #e84f8a 35%, var(--line)); color: var(--fg); }
+.bdy-today .lb-av { width: 46px; height: 46px; font-size: 20px; flex: none; border-width: 2px; }
+.bdy-today > span:not(.lb-av):not(.bdy-cake) { flex: 1; min-width: 0; }
+.bdy-today strong { display: block; font-size: 15.5px; line-height: 1.3; }
+.bdy-today small { display: block; color: var(--fg-muted); font-size: 12.5px; }
+.bdy-cake { flex: none; font-size: 26px; line-height: 1; animation: bdyHop 1.6s ease-in-out infinite; }
+@keyframes bdyHop { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .bdy-cake { animation: none; } }
+.bdy-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.bdy-list li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft, var(--line)); }
+.bdy-list li:last-child { border-bottom: 0; }
+.bdy-list b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bdy-list small { flex: none; text-align: right; color: var(--fg-muted); font-size: 12.5px; }
+.bdy-list small em { display: block; font-style: normal; font-weight: 700; color: var(--teal); }
+.bdy-sub { margin: 0; font: 800 12px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-muted); }
+.bdy-hint { margin: 0; font-size: 13.5px; color: var(--fg-muted); line-height: 1.4; }
+.bday-home { display: grid; gap: 8px; margin-bottom: 14px; text-decoration: none; }
+.bday-home[hidden] { display: none; }
+.bd-pick { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+#bd-rm { justify-self: start; }
+/* ---- Welcome tour ---- */
+.tour-sheet { position: relative; text-align: center; }
+.tour-x { position: absolute; top: 12px; right: 12px; z-index: 1; }
+.tour-slide { display: grid; justify-items: center; gap: 10px; padding: 34px 22px 8px; }
+.tour-slide.in { animation: tourIn .35s ease both; }
+@keyframes tourIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-slide.in { animation: none; } }
+.tour-art { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 28px; font-size: 46px; line-height: 1; background: color-mix(in srgb, var(--teal) 15%, var(--bg-raised)); box-shadow: 0 10px 30px -14px var(--teal); }
+.tour-slide h2 { margin: 6px 0 0; font: 800 26px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.tour-slide p { margin: 0; max-width: 34ch; font-size: 15.5px; line-height: 1.5; color: var(--fg-muted); }
+.tour-dots { display: flex; justify-content: center; gap: 6px; padding: 12px 0 4px; }
+.tour-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line); transition: width .25s, background .25s; }
+.tour-dots i.on { width: 22px; background: var(--teal); }
+/* ---- Search ---- */
+.site-header .hdr-search { margin-left: auto; }
+.site-header .hdr-search ~ .theme-btn { margin-left: 0; }
+.hdr-search .i { width: 20px; height: 20px; }
+.sr-sheet { align-self: start; margin-top: max(12px, env(safe-area-inset-top)); }
+.sr-bar { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+.sr-bar > .i { width: 20px; height: 20px; color: var(--fg-muted); flex: none; }
+.sr-bar input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: 400 17px var(--font-body); padding: 8px 0; outline: none; -webkit-appearance: none; appearance: none; }
+.sr-bar input::-webkit-search-cancel-button { display: none; }
+.sr-res { max-height: min(65vh, 560px); overflow-y: auto; padding: 6px 8px 12px; }
+.sr-res h4 { margin: 12px 8px 4px; font: 800 11.5px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); }
+.sr-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 8px; border: 0; border-radius: 12px; background: none; color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+.sr-row:hover, .sr-row:focus-visible, .sr-row.on { background: color-mix(in srgb, var(--teal) 10%, transparent); outline: none; }
+.sr-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 16px; }
+.sr-row .lb-av.sm { border-width: 0; }
+.sr-tx { flex: 1; min-width: 0; display: grid; }
+.sr-tx b { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-tx small { font-size: 12.5px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-tx mark { background: color-mix(in srgb, #e0b21a 35%, transparent); color: inherit; border-radius: 3px; }
+.sr-empty { margin: 18px 8px; text-align: center; color: var(--fg-muted); font-size: 14px; }
 /* ---- Team picker ---- */
 .tk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
 .tk-row .segmented button { min-width: 44px; }
@@ -3886,6 +3960,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
     <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
     <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
     <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="M8.5 10.5l1.5 1.5 3-3M8.5 16h7"/></symbol>
     <symbol id="ic-crown" viewBox="0 0 24 24"><path d="M4 8l4 4 4-6 4 6 4-4-1.5 10h-13Z"/><path d="M5.5 20.5h13"/></symbol>
@@ -3920,6 +3995,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a href="#preferences"><span class="nav-ic"><svg class="i"><use href="#ic-gear"/></svg></span><span>Settings</span></a>
     </nav>
     <button class="btn hdr-new" type="button" data-new data-admin aria-label="New tournament" data-tip="New tournament"><svg class="i"><use href="#ic-plus"/></svg><span>New tournament</span></button>
+    <button class="theme-btn hdr-search" type="button" id="search-btn" aria-label="Search" title="Search"><svg class="i"><use href="#ic-search"/></svg></button>
     <button class="account-btn signed-out" type="button" id="account-btn">Sign in</button>
     <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg></button>
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#ic-menu"/></svg></button>
@@ -3949,7 +4025,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
       <div class="pred-nudge" id="pred-nudge" role="status" hidden></div>
-      <div class="news-board" id="news-board" hidden></div>
+      <a class="bday-home" id="bday-today" href="#club" hidden></a>
+<div class="news-board" id="news-board" hidden></div>
       <div class="todo-list" id="todo-list" hidden></div>
       <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song">
         <audio id="tour-audio" preload="metadata" loop src="audio/tournament-song.mp3"></audio>
@@ -4091,6 +4168,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false"><span id="club-hero-lbl">Read more</span><svg class="chev-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </article>
         <article class="club-sign" id="club-sign" hidden></article>
+        <article class="club-bday" id="club-bday" hidden></article>
         <article class="club-polls" id="club-polls" hidden></article>
         <article class="club-cal" id="club-cal" hidden></article>
         <article class="club-gal" id="club-gal" hidden></article>
@@ -4177,6 +4255,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <h1 class="detail-title"><span class="t-desk">Settings</span><span class="t-phone">Profile</span></h1>
 
       <div class="pf-card" id="pf-card"></div>
+      <div class="pf-badges" id="pf-badges" hidden></div>
 
       <nav class="pf-tiles" aria-label="Club tools">
         <a class="pf-tile pf-admin" href="#admin" data-site><span class="pf-ti ti-adm"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span><strong>Admin portal</strong><small>To-dos and every tool</small><b class="fb-badge pf-sum" hidden></b></a>
@@ -4571,7 +4650,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.0</span>
+    <span class="site-ver">Version 2.9.1</span>
   </div>
 </footer>
 
@@ -5344,6 +5423,56 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </div>
   </div>
 </div>
+<div class="modal" id="bd-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="bd-form" novalidate aria-labelledby="bd-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="bd-title">My birthday</h2>
+        <p class="sheet-sub">The club wishes you on the day. Only the day and month are shown, never your age.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="bd-pick">
+        <label class="field"><span>Day</span><select id="bd-day"></select></label>
+        <label class="field"><span>Month</span><select id="bd-month"></select></label>
+      </div>
+      <button class="btn btn-ghost btn-sm danger-text" type="button" id="bd-rm" hidden>Remove my birthday</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+<div class="modal" id="tour-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet tour-sheet" role="dialog" aria-modal="true" aria-labelledby="tour-h">
+    <button class="sheet-close tour-x" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    <div class="tour-slide" id="tour-slide">
+      <span class="tour-art" id="tour-art"></span>
+      <h2 id="tour-h"></h2>
+      <p id="tour-p"></p>
+    </div>
+    <div class="tour-dots" id="tour-dots"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" id="tour-back">Skip</button>
+      <button class="btn" type="button" id="tour-next">Next</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="sr-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet sr-sheet" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="sr-bar">
+      <svg class="i"><use href="#ic-search"/></svg>
+      <input id="sr-q" type="search" placeholder="Tournaments, teams, players…" autocomplete="off" enterkeyhint="search" aria-label="Search">
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sr-res" id="sr-res"></div>
+  </div>
+</div>
 <div class="modal" id="nw-modal" hidden>
   <div class="modal-backdrop" data-close></div>
   <form class="sheet" id="nw-form" novalidate aria-labelledby="nw-title">
@@ -5535,6 +5664,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </div>
     <div class="sheet-body">
       <div class="m-stats pp-stats" id="lbp-stats"></div>
+      <div id="lbp-badges"></div>
       <div id="lbp-body" style="display:grid;gap:14px;margin-top:12px;"></div>
     </div>
   </div>
@@ -12310,6 +12440,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         d.appendChild(el('small', null, x[1]));
         statsEl.appendChild(d);
       });
+      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; bdw.appendChild(badgeBox(rw.key, rw.key === me));
 
       var bodyEl = document.getElementById('lbp-body');
       bodyEl.textContent = '';
@@ -12407,7 +12538,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var tx = el('span', 'lb-tx');
       tx.appendChild(lbIdChip(textDir(el('b', null, rw.name + (rw.key === me ? ' (You)' : '')), rw.name), rw));
       addPos(tx, rw);
-      tx.appendChild(el('small', null, rw.exact + ' exact · ' + rw.right + ' right' + awTxt(rw) + (pickT ? '' : ' · ' + rw.tours + (rw.tours === 1 ? ' tournament' : ' tournaments'))));
+      var stk = streakOf(rw.key);
+      tx.appendChild(el('small', null, rw.exact + ' exact · ' + rw.right + ' right' + awTxt(rw) + (pickT ? '' : ' · ' + rw.tours + (rw.tours === 1 ? ' tournament' : ' tournaments')) + (stk >= 3 ? ' · 🔥 ' + stk + ' in a row' : '')));
       li.appendChild(tx);
       li.appendChild(el('strong', 'lb-p', String(rw.pts)));
       var ch = svgIcon('ic-right'); ch.style.width = '16px'; ch.style.height = '16px'; ch.style.color = 'var(--fg-dim)'; li.appendChild(ch);
@@ -14467,7 +14599,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       clubSection.hidden = false;
-      followSignups(); renderSignups(); followPolls(); renderPolls(); followGallery(); renderGallery(); followCal(); renderCal();
+      followSignups(); renderSignups(); followBdays(); renderBdays(); followPolls(); renderPolls(); followGallery(); renderGallery(); followCal(); renderCal();
     } else if (location.hash === '#hall') {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -14485,7 +14617,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       detailSection.hidden = true; quizSection.hidden = true;
       listSection.hidden = false;
-      if (!jrStore()) followNews();
+      if (!jrStore()) { followNews(); followBdays(); }
     }
     if (location.hash !== '#preferences') prefsSection.hidden = true;
     if (location.hash !== '#hall') hallSection.hidden = true;
@@ -14936,7 +15068,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -15014,6 +15146,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (pollUnsub) { followPolls(); renderPolls(); }
     if (suUnsub) { followSignups(); renderSignups(); }
     if (typeof newsAll === 'boolean') renderNews();
+    if (typeof bdOn === 'boolean') { followBdays(); renderBdays(); }
     if (galFull) { if (!clubSection.hidden) followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
     if (calItems) { followCal(); renderCal(); }
     root.classList.toggle('ev-full', canEvents());
@@ -16592,6 +16725,336 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     news = news.filter(function (x) { return x.id !== n.id; }).concat([Object.assign({ id: n.id }, body)]); renderNews();
     return jrSetDoc('notices/' + n.id, body).then(function () { if (!jrStore()) followNews(); if (msg) toast(msg); }, function () { toast('Could not save. Check your internet.'); newsOn = false; followNews(); });
   }
+  // ---- Badges and streaks: worked out from everyone's predictions and sign-ups ----
+  var BADGES = [
+    ['first', '🐣', 'First pick', 'Made a first prediction'],
+    ['exact', '🎯', 'Sharpshooter', 'Got an exact score right'],
+    ['exact5', '🔮', 'Mind reader', 'Got 5 exact scores right'],
+    ['streak3', '🔥', 'On fire', 'Got 3 results right in a row'],
+    ['streak6', '⚡', 'Unstoppable', 'Got 6 results right in a row'],
+    ['king', '🏆', 'Tournament king', 'Top predictor of a finished tournament'],
+    ['pts100', '💯', 'Century', 'Scored 100 points in total'],
+    ['regular', '🗓️', 'Regular', 'Made picks in 3 tournaments'],
+    ['in5', '🙋', 'Always in', "Said \"I'm in\" to 5 sign-ups"]
+  ];
+  var bgCache = null, bgStamp = 0;
+  function bgAll() {
+    if (bgCache && Date.now() - bgStamp < 2000) return bgCache;
+    var P = {};
+    function rec(k) { return P[k] || (P[k] = { picks: [], tours: {}, exact: 0, king: 0, total: 0 }); }
+    tournaments.forEach(function (t) {
+      if (!visibleTo(t) || typeOf(t.category).quiz) return;
+      var byId = {}, idx = {};
+      (t.matches || []).forEach(function (m, i) { byId[m.id] = m; idx[m.id] = i; });
+      (t.predictions || []).forEach(function (p) {
+        var m = byId[p.match]; if (!m || !p.name) return;
+        var r = rec(whoKey(p)), v = predPoints(p, m);
+        r.tours[t.id] = 1;
+        if (v == null) return;
+        if (v === PT_EXACT) r.exact++;
+        r.picks.push({ s: (m.date || t.date || '') + '|' + (t.date || '') + '|' + ('0000' + idx[p.match]).slice(-5), ok: v > 0 });
+      });
+      if (statusOf(t) === 'completed') allTimePredictors(t.id).forEach(function (rw) { if (rw.rank === 1 && rw.pts > 0) rec(rw.key).king++; });
+    });
+    allTimePredictors().forEach(function (rw) { rec(rw.key).total = rw.pts; });
+    Object.keys(P).forEach(function (k) {
+      var r = P[k], run = 0, best = 0;
+      r.picks.sort(function (a, b) { return a.s < b.s ? -1 : a.s > b.s ? 1 : 0; });
+      r.picks.forEach(function (x) { run = x.ok ? run + 1 : 0; if (run > best) best = run; });
+      r.cur = run; r.best = best; r.nt = Object.keys(r.tours).length;
+    });
+    bgCache = P; bgStamp = Date.now();
+    return P;
+  }
+  function streakOf(key) { var r = bgAll()[key]; return r ? r.cur : 0; }
+  function badgesOf(key) {
+    var r = bgAll()[key] || { cur: 0, best: 0, exact: 0, king: 0, nt: 0, total: 0 };
+    var mid = key && key.indexOf('m:') === 0 ? key.slice(2) : '';
+    var ins = mid ? suRes.filter(function (x) { return x.member === mid; }).length : 0;
+    var got = { first: r.nt > 0, exact: r.exact >= 1, exact5: r.exact >= 5, streak3: r.best >= 3, streak6: r.best >= 6, king: r.king > 0, pts100: r.total >= 100, regular: r.nt >= 3, in5: ins >= 5 };
+    return { r: r, got: got, n: BADGES.filter(function (b) { return got[b[0]]; }).length };
+  }
+  // all: also show the ones not earned yet (greyed), for your own profile
+  function badgeBox(key, all) {
+    var x = badgesOf(key), box = el('div', 'bd-box');
+    var head = el('div', 'bd-head'); head.appendChild(el('h3', null, 'Badges')); head.appendChild(el('small', null, x.n + ' of ' + BADGES.length));
+    box.appendChild(head);
+    if (x.r.best >= 2) {
+      var sk = el('p', 'bd-streak', x.r.cur >= 2 ? '🔥 ' + x.r.cur + ' right in a row' : 'No streak running');
+      sk.appendChild(el('span', null, ' · best ' + x.r.best));
+      box.appendChild(sk);
+    }
+    var row = el('div', 'bd-row'), tip = el('p', 'bd-tip');
+    tip.hidden = true;
+    BADGES.forEach(function (b) {
+      var on = !!x.got[b[0]]; if (!on && !all) return;
+      var c = el('button', 'bd' + (on ? '' : ' off')); c.type = 'button';
+      c.appendChild(el('span', 'bd-e', b[1])); c.appendChild(el('span', null, b[2]));
+      c.setAttribute('aria-label', b[2] + (on ? ', earned' : ', not earned yet'));
+      c.addEventListener('click', function () { tip.textContent = b[1] + ' ' + b[2] + ': ' + b[3] + (on ? '. Earned!' : '. Not earned yet.'); tip.hidden = false; });
+      row.appendChild(c);
+    });
+    if (!row.children.length) row.appendChild(el('p', 'bd-none', 'No badges yet. Make picks to start earning them.'));
+    box.appendChild(row); box.appendChild(tip);
+    return box;
+  }
+
+  // ---- Birthday wall: members add their own day and month ----
+  var bdays = [], bdOn = false, bdUnsub = null;
+  function followBdays() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.birthdays'); bdays = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.md; }); renderBdays(); return; }
+    if (bdOn) return;
+    if (FB_MODE && !auth.account) return;
+    if (bdUnsub) { bdUnsub(); bdUnsub = null; }
+    bdOn = true;
+    bdUnsub = st.collection('birthdays').onSnapshot(function (snap) {
+      bdays = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && /^\d\d-\d\d$/.test(x.md || ''); });
+      renderBdays();
+    }, function () { bdOn = false; bdUnsub = null; });
+  }
+  // Days until the next birthday, 0 = today (29 Feb counts as 1 Mar in other years)
+  function bdNext(md) {
+    var now = new Date(), y = now.getFullYear(), mo = +md.slice(0, 2) - 1, d = +md.slice(3, 5);
+    var t0 = new Date(y, now.getMonth(), now.getDate());
+    function on(yr) { var b = new Date(yr, mo, d); return b.getMonth() !== mo ? new Date(yr, mo + 1, 1) : b; }
+    var b = on(y); if (b < t0) b = on(y + 1);
+    return Math.round((b - t0) / 864e5);
+  }
+  function bdLabel(md) { return +md.slice(3, 5) + ' ' + MONTHS[+md.slice(0, 2) - 1]; }
+  function bdName(b) { var m = memberById(b.id); return (m && m.name) || b.name || 'Member'; }
+  function bdAv(b, cls) { return memberPhoto(el('span', 'lb-av ' + (cls || 'sm'), bdName(b).trim().charAt(0).toUpperCase()), b.id); }
+  function bdNames(list) { var n = list.map(function (x) { return bdName(x.b).split(' ')[0]; }); return n.length < 3 ? n.join(' and ') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
+  function renderBdays() {
+    var list = bdays.map(function (b) { return { b: b, n: bdNext(b.md) }; })
+      .sort(function (a, b) { return a.n - b.n || bdName(a.b).localeCompare(bdName(b.b)); });
+    var today = list.filter(function (x) { return x.n === 0; }), soon = list.filter(function (x) { return x.n > 0 && x.n <= 30; });
+    var mine = auth.account ? bdays.filter(function (b) { return b.id === auth.account.id; })[0] : null;
+    function todayCard(x) {
+      var c = el('div', 'bdy-today');
+      c.appendChild(bdAv(x.b, ''));
+      var tx = el('span');
+      var me = auth.account && x.b.id === auth.account.id;
+      tx.appendChild(el('strong', null, me ? 'Happy birthday, ' + bdName(x.b).split(' ')[0] + '! 🎉' : 'Happy birthday, ' + bdName(x.b) + '!'));
+      tx.appendChild(el('small', null, me ? 'The whole club is wishing you a great day.' : "It's their birthday today. Send them a wish!"));
+      c.appendChild(tx); c.appendChild(el('span', 'bdy-cake', '🎂'));
+      return c;
+    }
+    // Home page: only on the day
+    var home = document.getElementById('bday-today');
+    if (home) {
+      home.textContent = '';
+      home.hidden = !auth.account || !today.length;
+      if (!home.hidden) {
+        if (today.length === 1) home.appendChild(todayCard(today[0]));
+        else {
+          var c = el('div', 'bdy-today'), tx = el('span');
+          tx.appendChild(el('strong', null, 'Birthdays today: ' + bdNames(today) + ' 🎉'));
+          tx.appendChild(el('small', null, 'Tap to see the birthday wall'));
+          c.appendChild(tx); c.appendChild(el('span', 'bdy-cake', '🎂')); home.appendChild(c);
+        }
+      }
+    }
+    var box = document.getElementById('club-bday'); if (!box) return;
+    box.textContent = '';
+    box.hidden = !auth.account;
+    if (box.hidden) return;
+    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Birthdays'));
+    var mb = el('button', 'btn btn-ghost btn-sm'); mb.type = 'button'; mb.textContent = mine ? '🎂 ' + bdLabel(mine.md) : '🎂 Add mine';
+    mb.setAttribute('aria-label', mine ? 'Change my birthday' : 'Add my birthday');
+    mb.addEventListener('click', function () { openBday(mb); });
+    head.appendChild(mb); box.appendChild(head);
+    today.forEach(function (x) { box.appendChild(todayCard(x)); });
+    if (soon.length) {
+      box.appendChild(el('p', 'bdy-sub', 'Coming up'));
+      var ul = el('ul', 'bdy-list');
+      soon.slice(0, 8).forEach(function (x) {
+        var li = el('li'); li.appendChild(bdAv(x.b));
+        li.appendChild(textDir(el('b', null, bdName(x.b)), bdName(x.b)));
+        var sm = el('small', null, bdLabel(x.b.md)); sm.appendChild(el('em', null, x.n === 1 ? 'Tomorrow' : 'In ' + x.n + ' days'));
+        li.appendChild(sm); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    } else if (!today.length) box.appendChild(el('p', 'bdy-hint', bdays.length ? 'No birthdays in the next 30 days.' : 'No birthdays added yet.'));
+    if (!mine) box.appendChild(el('p', 'bdy-hint', 'Add your birthday so the club can wish you on the day. Only the day and month are shown.'));
+  }
+  var bdModal = document.getElementById('bd-modal');
+  (function () {
+    var ds = document.getElementById('bd-day'), ms = document.getElementById('bd-month');
+    for (var i = 1; i <= 31; i++) { var o = el('option', null, String(i)); o.value = pad2(i); ds.appendChild(o); }
+    ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].forEach(function (n, i) { var o = el('option', null, n); o.value = pad2(i + 1); ms.appendChild(o); });
+  })();
+  function openBday(trigger) {
+    if (!auth.account) { needMember('Sign in to add your birthday.', function () { openBday(trigger); }, trigger); return; }
+    var mine = bdays.filter(function (b) { return b.id === auth.account.id; })[0];
+    document.getElementById('bd-day').value = mine ? mine.md.slice(3, 5) : '01';
+    document.getElementById('bd-month').value = mine ? mine.md.slice(0, 2) : pad2(new Date().getMonth() + 1);
+    document.getElementById('bd-rm').hidden = !mine;
+    bdModal.returnFocus = trigger || null; bdModal.hidden = false;
+  }
+  document.getElementById('bd-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!auth.account) return;
+    var d = document.getElementById('bd-day').value, m = document.getElementById('bd-month').value;
+    var max = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][+m - 1];
+    if (+d > max) { toast('That month has only ' + max + ' days.'); return; }
+    var id = auth.account.id, body = { md: m + '-' + d, name: (auth.account.name || '').slice(0, 80), at: Date.now() };
+    bdays = bdays.filter(function (b) { return b.id !== id; }).concat([Object.assign({ id: id }, body)]); renderBdays();
+    closeModal(bdModal);
+    jrSetDoc('birthdays/' + id, body).then(function () { if (!jrStore()) followBdays(); toast('Birthday saved: ' + bdLabel(body.md)); }, function () { toast('Could not save. Check your internet.'); bdOn = false; followBdays(); });
+  });
+  document.getElementById('bd-rm').addEventListener('click', function () {
+    if (!auth.account) return;
+    var id = auth.account.id;
+    bdays = bdays.filter(function (b) { return b.id !== id; }); renderBdays();
+    closeModal(bdModal);
+    jrDelDoc('birthdays/' + id).then(function () { if (!jrStore()) followBdays(); toast('Birthday removed'); }, function () { toast('Could not save. Check your internet.'); });
+  });
+
+  // ---- Welcome tour: a few slides the first time someone opens the site ----
+  var tourModal = document.getElementById('tour-modal'), tourAt = 0;
+  function tourSteps() {
+    return [
+      ['👋', 'Welcome to ' + (clubName() || 'the club'), 'Tournaments, live scores and club life, all in one place. Here is a quick look around.'],
+      ['⚽', 'Follow every match', 'Live scores, fixtures and tables for every tournament are on the Home page.'],
+      ['🎯', 'Predict and win points', 'Guess scores before kick-off: 5 points for an exact score. Climb the Leaderboard and collect badges.'],
+      ['🏛️', 'Your club', 'Tap the Club button for news, sign-ups, the club calendar, photos and birthdays.'],
+      ['🔍', 'Find anything', auth.account ? 'Use Search at the top to jump to any tournament, team or player. Enjoy!' : 'Use Search at the top to jump to any tournament, team or player. Sign in with your Member ID to join in.']
+    ];
+  }
+  function tourPaint() {
+    var st = tourSteps(), s = st[tourAt], sl = document.getElementById('tour-slide');
+    document.getElementById('tour-art').textContent = s[0];
+    document.getElementById('tour-h').textContent = s[1];
+    document.getElementById('tour-p').textContent = s[2];
+    sl.classList.remove('in'); void sl.offsetWidth; sl.classList.add('in');
+    var dots = document.getElementById('tour-dots'); dots.textContent = '';
+    st.forEach(function (x, i) { dots.appendChild(el('i', i === tourAt ? 'on' : null)); });
+    document.getElementById('tour-back').textContent = tourAt ? 'Back' : 'Skip';
+    document.getElementById('tour-next').textContent = tourAt === st.length - 1 ? "Let's go" : 'Next';
+  }
+  function openTour() {
+    try { localStorage.setItem('tour.done', '1'); } catch (e) {}
+    tourAt = 0; tourPaint(); tourModal.hidden = false;
+  }
+  document.getElementById('tour-next').addEventListener('click', function () {
+    if (tourAt >= tourSteps().length - 1) { closeModal(tourModal); return; }
+    tourAt++; tourPaint();
+  });
+  document.getElementById('tour-back').addEventListener('click', function () {
+    if (!tourAt) { closeModal(tourModal); return; }
+    tourAt--; tourPaint();
+  });
+  (function () {
+    var x0 = null;
+    tourModal.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    tourModal.addEventListener('touchend', function (e) {
+      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (dx < -50 && tourAt < tourSteps().length - 1) { tourAt++; tourPaint(); }
+      else if (dx > 50 && tourAt) { tourAt--; tourPaint(); }
+    });
+  })();
+  setTimeout(function () {
+    var done = '1'; try { done = localStorage.getItem('tour.done'); } catch (e) {}
+    if (done || (location.hash && location.hash !== '#top')) return;
+    if (Array.prototype.some.call(document.querySelectorAll('.modal'), function (m) { return !m.hidden; })) return;
+    openTour();
+  }, 2500);
+
+  // ---- Search: tournaments, teams, players, club items and pages ----
+  var srModal = document.getElementById('sr-modal'), srQ = document.getElementById('sr-q'), srRes = document.getElementById('sr-res'), srList = [];
+  var SR_KINDS = [['page', 'Pages', '📄'], ['tour', 'Tournaments', '🏆'], ['team', 'Teams', '🛡️'], ['player', 'Players', '👤'], ['club', 'Club', '📌'], ['bday', 'Birthdays', '🎂']];
+  function srGoT(t, fn) {
+    if (location.hash !== '#t-' + t.id) location.hash = '#t-' + t.id;
+    if (fn) setTimeout(fn, 400);
+  }
+  function srItems() {
+    var out = [];
+    function add(k, title, sub, go, mid) { if (title) out.push({ k: k, t: String(title), s: sub || '', go: go, mid: mid }); }
+    [['Home', '#top', 'Live matches and tournaments'], ['Club', '#club', 'News, sign-ups, calendar and photos'], ['Leaderboard', '#leaderboard', 'Top predictors'], ['Hall of Fame', '#hall', 'Champions and top scorers'], ['Profile', '#preferences', 'Your account, badges and settings'], ['Club fund', 'fund.html', 'Monthly fees and slips']].forEach(function (p) { add('page', p[0], p[2], p[1]); });
+    if (isSiteAdmin()) add('page', 'Admin portal', 'Tools and site settings', '#admin');
+    var stLabel = { live: 'Live', upcoming: 'Upcoming', completed: 'Finished' };
+    tournaments.forEach(function (t) {
+      if (!visibleTo(t)) return;
+      add('tour', t.name, [t.category, stLabel[statusOf(t)] || '', (t.date || '').slice(0, 4)].filter(Boolean).join(' · '), function () { srGoT(t); });
+      (t.squads || []).forEach(function (team) {
+        add('team', team.name, t.name, function () { srGoT(t, function () { openTeamPage(t, team, null); }); });
+        (team.players || []).forEach(function (p) { add('player', p.name, team.name + ' · ' + t.name, function () { srGoT(t, function () { openProfile(t, team, p, null); }); }); });
+      });
+    });
+    var now = Date.now();
+    news.forEach(function (n) { if (!n.until || n.until > now) add('club', n.text, 'Club news', '#top'); });
+    signups.forEach(function (s) { add('club', s.title, 'Sign-up' + (s.date ? ' · ' + s.date : ''), '#club'); });
+    (calItems || []).forEach(function (c) { add('club', c.title, 'Club calendar' + (c.date ? ' · ' + c.date : ''), '#club'); });
+    if (auth.account) bdays.forEach(function (b) { add('bday', bdName(b), '🎂 ' + bdLabel(b.md), '#club', b.id); });
+    return out;
+  }
+  function srFold(x) { return String(x || '').toLowerCase().normalize ? String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : String(x || '').toLowerCase(); }
+  function srMark(node, text, q) {
+    var i = q ? srFold(text).indexOf(q) : -1;
+    if (i < 0 || srFold(text).length !== text.length) { node.textContent = text; return node; }
+    node.appendChild(document.createTextNode(text.slice(0, i)));
+    node.appendChild(el('mark', null, text.slice(i, i + q.length)));
+    node.appendChild(document.createTextNode(text.slice(i + q.length)));
+    return node;
+  }
+  function srRun() {
+    var q = srFold(srQ.value.trim()), words = q.split(/\s+/).filter(Boolean);
+    var all = srItems(), hits;
+    if (!words.length) hits = all.filter(function (x) { return x.k === 'page'; });
+    else {
+      hits = all.map(function (x) {
+        var tt = srFold(x.t), hay = tt + ' ' + srFold(x.s);
+        if (!words.every(function (w) { return hay.indexOf(w) >= 0; })) return null;
+        x.score = tt.indexOf(q) === 0 ? 0 : (' ' + tt).indexOf(' ' + words[0]) >= 0 ? 1 : tt.indexOf(words[0]) >= 0 ? 2 : 3;
+        return x;
+      }).filter(Boolean);
+      // The same name in many tournaments shows once per tournament, newest kept first
+      var seen = {};
+      hits = hits.filter(function (x) { var k = x.k + '|' + srFold(x.t) + '|' + srFold(x.s); if (seen[k]) return false; seen[k] = 1; return true; });
+    }
+    srRes.textContent = ''; srList = [];
+    if (!hits.length) { srRes.appendChild(el('p', 'sr-empty', 'Nothing found for "' + srQ.value.trim() + '"')); return; }
+    SR_KINDS.forEach(function (kd) {
+      var g = hits.filter(function (x) { return x.k === kd[0]; }).sort(function (a, b) { return (a.score || 0) - (b.score || 0); }).slice(0, words.length ? 6 : 10);
+      if (!g.length) return;
+      srRes.appendChild(el('h4', null, kd[1]));
+      g.forEach(function (x) {
+        var b = el('button', 'sr-row'); b.type = 'button';
+        if (x.k === 'bday' && x.mid) b.appendChild(memberPhoto(el('span', 'lb-av sm', x.t.charAt(0).toUpperCase()), x.mid));
+        else b.appendChild(el('span', 'sr-ic', kd[2]));
+        var tx = el('span', 'sr-tx');
+        tx.appendChild(textDir(srMark(el('b'), x.t, words.length ? q : ''), x.t));
+        if (x.s) tx.appendChild(el('small', null, x.s));
+        b.appendChild(tx);
+        b.addEventListener('click', function () { srGo(x); });
+        srRes.appendChild(b); srList.push(x);
+      });
+    });
+  }
+  function srGo(x) {
+    closeModal(srModal);
+    if (typeof x.go === 'function') { x.go(); return; }
+    if (x.go === 'fund.html') { location.href = 'fund.html'; return; }
+    if (location.hash === x.go || (!location.hash && x.go === '#top')) window.scrollTo(0, 0);
+    else location.hash = x.go;
+  }
+  function openSearch(trigger) {
+    srModal.returnFocus = trigger || null;
+    srQ.value = ''; srRun(); srModal.hidden = false;
+    setTimeout(function () { srQ.focus(); }, 30);
+  }
+  srQ.addEventListener('input', srRun);
+  srQ.addEventListener('keydown', function (e) { if (e.key === 'Enter' && srList.length) { e.preventDefault(); srGo(srList[0]); } });
+  document.getElementById('search-btn').addEventListener('click', function (e) { openSearch(e.currentTarget); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+    if (Array.prototype.some.call(document.querySelectorAll('.modal'), function (m) { return !m.hidden; })) return;
+    e.preventDefault(); openSearch(document.getElementById('search-btn'));
+  });
+
   var nwModal = document.getElementById('nw-modal'), nwTone = 'info';
   function openNews(trigger) {
     document.getElementById('nw-form').reset(); nwTone = 'info'; nwToneSync();
@@ -16978,7 +17441,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (auth.account) act('Edit profile', null, '', function (e) { openAccount(e.currentTarget); });
     if (auth.account) act('Change password', 'ic-key', '', function () { document.getElementById('ac-pass').click(); });
     if (auth.account) act('Sign out', null, 'danger-text', function () { document.getElementById('ac-signout').click(); renderProfile(); });
+    if (auth.account) act('My birthday', null, '', function (e) { openBday(e.currentTarget); });
+    act('Take the tour', null, '', function () { openTour(); });
     if (acts.children.length) box.appendChild(acts);
+    var pbx = document.getElementById('pf-badges');
+    if (pbx) { pbx.textContent = ''; pbx.hidden = !auth.account; if (auth.account) pbx.appendChild(badgeBox(myKey(), true)); }
   }
   document.getElementById('account-btn').addEventListener('click', function (e) {
     if (!auth.account && !auth.realAdmin) openAuth(null, null, e.currentTarget);
@@ -18300,7 +18767,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
