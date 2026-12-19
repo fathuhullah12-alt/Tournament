@@ -4725,7 +4725,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.4</span>
+    <span class="site-ver">Version 2.9.5</span>
   </div>
 </footer>
 
@@ -18484,6 +18484,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           toast('Password reset for ' + (m.name || m.id) + '. When they pick a new password, a request shows here to send them a code.');
         });
         ctrls.appendChild(key);
+      } else if (FB_MODE) {
+        // No account yet: clear any old login left on this ID, so they can create an account with a new password
+        var nk = el('button', 'm-key'); nk.type = 'button'; nk.appendChild(icon('ic-key'));
+        nk.title = 'Clear old login';
+        nk.setAttribute('aria-label', 'Clear old login for ' + m.id);
+        nk.addEventListener('click', function () {
+          m.v = (m.v || 0) + 1; writeMember(m); renderMembers();
+          toast('Old login cleared for ' + (m.name || m.id) + '. They can create their account now.');
+        });
+        ctrls.appendChild(nk);
       }
       var rm = el('button', 'm-remove'); rm.type = 'button'; rm.appendChild(icon('ic-close'));
       rm.setAttribute('aria-label', 'Remove ' + m.id);
@@ -18543,6 +18553,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         return;
       }
       var m = { id: r.id, role: 'member', name: r.name, joined: false };
+      if (FB_MODE) m.v = Math.floor(Date.now() / 1000) % 1000000; // a fresh login, so an old one from before (removed and added again) never gets in the way
       members.push(m); writeMember(m); added++;
     });
     renderMembers();
@@ -18688,7 +18699,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function fbFormError(e) {
     var code = e && e.code || '';
     var err = document.getElementById('au-err');
-    err.textContent = /wrong-password|invalid-credential|invalid-login|user-not-found/.test(code) ? 'Wrong password. Try again, or tap Forgot password.'
+    err.textContent = e && e.stuck ? 'This Member ID was set up before with a different password. Type that old password, or ask an admin to tap the key next to this ID in Members, then try again.'
+      : /wrong-password|invalid-credential|invalid-login|user-not-found/.test(code) ? 'Wrong password. Try again, or tap Forgot password.'
       : /too-many-requests/.test(code) ? 'Too many tries. Wait a few minutes, then try again.'
       : /network|unavailable/.test(code) ? 'No connection. Check your internet and try again.'
       : /weak-password/.test(code) ? 'The password needs at least 6 characters.'
@@ -18710,7 +18722,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!create) return fb.auth.signInWithEmailAndPassword(email, pass);
     return fb.auth.createUserWithEmailAndPassword(email, pass).catch(function (e) {
       // Signed up halfway last time: the login exists, so use it
-      if (e && e.code === 'auth/email-already-in-use') return fb.auth.signInWithEmailAndPassword(email, pass);
+      if (e && e.code === 'auth/email-already-in-use') return fb.auth.signInWithEmailAndPassword(email, pass).catch(function (e2) {
+        // An old login for this ID still exists with another password (the ID was removed and added again, or a sign-up was left halfway)
+        if (e2 && /wrong-password|invalid-credential|invalid-login/.test(e2.code || '')) e2.stuck = true;
+        throw e2;
+      });
       throw e;
     });
   }
