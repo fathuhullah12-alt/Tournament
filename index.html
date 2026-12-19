@@ -688,6 +688,10 @@ section.block { padding-block: 48px 8px; }
 .tk-people { display: flex; flex-wrap: wrap; gap: 6px; }
 .tk-p { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 7px 12px; font: 600 13.5px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tk-p.star { border-color: #e0b21a; background: color-mix(in srgb, #e0b21a 14%, var(--bg)); }
+.tk-p.pick { border-color: var(--teal); background: var(--teal); color: #fff; }
+.tk-one { display: flex; gap: 14px; }
+.tk-one button { border: 0; background: none; padding: 0; color: var(--teal); font: 700 13px var(--font-body); cursor: pointer; }
+.tk-one[hidden] { display: none; }
 .tk-p.gk { border-color: #2a6fc9; background: color-mix(in srgb, #2a6fc9 14%, var(--bg)); }
 .tk-make { width: 100%; justify-content: center; background: var(--teal); border-color: var(--teal); color: #fff; }
 .tk-teams, .su-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
@@ -4650,7 +4654,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.1</span>
+    <span class="site-ver">Version 2.9.2</span>
   </div>
 </footer>
 
@@ -5411,8 +5415,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
     </div>
     <div class="sheet-body">
-      <div class="tk-row"><span>Teams</span><div class="segmented" role="group" aria-label="Number of teams" id="tk-n"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
-      <p class="tk-hint">Tap a name to mark it: once for ⭐ strong player, twice for 🧤 goalkeeper. They get spread out evenly.</p>
+      <div class="tk-row"><span>Teams</span><div class="segmented" role="group" aria-label="Number of teams" id="tk-n"><button type="button" data-n="1">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
+      <p class="tk-hint" id="tk-hint">Tap a name to mark it: once for ⭐ strong player, twice for 🧤 goalkeeper. They get spread out evenly.</p>
+      <div class="tk-one" id="tk-one" hidden><button type="button" id="tk-all">Pick everyone</button><button type="button" id="tk-none">Clear</button></div>
       <div class="tk-people" id="tk-people"></div>
       <button class="btn tk-make" type="button" id="tk-make"><svg class="i"><use href="#ic-users"/></svg>Make teams</button>
       <div class="tk-teams" id="tk-teams"></div>
@@ -16507,7 +16512,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function followSignups() {
     var st = jrStore();
     if (!st) { var a = jrLocal('jr.signups'), b = jrLocal('jr.signupres');
-      signups = Object.keys(a).map(function (k) { return a[k]; }).filter(function (x) { return x && x.title; });
+      signups = Object.keys(a).map(function (k) { return Object.assign({ id: k }, a[k]); }).filter(function (x) { return x && x.title; });
       suRes = Object.keys(b).map(function (k) { return b[k]; }).filter(function (x) { return x && x.s; });
       renderSignups(); return; }
     if (suOn) return;
@@ -16577,7 +16582,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       card.appendChild(go);
     }
     if (s.teams && s.teams.length) {
-      card.appendChild(el('p', 'su-teams-h', 'Teams'));
+      if (s.teams.length > 1) card.appendChild(el('p', 'su-teams-h', 'Teams'));
       var tw = el('div', 'su-teams'); tkTeamsEl(s.teams.map(function (t) { return t.ids || []; }), tw); card.appendChild(tw);
     }
     if (n || p.wait.length) {
@@ -16598,7 +16603,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
       });
       acts.appendChild(sh);
-      if (n >= 2) { var mt = el('button', 'btn btn-ghost btn-sm'); mt.type = 'button'; mt.appendChild(icon('ic-users')); mt.appendChild(document.createTextNode(s.teams && s.teams.length ? 'Teams' : 'Make teams')); mt.addEventListener('click', function () { openTeamPicker(s, mt); }); acts.appendChild(mt); }
+      if (n >= 1) { var mt = el('button', 'btn btn-ghost btn-sm'); mt.type = 'button'; mt.appendChild(icon('ic-users')); mt.appendChild(document.createTextNode(s.teams && s.teams.length === 1 ? 'Squad' : s.teams && s.teams.length ? 'Teams' : 'Make teams')); mt.addEventListener('click', function () { openTeamPicker(s, mt); }); acts.appendChild(mt); }
       if (!suOver(s)) { var cl = el('button', 'btn btn-ghost btn-sm', s.closed ? 'Reopen' : 'Close sign-up'); cl.type = 'button'; cl.addEventListener('click', function () { suSave(Object.assign({}, s, { closed: !s.closed }), s.closed ? 'Sign-up reopened: ' + s.title : 'Sign-up closed: ' + s.title); }); acts.appendChild(cl); }
       var del = el('button', 'btn btn-ghost btn-sm danger-text', 'Delete'); del.type = 'button';
       del.addEventListener('click', function () {
@@ -17075,7 +17080,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   });
   // ---- Team picker: fair teams from the people who are in ----
   var TK_TEAMS = [['Teal', '#14857f'], ['Orange', '#d0703f'], ['Purple', '#7a4cc4'], ['Gold', '#c9962a']];
-  var tkModal = document.getElementById('tk-modal'), tkSt = { s: null, n: 2, mark: {}, teams: null };
+  var tkModal = document.getElementById('tk-modal'), tkSt = { s: null, n: 2, mark: {}, teams: null, pick: {} };
+  var TK_HINT = 'Tap a name to mark it: once for ⭐ strong player, twice for 🧤 goalkeeper. They get spread out evenly.';
+  function tkIds() { return suPeople(tkSt.s).going.map(function (r) { return r.member; }); }
+  function tkOneSync() { var ids = tkIds().filter(function (id) { return tkSt.pick[id]; }); tkSt.teams = ids.length ? [ids] : null; }
   function tkShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   function tkMake(ids, n, mark) {
     var teams = []; for (var i = 0; i < n; i++) teams.push({ ids: [], stars: 0 });
@@ -17095,7 +17103,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var me = auth.account ? auth.account.id : null;
     teams.forEach(function (ids, i) {
       var c = TK_TEAMS[i % 4], t = el('div', 'tk-team'); t.style.setProperty('--c', c[1]);
-      var h = el('h4', null, 'Team ' + c[0]); h.appendChild(el('small', null, ids.length + (ids.length === 1 ? ' player' : ' players'))); t.appendChild(h);
+      var h = el('h4', null, teams.length === 1 ? 'Club squad' : 'Team ' + c[0]); h.appendChild(el('small', null, ids.length + (ids.length === 1 ? ' player' : ' players'))); t.appendChild(h);
       var ol = el('ol'); ids.forEach(function (id) { var nm = suName({ member: id }); ol.appendChild(el('li', id === me ? 'me' : null, nm + (tkSt.mark[id] === 2 && box.id === 'tk-teams' ? ' 🧤' : tkSt.mark[id] === 1 && box.id === 'tk-teams' ? ' ⭐' : ''))); });
       t.appendChild(ol); box.appendChild(t);
     });
@@ -17104,8 +17112,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var s = tkSt.s, ids = suPeople(s).going.map(function (r) { return r.member; });
     document.getElementById('tk-sub').textContent = s.title + ' · ' + ids.length + ' people in';
     Array.prototype.forEach.call(document.querySelectorAll('#tk-n button'), function (b) { b.setAttribute('aria-pressed', +b.dataset.n === tkSt.n ? 'true' : 'false'); b.disabled = ids.length < +b.dataset.n * 1; });
-    var pp = document.getElementById('tk-people'); pp.textContent = '';
-    ids.forEach(function (id) {
+    var one = tkSt.n === 1, pp = document.getElementById('tk-people'); pp.textContent = '';
+    document.getElementById('tk-hint').textContent = one ? 'Playing another club? Tap the names of the people who will play for the club.' : TK_HINT;
+    document.getElementById('tk-one').hidden = !one;
+    document.getElementById('tk-make').hidden = one;
+    document.getElementById('tk-title').textContent = one ? 'Pick the club squad' : 'Make teams';
+    if (one) ids.forEach(function (id) {
+      var on = !!tkSt.pick[id], b = el('button', 'tk-p' + (on ? ' pick' : ''), (on ? '✓ ' : '') + suName({ member: id })); b.type = 'button';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () { tkSt.pick[id] = !tkSt.pick[id]; tkOneSync(); tkPaint(); });
+      pp.appendChild(b);
+    });
+    else ids.forEach(function (id) {
       var m = tkSt.mark[id] || 0, b = el('button', 'tk-p' + (m === 1 ? ' star' : m === 2 ? ' gk' : ''), (m === 1 ? '⭐ ' : m === 2 ? '🧤 ' : '') + suName({ member: id })); b.type = 'button';
       b.addEventListener('click', function () { tkSt.mark[id] = ((tkSt.mark[id] || 0) + 1) % 3; tkPaint(); });
       pp.appendChild(b);
@@ -17113,16 +17131,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var tb = document.getElementById('tk-teams');
     if (tkSt.teams) tkTeamsEl(tkSt.teams, tb); else tb.textContent = '';
     document.getElementById('tk-make').lastChild.textContent = tkSt.teams ? 'Shuffle again' : 'Make teams';
+    if (one && tkSt.teams) document.getElementById('tk-sub').textContent = tkSt.s.title + ' · ' + tkSt.teams[0].length + ' of ' + ids.length + ' picked';
     document.getElementById('tk-acts').hidden = !tkSt.teams;
   }
   function openTeamPicker(s, trigger) {
-    tkSt.s = s; tkSt.teams = null; tkSt.mark = (s.marks && typeof s.marks === 'object') ? Object.assign({}, s.marks) : {};
+    tkSt.s = s; tkSt.teams = null; tkSt.pick = {}; tkSt.mark = (s.marks && typeof s.marks === 'object') ? Object.assign({}, s.marks) : {};
     var n = suPeople(s).going.length; tkSt.n = n >= 20 ? 4 : n >= 15 ? 3 : 2;
     if (s.teams && s.teams.length) { tkSt.teams = s.teams.map(function (t) { return (t.ids || []).slice(); }); tkSt.n = tkSt.teams.length; }
+    if (tkSt.n === 1 && tkSt.teams) { tkSt.teams[0].forEach(function (id) { tkSt.pick[id] = true; }); tkOneSync(); }
     tkPaint();
     tkModal.returnFocus = trigger || null; tkModal.hidden = false;
   }
-  document.getElementById('tk-n').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; tkSt.n = +b.dataset.n; tkSt.teams = null; tkPaint(); });
+  document.getElementById('tk-n').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; tkSt.n = +b.dataset.n; tkSt.teams = null; if (tkSt.n === 1) tkOneSync(); tkPaint(); });
+  document.getElementById('tk-all').addEventListener('click', function () { tkIds().forEach(function (id) { tkSt.pick[id] = true; }); tkOneSync(); tkPaint(); });
+  document.getElementById('tk-none').addEventListener('click', function () { tkSt.pick = {}; tkOneSync(); tkPaint(); });
   document.getElementById('tk-make').addEventListener('click', function () {
     var ids = suPeople(tkSt.s).going.map(function (r) { return r.member; });
     if (ids.length < tkSt.n) return toast('Not enough people for ' + tkSt.n + ' teams.');
@@ -17131,14 +17153,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('tk-share').addEventListener('click', function () {
     if (!tkSt.teams) return;
     var txt = '⚽ ' + tkSt.s.title + '\n🗓 ' + suDateText(tkSt.s) + (tkSt.s.place ? '\n📍 ' + tkSt.s.place : '') + '\n\n' + tkSt.teams.map(function (ids, i) {
-      return ['🟢', '🟠', '🟣', '🟡'][i % 4] + ' Team ' + TK_TEAMS[i % 4][0] + '\n' + ids.map(function (id, k) { return (k + 1) + '. ' + suName({ member: id }); }).join('\n');
+      return (tkSt.teams.length === 1 ? '🛡️ Club squad' : ['🟢', '🟠', '🟣', '🟡'][i % 4] + ' Team ' + TK_TEAMS[i % 4][0]) + '\n' + ids.map(function (id, k) { return (k + 1) + '. ' + suName({ member: id }); }).join('\n');
     }).join('\n\n');
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   });
   document.getElementById('tk-save').addEventListener('click', function () {
     if (!tkSt.teams) return;
     var s = Object.assign({}, tkSt.s, { teams: tkSt.teams.map(function (ids) { return { ids: ids }; }) });
-    suSave(s, 'Teams are up for ' + s.title);
+    suSave(s, (s.teams.length === 1 ? 'Squad is up for ' : 'Teams are up for ') + s.title);
     closeModal(tkModal);
   });
   var suModal = document.getElementById('su-modal');
