@@ -4087,8 +4087,47 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   .card.is-live { border-color: color-mix(in srgb, var(--live) 45%, var(--line)); }
 }
 
+.t-orange { color: #c84a0c; background: color-mix(in srgb, #fc4c02 14%, transparent); }
+:root.is-dark .t-orange { color: #ff8a50; }
+.rn-cardline { position: relative; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #fc4c02 8%, var(--bg)); font-size: 13.5px; }
+.rn-cardline b { font-weight: 800; }
+.rn-cardline .rn-ic { font-size: 20px; line-height: 1; }
+.rn-wrap { display: grid; gap: 14px; margin-top: 8px; }
+.rn-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rn-stat { display: grid; gap: 3px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); text-align: center; }
+.rn-stat b { font-size: 19px; font-weight: 800; }
+.rn-stat small { font-size: 11px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+@media (max-width: 440px) { .rn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rn-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rn-acts .btn .i { width: 16px; height: 16px; }
+.rn-goal { margin: 0; color: var(--fg-muted); font-size: 14px; line-height: 1.5; }
+.rn-box { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.rn-box h3 { margin: 0 0 4px; font-size: 16px; }
+.rn-empty { margin: 0; color: var(--fg-muted); font-size: 14px; }
+.rn-lb { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 12px; }
+.rn-lb.is-me { background: color-mix(in srgb, var(--teal) 10%, transparent); }
+.rn-lb.rn-tap { cursor: pointer; }
+.rn-rk { text-align: center; font-weight: 800; font-size: 17px; }
+.rn-who { display: grid; gap: 4px; min-width: 0; }
+.rn-who b { overflow-wrap: anywhere; }
+.rn-who small { color: var(--fg-muted); font-size: 12.5px; }
+.rn-bar { display: block; height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--fg-muted) 22%, transparent); overflow: hidden; }
+.rn-bar i { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
+.rn-km { font-size: 16px; font-weight: 800; white-space: nowrap; }
+.rn-sub { margin: 0 0 6px 42px; }
+.rn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rn-box h3 + .rn-row, .rn-sub > .rn-row:first-child { border-top: 0; }
+.rn-rtx { display: grid; gap: 2px; min-width: 0; }
+.rn-rtx small { color: var(--fg-muted); font-size: 12.5px; }
+.rn-rtx .rn-st-a { color: var(--teal); font-weight: 700; }
+.rn-rtx .rn-st-r { color: var(--live); font-weight: 700; }
+.rn-rbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rn-rbtns .rn-ok { background: var(--teal); color: var(--on-teal); border-color: transparent; }
+.rn-rbtns .rn-ok:hover { background: var(--teal-hover); }
+.rn-prev, .rn-shot { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+.rn-shot { max-height: 70vh; }
 /* Neon cards: in dark mode every main card gets a fluorescent aqua edge and soft glow; light mode is unchanged */
-.club-hero, .club-sign, .club-polls, .club-cal, .club-gal, .pref-group, .pf-tile, .hf-card, .hf-most, .at-box { border-color: var(--neon-line); box-shadow: var(--neon-shadow); background-image: var(--neon-wash); }
+.club-hero, .club-sign, .club-polls, .club-cal, .club-gal, .rn-box, .rn-stat, .pref-group, .pf-tile, .hf-card, .hf-most, .at-box { border-color: var(--neon-line); box-shadow: var(--neon-shadow); background-image: var(--neon-wash); }
 .card { border-color: var(--neon-line); box-shadow: var(--neon-shadow); }
 .club-player { border-color: var(--neon-line); }
 .card { background: var(--neon-wash), radial-gradient(110% 140% at 0% 90%, var(--card-glow), transparent 60%), var(--card); }
@@ -4124,6 +4163,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <!-- Category icons, thin line style -->
     <symbol id="ic-whistle" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.5"/><path d="M12.5 9.7 21 6.5V10l-5.6 2"/><path d="M4 5l2 2M8 3v2.5"/></symbol>
     <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.2l1.6 4.2-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 2.5 6.2 2.5 2.5 0 0 1 5 3.5Z"/></symbol>
+    <symbol id="ic-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2.2"/><path d="M7 21.5l3.2-5.8 3.3 2.6v3.2M5 11.5l3.4-3.3 4.6.6 2.6 3.7 3.4 1M10.2 15.7l2.3-6.9"/></symbol>
     <symbol id="ic-chess" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.6"/><path d="M9.2 10.4h5.6M10.2 10.4 9 16.8h6l-1.2-6.4M6.8 20.6h10.4l-.9-3.8H7.7z"/></symbol>
     <symbol id="ic-futsal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 8l3.4 2.5-1.3 4h-4.2l-1.3-4Z"/><path d="M12 8V2.5M15.4 10.5l5-1.7M14.1 14.5l3 4.4M9.9 14.5l-3 4.4M8.6 10.5l-5-1.7"/></symbol>
     <symbol id="ic-basketball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5v19"/><path d="M5.3 5.3a10 10 0 0 1 0 13.4M18.7 5.3a10 10 0 0 0 0 13.4"/></symbol>
@@ -4259,6 +4299,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button type="button" data-type="Quiz" aria-pressed="false">Quiz</button>
           <button type="button" data-type="Football" aria-pressed="false">Football</button>
           <button type="button" data-type="Chess" aria-pressed="false">Chess</button>
+          <button type="button" data-type="Run" aria-pressed="false">Run</button>
           <button type="button" data-type="Futsal" aria-pressed="false">Futsal</button>
         </div>
       </div>
@@ -4836,7 +4877,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.17</span>
+    <span class="site-ver">Version 2.9.18</span>
   </div>
 </footer>
 
@@ -4923,6 +4964,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <label class="field" id="row-crounds">
           <span>Rounds</span>
           <input id="f-crounds" type="number" min="1" max="15" value="5" inputmode="numeric">
+        </label>
+      </div>
+      <div class="field-row" id="row-run" hidden>
+        <label class="field">
+          <span>Ends on</span>
+          <input id="f-rend" type="date">
+          <em class="err" id="err-rend" hidden>Pick an end date on or after the start.</em>
+        </label>
+        <label class="field">
+          <span>Goal per runner, km (optional)</span>
+          <input id="f-rgoal" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="e.g. 50">
         </label>
       </div>
       <div class="field-row" id="row-single" hidden>
@@ -5819,6 +5871,44 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </div>
   </form>
 </div>
+<div class="modal" id="run-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="rn-form" novalidate aria-labelledby="rn-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="rn-title">Log a run</h2>
+        <p class="sheet-sub" id="rn-sub">Add the distance and a screenshot from Strava. A manager checks it before it counts.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="field-row">
+        <label class="field"><span>Distance (km)</span><input id="rn-km" type="number" min="0.1" max="300" step="0.01" inputmode="decimal" placeholder="e.g. 5.2"></label>
+        <label class="field"><span>Day of the run</span><input id="rn-day" type="date"></label>
+      </div>
+      <div class="field"><span>Strava screenshot</span>
+        <label class="gu-pick" for="rn-file"><svg class="i"><use href="#ic-upload"/></svg><span id="rn-pick-t">Choose the screenshot</span></label>
+        <input id="rn-file" type="file" accept="image/*" hidden>
+        <img class="rn-prev" id="rn-prev" alt="" hidden>
+      </div>
+      <em class="err" id="rn-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit" id="rn-save">Send for approval</button>
+    </div>
+  </form>
+</div>
+<div class="modal" id="run-shot" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rs-title">
+    <div class="sheet-head">
+      <div><h2 id="rs-title">Screenshot</h2></div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body"><p class="rn-empty" id="rs-note"></p><img class="rn-shot" id="rs-img" alt="Strava screenshot" hidden></div>
+  </div>
+</div>
 <div class="modal" id="acta-modal" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="sheet acta-sheet" role="dialog" aria-modal="true" aria-labelledby="acta-title">
@@ -6265,6 +6355,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   var TYPES = [
     { name: 'Quiz', tag: 'Daily quiz', tone: 'amber', quiz: true, aliases: ['Daily quiz'] },
     { name: 'Chess', tag: 'Chess', tone: 'violet', chess: true },
+    { name: 'Run', tag: 'Strava challenge', tone: 'orange', run: true },
     { name: 'Football', tag: 'Football', tone: 'blue' },
     { name: 'Futsal', tag: 'Futsal', tone: 'green' }
   ];
@@ -6341,6 +6432,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   };
   // Saved status wins; older tournaments fall back to their date
   function statusOf(t) {
+    if (t.run) { if (t.status === 'completed') return 'completed'; var rd = todayISO(); return rd < t.date ? 'upcoming' : rd > (t.run.end || t.date) ? 'completed' : 'live'; }
     // Once the first match has kicked off (or has a result) the tournament is Live until it is marked Completed
     if (t.status !== 'completed' && t.chess && (t.chess.rounds || []).length) return 'live';
     if (t.status !== 'completed' && (t.matches || []).some(function (m) { return m.started || (m.goals || []).length || (m.hs != null && m.as != null); })) return 'live';
@@ -6419,7 +6511,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (t.color) { card.classList.add('has-color'); card.style.setProperty('--tc', t.color); }
     // A big faint sport icon in the corner: a ball for futsal, a quiz mark for quizzes
     var wm = el('span', 'card-wm'); wm.setAttribute('aria-hidden', 'true');
-    wm.appendChild(svgIcon(type.quiz ? 'ic-quiz' : type.chess ? 'ic-chess' : 'ic-futsal'));
+    wm.appendChild(svgIcon(type.quiz ? 'ic-quiz' : type.chess ? 'ic-chess' : type.run ? 'ic-run' : 'ic-futsal'));
     card.appendChild(wm);
     var top = el('div', 'card-top');
     top.appendChild(el('span', 'tag t-' + type.tone, type.tag));
@@ -6441,7 +6533,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (t.description) card.appendChild(el('p', 'desc', t.description));
 
     var meta = el('div', 'meta');
-    meta.appendChild(metaRow('ic-calendar', formatDate(t.date)));
+    meta.appendChild(metaRow('ic-calendar', type.run ? rnShortDate(t.date) + ' – ' + rnShortDate(rnEnd(t)) : formatDate(t.date)));
     if (!type.quiz && t.location) meta.appendChild(metaRow('ic-pin', t.location));
     card.appendChild(meta);
 
@@ -6470,6 +6562,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var s2 = el('span', 'sm-team sm-away'); s2.appendChild(el('b', null, fa ? fa.name : 'Away')); if (fa) s2.appendChild(crest(fa, 'sm'));
       fr.appendChild(s1); fr.appendChild(el('strong', 'sm-score', fm.hs + '–' + fm.as)); fr.appendChild(s2);
       ft.appendChild(fr); card.appendChild(ft);
+    } else if (type.run) {
+      card.appendChild(runCardLine(t));
     } else if (type.chess) {
       card.appendChild(chessCardLine(t));
     } else if (championOf(t)) {
@@ -6492,7 +6586,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!fillNextKick(nx, t)) card.removeChild(nx);
     }
     // Top 3 prediction players, for signed-in members once points are scored
-    if (!type.quiz && (auth.account || isAdmin())) {
+    if (!type.quiz && !type.run && (auth.account || isAdmin())) {
       var tp = topPredictors(t);
       if (tp.length) {
         var tb = el('div', 'card-tp');
@@ -7118,10 +7212,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var b = e.currentTarget; b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
   });
   function syncFields() {
-    var quiz = typeOf(f.cat.value).quiz, chess = !!typeOf(f.cat.value).chess;
+    var run = !!typeOf(f.cat.value).run, quiz = typeOf(f.cat.value).quiz || run, chess = !!typeOf(f.cat.value).chess;
     document.getElementById('row-loc').hidden = !!quiz;
     var single = !quiz && !chess && f.format.value === 'single';
     document.getElementById('row-chess').hidden = !chess;
+    document.getElementById('row-run').hidden = !run;
+    f.date.previousElementSibling.textContent = run ? 'Starts on' : 'Date';
     document.getElementById('row-crounds').hidden = !chess || document.getElementById('f-cfmt').value !== 'swiss';
     document.getElementById('f-teams-l').textContent = chess ? 'Maximum players' : 'Maximum teams';
     document.getElementById('f-cfmt').disabled = !!(chess && editing && editing.chess && (editing.chess.rounds || []).length);
@@ -7130,7 +7226,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('row-groups').hidden = !!quiz || chess || f.format.value !== 'groups';
     document.getElementById('row-single').hidden = !single;
     document.getElementById('row-time').hidden = !single;
-    document.getElementById('form-title').textContent = (editing ? 'Edit ' : 'New ') + (single ? 'match' : 'tournament');
+    document.getElementById('form-title').textContent = (editing ? 'Edit ' : 'New ') + (single ? 'match' : run ? 'challenge' : 'tournament');
   }
   f.cat.addEventListener('change', syncFields);
   f.format.addEventListener('change', syncFields);
@@ -7192,6 +7288,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       f.name.value = t.name; f.cat.value = typeOf(t.category).name; f.date.value = t.date;
       f.loc.value = t.location || ''; f.teams.value = t.teams || 8;
       f.format.value = t.format || 'league'; f.groups.value = t.groups || 2; f.desc.value = t.description || '';
+      if (t.run) { document.getElementById('f-rend').value = t.run.end || ''; document.getElementById('f-rgoal').value = t.run.goal || ''; }
       if (typeOf(t.category).chess) { f.format.value = 'league'; document.getElementById('f-cfmt').value = t.format === 'rr' || t.format === 'ko' ? t.format : 'swiss'; document.getElementById('f-crounds').value = t.rounds || 5; }
       if (t.format === 'single') {
         var sq = t.squads || [], m0 = (t.matches || [])[0];
@@ -7536,7 +7633,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var quiz = typeOf(f.cat.value).quiz, chess = !!typeOf(f.cat.value).chess;
+    var run = !!typeOf(f.cat.value).run, quiz = typeOf(f.cat.value).quiz || run, chess = !!typeOf(f.cat.value).chess;
     var format = chess ? document.getElementById('f-cfmt').value : f.format.value;
     var crounds = Math.min(15, Math.max(1, parseInt(document.getElementById('f-crounds').value, 10) || 5));
     var name = f.name.value.trim();
@@ -7558,7 +7655,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       setError(f[er[0]], er[1], bad[er[0]]);
       if (bad[er[0]] && !first) first = f[er[0]];
     });
+    var rend = document.getElementById('f-rend'), rbad = run && (!rend.value || (!!f.date.value && rend.value < f.date.value));
+    setError(rend, 'err-rend', !!rbad);
+    if (rbad && !first) first = rend;
     if (first) { first.focus(); return; }
+    var runObj = run ? { end: rend.value, goal: Math.max(0, Math.min(5000, parseInt(document.getElementById('f-rgoal').value, 10) || 0)) } : null;
 
     if (editing) {
       editing.name = name;
@@ -7568,6 +7669,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       editing.teams = quiz ? 0 : teams;
       if (!(chess && editing.chess && (editing.chess.rounds || []).length)) editing.format = quiz ? '' : format;
       if (chess) { chOf(editing); editing.rounds = crounds; editing.predOff = true; }
+      if (run) { editing.run = runObj; editing.predOff = true; } else delete editing.run;
       editing.groups = !quiz && format === 'groups' ? groups : 0;
       editing.description = f.desc.value.trim();
       editing.hidden = document.getElementById('f-hidden').getAttribute('aria-checked') === 'true';
@@ -7611,6 +7713,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       added.predOff = true;
     }
     if (chess) { added.chess = { players: [], rounds: [], open: true }; added.rounds = crounds; added.predOff = true; }
+    if (run) { added.run = runObj; added.predOff = true; delete added.status; }
     if (formLogo) added.logo = formLogo;
     if (formColor) added.color = formColor;
     view.tab = isArchived(added) ? 'archive' : 'current';
@@ -7792,6 +7895,206 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     cjRows = cjRows.filter(function (x) { return !(x.t === t.id && x.member === member); }); chJoinRefresh();
     jrDelDoc('chessjoin/' + t.id + '__' + member).then(function () { if (!jrStore()) followChessJoin(); toast(member === (auth.account && auth.account.id) ? 'You left ' + t.name : 'Taken off'); }, function () { toast('Could not save. Check your internet.'); cjOn = false; followChessJoin(); });
   }
+  // ---- Strava challenge: members log runs with a screenshot, managers approve, approved km make the leaderboard ----
+  var STRAVA_CLUB = 'https://www.strava.com/clubs/2452032';
+  var rnRows = [], rnOn = false, rnUnsub = null, rnOpenFor = null;
+  function followRuns() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.runlog'); rnRows = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.t && x.member; }); rnRefresh(); return; }
+    if (rnOn) return;
+    if (FB_MODE && !auth.account) return;
+    if (rnUnsub) { rnUnsub(); rnUnsub = null; }
+    rnOn = true;
+    rnUnsub = st.collection('runlog').onSnapshot(function (snap) {
+      rnRows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.t && x.member; });
+      rnRefresh();
+    }, function () { rnOn = false; rnUnsub = null; });
+  }
+  function rnRefresh() {
+    if (tournaments.some(function (x) { return typeOf(x.category).run; })) render();
+    var t = current(); if (t && !detailSection.hidden && typeOf(t.category).run) renderDetail();
+  }
+  function rnOf(t) { if (!t.run || typeof t.run !== 'object') t.run = { end: t.date, goal: 0 }; return t.run; }
+  function rnEnd(t) { return rnOf(t).end || t.date; }
+  function rnLogs(t) { return rnRows.filter(function (r) { return r.t === t.id; }); }
+  function rnKmText(x) { var v = Math.round((+x || 0) * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + ' km'; }
+  function rnShortDate(iso) { var p = String(iso || '').split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? '' : DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function rnOpen(t) { var d = todayISO(); return t.status !== 'completed' && d >= t.date && d <= rnEnd(t); }
+  function rnTable(t) {
+    var by = {};
+    rnLogs(t).forEach(function (r) {
+      if (r.st !== 'a') return;
+      var b = by[r.member] || (by[r.member] = { member: r.member, name: r.name || r.member, km: 0, runs: 0 });
+      b.km += +r.km || 0; b.runs++;
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.km - a.km || b.runs - a.runs || String(a.name).localeCompare(String(b.name)); });
+  }
+  function runCardLine(t) {
+    var box = el('div', 'rn-cardline'), rows = rnTable(t), tot = 0, done = statusOf(t) === 'completed';
+    rows.forEach(function (r) { tot += r.km; });
+    box.appendChild(el('span', 'rn-ic', '🏃'));
+    var tx = el('span');
+    if (todayISO() < t.date) tx.textContent = 'Starts ' + rnShortDate(t.date) + ' · ends ' + rnShortDate(rnEnd(t));
+    else if (rows.length) {
+      tx.appendChild(document.createTextNode(rnKmText(tot) + ' by ' + rows.length + (rows.length === 1 ? ' runner' : ' runners') + ' · ' + (done ? 'Winner: ' : 'Leader: ')));
+      tx.appendChild(el('b', null, rows[0].name + ' (' + rnKmText(rows[0].km) + ')'));
+    } else tx.textContent = (done ? 'Ended ' : 'Ends ') + rnShortDate(rnEnd(t)) + (rnOpen(t) ? ' · log your runs' : '');
+    box.appendChild(tx);
+    return box;
+  }
+  function renderRun(t) {
+    var root = document.getElementById('d-content'); root.textContent = '';
+    var wrap = el('div', 'rn-wrap'), rows = rnTable(t), logs = rnLogs(t), me = auth.account && auth.account.id, mgr = isAdmin(), goal = +rnOf(t).goal || 0;
+    var tot = 0, runs = 0; rows.forEach(function (r) { tot += r.km; runs += r.runs; });
+    var d = todayISO(), left = Math.round((new Date(rnEnd(t) + 'T00:00') - new Date(d + 'T00:00')) / 86400000);
+    var stats = el('div', 'rn-stats');
+    [[rnKmText(tot), 'Total distance'], [String(runs), runs === 1 ? 'Run' : 'Runs'], [String(rows.length), rows.length === 1 ? 'Runner' : 'Runners'],
+      d < t.date ? [rnShortDate(t.date), 'Starts'] : statusOf(t) === 'completed' ? ['Ended', rnShortDate(rnEnd(t))] : left <= 0 ? ['Today', 'Last day'] : [String(left + 1), 'Days left']].forEach(function (s) {
+      var b = el('div', 'rn-stat'); b.appendChild(el('b', null, s[0])); b.appendChild(el('small', null, s[1])); stats.appendChild(b);
+    });
+    wrap.appendChild(stats);
+    var acts = el('div', 'rn-acts');
+    if (rnOpen(t)) { var lg = el('button', 'btn rn-log'); lg.type = 'button'; lg.appendChild(icon('ic-plus')); lg.appendChild(document.createTextNode('Log a run')); lg.addEventListener('click', function () { openRunLog(t, lg); }); acts.appendChild(lg); }
+    var sv = el('a', 'btn btn-ghost', 'Open Strava club'); sv.href = STRAVA_CLUB; sv.target = '_blank'; sv.rel = 'noopener noreferrer'; acts.appendChild(sv);
+    wrap.appendChild(acts);
+    wrap.appendChild(el('p', 'rn-goal', (goal ? 'Goal: ' + rnKmText(goal) + ' each. ' : '') + 'Log every run with a Strava screenshot. A manager checks it, then it counts on the leaderboard.'));
+    if (FB_MODE && !auth.account) { wrap.appendChild(el('p', 'rn-empty', 'Sign in to see the leaderboard and log your runs.')); root.appendChild(wrap); return; }
+    if (mgr) {
+      var pend = logs.filter(function (r) { return r.st === 'p'; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+      if (pend.length) {
+        var pb = el('div', 'rn-box rn-pend'); pb.appendChild(el('h3', null, 'Waiting for approval (' + pend.length + ')'));
+        pend.forEach(function (r) { pb.appendChild(rnRow(t, r, true)); });
+        wrap.appendChild(pb);
+      }
+    }
+    var lb = el('div', 'rn-box'); lb.appendChild(el('h3', null, 'Leaderboard'));
+    if (!rows.length) lb.appendChild(el('p', 'rn-empty', d < t.date ? 'The challenge starts ' + rnShortDate(t.date) + '.' : 'No approved runs yet.'));
+    var max = rows.length ? Math.max(goal, rows[0].km) || 1 : 1;
+    rows.forEach(function (r, i) {
+      var li = el('div', 'rn-lb' + (r.member === me ? ' is-me' : ''));
+      li.appendChild(el('span', 'rn-rk', i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1)));
+      var mid = el('div', 'rn-who'); mid.appendChild(el('b', null, r.name));
+      mid.appendChild(el('small', null, r.runs + (r.runs === 1 ? ' run' : ' runs') + (goal ? ' · ' + Math.min(100, Math.round(r.km / goal * 100)) + '% of goal' : '')));
+      var bar = el('i', 'rn-bar'), fill = el('i'); fill.style.width = Math.max(3, Math.min(100, r.km / max * 100)) + '%'; bar.appendChild(fill); mid.appendChild(bar);
+      li.appendChild(mid); li.appendChild(el('b', 'rn-km', rnKmText(r.km)));
+      if (mgr) {
+        li.classList.add('rn-tap'); li.setAttribute('role', 'button'); li.tabIndex = 0; li.setAttribute('aria-expanded', rnOpenFor === r.member ? 'true' : 'false');
+        var tog = function () { rnOpenFor = rnOpenFor === r.member ? null : r.member; renderRun(t); };
+        li.addEventListener('click', tog); li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+      }
+      lb.appendChild(li);
+      if (mgr && rnOpenFor === r.member) {
+        var sub = el('div', 'rn-sub');
+        logs.filter(function (x) { return x.member === r.member && x.st === 'a'; }).sort(function (a, b) { return String(b.day).localeCompare(String(a.day)); }).forEach(function (x) { sub.appendChild(rnRow(t, x, false)); });
+        lb.appendChild(sub);
+      }
+    });
+    wrap.appendChild(lb);
+    if (me) {
+      var mine = logs.filter(function (r) { return r.member === me && !(mgr && r.st === 'p'); }).sort(function (a, b) { return String(b.day || '').localeCompare(String(a.day || '')) || (b.at || 0) - (a.at || 0); });
+      if (mine.length) { var mb = el('div', 'rn-box'); mb.appendChild(el('h3', null, 'My runs')); mine.forEach(function (r) { mb.appendChild(rnRow(t, r, false)); }); wrap.appendChild(mb); }
+    }
+    root.appendChild(wrap);
+  }
+  function rnRow(t, r, review) {
+    var row = el('div', 'rn-row'), tx = el('div', 'rn-rtx');
+    if (review) tx.appendChild(el('b', null, r.name || r.member));
+    tx.appendChild(el(review ? 'small' : 'b', null, rnKmText(r.km) + ' · ' + rnShortDate(r.day || t.date)));
+    if (!review) tx.appendChild(el('small', 'rn-st rn-st-' + r.st, r.st === 'a' ? 'Approved' : r.st === 'r' ? 'Not approved' : 'Waiting for a manager'));
+    row.appendChild(tx);
+    var bt = el('div', 'rn-rbtns');
+    var see = el('button', 'btn btn-ghost btn-sm', 'Screenshot'); see.type = 'button'; see.addEventListener('click', function (e) { e.stopPropagation(); rnShot(r, see); }); bt.appendChild(see);
+    if (review) {
+      var no = el('button', 'btn btn-ghost btn-sm', 'Reject'); no.type = 'button'; no.addEventListener('click', function () { rnSetSt(r, 'r'); });
+      var ok = el('button', 'btn btn-sm rn-ok', 'Approve'); ok.type = 'button'; ok.addEventListener('click', function () { rnSetSt(r, 'a'); });
+      bt.appendChild(no); bt.appendChild(ok);
+    } else if (r.st !== 'a' || isAdmin()) {
+      var del = el('button', 'btn btn-ghost btn-sm', 'Delete'); del.type = 'button';
+      del.addEventListener('click', function (e) { e.stopPropagation(); if (del.dataset.sure) rnDelete(r); else { del.dataset.sure = '1'; del.textContent = 'Tap to confirm'; } });
+      bt.appendChild(del);
+    }
+    row.appendChild(bt);
+    return row;
+  }
+  function rnSetSt(r, st) {
+    var body = Object.assign({}, r); delete body.id; body.st = st; body.by = auth.account ? auth.account.id : '';
+    r.st = st; rnRefresh();
+    jrSetDoc('runlog/' + r.id, body).then(function () { if (!jrStore()) followRuns(); toast(st === 'a' ? 'Approved ' + rnKmText(r.km) + ' for ' + (r.name || r.member) : 'Rejected'); },
+      function () { toast('Could not save. Check your internet.'); rnOn = false; followRuns(); });
+  }
+  function rnDelete(r) {
+    rnRows = rnRows.filter(function (x) { return x.id !== r.id; }); rnRefresh();
+    jrDelDoc('runlog/' + r.id).then(function () { return jrDelDoc('runimg/' + r.id).catch(function () {}); }).then(function () { if (!jrStore()) followRuns(); toast('Run deleted'); },
+      function () { toast('Could not delete. Check your internet.'); rnOn = false; followRuns(); });
+  }
+  var rnShotModal = document.getElementById('run-shot');
+  function rnShot(r, btn) {
+    var im = document.getElementById('rs-img'), note = document.getElementById('rs-note');
+    im.hidden = true; im.removeAttribute('src'); note.hidden = false; note.textContent = 'Loading…';
+    document.getElementById('rs-title').textContent = (r.name || r.member) + ' · ' + rnKmText(r.km);
+    rnShotModal.returnFocus = btn || null; rnShotModal.hidden = false;
+    jrGetDoc('runimg/' + r.id).then(function (d) { if (d && d.img) { im.src = d.img; im.hidden = false; note.hidden = true; } else note.textContent = 'No screenshot was saved for this run.'; },
+      function () { note.textContent = 'Could not load the screenshot.'; });
+  }
+  var rnModal = document.getElementById('run-modal'), rnFor = null, rnImg = null;
+  function openRunLog(t, btn) {
+    needMember('Sign in to log your runs.', function () {
+      if (!rnOpen(t)) return toast('This challenge is not open for runs now.');
+      rnFor = t; rnImg = null;
+      document.getElementById('rn-form').reset();
+      var day = document.getElementById('rn-day'), td = todayISO();
+      day.min = t.date; day.max = td < rnEnd(t) ? td : rnEnd(t); day.value = day.max;
+      document.getElementById('rn-prev').hidden = true; document.getElementById('rn-pick-t').textContent = 'Choose the screenshot';
+      document.getElementById('rn-err').hidden = true; document.getElementById('rn-save').disabled = false;
+      document.getElementById('rn-sub').textContent = t.name + '. Add the distance and a screenshot from Strava. A manager checks it before it counts.';
+      rnModal.returnFocus = btn || null; rnModal.hidden = false;
+    }, btn);
+  }
+  function rnShrink(file) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var sc = Math.min(1, 1100 / Math.max(img.width, img.height)), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+          var q = 0.75, out = c.toDataURL('image/jpeg', q);
+          while (out.length > 500000 && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+          URL.revokeObjectURL(url);
+          if (out.length > 580000) { bad(new Error('big')); return; }
+          ok(out);
+        } catch (e) { URL.revokeObjectURL(url); bad(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(new Error('image')); };
+      img.src = url;
+    });
+  }
+  document.getElementById('rn-file').addEventListener('change', function (e) {
+    var file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    var err = document.getElementById('rn-err'); err.hidden = true;
+    rnShrink(file).then(function (u) { rnImg = u; var pv = document.getElementById('rn-prev'); pv.src = u; pv.hidden = false; document.getElementById('rn-pick-t').textContent = 'Change the screenshot'; },
+      function () { err.textContent = 'That picture could not be read. Try another screenshot.'; err.hidden = false; });
+  });
+  document.getElementById('rn-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = rnFor, err = document.getElementById('rn-err'), km = parseFloat(String(document.getElementById('rn-km').value).replace(',', '.')), day = document.getElementById('rn-day').value, td = todayISO();
+    function no(m) { err.textContent = m; err.hidden = false; }
+    if (!t || !auth.account) return no('Sign in first.');
+    if (!(km > 0 && km <= 300)) return no('Enter the distance in km, for example 5.2.');
+    if (!day || day < t.date || day > rnEnd(t) || day > td) return no('Pick a day from ' + rnShortDate(t.date) + ' to ' + rnShortDate(rnEnd(t) < td ? rnEnd(t) : td) + '.');
+    if (!rnImg) return no('Add the screenshot from Strava.');
+    km = Math.round(km * 100) / 100;
+    var mid = auth.account.id, id = t.id + '__' + String(mid).replace(/[^A-Za-z0-9_-]/g, '-') + '__' + Date.now().toString(36);
+    var body = { t: t.id, member: mid, name: String(auth.account.name || '').slice(0, 80), km: km, day: day, at: Date.now(), st: 'p' };
+    if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
+    var save = document.getElementById('rn-save'), img = rnImg; save.disabled = true; err.hidden = true;
+    jrSetDoc('runlog/' + id, body).then(function () {
+      return jrSetDoc('runimg/' + id, { img: img, member: mid }).catch(function (x) { return jrDelDoc('runlog/' + id).then(function () { throw x; }, function () { throw x; }); });
+    }).then(function () {
+      if (!jrStore()) followRuns();
+      closeModal(rnModal); toast('Sent. A manager will check it soon.');
+    }, function () { save.disabled = false; no('Could not send. Check your internet and try again.'); });
+  });
   function renderChess(t) {
     var root = document.getElementById('d-content'); root.textContent = '';
     var c = chOf(t), ed = canEdit();
@@ -8165,7 +8468,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var sub = [['calendar', narrow ? formatDate(t.date).replace(/^[^,]*,\s*/, '') : formatDate(t.date)]];
     if (t.location) sub.push(['pin', t.location]);
     var isSingle = t.format === 'single';
-    sub.push(type.chess ? ['users', chAll(t).length + '/' + t.teams + ' players'] : isSingle ? ['users', 'Single match'] : ['users', (t.squads || []).length + '/' + t.teams + ' teams']);
+    if (type.run) sub[0] = ['calendar', rnShortDate(t.date) + ' – ' + rnShortDate(rnEnd(t))];
+    sub.push(type.run ? ['users', rnTable(t).length + (rnTable(t).length === 1 ? ' runner' : ' runners')] : type.chess ? ['users', chAll(t).length + '/' + t.teams + ' players'] : isSingle ? ['users', 'Single match'] : ['users', (t.squads || []).length + '/' + t.teams + ' teams']);
     // Single match: Fixtures, Stats, Players, Teams only
     if (isSingle && (detail.tab === 'Standings' || detail.tab === 'Groups')) detail.tab = 'Fixtures';
     if (t.predOff && detail.tab === 'Predictions') detail.tab = isSingle ? 'Fixtures' : 'Standings';
@@ -8190,8 +8494,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     detailLocked = lockedFor(t);
     document.getElementById('detail').classList.toggle('locked', detailLocked);
     document.getElementById('d-lock').hidden = !(detailLocked && isAdmin());
-    document.getElementById('detail').classList.toggle('is-chess', !!type.chess);
+    document.getElementById('detail').classList.toggle('is-chess', !!(type.chess || type.run));
     if (type.chess) { renderChess(t); return; }
+    if (type.run) { renderRun(t); return; }
     document.getElementById('d-awards').hidden = st !== 'completed' && !championOf(t);
     var rows = awardRows(t);
     document.getElementById('d-awards-empty').hidden = rows.length > 0;
@@ -10316,7 +10621,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       } else y += 120;
       x.fillStyle = accent; x.font = '700 40px ' + FD;
       if (x.letterSpacing !== undefined) x.letterSpacing = '8px';
-      x.fillText((typeOf(t.category).quiz ? 'QUIZ' : (t.category || 'TOURNAMENT').toUpperCase()) + '  ·  YOU\u2019RE INVITED', W / 2, y);
+      x.fillText((typeOf(t.category).quiz ? 'QUIZ' : typeOf(t.category).run ? 'STRAVA CHALLENGE' : (t.category || 'TOURNAMENT').toUpperCase()) + '  ·  YOU\u2019RE INVITED', W / 2, y);
       if (x.letterSpacing !== undefined) x.letterSpacing = '0px';
       x.fillStyle = '#f2f4f3';
       y = wrap((t.name || '').toUpperCase(), '800 #px ' + FD, 118, W - 140, y + 130, 112);
@@ -10332,6 +10637,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         y += 130; x.fillStyle = '#e8ecea'; x.font = '700 46px ' + FB; x.fillText(cfm, W / 2, y);
         y += 62; x.fillStyle = '#9aa5a2'; x.font = '600 38px ' + FB; x.fillText(ca.length + (ca.length === 1 ? ' player' : ' players') + ' in' + (t.teams ? ' · ' + Math.max(0, t.teams - ca.length) + ' spots left' : ''), W / 2, y);
         if (chJoinOpen(t) && t.chess && t.chess.until) { y += 58; x.fillStyle = accent; x.font = '700 38px ' + FB; x.fillText('Joining closes ' + chUntilText(t.chess.until), W / 2, y); }
+      }
+      if (typeOf(t.category).run) {
+        var rr = rnTable(t), rkm = 0; rr.forEach(function (r) { rkm += r.km; });
+        y += 150; x.fillStyle = '#f2f4f3'; x.font = '400 140px sans-serif'; x.fillText('\uD83C\uDFC3', W / 2, y + 40);
+        y += 130; x.fillStyle = '#e8ecea'; x.font = '700 46px ' + FB; x.fillText('Until ' + rnShortDate(rnEnd(t)), W / 2, y);
+        if (rr.length) { y += 62; x.fillStyle = '#9aa5a2'; x.font = '600 38px ' + FB; x.fillText(rnKmText(rkm) + ' by ' + rr.length + (rr.length === 1 ? ' runner' : ' runners') + ' so far', W / 2, y); }
       }
       // Team crests
       if (teams.length) {
@@ -10351,7 +10662,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         y += rowsN * (rad * 2 + 22);
       }
       // Call to action pill
-      var cta = typeOf(t.category).quiz ? 'Play the quiz & win' : typeOf(t.category).chess ? (chJoinOpen(t) ? 'Join & play' : 'Follow the games') : 'Predict the scores & win';
+      var cta = typeOf(t.category).quiz ? 'Play the quiz & win' : typeOf(t.category).run ? 'Join the run challenge' : typeOf(t.category).chess ? (chJoinOpen(t) ? 'Join & play' : 'Follow the games') : 'Predict the scores & win';
       var FH = Math.min(H, Math.max(1350, y + 80 + 96 + 170));
       x.font = '700 46px ' + FB; var cw = x.measureText(cta).width + 110, cyp = FH - 280;
       x.fillStyle = accent; x.beginPath(); if (x.roundRect) x.roundRect((W - cw) / 2, cyp, cw, 96, 48); else x.rect((W - cw) / 2, cyp, cw, 96); x.fill();
@@ -10773,7 +11084,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     bar.appendChild(b); return bar;
   }
   function openInvite(t, trigger) {
-    shText = 'Join ' + t.name + (t.date ? ' · ' + formatDate(t.date) : '') + (typeOf(t.category).quiz ? '. Play the quiz and win!' : typeOf(t.category).chess ? (chJoinOpen(t) ? '. Join and play!' : '. Follow the games live!') : '. Predict the scores and win!');
+    shText = 'Join ' + t.name + (t.date ? ' · ' + formatDate(t.date) : '') + (typeOf(t.category).quiz ? '. Play the quiz and win!' : typeOf(t.category).run ? '. Log your runs and climb the leaderboard!' : typeOf(t.category).chess ? (chJoinOpen(t) ? '. Join and play!' : '. Follow the games live!') : '. Predict the scores and win!');
     shLink = 'https://noonuprc.com/#t-' + t.id;
     showSharePic(function (logos) { return invitePicture(t, logos); }, (t.name || 'invite').replace(/[^\wހ-޿-]+/g, '-') + '-invite.png', trigger, 'Invite friends', 'Send this poster to WhatsApp groups and your status.');
   }
@@ -15749,7 +16060,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); exOn = false; followExco(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); rnOn = false; followRuns(); exOn = false; followExco(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -15834,6 +16145,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (typeof newsAll === 'boolean') renderNews();
     if (typeof bdOn === 'boolean') { followBdays(); renderBdays(); }
     if (typeof cjOn === 'boolean') followChessJoin();
+    if (typeof rnOn === 'boolean') { rnOn = false; followRuns(); }
     if (typeof exOn === 'boolean') { followExco(); renderExco(); }
     if (galFull) { if (!clubSection.hidden) followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
     if (calItems) { followCal(); renderCal(); }
@@ -19726,7 +20038,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); exOn = false; followExco(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); rnOn = false; followRuns(); exOn = false; followExco(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
