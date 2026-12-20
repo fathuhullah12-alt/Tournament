@@ -542,6 +542,11 @@ section.block { padding-block: 48px 8px; }
 .act-empty { display: grid; justify-items: center; gap: 6px; padding: 22px 10px; text-align: center; color: var(--fg-muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 16px; }
 .act-empty span { font-size: 28px; }
 .act-more { justify-self: center; }
+.act-see { display: inline-flex; align-items: center; gap: 6px; }
+.act-see .i { width: 16px; height: 16px; }
+.acta-sheet .sheet-body { gap: 14px; }
+.acta-sheet .cal-grid { padding: 8px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--bg); }
+.acta-sum { margin: 0; font-size: 13px; color: var(--fg-muted); text-align: center; }
 
 .club-cal { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-cal[hidden] { display: none; }
@@ -4777,7 +4782,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.11</span>
+    <span class="site-ver">Version 2.9.12</span>
   </div>
 </footer>
 
@@ -5725,6 +5730,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <button class="gv-nav gv-next" type="button" id="gv-next" aria-label="Next photo"><svg class="i"><use href="#ic-right"/></svg></button>
   </div>
   <div class="gv-cap"><b id="gv-cap"></b><small id="gv-meta"></small></div>
+</div>
+<div class="modal" id="acta-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet acta-sheet" role="dialog" aria-modal="true" aria-labelledby="acta-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="acta-title">All activity</h2>
+        <p class="sheet-sub">Matches, club dates and events, month by month.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="acta-body"></div>
+  </div>
 </div>
 <div class="modal" id="cal-modal" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -16857,7 +16875,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var row = el('li', 'act-it k-' + it.kind + (it.done ? ' is-done' : ''));
     row.appendChild(el('span', 'act-ic', it.kind === 'match' ? '⚽' : it.kind === 'event' ? '🎪' : '📌'));
     var tx = el('div', 'act-tx');
-    tx.appendChild(el('span', 'act-time', it.done ? 'Result' : it.time ? actTime(it.time) : it.kind === 'match' ? 'Match day' : it.kind === 'event' ? 'Event' : 'All day'));
+    tx.appendChild(el('span', 'act-time', it.done ? (it.kind === 'match' ? 'Result' : 'Done') : it.time ? actTime(it.time) : it.kind === 'match' ? 'Match day' : it.kind === 'event' ? 'Event' : 'All day'));
     var title = it.href ? el('a', null, it.title) : el('b', null, it.title);
     if (it.href) title.href = it.href;
     tx.appendChild(title);
@@ -16889,6 +16907,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     all.forEach(function (it) { (byDay[it.day] = byDay[it.day] || []).push(it); });
     var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Activity'));
     if (canManage() && !auth.viewAsVisitor) { var ab = el('button', 'btn btn-sm cal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add')); ab.addEventListener('click', function () { openCalForm(ab); }); head.appendChild(ab); }
+    var sa = el('button', 'btn btn-ghost btn-sm act-see'); sa.type = 'button'; sa.appendChild(svgIcon('ic-calendar')); sa.appendChild(document.createTextNode('See all')); sa.addEventListener('click', function () { openActa(sa); });
+    head.insertBefore(sa, head.children[1] || null);
     box.appendChild(head);
     // Two weeks from today as tappable day chips; tap one to see only that day, tap again for everything
     var strip = el('div', 'act-strip'); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Pick a day');
@@ -16931,6 +16951,61 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (next.length > lim) { var mb = el('button', 'btn btn-ghost btn-sm act-more', 'Show ' + Math.min(next.length - lim, 34) + ' more'); mb.type = 'button'; mb.addEventListener('click', function () { calMore = true; renderCal(); }); feed.appendChild(mb); }
     }
     box.appendChild(feed);
+    renderActa();
+  }
+  // ---- All activity: a full month calendar in a sheet, past and upcoming ----
+  var actaModal = document.getElementById('acta-modal'), actaMonth = null, actaDay = null;
+  function openActa(trigger) {
+    actaMonth = (calDay || calKey(new Date())).slice(0, 7); actaDay = null;
+    actaModal.returnFocus = trigger || null; actaModal.hidden = false; renderActa();
+  }
+  function renderActa() {
+    var body = document.getElementById('acta-body'); if (!body || !actaModal || actaModal.hidden) return;
+    body.textContent = '';
+    var all = calAll(), byDay = {}, today = calKey(new Date());
+    all.forEach(function (it) { (byDay[it.day] = byDay[it.day] || []).push(it); });
+    var y = +actaMonth.slice(0, 4), mo = +actaMonth.slice(5, 7) - 1;
+    var nav = el('div', 'cal-nav');
+    var pv = el('button'); pv.type = 'button'; pv.setAttribute('aria-label', 'Previous month'); pv.appendChild(svgIcon('ic-left'));
+    var nx = el('button'); nx.type = 'button'; nx.setAttribute('aria-label', 'Next month'); nx.appendChild(svgIcon('ic-right'));
+    function shift(n) { var d = new Date(y, mo + n, 1); actaMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1); actaDay = null; renderActa(); }
+    pv.addEventListener('click', function () { shift(-1); }); nx.addEventListener('click', function () { shift(1); });
+    nav.appendChild(pv); nav.appendChild(el('b', null, ymName(actaMonth) + ' ' + y)); nav.appendChild(nx);
+    body.appendChild(nav);
+    var grid = el('div', 'cal-grid');
+    CAL_WD.forEach(function (w) { grid.appendChild(el('span', 'cal-wd', w.charAt(0) + w.charAt(1))); });
+    var first = new Date(y, mo, 1), start = new Date(y, mo, 1 - first.getDay());
+    var weeks = Math.ceil((first.getDay() + new Date(y, mo + 1, 0).getDate()) / 7);
+    for (var i = 0; i < weeks * 7; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = calKey(d);
+      var b = el('button', 'cal-d' + (d.getMonth() !== mo ? ' cal-out' : '') + (k === today ? ' cal-today' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', actaDay === k ? 'true' : 'false');
+      b.appendChild(el('span', null, String(d.getDate())));
+      var dots = el('span', 'cal-dots'), kinds = {};
+      (byDay[k] || []).forEach(function (it) { kinds[it.kind] = true; });
+      Object.keys(kinds).forEach(function (kd) { dots.appendChild(el('i', 'k-' + kd)); });
+      b.appendChild(dots);
+      var n = (byDay[k] || []).length;
+      b.setAttribute('aria-label', d.getDate() + ' ' + MONTHS[d.getMonth()] + (n ? ', ' + n + (n === 1 ? ' thing' : ' things') : ''));
+      (function (k, out) { b.addEventListener('click', function () { if (out) { actaMonth = k.slice(0, 7); actaDay = k; } else actaDay = actaDay === k ? null : k; renderActa(); }); })(k, d.getMonth() !== mo);
+      grid.appendChild(b);
+    }
+    body.appendChild(grid);
+    var key = el('div', 'cal-key'); key.appendChild(el('span', 'k-match', 'Matches')); key.appendChild(el('span', 'k-club', 'Club dates'));
+    if (canEventsAny()) key.appendChild(el('span', 'k-event', 'Events'));
+    body.appendChild(key);
+    var days = Object.keys(byDay).filter(function (k) { return actaDay ? k === actaDay : k.slice(0, 7) === actaMonth; }).sort();
+    var cnt = days.reduce(function (s, k) { return s + byDay[k].length; }, 0);
+    body.appendChild(el('p', 'acta-sum', actaDay ? '' : cnt ? cnt + (cnt === 1 ? ' thing in ' : ' things in ') + ymName(actaMonth) : ''));
+    var feed = el('div', 'act-feed');
+    days.forEach(function (k) {
+      var dd = new Date(k + 'T00:00'), sec = el('section', 'act-day');
+      sec.appendChild(el('h3', 'act-dh' + (k === today ? ' is-today' : ''), k === today ? 'Today' : CAL_WD[dd.getDay()] + ' ' + dd.getDate() + ' ' + MONTHS[dd.getMonth()]));
+      var ul = el('ul', 'act-tl'); byDay[k].forEach(function (it) { if (k < today) it = Object.assign({}, it, { done: true }); ul.appendChild(actRow(it)); }); sec.appendChild(ul);
+      feed.appendChild(sec);
+    });
+    if (!days.length) { var e = el('div', 'act-empty'); e.appendChild(el('span', null, '🌴')); e.appendChild(document.createTextNode(actaDay ? 'Nothing on this day.' : 'Nothing in ' + ymName(actaMonth) + '.')); feed.appendChild(e); }
+    body.appendChild(feed);
   }
   var calModal = document.getElementById('cal-modal');
   function openCalForm(trigger) {
