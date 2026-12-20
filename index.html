@@ -4836,7 +4836,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.16</span>
+    <span class="site-ver">Version 2.9.17</span>
   </div>
 </footer>
 
@@ -5733,7 +5733,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <label class="field"><span>Question</span><input id="poll-q" type="text" maxlength="200" placeholder="e.g. Which day for the next futsal match?"></label>
       <div class="field"><span>Answers</span><div class="pf-opts" id="poll-opts"></div></div>
       <button class="btn btn-ghost btn-sm" type="button" id="poll-add"><svg class="i"><use href="#ic-plus"/></svg>Add answer</button>
-      <label class="field"><span>Voting closes</span><select id="poll-days"><option value="1">In 1 day</option><option value="3" selected>In 3 days</option><option value="7">In 1 week</option><option value="14">In 2 weeks</option><option value="30">In 1 month</option></select></label>
+      <label class="field"><span>Voting closes</span><select id="poll-days"><option value="30">In 30 minutes</option><option value="60">In 1 hour</option><option value="120">In 2 hours</option><option value="360">In 6 hours</option><option value="720">In 12 hours</option><option value="1440">In 1 day</option><option value="4320" selected>In 3 days</option><option value="10080">In 1 week</option><option value="20160">In 2 weeks</option><option value="43200">In 1 month</option><option value="at">Pick a date and time…</option></select></label>
+      <label class="field" id="poll-at-row" hidden><span>Closes on</span><input id="poll-at" type="datetime-local"></label>
       <em class="err" id="poll-err" hidden></em>
     </div>
     <div class="sheet-actions">
@@ -17287,7 +17288,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var left = ms - Date.now();
     if (left <= 0) return 'Closed';
     var h = Math.round(left / 3600e3);
-    if (h < 1) return 'Closes in under an hour';
+    if (left < 3600e3) { var mn = Math.max(1, Math.round(left / 60e3)); return 'Closes in ' + mn + (mn === 1 ? ' minute' : ' minutes'); }
     if (h < 24) return 'Closes in ' + h + (h === 1 ? ' hour' : ' hours');
     var d = Math.round(h / 24); return 'Closes in ' + d + (d === 1 ? ' day' : ' days');
   }
@@ -17398,12 +17399,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('poll-form').reset();
     document.getElementById('poll-opts').textContent = '';
     pollOptRow(); pollOptRow();
-    document.getElementById('poll-days').value = '3';
+    document.getElementById('poll-days').value = '4320'; document.getElementById('poll-at-row').hidden = true;
     document.getElementById('poll-err').hidden = true;
     pollModal.returnFocus = trigger || null; pollModal.hidden = false;
     setTimeout(function () { document.getElementById('poll-q').focus(); }, 0);
   }
   document.getElementById('poll-add').addEventListener('click', function () { pollOptRow().focus(); });
+  document.getElementById('poll-days').addEventListener('change', function (e) {
+    var r = document.getElementById('poll-at-row'), at = document.getElementById('poll-at'); r.hidden = e.target.value !== 'at';
+    if (!r.hidden && !at.value) { var d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0); at.value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':00'; }
+  });
   document.getElementById('poll-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var err = document.getElementById('poll-err');
@@ -17415,8 +17420,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var low = opts.map(function (o) { return o.toLowerCase(); });
     if (low.some(function (o, i) { return low.indexOf(o) !== i; })) return fail('Two answers are the same.');
     if (!canManage() || !auth.account) return fail('Only admins and managers can start a poll.');
-    var now = Date.now();
-    savePoll({ id: uid(), q: q.slice(0, 200), opts: opts.slice(0, 6), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: now, closes: now + (+document.getElementById('poll-days').value || 3) * 86400e3, closed: false }, 'Poll started: ' + q.slice(0, 120));
+    var now = Date.now(), pd = document.getElementById('poll-days').value, closes = now + (+pd || 4320) * 60e3;
+    if (pd === 'at') { closes = Date.parse(document.getElementById('poll-at').value || ''); if (!(closes > now + 60e3)) return fail('Pick a closing time in the future.', document.getElementById('poll-at')); }
+    savePoll({ id: uid(), q: q.slice(0, 200), opts: opts.slice(0, 6), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: now, closes: closes, closed: false }, 'Poll started: ' + q.slice(0, 120));
     closeModal(pollModal);
   });
   // ---- "I'm in" sign-ups: members join a game or trip; spots fill up, then a waiting list ----
