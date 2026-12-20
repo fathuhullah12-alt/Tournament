@@ -30,6 +30,15 @@
   --bg-raised: #161c1b;
   --card: #1a201f;
   --card-glow: rgba(120, 72, 52, .34);
+  /* Dark mode neon: one fluorescent aqua for card edges and glow */
+  --neon: #2af5d0;
+  --neon-line: rgba(42, 245, 208, .26);
+  --neon-head: #2af5d0;
+  --neon-text: 0 0 8px rgba(42, 245, 208, .18);
+  --neon-line-hi: rgba(42, 245, 208, .45);
+  --neon-shadow: 0 8px 22px -16px rgba(42, 245, 208, .35);
+  --neon-shadow-hi: 0 10px 26px -14px rgba(42, 245, 208, .45);
+  --neon-wash: radial-gradient(120% 80% at 100% 0%, rgba(42, 245, 208, .04), transparent 55%);
   --card-shadow: none;
   --chip: #1c2322;
   --seg-on: #2a3331;
@@ -70,6 +79,13 @@
   --bg-raised: #ffffff;
   --card: #ffffff;
   --card-glow: rgba(226, 168, 158, .32);
+  --neon-line: var(--line);
+  --neon-head: inherit;
+  --neon-text: none;
+  --neon-line-hi: var(--line-hover);
+  --neon-shadow: var(--card-shadow);
+  --neon-shadow-hi: var(--card-shadow);
+  --neon-wash: linear-gradient(transparent, transparent);
   --card-shadow: 0 1px 2px rgba(20, 26, 25, .06), 0 6px 18px -8px rgba(20, 26, 25, .12);
   --chip: #e2e7e5;
   --seg-on: #ffffff;
@@ -104,6 +120,13 @@
   --bg-raised: #ffffff;
   --card: #ffffff;
   --card-glow: rgba(226, 168, 158, .32);
+  --neon-line: var(--line);
+  --neon-head: inherit;
+  --neon-text: none;
+  --neon-line-hi: var(--line-hover);
+  --neon-shadow: var(--card-shadow);
+  --neon-shadow-hi: var(--card-shadow);
+  --neon-wash: linear-gradient(transparent, transparent);
   --card-shadow: 0 1px 2px rgba(20, 26, 25, .06), 0 6px 18px -8px rgba(20, 26, 25, .12);
   --chip: #e2e7e5;
   --seg-on: #ffffff;
@@ -4063,6 +4086,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   .card.is-live::before, .card.is-live::after { animation: none; }
   .card.is-live { border-color: color-mix(in srgb, var(--live) 45%, var(--line)); }
 }
+
+/* Neon cards: in dark mode every main card gets a fluorescent aqua edge and soft glow; light mode is unchanged */
+.club-hero, .club-sign, .club-polls, .club-cal, .club-gal, .pref-group, .pf-tile, .hf-card, .hf-most, .at-box { border-color: var(--neon-line); box-shadow: var(--neon-shadow); background-image: var(--neon-wash); }
+.card { border-color: var(--neon-line); box-shadow: var(--neon-shadow); }
+.club-player { border-color: var(--neon-line); }
+.card { background: var(--neon-wash), radial-gradient(110% 140% at 0% 90%, var(--card-glow), transparent 60%), var(--card); }
+.pl-head h2, .club-hero h2, .club-exco-head h3 { color: var(--neon-head); text-shadow: var(--neon-text); }
+.card:hover, .pf-tile:hover, .hf-card:hover { border-color: var(--neon-line-hi); box-shadow: var(--neon-shadow-hi); }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -4806,7 +4837,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.14</span>
+    <span class="site-ver">Version 2.9.15</span>
   </div>
 </footer>
 
@@ -15743,6 +15774,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function lockedFor(t) { return !!t && statusOf(t) === 'completed' && !isSiteAdmin(); }
   function canEdit() { return isAdmin() && !detailLocked; }
   function isSiteAdmin() { return canAdmin() && !auth.viewAsVisitor; }
+  // Add buttons on the Club and Home cards: only for managers without the admin portal (admins add from the portal)
+  function addHere() { return canManage() && !auth.viewAsVisitor && !isSiteAdmin(); }
   function roleOf() { return canAdmin() ? 'admin' : canManage() ? 'manager' : isReferee() ? 'referee' : 'member'; }
   // Referees: their own Member ID signs in to the referee panel only; on this site they are like members
   function isReferee() { var m = accountMember(); return !!(m && m.role === 'referee'); }
@@ -16636,11 +16669,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function renderGallery() {
     var box = document.getElementById('club-gal'); if (!box) return;
     var mgr = galCanAdd();
-    box.hidden = !auth.account || (!gal.length && !mgr);
+    box.hidden = !auth.account || (!gal.length && !addHere());
     box.textContent = '';
     if (box.hidden) return;
     var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Photos'));
-    if (mgr) { var ab = el('button', 'btn btn-sm gal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add photos')); ab.addEventListener('click', function () { openGalUp(ab); }); head.appendChild(ab); }
+    if (addHere()) { var ab = el('button', 'btn btn-sm gal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add photos')); ab.addEventListener('click', function () { openGalUp(ab); }); head.appendChild(ab); }
     box.appendChild(head);
     if (!gal.length) { box.appendChild(el('p', 'gal-empty', 'No photos yet. Tap Add photos to share pictures from matches and events.')); return; }
     // One card per album; tapping it plays the album as a slideshow
@@ -16962,9 +16995,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     box.hidden = !auth.account; box.textContent = '';
     if (box.hidden) return;
     var all = calAll(), byDay = {}, now = new Date(), today = calKey(now);
+    if (!all.length && !addHere()) { box.hidden = true; return; }
     all.forEach(function (it) { (byDay[it.day] = byDay[it.day] || []).push(it); });
     var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Activity'));
-    if (canManage() && !auth.viewAsVisitor) { var ab = el('button', 'btn btn-sm cal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add')); ab.addEventListener('click', function () { openCalForm(ab); }); head.appendChild(ab); }
+    if (addHere()) { var ab = el('button', 'btn btn-sm cal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add')); ab.addEventListener('click', function () { openCalForm(ab); }); head.appendChild(ab); }
     var sa = el('button', 'btn btn-ghost btn-sm act-see'); sa.type = 'button'; sa.appendChild(svgIcon('ic-calendar')); sa.appendChild(document.createTextNode('See all')); sa.addEventListener('click', function () { openActa(sa); });
     head.insertBefore(sa, head.children[1] || null);
     box.appendChild(head);
@@ -17069,8 +17103,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       tg.addEventListener('click', function () { var o = card.classList.toggle('is-open'); tg.setAttribute('aria-expanded', String(o)); lb.textContent = o ? 'Hide' : 'View'; });
       box.appendChild(card);
     });
-    if (adm) { var ab = el('button', 'btn btn-ghost btn-sm'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add new ExCo')); ab.addEventListener('click', function () { openExco(null, ab); }); tools.appendChild(ab); }
-    tools.hidden = !adm;
+    tools.hidden = true;
   }
   var excoModal = document.getElementById('exco-modal');
   function exRow(m) {
@@ -17311,11 +17344,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var mgr = canManage() && !auth.viewAsVisitor;
     var list = polls.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     var live = list.filter(pollOpen), past = list.filter(function (p) { return !pollOpen(p); });
-    box.hidden = !auth.account || (!list.length && !mgr);
+    box.hidden = !auth.account || (!list.length && !addHere());
     box.textContent = '';
     if (box.hidden) return;
     var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Polls'));
-    if (mgr) { var nb = el('button', 'btn btn-sm pl-new'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('New poll')); nb.addEventListener('click', function () { openPollForm(nb); }); head.appendChild(nb); }
+    if (addHere()) { var nb = el('button', 'btn btn-sm pl-new'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('New poll')); nb.addEventListener('click', function () { openPollForm(nb); }); head.appendChild(nb); }
     box.appendChild(head);
     if (!live.length) box.appendChild(el('p', 'pl-empty', past.length ? 'No open polls right now.' : 'No polls yet. Tap New poll to ask the members something.'));
     live.forEach(function (p) { box.appendChild(pollCard(p)); });
@@ -17501,11 +17534,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var mgr = canManage() && !auth.viewAsVisitor;
     var list = signups.slice().sort(function (a, b) { return suWhen(a) - suWhen(b); });
     var live = list.filter(function (s) { return !suOver(s); }), past = list.filter(suOver).reverse();
-    box.hidden = !auth.account || (!list.length && !mgr);
+    box.hidden = !auth.account || (!list.length && !addHere());
     box.textContent = '';
     if (box.hidden) return;
     var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Sign-ups'));
-    if (mgr) { var nb = el('button', 'btn btn-sm su-new'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('New sign-up')); nb.addEventListener('click', function () { openSuForm(nb); }); head.appendChild(nb); }
+    if (addHere()) { var nb = el('button', 'btn btn-sm su-new'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('New sign-up')); nb.addEventListener('click', function () { openSuForm(nb); }); head.appendChild(nb); }
     box.appendChild(head);
     if (!live.length) box.appendChild(el('p', 'pl-empty', past.length ? 'Nothing to sign up for right now.' : 'No sign-ups yet. Tap New sign-up for a game, trip or event.'));
     live.forEach(function (s) { box.appendChild(suCard(s)); });
@@ -17571,10 +17604,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var list = news.filter(function (n) { return (!n.until || n.until > now) && (mgr || !hide[n.id]); })
       .sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.at || 0) - (a.at || 0); });
     box.textContent = '';
-    box.hidden = !list.length && !mgr;
+    box.hidden = !list.length && !addHere();
     if (box.hidden) return;
     var head = el('div', 'nw-head'); head.appendChild(el('h3', null, 'Club news'));
-    if (mgr) { var nb = el('button'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('Post notice')); nb.addEventListener('click', function () { openNews(nb); }); head.appendChild(nb); }
+    if (addHere()) { var nb = el('button'); nb.type = 'button'; nb.appendChild(icon('ic-plus')); nb.appendChild(document.createTextNode('Post notice')); nb.addEventListener('click', function () { openNews(nb); }); head.appendChild(nb); }
     box.appendChild(head);
     if (!list.length) { box.appendChild(el('p', 'pl-empty', 'No notices right now.')); return; }
     var shown = newsAll ? list : list.slice(0, 2);
@@ -18700,14 +18733,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ['Feedback', 'What members say', 'ic-chat', 'ti-fb', function () { adGo('#feedback'); }],
       ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', 'fund.html'],
       ['New tournament', 'Set up a competition', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
-      ['News board', 'Post a notice', 'ic-bell', 'ti-fb', function () { adGo('#top'); setTimeout(function () { openNews(); }, 400); }],
-      ['Sign-ups', "Who's in for games", 'ic-user-plus', 'ti-su', function () { adGo('#club', 'club-sign'); }],
-      ['Polls', 'Ask the club', 'ic-rank', 'ti-poll', function () { adGo('#club', 'club-polls'); }],
-      ['Gallery', 'Albums and photos', 'ic-upload', 'ti-gal', function () { adGo('#club', 'club-gal'); }],
-      ['Calendar', 'Club dates', 'ic-calendar', 'ti-cal', function () { adGo('#club', 'club-cal'); }]
+      ['News board', 'Post a notice', 'ic-bell', 'ti-fb', function (a) { openNews(a); }],
+      ['Sign-ups', 'New sign-up for a game or trip', 'ic-user-plus', 'ti-su', function (a) { openSuForm(a); }],
+      ['Polls', 'Ask the club', 'ic-rank', 'ti-poll', function (a) { openPollForm(a); }],
+      ['Photos', 'Add to the gallery', 'ic-upload', 'ti-gal', function (a) { openGalUp(a); }],
+      ['Activity', 'Add a club date', 'ic-calendar', 'ti-cal', function (a) { openCalForm(a); }],
+      ['ExCo', 'Add an elected committee', 'ic-users', 'ti-mem', function (a) { openExco(null, a); }]
     ].forEach(function (x) {
       var a = el('a', 'ad-tool');
-      if (typeof x[4] === 'string') a.href = x[4]; else { a.href = '#admin'; a.addEventListener('click', function (e) { e.preventDefault(); x[4](); }); }
+      if (typeof x[4] === 'string') a.href = x[4]; else { a.href = '#admin'; a.addEventListener('click', function (e) { e.preventDefault(); x[4](a); }); }
       var ti = el('span', 'pf-ti ' + x[3]); ti.appendChild(icon(x[2])); a.appendChild(ti);
       a.appendChild(el('strong', null, x[0])); a.appendChild(el('small', null, x[1]));
       tools.appendChild(a);
