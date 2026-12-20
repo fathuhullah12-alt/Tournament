@@ -500,6 +500,49 @@ section.block { padding-block: 48px 8px; }
 .gu-prev span { aspect-ratio: 1; border-radius: 8px; background: var(--bg) center / cover no-repeat; }
 .gu-prog { margin: 0; font-weight: 600; color: var(--teal); }
 /* ---- Club calendar ---- */
+/* ---- Activity: a day strip and a timeline of what's coming ---- */
+.club-cal { gap: 14px; overflow: hidden; }
+.act-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.act-strip::-webkit-scrollbar { display: none; }
+.act-chip { flex: none; scroll-snap-align: start; position: relative; display: grid; justify-items: center; gap: 2px; width: 54px; padding: 9px 0 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--fg); cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.act-chip:active { transform: scale(.95); }
+.act-chip small { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-muted); }
+.act-chip b { font: 800 20px/1.1 var(--font-display); }
+.act-chip .act-pips { display: flex; gap: 3px; height: 5px; }
+.act-chip .act-pips i { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+.act-chip .act-pips i.k-club { background: #d9a93a; } .act-chip .act-pips i.k-event { background: #7a62c9; }
+.act-chip.is-today { border-color: var(--teal); }
+.act-chip.is-today small { color: var(--teal); }
+.act-chip.is-empty b { color: var(--fg-dim); }
+.act-chip[aria-pressed="true"] { background: linear-gradient(160deg, #11707a, #0b4650); border-color: transparent; color: #fff; box-shadow: 0 8px 18px -10px rgba(11,70,80,.8); }
+.act-chip[aria-pressed="true"] small { color: rgba(255,255,255,.8); }
+.act-chip[aria-pressed="true"] .act-pips i { background: #fff; }
+.act-feed { display: grid; gap: 14px; }
+.act-day { display: grid; gap: 8px; }
+.act-dh { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 800 15px var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
+.act-dh small { font: 600 12px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--fg-muted); }
+.act-dh.is-today { color: var(--teal); }
+.act-tl { position: relative; display: grid; gap: 8px; margin: 0; padding: 0 0 0 18px; list-style: none; }
+.act-tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--line); }
+.act-it { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line-soft); }
+.act-it::before { content: ""; position: absolute; left: -18px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px var(--bg-raised); }
+.act-it.k-club::before { background: #d9a93a; } .act-it.k-event::before { background: #7a62c9; }
+.act-ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.act-it.k-club .act-ic { background: color-mix(in srgb, #d9a93a 18%, transparent); }
+.act-it.k-event .act-ic { background: color-mix(in srgb, #7a62c9 16%, transparent); }
+.act-tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.act-tx b, .act-tx a { font-weight: 700; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.act-tx small { color: var(--fg-muted); font-size: 13px; overflow-wrap: anywhere; }
+.act-time { justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
+.act-it.k-club .act-time { background: color-mix(in srgb, #d9a93a 20%, transparent); color: #a87b12; }
+.act-it.k-event .act-time { background: color-mix(in srgb, #7a62c9 18%, transparent); color: #6a52b9; }
+:root[data-theme="dark"] .act-it.k-club .act-time { color: #e8c063; } :root[data-theme="dark"] .act-it.k-event .act-time { color: #a993ee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .act-it.k-club .act-time { color: #e8c063; } :root:not([data-theme="light"]) .act-it.k-event .act-time { color: #a993ee; } }
+.act-it.is-done { opacity: .6; }
+.act-empty { display: grid; justify-items: center; gap: 6px; padding: 22px 10px; text-align: center; color: var(--fg-muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 16px; }
+.act-empty span { font-size: 28px; }
+.act-more { justify-self: center; }
+
 .club-cal { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-cal[hidden] { display: none; }
 #club .club-cal .cal-add { flex: none; background: var(--teal); border-color: var(--teal); color: #fff; }
@@ -4731,7 +4774,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.8</span>
+    <span class="site-ver">Version 2.9.9</span>
   </div>
 </footer>
 
@@ -5685,7 +5728,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   <form class="sheet" id="cal-form" novalidate aria-labelledby="cal-title">
     <div class="sheet-head">
       <div>
-        <h2 id="cal-title">Add to calendar</h2>
+        <h2 id="cal-title">Add to Activity</h2>
         <p class="sheet-sub">A club date every member can see, like a meeting, training or trip.</p>
       </div>
       <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
@@ -16805,61 +16848,86 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (acts.children.length) row.appendChild(acts);
     return row;
   }
+  var calMore = false;
+  function actTime(t) { return t ? ((+t.slice(0, 2) % 12) || 12) + ':' + t.slice(3) + (+t.slice(0, 2) < 12 ? ' am' : ' pm') : ''; }
+  function actRow(it) {
+    var row = el('li', 'act-it k-' + it.kind + (it.done ? ' is-done' : ''));
+    row.appendChild(el('span', 'act-ic', it.kind === 'match' ? '⚽' : it.kind === 'event' ? '🎪' : '📌'));
+    var tx = el('div', 'act-tx');
+    tx.appendChild(el('span', 'act-time', it.done ? 'Result' : it.time ? actTime(it.time) : it.kind === 'match' ? 'Match day' : it.kind === 'event' ? 'Event' : 'All day'));
+    var title = it.href ? el('a', null, it.title) : el('b', null, it.title);
+    if (it.href) title.href = it.href;
+    tx.appendChild(title);
+    if (it.sub) tx.appendChild(el('small', null, it.sub));
+    row.appendChild(tx);
+    var acts = el('div', 'cal-acts');
+    if (it.ev && it.ev.start && it.ev.start.getTime() > Date.now()) {
+      var bell = el('button', 'cal-ib'); bell.type = 'button'; bell.setAttribute('aria-label', 'Remind me: ' + it.title); bell.appendChild(svgIcon('ic-bell'));
+      bell.addEventListener('click', function () { openRemindFor([it.ev], it.title, bell); });
+      acts.appendChild(bell);
+    }
+    if (it.kind === 'club' && canManage() && !auth.viewAsVisitor) {
+      var del = el('button', 'cal-ib'); del.type = 'button'; del.setAttribute('aria-label', 'Delete ' + it.title); del.appendChild(svgIcon('ic-close'));
+      del.addEventListener('click', function () {
+        if (!del.classList.contains('armed')) { del.classList.add('armed'); toast('Tap ✕ again to delete ' + it.title); setTimeout(function () { del.classList.remove('armed'); }, 3000); return; }
+        calItems = calItems.filter(function (x) { return x.id !== it.item.id; }); renderCal();
+        jrDelDoc('calendar/' + it.item.id).then(function () { if (!jrStore()) followCal(); toast('Removed: ' + it.title); }, function () { toast('Could not delete. Check your internet.'); calOn = false; followCal(); });
+      });
+      acts.appendChild(del);
+    }
+    if (acts.children.length) row.appendChild(acts);
+    return row;
+  }
   function renderCal() {
     var box = document.getElementById('club-cal'); if (!box) return;
     box.hidden = !auth.account; box.textContent = '';
     if (box.hidden) return;
-    var all = calAll(), byDay = {};
+    var all = calAll(), byDay = {}, now = new Date(), today = calKey(now);
     all.forEach(function (it) { (byDay[it.day] = byDay[it.day] || []).push(it); });
-    var today = calKey(new Date());
-    if (!calMonth) calMonth = today.slice(0, 7);
-    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Calendar'));
-    if (canManage() && !auth.viewAsVisitor) { var ab = el('button', 'btn btn-sm cal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add date')); ab.addEventListener('click', function () { openCalForm(ab); }); head.appendChild(ab); }
+    var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Activity'));
+    if (canManage() && !auth.viewAsVisitor) { var ab = el('button', 'btn btn-sm cal-add'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add')); ab.addEventListener('click', function () { openCalForm(ab); }); head.appendChild(ab); }
     box.appendChild(head);
-    var y = +calMonth.slice(0, 4), mo = +calMonth.slice(5, 7) - 1;
-    var nav = el('div', 'cal-nav');
-    var pv = el('button'); pv.type = 'button'; pv.setAttribute('aria-label', 'Previous month'); pv.appendChild(svgIcon('ic-left'));
-    var nx = el('button'); nx.type = 'button'; nx.setAttribute('aria-label', 'Next month'); nx.appendChild(svgIcon('ic-right'));
-    function shift(n) { var d = new Date(y, mo + n, 1); calMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1); calDay = null; renderCal(); }
-    pv.addEventListener('click', function () { shift(-1); }); nx.addEventListener('click', function () { shift(1); });
-    nav.appendChild(pv); nav.appendChild(el('b', null, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo] + ' ' + y)); nav.appendChild(nx);
-    box.appendChild(nav);
-    var grid = el('div', 'cal-grid');
-    CAL_WD.forEach(function (w) { grid.appendChild(el('span', 'cal-wd', w.charAt(0) + w.charAt(1))); });
-    var first = new Date(y, mo, 1), start = new Date(y, mo, 1 - first.getDay());
-    var weeks = Math.ceil((first.getDay() + new Date(y, mo + 1, 0).getDate()) / 7);
-    for (var i = 0; i < weeks * 7; i++) {
-      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = calKey(d);
-      var b = el('button', 'cal-d' + (d.getMonth() !== mo ? ' cal-out' : '') + (k === today ? ' cal-today' : '')); b.type = 'button';
-      b.setAttribute('aria-pressed', calDay === k ? 'true' : 'false');
-      b.appendChild(el('span', null, String(d.getDate())));
-      var dots = el('span', 'cal-dots'), kinds = {};
-      (byDay[k] || []).forEach(function (it) { kinds[it.kind] = true; });
-      Object.keys(kinds).forEach(function (kd) { dots.appendChild(el('i', 'k-' + kd)); });
-      b.appendChild(dots);
-      var n = (byDay[k] || []).length;
-      b.setAttribute('aria-label', d.getDate() + ' ' + MONTHS[d.getMonth()] + (n ? ', ' + n + (n === 1 ? ' thing' : ' things') : ''));
-      (function (k) { b.addEventListener('click', function () { calDay = calDay === k ? null : k; renderCal(); }); })(k);
-      grid.appendChild(b);
+    // Two weeks from today as tappable day chips; tap one to see only that day, tap again for everything
+    var strip = el('div', 'act-strip'); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Pick a day');
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), k = calKey(d), its = byDay[k] || [];
+      var c = el('button', 'act-chip' + (i === 0 ? ' is-today' : '') + (its.length ? '' : ' is-empty')); c.type = 'button';
+      c.setAttribute('aria-pressed', calDay === k ? 'true' : 'false');
+      c.appendChild(el('small', null, i === 0 ? 'Today' : CAL_WD[d.getDay()]));
+      c.appendChild(el('b', null, String(d.getDate())));
+      var pips = el('span', 'act-pips'), kinds = {};
+      its.forEach(function (it) { kinds[it.kind] = true; });
+      Object.keys(kinds).forEach(function (kd) { pips.appendChild(el('i', 'k-' + kd)); });
+      c.appendChild(pips);
+      c.setAttribute('aria-label', d.getDate() + ' ' + MONTHS[d.getMonth()] + (its.length ? ', ' + its.length + (its.length === 1 ? ' thing' : ' things') : ', nothing on'));
+      (function (k) { c.addEventListener('click', function () { calDay = calDay === k ? null : k; calMore = false; renderCal(); }); })(k);
+      strip.appendChild(c);
     }
-    box.appendChild(grid);
-    var key = el('div', 'cal-key'); key.appendChild(el('span', 'k-match', 'Matches')); key.appendChild(el('span', 'k-club', 'Club dates'));
-    if (canEventsAny()) key.appendChild(el('span', 'k-event', 'Events'));
-    box.appendChild(key);
-    var list = el('div', 'cal-list');
+    box.appendChild(strip);
+    var feed = el('div', 'act-feed');
+    function dayLabel(k) {
+      var d = new Date(k + 'T00:00'), diff = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+      return diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : CAL_WD[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+    }
+    function addDay(k, its) {
+      var sec = el('section', 'act-day'), h = el('h3', 'act-dh' + (k === today ? ' is-today' : ''), dayLabel(k));
+      var d = new Date(k + 'T00:00'); if (d.getFullYear() !== now.getFullYear()) h.appendChild(el('small', null, String(d.getFullYear())));
+      sec.appendChild(h);
+      var ul = el('ul', 'act-tl'); its.forEach(function (it) { ul.appendChild(actRow(it)); }); sec.appendChild(ul);
+      feed.appendChild(sec);
+    }
     if (calDay) {
-      var dd = new Date(calDay + 'T00:00');
-      list.appendChild(el('h3', null, CAL_WD[dd.getDay()] + ' ' + dd.getDate() + ' ' + MONTHS[dd.getMonth()]));
-      var its = byDay[calDay] || [];
-      if (!its.length) list.appendChild(el('p', 'cal-none', 'Nothing on this day.'));
-      its.forEach(function (it) { list.appendChild(calRow(it, false)); });
+      var dit = byDay[calDay] || [];
+      if (dit.length) addDay(calDay, dit);
+      else { var e1 = el('div', 'act-empty'); e1.appendChild(el('span', null, '🌴')); e1.appendChild(document.createTextNode('Nothing on ' + dayLabel(calDay) + '.')); feed.appendChild(e1); }
     } else {
-      list.appendChild(el('h3', null, 'Coming up'));
-      var next = all.filter(function (it) { return it.day >= today && !it.done; }).slice(0, 6);
-      if (!next.length) list.appendChild(el('p', 'cal-none', 'Nothing planned yet.'));
-      next.forEach(function (it) { list.appendChild(calRow(it, true)); });
+      var next = all.filter(function (it) { return it.day >= today && !(it.done && it.day < today); }), lim = calMore ? 40 : 6, shown = next.slice(0, lim), groups = [];
+      shown.forEach(function (it) { var g = groups[groups.length - 1]; if (!g || g.k !== it.day) groups.push(g = { k: it.day, its: [] }); g.its.push(it); });
+      groups.forEach(function (g) { addDay(g.k, g.its); });
+      if (!next.length) { var e2 = el('div', 'act-empty'); e2.appendChild(el('span', null, '📅')); e2.appendChild(document.createTextNode('Nothing planned yet.')); feed.appendChild(e2); }
+      if (next.length > lim) { var mb = el('button', 'btn btn-ghost btn-sm act-more', 'Show ' + Math.min(next.length - lim, 34) + ' more'); mb.type = 'button'; mb.addEventListener('click', function () { calMore = true; renderCal(); }); feed.appendChild(mb); }
     }
-    box.appendChild(list);
+    box.appendChild(feed);
   }
   var calModal = document.getElementById('cal-modal');
   function openCalForm(trigger) {
@@ -16882,7 +16950,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     calItems = calItems.concat([Object.assign({ id: id }, body)]);
     calMonth = date.slice(0, 7); calDay = date; renderCal();
     closeModal(calModal);
-    jrSetDoc('calendar/' + id, body).then(function () { if (!jrStore()) followCal(); toast('Added to the calendar: ' + body.title + ', ' + evDate(body.date)); }, function () { toast('Could not save. Check your internet.'); calItems = calItems.filter(function (x) { return x.id !== id; }); renderCal(); });
+    jrSetDoc('calendar/' + id, body).then(function () { if (!jrStore()) followCal(); toast('Added to Activity: ' + body.title + ', ' + evDate(body.date)); }, function () { toast('Could not save. Check your internet.'); calItems = calItems.filter(function (x) { return x.id !== id; }); renderCal(); });
   });
   // ---- Club polls: committee asks, members vote ----
   var polls = [], pollVotes = [], pollUnsub = [], pollOn = false;
@@ -17517,7 +17585,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function srItems() {
     var out = [];
     function add(k, title, sub, go, mid) { if (title) out.push({ k: k, t: String(title), s: sub || '', go: go, mid: mid }); }
-    [['Home', '#top', 'Live matches and tournaments'], ['Club', '#club', 'News, sign-ups, calendar and photos'], ['Leaderboard', '#leaderboard', 'Top predictors'], ['Hall of Fame', '#hall', 'Champions and top scorers'], ['Profile', '#preferences', 'Your account, badges and settings'], ['Club fund', 'fund.html', 'Monthly fees and slips']].forEach(function (p) { add('page', p[0], p[2], p[1]); });
+    [['Home', '#top', 'Live matches and tournaments'], ['Club', '#club', 'News, sign-ups, activity and photos'], ['Leaderboard', '#leaderboard', 'Top predictors'], ['Hall of Fame', '#hall', 'Champions and top scorers'], ['Profile', '#preferences', 'Your account, badges and settings'], ['Club fund', 'fund.html', 'Monthly fees and slips']].forEach(function (p) { add('page', p[0], p[2], p[1]); });
     if (isSiteAdmin()) add('page', 'Admin portal', 'Tools and site settings', '#admin');
     var stLabel = { live: 'Live', upcoming: 'Upcoming', completed: 'Finished' };
     tournaments.forEach(function (t) {
@@ -17532,7 +17600,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var now = Date.now();
     news.forEach(function (n) { if (!n.until || n.until > now) add('club', n.text, 'Club news', '#top'); });
     signups.forEach(function (s) { add('club', s.title, 'Sign-up' + (s.date ? ' · ' + s.date : ''), '#club'); });
-    (calItems || []).forEach(function (c) { add('club', c.title, 'Club calendar' + (c.date ? ' · ' + c.date : ''), '#club'); });
+    (calItems || []).forEach(function (c) { add('club', c.title, 'Activity' + (c.date ? ' · ' + c.date : ''), '#club'); });
     if (auth.account) bdays.forEach(function (b) { add('bday', bdName(b), '🎂 ' + bdLabel(b.md), '#club', b.id); });
     return out;
   }
