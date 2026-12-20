@@ -3585,6 +3585,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-exco-photo { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
 .club-exco-photo img { display: block; width: 100%; height: auto; object-fit: cover; }
 .club-exco p { margin: 0; color: var(--fg-muted); font-size: 13.5px; line-height: 1.55; }
+/* ExCo sits inside the club card and shows with Read more */
+.club-hero .club-exco { width: 100%; margin-top: 4px; text-align: left; background: var(--bg); border-color: var(--line-soft); }
+.club-hero:not(.is-open) .club-exco { display: none; }
 .club-player {
   --beat: 0;
   position: relative;
@@ -4288,6 +4291,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <span>Teamwork &amp; Welfare</span>
             <span>Community Engagement</span>
           </div>
+          <div class="club-exco" id="club-exco">
+            <button class="club-exco-toggle" type="button" id="club-exco-toggle" aria-expanded="false">
+              <img class="club-exco-thumb" src="icons/exco-2024.jpg" alt="" loading="lazy">
+              <div class="club-exco-head">
+                <h3>First Elected Executive Committee</h3>
+                <span class="club-exco-date">Elected · 07 March 2024</span>
+              </div>
+              <span class="club-exco-chev" id="club-exco-chev"><span id="club-exco-lbl">View</span><svg class="chev-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="club-exco-body">
+              <figure class="club-exco-photo">
+                <img src="icons/exco-2024.jpg" alt="First elected Executive Committee members of Noonu Police Recreation Club — 07 March 2024" loading="lazy">
+              </figure>
+              <p>The inaugural elected Executive Committee (ExCo) of the Noonu Police Recreation Club, elected on 07 March 2024 — marking the beginning of a new chapter of organized sports, recreation, and club leadership in Noonu Atoll.</p>
+            </div>
+          </div>
           <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false"><span id="club-hero-lbl">Read more</span><svg class="chev-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </article>
         <article class="club-sign" id="club-sign" hidden></article>
@@ -4296,22 +4315,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <article class="club-cal" id="club-cal" hidden></article>
         <article class="club-gal" id="club-gal" hidden></article>
 
-        <article class="club-exco" id="club-exco">
-          <button class="club-exco-toggle" type="button" id="club-exco-toggle" aria-expanded="false">
-            <img class="club-exco-thumb" src="icons/exco-2024.jpg" alt="" loading="lazy">
-            <div class="club-exco-head">
-              <h3>First Elected Executive Committee</h3>
-              <span class="club-exco-date">Elected · 07 March 2024</span>
-            </div>
-            <span class="club-exco-chev" id="club-exco-chev"><span id="club-exco-lbl">View</span><svg class="chev-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
-          </button>
-          <div class="club-exco-body">
-            <figure class="club-exco-photo">
-              <img src="icons/exco-2024.jpg" alt="First elected Executive Committee members of Noonu Police Recreation Club — 07 March 2024" loading="lazy">
-            </figure>
-            <p>The inaugural elected Executive Committee (ExCo) of the Noonu Police Recreation Club, elected on 07 March 2024 — marking the beginning of a new chapter of organized sports, recreation, and club leadership in Noonu Atoll.</p>
-          </div>
-        </article>
 
         <article class="club-player" id="club-player" aria-label="NPRC Official Song Player">
           <div class="cp-aurora" aria-hidden="true"></div>
@@ -4774,7 +4777,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.10</span>
+    <span class="site-ver">Version 2.9.11</span>
   </div>
 </footer>
 
