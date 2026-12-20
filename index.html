@@ -4731,7 +4731,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.7</span>
+    <span class="site-ver">Version 2.9.8</span>
   </div>
 </footer>
 
@@ -15627,7 +15627,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function isReferee() { var m = accountMember(); return !!(m && m.role === 'referee'); }
   function member() { return auth.account; }
   // Club committee: positions like President, shown to signed-in members
-  var POSITIONS = ['President', 'Vice President', 'Secretary General', 'Secretary', 'Treasurer', 'Assistant Treasurer', 'Sports Secretary', 'Events Secretary', 'Media Secretary', 'Committee Member'];
+  var POSITIONS = ['President', 'Vice President', 'General Secretary', 'Secretary', 'Treasurer', 'Assistant Treasurer', 'Sports Coordinator', 'Event Coordinator', 'Media Coordinator', 'Committee Member'];
+  // Renamed positions: members saved with the old name show the new one
+  function posFix(list) { var o = { 'Secretary General': 'General Secretary', 'Sports Secretary': 'Sports Coordinator', 'Media Secretary': 'Media Coordinator', 'Events Secretary': 'Event Coordinator' }; (list || []).forEach(function (x) { if (x && o[x.title]) x.title = o[x.title]; }); return list; }
   var committee = [], comUnsub = null, comFor = null;
   function titleOf(id) { for (var i = 0; i < committee.length; i++) if (committee[i].id === id) return committee[i].title; var mm = (members || []).filter(function (x) { return x.id === id; })[0]; return (mm && mm.title) || ''; }
   function posRank(t) { var i = POSITIONS.indexOf(t); return i < 0 ? 50 : i; }
@@ -15638,7 +15640,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (comUnsub) comUnsub();
     comFor = who;
     comUnsub = cloud.doc('site/committee').onSnapshot(function (d) {
-      committee = (d.exists && d.data() && d.data().list) || [];
+      committee = posFix((d.exists && d.data() && d.data().list) || []);
       renderCommittee(); renderProfile();
     }, function () { comUnsub = null; comFor = null; });
   }
@@ -18073,7 +18075,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // admin can make any listed member an admin too
   var members = [];
   var membersDb = null, membersLoaded = false;
-  try { members = JSON.parse(localStorage.getItem('members')) || []; } catch (e) { members = []; }
+  try { members = posFix(JSON.parse(localStorage.getItem('members')) || []); } catch (e) { members = []; }
   members.forEach(function (m) { if (m.email) { m.joined = true; delete m.email; } });
   function cleanId(v) { return String(v).trim().toUpperCase(); }
   function validId(id) { return /^[A-Z0-9_\-.~:@+]{1,40}$/.test(id) && id !== '.' && id !== '..'; }
@@ -18084,7 +18086,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function accountMember() { return auth.account ? memberById(auth.account.id) : null; }
   function canAdmin() { var m = accountMember(); return auth.realAdmin || !!(m && m.role === 'admin'); }
   function canManage() { var m = accountMember(); return canAdmin() || !!(m && m.role === 'manager'); }
-  function cacheMembers() { try { localStorage.setItem('members', JSON.stringify(members)); } catch (e) {} }
+  function cacheMembers() { posFix(members); try { localStorage.setItem('members', JSON.stringify(members)); } catch (e) {} }
   var memberWrites = Promise.resolve();
   function writeMember(m) {
     cacheMembers();
