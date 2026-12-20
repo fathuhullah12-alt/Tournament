@@ -3590,6 +3590,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-exco-photo { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
 .club-exco-photo img { display: block; width: 100%; height: auto; object-fit: cover; }
 .club-exco p { margin: 0; color: var(--fg-muted); font-size: 13.5px; line-height: 1.55; }
+/* Elected ExCos added by admins: each one a card with its members */
+.exco-list { display: grid; gap: 10px; width: 100%; }
+.exco-list:empty { display: none; }
+.club-hero:not(.is-open) .exco-list, .club-hero:not(.is-open) .exco-tools { display: none; }
+.club-exco .ex-ph { flex: none; width: 56px; height: 42px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.club-exco.is-open .ex-ph { display: none; }
+.ex-mem { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ex-mem li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--bg-raised); }
+.ex-mem li.top { border-color: color-mix(in srgb, #d9a93a 55%, transparent); background: color-mix(in srgb, #d9a93a 10%, var(--bg-raised)); }
+.ex-mem .ac-avatar { flex: none; width: 36px; height: 36px; font-size: 15px; }
+.ex-mem .ex-mt { display: grid; min-width: 0; }
+.ex-mem .ex-mt b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-mem .ex-mt small { font-size: 11.5px; font-weight: 700; color: var(--teal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-acts { display: flex; gap: 8px; justify-content: flex-end; }
+.exco-tools { width: 100%; display: flex; justify-content: center; }
+.ex-rows { display: grid; gap: 8px; }
+.ex-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 40px; gap: 6px; align-items: center; }
+.ex-row select { min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 15px; min-width: 0; }
+.ex-row .cal-ib { width: 40px; height: 40px; }
+.ex-rbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-prev { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
 /* ExCo sits inside the club card and shows with Read more */
 .club-hero .club-exco { width: 100%; margin-top: 4px; text-align: left; background: var(--bg); border-color: var(--line-soft); }
 .club-hero:not(.is-open) .club-exco { display: none; }
@@ -4296,6 +4317,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <span>Teamwork &amp; Welfare</span>
             <span>Community Engagement</span>
           </div>
+          <div class="exco-list" id="exco-list"></div>
           <div class="club-exco" id="club-exco">
             <button class="club-exco-toggle" type="button" id="club-exco-toggle" aria-expanded="false">
               <img class="club-exco-thumb" src="icons/exco-2024.jpg" alt="" loading="lazy">
@@ -4312,6 +4334,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               <p>The inaugural elected Executive Committee (ExCo) of the Noonu Police Recreation Club, elected on 07 March 2024 — marking the beginning of a new chapter of organized sports, recreation, and club leadership in Noonu Atoll.</p>
             </div>
           </div>
+          <div class="exco-tools" id="exco-tools" hidden></div>
           <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false"><span id="club-hero-lbl">Read more</span><svg class="chev-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </article>
         <article class="club-sign" id="club-sign" hidden></article>
@@ -4782,7 +4805,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.12</span>
+    <span class="site-ver">Version 2.9.13</span>
   </div>
 </footer>
 
@@ -5730,6 +5753,39 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <button class="gv-nav gv-next" type="button" id="gv-next" aria-label="Next photo"><svg class="i"><use href="#ic-right"/></svg></button>
   </div>
   <div class="gv-cap"><b id="gv-cap"></b><small id="gv-meta"></small></div>
+</div>
+<div class="modal" id="exco-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="ex-form" novalidate aria-labelledby="ex-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="ex-title">New ExCo</h2>
+        <p class="sheet-sub">Add an elected Executive Committee and its members. Older ones stay as club history.</p>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>Name</span><input id="ex-name" type="text" maxlength="80" placeholder="e.g. Second Elected Executive Committee"></label>
+      <label class="field"><span>Elected on</span><input id="ex-date" type="date"></label>
+      <div class="field"><span>Group photo (optional)</span>
+        <label class="gu-pick ex-pick" for="ex-file"><svg class="i"><use href="#ic-upload"/></svg><span id="ex-pick-t">Choose a photo</span></label>
+        <input id="ex-file" type="file" accept="image/*" hidden>
+        <img class="ex-prev" id="ex-prev" alt="" hidden>
+      </div>
+      <div class="field"><span>Members</span>
+        <div class="ex-rows" id="ex-rows"></div>
+        <div class="ex-rbtns">
+          <button class="btn btn-ghost btn-sm" type="button" id="ex-addrow"><svg class="i"><use href="#ic-plus"/></svg>Add member</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="ex-fill">Use current positions</button>
+        </div>
+      </div>
+      <em class="err" id="ex-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit" id="ex-save">Save ExCo</button>
+    </div>
+  </form>
 </div>
 <div class="modal" id="acta-modal" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -15208,7 +15264,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       detail.id = null;
       detailSection.hidden = true; quizSection.hidden = true;
       listSection.hidden = false;
-      if (!jrStore()) { followNews(); followBdays(); followChessJoin(); }
+      if (!jrStore()) { followNews(); followBdays(); followChessJoin(); followExco(); }
     }
     if (location.hash !== '#preferences') prefsSection.hidden = true;
     if (location.hash !== '#hall') hallSection.hidden = true;
@@ -15661,7 +15717,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!db) return;
       cloud = db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); exOn = false; followExco(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       if (!prefsSection.hidden) renderPrefs();
       db.collection('tournaments').onSnapshot(applyTournaments, function () { cloud = null; renderPrefs(); });
       db.doc('site/settings').onSnapshot(applySite, function () {});
@@ -15744,6 +15800,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (typeof newsAll === 'boolean') renderNews();
     if (typeof bdOn === 'boolean') { followBdays(); renderBdays(); }
     if (typeof cjOn === 'boolean') followChessJoin();
+    if (typeof exOn === 'boolean') { followExco(); renderExco(); }
     if (galFull) { if (!clubSection.hidden) followGallery(); renderGallery(); followFundTodo(); renderTodo(); }
     if (calItems) { followCal(); renderCal(); }
     root.classList.toggle('ev-full', canEvents());
@@ -16953,6 +17010,141 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     box.appendChild(feed);
     renderActa();
   }
+  // ---- Elected ExCos: admins add each new committee with its members; members see them in the club card ----
+  var excoRows = [], exOn = false, exUnsub = null, exEdit = null, exImg = null, exFull = {};
+  function followExco() {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.exco'); excoRows = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.title; }); renderExco(); return; }
+    if (exOn) return;
+    if (FB_MODE && !auth.account) return;
+    if (exUnsub) { exUnsub(); exUnsub = null; }
+    exOn = true;
+    exUnsub = st.collection('exco').onSnapshot(function (snap) {
+      excoRows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.title; });
+      renderExco();
+    }, function () { exOn = false; exUnsub = null; });
+  }
+  function exDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? pad2(+d.slice(8, 10)) + ' ' + ymName(d.slice(0, 7)) + ' ' + d.slice(0, 4) : ''; }
+  function renderExco() {
+    var box = document.getElementById('exco-list'), tools = document.getElementById('exco-tools'); if (!box || !tools) return;
+    box.textContent = ''; tools.textContent = '';
+    var adm = canAdmin() && !auth.viewAsVisitor;
+    if (auth.account) excoRows.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (x) {
+      var card = el('div', 'club-exco');
+      var tg = el('button', 'club-exco-toggle'); tg.type = 'button'; tg.setAttribute('aria-expanded', 'false');
+      if (x.thumb) { var th = el('img', 'club-exco-thumb'); th.src = x.thumb; th.alt = ''; tg.appendChild(th); } else tg.appendChild(el('span', 'ex-ph', '🏛️'));
+      var hd = el('div', 'club-exco-head'); hd.appendChild(el('h3', null, x.title)); hd.appendChild(el('span', 'club-exco-date', 'Elected · ' + exDate(x.date))); tg.appendChild(hd);
+      var ch = el('span', 'club-exco-chev'), lb = el('span', null, 'View'); ch.appendChild(lb);
+      ch.insertAdjacentHTML('beforeend', '<svg class="chev-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+      tg.appendChild(ch); card.appendChild(tg);
+      var body = el('div', 'club-exco-body');
+      if (x.thumb) {
+        var fig = el('figure', 'club-exco-photo'), im = el('img'); im.alt = x.title; im.src = exFull[x.id] || x.thumb; fig.appendChild(im); body.appendChild(fig);
+        tg.addEventListener('click', function () { if (exFull[x.id]) return; jrGetDoc('excoimg/' + x.id).then(function (d) { if (d && d.img) { exFull[x.id] = d.img; im.src = d.img; } }, function () {}); });
+      }
+      var mem = (x.members || []).slice().sort(function (a, b) { return posRank(a.title) - posRank(b.title); });
+      if (mem.length) {
+        var ul = el('ul', 'ex-mem');
+        mem.forEach(function (m) {
+          var li = el('li', /president/i.test(m.title || '') && !/vice/i.test(m.title || '') ? 'top' : null);
+          var av = el('span', 'ac-avatar', (m.name || '?').charAt(0).toUpperCase()); if (m.id) memberPhoto(av, m.id); li.appendChild(av);
+          var t = el('div', 'ex-mt'); t.appendChild(textDir(el('b', null, m.name || ''), m.name || '')); t.appendChild(el('small', null, m.title || 'Member')); li.appendChild(t);
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      if (adm) {
+        var acts = el('div', 'ex-acts');
+        var eb = el('button', 'btn btn-ghost btn-sm', 'Edit'); eb.type = 'button'; eb.addEventListener('click', function () { openExco(x, eb); });
+        var db = el('button', 'btn btn-ghost btn-sm danger-text', 'Delete'); db.type = 'button';
+        db.addEventListener('click', function () {
+          if (!db.classList.contains('armed')) { db.classList.add('armed'); db.textContent = 'Tap to confirm'; setTimeout(function () { db.classList.remove('armed'); db.textContent = 'Delete'; }, 4000); return; }
+          excoRows = excoRows.filter(function (r) { return r.id !== x.id; }); renderExco();
+          jrDelDoc('exco/' + x.id).then(function () { return jrDelDoc('excoimg/' + x.id); }).then(function () { if (!jrStore()) followExco(); toast('Deleted ' + x.title); }, function () { toast('Could not delete. Check your internet.'); exOn = false; followExco(); });
+        });
+        acts.appendChild(eb); acts.appendChild(db); body.appendChild(acts);
+      }
+      card.appendChild(body);
+      tg.addEventListener('click', function () { var o = card.classList.toggle('is-open'); tg.setAttribute('aria-expanded', String(o)); lb.textContent = o ? 'Hide' : 'View'; });
+      box.appendChild(card);
+    });
+    if (adm) { var ab = el('button', 'btn btn-ghost btn-sm'); ab.type = 'button'; ab.appendChild(icon('ic-plus')); ab.appendChild(document.createTextNode('Add new ExCo')); ab.addEventListener('click', function () { openExco(null, ab); }); tools.appendChild(ab); }
+    tools.hidden = !adm;
+  }
+  var excoModal = document.getElementById('exco-modal');
+  function exRow(m) {
+    var row = el('div', 'ex-row');
+    var ms = el('select'); ms.setAttribute('aria-label', 'Member');
+    var o0 = el('option', null, 'Pick a member'); o0.value = ''; ms.appendChild(o0);
+    var list = (members || []).slice().sort(function (a, b) { return String(a.name || a.id).localeCompare(String(b.name || b.id)); });
+    if (m && m.id && !list.some(function (x) { return x.id === m.id; })) list.unshift({ id: m.id, name: m.name });
+    list.forEach(function (x) { var o = el('option', null, (x.name || x.id) + ' · ' + x.id); o.value = x.id; ms.appendChild(o); });
+    ms.value = m && m.id || '';
+    var ps = el('select'); ps.setAttribute('aria-label', 'Position');
+    var cur = m && m.title || '';
+    POSITIONS.concat(cur && POSITIONS.indexOf(cur) < 0 ? [cur] : []).forEach(function (t) { var o = el('option', null, t); o.value = t; ps.appendChild(o); });
+    ps.value = cur || 'Committee Member';
+    var del = el('button', 'cal-ib'); del.type = 'button'; del.setAttribute('aria-label', 'Remove'); del.appendChild(svgIcon('ic-close'));
+    del.addEventListener('click', function () { row.remove(); });
+    row.appendChild(ms); row.appendChild(ps); row.appendChild(del);
+    return row;
+  }
+  function openExco(x, trigger) {
+    if (!canAdmin()) return;
+    exEdit = x || null; exImg = null;
+    document.getElementById('ex-title').textContent = x ? 'Edit ExCo' : 'New ExCo';
+    document.getElementById('ex-name').value = x ? x.title : '';
+    document.getElementById('ex-date').value = x ? x.date || '' : '';
+    document.getElementById('ex-file').value = '';
+    var pv = document.getElementById('ex-prev'); pv.hidden = !(x && x.thumb); if (x && x.thumb) pv.src = exFull[x.id] || x.thumb;
+    document.getElementById('ex-pick-t').textContent = x && x.thumb ? 'Change photo' : 'Choose a photo';
+    var rows = document.getElementById('ex-rows'); rows.textContent = '';
+    (x ? x.members || [] : []).forEach(function (m) { rows.appendChild(exRow(m)); });
+    if (!rows.children.length) rows.appendChild(exRow(null));
+    document.getElementById('ex-err').hidden = true;
+    excoModal.returnFocus = trigger || null; excoModal.hidden = false;
+    setTimeout(function () { document.getElementById('ex-name').focus(); }, 0);
+  }
+  document.getElementById('ex-addrow').addEventListener('click', function () { var r = exRow(null); document.getElementById('ex-rows').appendChild(r); r.querySelector('select').focus(); });
+  document.getElementById('ex-fill').addEventListener('click', function () {
+    var rows = document.getElementById('ex-rows'), have = {};
+    Array.prototype.forEach.call(rows.querySelectorAll('.ex-row'), function (r) { var v = r.querySelector('select').value; if (v) have[v] = true; else r.remove(); });
+    var n = 0;
+    (members || []).filter(function (m) { return m.title && !have[m.id]; }).sort(function (a, b) { return posRank(a.title) - posRank(b.title); }).forEach(function (m) { rows.appendChild(exRow({ id: m.id, name: m.name, title: m.title })); n++; });
+    toast(n ? 'Added ' + n + (n === 1 ? ' member' : ' members') + ' with a position' : 'No more members with a position');
+    if (!rows.children.length) rows.appendChild(exRow(null));
+  });
+  document.getElementById('ex-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    document.getElementById('ex-pick-t').textContent = 'Getting the photo ready…';
+    galShrink(f).then(function (r) { exImg = r; var pv = document.getElementById('ex-prev'); pv.src = r.img; pv.hidden = false; document.getElementById('ex-pick-t').textContent = 'Change photo'; },
+      function () { document.getElementById('ex-pick-t').textContent = 'Choose a photo'; toast('Could not read that photo'); });
+  });
+  document.getElementById('ex-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('ex-err');
+    function fail(m, id) { err.textContent = m; err.hidden = false; if (id) document.getElementById(id).focus(); }
+    var title = document.getElementById('ex-name').value.trim(), date = document.getElementById('ex-date').value;
+    if (!title) return fail('Type a name for this ExCo.', 'ex-name');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Pick the election date.', 'ex-date');
+    var seen = {}, mem = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#ex-rows .ex-row'), function (r) {
+      var s = r.querySelectorAll('select'), id = s[0].value; if (!id || seen[id]) return; seen[id] = true;
+      var m = (members || []).filter(function (x) { return x.id === id; })[0], old = exEdit && (exEdit.members || []).filter(function (x) { return x.id === id; })[0];
+      mem.push({ id: id, name: String((m && m.name) || (old && old.name) || id).slice(0, 60), title: String(s[1].value || 'Committee Member').slice(0, 40) });
+    });
+    if (!mem.length) return fail('Add at least one member.');
+    if (!canAdmin() || !auth.account) return fail('Only admins can add an ExCo.');
+    var id = exEdit ? exEdit.id : uid();
+    var body = { title: title.slice(0, 80), date: date, thumb: exImg ? exImg.thumb : (exEdit && exEdit.thumb) || '', members: mem.slice(0, 40), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: Date.now() };
+    var save = document.getElementById('ex-save'); save.disabled = true;
+    var img = exImg;
+    jrSetDoc('exco/' + id, body).then(function () { return img ? jrSetDoc('excoimg/' + id, { img: img.img }) : null; }).then(function () {
+      save.disabled = false; if (img) exFull[id] = img.img;
+      if (!jrStore()) followExco();
+      closeModal(excoModal); toast((exEdit ? 'Saved ' : 'Added ') + body.title);
+    }, function () { save.disabled = false; fail('Could not save. Check your internet.'); });
+  });
   // ---- All activity: a full month calendar in a sheet, past and upcoming ----
   var actaModal = document.getElementById('acta-modal'), actaMonth = null, actaDay = null;
   function openActa(trigger) {
@@ -19494,7 +19686,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fb.auth = firebase.auth();
       cloud = fb.db;
       document.documentElement.classList.add('online');
-      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
+      setTimeout(followCommittee, 0); setTimeout(function () { followJoinReqs(true); followMotm(); pollOn = false; followPolls(); suOn = false; followSignups(); newsOn = false; followNews(); bdOn = false; followBdays(); cjOn = false; followChessJoin(); exOn = false; followExco(); galOn = false; if (!clubSection.hidden) followGallery(); calOn = false; followCal(); }, 0);
       fb.db.collection('tournaments').onSnapshot(applyTournaments, function () {});
       fb.db.doc('site/settings').onSnapshot(applySite, function () {});
       fb.db.collection('entries').onSnapshot(applyEntries, function () {});
