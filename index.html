@@ -4146,6 +4146,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .cq-n { position: absolute; top: -5px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--live); color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; border: 2px solid var(--bg); }
 .act-empty { display: flex !important; align-items: center; justify-content: center; gap: 8px !important; padding: 10px 12px !important; font-size: 13.5px !important; }
 .act-empty span { font-size: 17px !important; }
+/* Club brand look: a faint crest in the corner of the main club cards, navy titles with a short crest-blue line */
+:root { --brand-navy: #1f3263; --brand-blue: #2f8be0; --crest: url("icons/icon-512.png"); }
+.club-sign, .club-polls, .club-cal, .club-gal, .rn-box { position: relative; isolation: isolate; overflow: clip; }
+.club-sign::after, .club-polls::after, .club-cal::after, .club-gal::after, .rn-box::after { content: ''; position: absolute; right: -30px; top: -30px; width: 150px; height: 150px; background: var(--crest) center / contain no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); opacity: .07; z-index: -1; pointer-events: none; }
+:root.is-dark .club-sign::after, :root.is-dark .club-polls::after, :root.is-dark .club-cal::after, :root.is-dark .club-gal::after, :root.is-dark .rn-box::after { opacity: .05; }
+:root:not(.is-dark) .club-hero h2, :root:not(.is-dark) .club-sign .pl-head h2, :root:not(.is-dark) .club-polls .pl-head h2, :root:not(.is-dark) .club-cal .pl-head h2, :root:not(.is-dark) .club-gal .pl-head h2, :root:not(.is-dark) .rn-box h3 { color: var(--brand-navy); }
+.club-sign .pl-head h2::after, .club-polls .pl-head h2::after, .club-cal .pl-head h2::after, .club-gal .pl-head h2::after, .rn-box h3::after { content: ''; display: block; width: 30px; height: 3px; margin-top: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--brand-navy), var(--brand-blue)); }
+:root.is-dark .club-sign .pl-head h2::after, :root.is-dark .club-polls .pl-head h2::after, :root.is-dark .club-cal .pl-head h2::after, :root.is-dark .club-gal .pl-head h2::after, :root.is-dark .rn-box h3::after { background: var(--teal); }
+:root:not(.is-dark) .cq-ic { color: var(--brand-navy); }
+.cs-body .club-cal { border: 0; padding: 0; background: none; box-shadow: none; overflow: visible; }
+.cs-body .club-cal::after, .cs-body .club-cal .pl-head h2 { display: none; }
+.cs-body .club-cal .pl-head { justify-content: flex-end; }
+.cs-body .club-player { margin: 0; }
+#cs-exco .exco-list { display: grid; gap: 10px; }
+#cs-exco .club-exco { width: 100%; margin-top: 10px; text-align: left; }
+#cs-exco .exco-list .club-exco { margin-top: 0; }
+#cs-exco .ex-older { margin: 10px 2px 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-muted); }
+#cs-exco .ex-older-one .club-exco-toggle { padding: 8px 10px; gap: 10px; }
+#cs-exco .ex-older-one .club-exco-thumb, #cs-exco .ex-older-one .ex-ph { width: 46px; height: 46px; }
+#cs-exco .ex-older-one .club-exco-head h3 { font-size: 15px; }
+#cs-exco .ex-older-one .club-exco-date { font-size: 11px; }
 /* Neon cards: in dark mode every main card gets a fluorescent aqua edge and soft glow; light mode is unchanged */
 .club-hero, .club-sign, .club-polls, .club-cal, .club-gal, .rn-box, .rn-stat, .pref-group, .pf-tile, .hf-card, .hf-most, .at-box { border-color: var(--neon-line); box-shadow: var(--neon-shadow); background-image: var(--neon-wash); }
 .card { border-color: var(--neon-line); box-shadow: var(--neon-shadow); }
@@ -4899,7 +4920,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.19</span>
+    <span class="site-ver">Version 2.9.20</span>
   </div>
 </footer>
 
@@ -5931,6 +5952,36 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="sheet-body"><p class="rn-empty" id="rs-note"></p><img class="rn-shot" id="rs-img" alt="Strava screenshot" hidden></div>
   </div>
 </div>
+<div class="modal cs-modal" id="cs-exco" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cs-exco-t">
+    <div class="sheet-head">
+      <div><h2 id="cs-exco-t">Executive Committee</h2></div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body cs-body" id="cs-exco-body"></div>
+  </div>
+</div>
+<div class="modal cs-modal" id="cs-cal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cs-cal-t">
+    <div class="sheet-head">
+      <div><h2 id="cs-cal-t">Activity</h2></div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body cs-body" id="cs-cal-body"></div>
+  </div>
+</div>
+<div class="modal cs-modal" id="cs-song" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cs-song-t">
+    <div class="sheet-head">
+      <div><h2 id="cs-song-t">Club song</h2></div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body cs-body" id="cs-song-body"></div>
+  </div>
+</div>
 <div class="modal" id="acta-modal" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="sheet acta-sheet" role="dialog" aria-modal="true" aria-labelledby="acta-title">
@@ -6408,6 +6459,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       hb.appendChild(el('span', 'bn-main', words.slice(-2).join(' ')));
       fitBrand();
     } else if (hb) hb.classList.remove('bn-split');
+    document.documentElement.style.setProperty('--crest', 'url("' + String(prefs.logo || 'icons/icon-512.png').replace(/"/g, '%22') + '")');
     document.querySelectorAll('[data-logo]').forEach(function (n) {
       n.textContent = '';
       n.classList.toggle('has-logo', !!prefs.logo);
@@ -17347,6 +17399,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       b.setAttribute('aria-label', x[1] + (x[3] ? ', ' + x[3] + ' ' + x[4] : ''));
       b.addEventListener('click', function () {
         var target = document.getElementById(x[0]);
+        var pop = x[0] === 'club-cal' ? 'cs-cal' : x[0] === 'club-player' ? 'cs-song' : x[0] === 'exco' ? 'cs-exco' : '';
+        if (pop) { var pm = document.getElementById(pop); pm.returnFocus = b; pm.hidden = false; if (pop === 'cs-song') [80, 400].forEach(function (ms) { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, ms); }); return; }
         if (x[0] === 'exco') {
           var hero = document.getElementById('club-hero'), hb = document.getElementById('club-hero-toggle');
           if (hero && !hero.classList.contains('is-open') && hb) hb.click();
@@ -17362,6 +17416,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var grid = document.querySelector('#club .club-grid'); if (!grid || !window.MutationObserver) return;
     var t = null, mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(renderClubQuick, 60); });
     Array.prototype.forEach.call(grid.children, function (c) { if (c.id !== 'club-quick') mo.observe(c, { attributes: true, attributeFilter: ['hidden'], childList: true }); });
+    // Activity and the club song open from their quick buttons, so they live in pop-ups instead of on the page
+    var cal = document.getElementById('club-cal'), song = document.getElementById('club-player');
+    if (cal) document.getElementById('cs-cal-body').appendChild(cal);
+    if (song) document.getElementById('cs-song-body').appendChild(song);
+    var exb = document.getElementById('cs-exco-body');
+    ['exco-list', 'club-exco', 'exco-tools'].forEach(function (id) { var n = document.getElementById(id); if (n) exb.appendChild(n); });
+    // With no added ExCos, the first committee is the latest, so it opens by itself
+    var exm = document.getElementById('cs-exco'), first = document.getElementById('club-exco'), ftg = document.getElementById('club-exco-toggle');
+    new MutationObserver(function () {
+      if (exm.hidden) return;
+      var hasNew = document.getElementById('exco-list').children.length > 0;
+      if (first) first.classList.toggle('ex-older-one', hasNew);
+      if (!hasNew && ftg && ftg.getAttribute('aria-expanded') !== 'true') ftg.click();
+    }).observe(exm, { attributes: true, attributeFilter: ['hidden'] });
     setTimeout(renderClubQuick, 0);
   })();
   function renderCal() {
@@ -17438,8 +17506,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var box = document.getElementById('exco-list'), tools = document.getElementById('exco-tools'); if (!box || !tools) return;
     box.textContent = ''; tools.textContent = '';
     var adm = canAdmin() && !auth.viewAsVisitor;
-    if (auth.account) excoRows.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (x) {
-      var card = el('div', 'club-exco');
+    if (auth.account) excoRows.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (x, xi) {
+      if (xi === 1) box.appendChild(el('h4', 'ex-older', 'Earlier committees'));
+      var card = el('div', 'club-exco' + (xi === 0 ? ' ex-latest' : ' ex-older-one'));
       var tg = el('button', 'club-exco-toggle'); tg.type = 'button'; tg.setAttribute('aria-expanded', 'false');
       if (x.thumb) { var th = el('img', 'club-exco-thumb'); th.src = x.thumb; th.alt = ''; tg.appendChild(th); } else tg.appendChild(el('span', 'ex-ph', '🏛️'));
       var hd = el('div', 'club-exco-head'); hd.appendChild(el('h3', null, x.title)); hd.appendChild(el('span', 'club-exco-date', 'Elected · ' + exDate(x.date))); tg.appendChild(hd);
@@ -17476,7 +17545,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       card.appendChild(body);
       tg.addEventListener('click', function () { var o = card.classList.toggle('is-open'); tg.setAttribute('aria-expanded', String(o)); lb.textContent = o ? 'Hide' : 'View'; });
       box.appendChild(card);
+      if (xi === 0) tg.click();
     });
+    if (excoRows.length === 1 && auth.account) box.appendChild(el('h4', 'ex-older', 'Earlier committees'));
     tools.hidden = true;
   }
   var excoModal = document.getElementById('exco-modal');
