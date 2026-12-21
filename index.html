@@ -4126,6 +4126,26 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .rn-rbtns .rn-ok:hover { background: var(--teal-hover); }
 .rn-prev, .rn-shot { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
 .rn-shot { max-height: 70vh; }
+/* Club page: compact top card, quick buttons, slim empty lines */
+#club .club-grid > * { scroll-margin-top: 84px; }
+#club .exco-list, #club .club-exco { scroll-margin-top: 84px; }
+.club-hero:not(.is-open) { grid-template-columns: 60px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: center; justify-items: start; text-align: left; padding: 16px; }
+.club-hero:not(.is-open) .logo-mark { grid-row: span 2; width: 60px; height: 60px; }
+.club-hero:not(.is-open) h2 { font-size: 20px; }
+.club-hero:not(.is-open) .club-pill { font-size: 10px; padding: 2px 9px; letter-spacing: .04em; }
+.club-hero:not(.is-open) p, .club-hero:not(.is-open) .club-more-btn { grid-column: 1 / -1; }
+.club-hero:not(.is-open) .club-more-btn { justify-self: start; margin-left: -8px; }
+.club-quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(62px, 1fr); gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.club-quick::-webkit-scrollbar { display: none; }
+.club-quick:empty { display: none; }
+.cq-btn { display: grid; justify-items: center; gap: 6px; padding: 4px 2px; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.cq-ic { position: relative; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--teal); box-shadow: var(--neon-shadow); border-color: var(--neon-line); }
+.cq-ic .i { width: 22px; height: 22px; }
+.cq-btn:active .cq-ic { transform: scale(.94); }
+.cq-l { font-size: 12px; font-weight: 600; color: var(--fg-muted); white-space: nowrap; }
+.cq-n { position: absolute; top: -5px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--live); color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; border: 2px solid var(--bg); }
+.act-empty { display: flex !important; align-items: center; justify-content: center; gap: 8px !important; padding: 10px 12px !important; font-size: 13.5px !important; }
+.act-empty span { font-size: 17px !important; }
 /* Neon cards: in dark mode every main card gets a fluorescent aqua edge and soft glow; light mode is unchanged */
 .club-hero, .club-sign, .club-polls, .club-cal, .club-gal, .rn-box, .rn-stat, .pref-group, .pf-tile, .hf-card, .hf-most, .at-box { border-color: var(--neon-line); box-shadow: var(--neon-shadow); background-image: var(--neon-wash); }
 .card { border-color: var(--neon-line); box-shadow: var(--neon-shadow); }
@@ -4163,6 +4183,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <!-- Category icons, thin line style -->
     <symbol id="ic-whistle" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.5"/><path d="M12.5 9.7 21 6.5V10l-5.6 2"/><path d="M4 5l2 2M8 3v2.5"/></symbol>
     <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.2l1.6 4.2-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 2.5 6.2 2.5 2.5 0 0 1 5 3.5Z"/></symbol>
+    <symbol id="ic-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="ic-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
     <symbol id="ic-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2.2"/><path d="M7 21.5l3.2-5.8 3.3 2.6v3.2M5 11.5l3.4-3.3 4.6.6 2.6 3.7 3.4 1M10.2 15.7l2.3-6.9"/></symbol>
     <symbol id="ic-chess" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.6"/><path d="M9.2 10.4h5.6M10.2 10.4 9 16.8h6l-1.2-6.4M6.8 20.6h10.4l-.9-3.8H7.7z"/></symbol>
     <symbol id="ic-futsal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 8l3.4 2.5-1.3 4h-4.2l-1.3-4Z"/><path d="M12 8V2.5M15.4 10.5l5-1.7M14.1 14.5l3 4.4M9.9 14.5l-3 4.4M8.6 10.5l-5-1.7"/></symbol>
@@ -4376,8 +4398,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   </section>
   <section class="block detail" id="club" hidden>
     <div class="wrap">
-      <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
-      <h1 class="detail-title">Club</h1>
+      <h1 class="sr-only">Club</h1>
       <div class="club-grid">
         <article class="club-hero" id="club-hero">
           <span class="logo-mark" data-logo>LOGO</span>
@@ -4409,6 +4430,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <div class="exco-tools" id="exco-tools" hidden></div>
           <button class="club-more-btn" type="button" id="club-hero-toggle" aria-expanded="false"><span id="club-hero-lbl">Read more</span><svg class="chev-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </article>
+        <nav class="club-quick" id="club-quick" aria-label="Club sections"></nav>
         <article class="club-sign" id="club-sign" hidden></article>
         <article class="club-bday" id="club-bday" hidden></article>
         <article class="club-polls" id="club-polls" hidden></article>
@@ -4877,7 +4899,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.18</span>
+    <span class="site-ver">Version 2.9.19</span>
   </div>
 </footer>
 
@@ -17302,6 +17324,46 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (acts.children.length) row.appendChild(acts);
     return row;
   }
+  // Club quick buttons: one tap jumps to a section; a small number shows what needs the member now
+  function renderClubQuick() {
+    var bar = document.getElementById('club-quick'); if (!bar) return;
+    var me = auth.account && auth.account.id, today = calKey(new Date());
+    function shown(id) { var n = document.getElementById(id); return n && !n.hidden; }
+    var items = [];
+    if (shown('club-cal')) items.push(['club-cal', 'Activity', 'ic-calendar', calAll().filter(function (it) { return it.day === today; }).length, 'today']);
+    if (shown('club-polls')) items.push(['club-polls', 'Polls', 'ic-chat', polls.filter(function (p) { return pollOpen(p) && !pollVotes.some(function (v) { return v.p === p.id && v.member === me; }); }).length, 'to vote']);
+    if (shown('club-sign')) items.push(['club-sign', 'Sign-ups', 'ic-user-plus', signups.filter(function (s) { return !suOver(s); }).length, 'open']);
+    if (shown('club-gal')) items.push(['club-gal', 'Photos', 'ic-photo', 0]);
+    items.push(['exco', 'ExCo', 'ic-users', 0]);
+    if (shown('club-player')) items.push(['club-player', 'Song', 'ic-music', 0]);
+    var key = items.map(function (x) { return x[0] + x[3]; }).join('|');
+    if (bar.dataset.key === key) return;
+    bar.dataset.key = key; bar.textContent = '';
+    items.forEach(function (x) {
+      var b = el('button', 'cq-btn'); b.type = 'button';
+      var ic = el('span', 'cq-ic'); ic.appendChild(svgIcon(x[2]));
+      if (x[3]) { var n = el('b', 'cq-n', x[3] > 9 ? '9+' : String(x[3])); ic.appendChild(n); }
+      b.appendChild(ic); b.appendChild(el('span', 'cq-l', x[1]));
+      b.setAttribute('aria-label', x[1] + (x[3] ? ', ' + x[3] + ' ' + x[4] : ''));
+      b.addEventListener('click', function () {
+        var target = document.getElementById(x[0]);
+        if (x[0] === 'exco') {
+          var hero = document.getElementById('club-hero'), hb = document.getElementById('club-hero-toggle');
+          if (hero && !hero.classList.contains('is-open') && hb) hb.click();
+          var ex = document.getElementById('exco-list');
+          target = ex && ex.children.length ? ex : document.getElementById('club-exco') || hero;
+        }
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      bar.appendChild(b);
+    });
+  }
+  (function () {
+    var grid = document.querySelector('#club .club-grid'); if (!grid || !window.MutationObserver) return;
+    var t = null, mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(renderClubQuick, 60); });
+    Array.prototype.forEach.call(grid.children, function (c) { if (c.id !== 'club-quick') mo.observe(c, { attributes: true, attributeFilter: ['hidden'], childList: true }); });
+    setTimeout(renderClubQuick, 0);
+  })();
   function renderCal() {
     var box = document.getElementById('club-cal'); if (!box) return;
     box.hidden = !auth.account; box.textContent = '';
