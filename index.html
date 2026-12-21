@@ -4920,7 +4920,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.20</span>
+    <span class="site-ver">Version 2.9.21</span>
   </div>
 </footer>
 
@@ -7403,12 +7403,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Lock page scrolling whenever any popup is open, so swiping inside one never moves the page behind
   (function () {
     var root = document.documentElement;
-    function sync() {
+    // The popup opened last always sits on top, so a form opened from inside another popup is never hidden behind it
+    var topZ = 0;
+    function sync(recs) {
+      (recs || []).forEach(function (r) {
+        var m = r.target;
+        if (m.hidden) { m.style.zIndex = ''; return; }
+        if (r.oldValue === null) return;
+        m.style.zIndex = '';
+        var z = Math.max(parseInt(getComputedStyle(m).zIndex, 10) || 50, topZ + 1);
+        m.style.zIndex = String(z); topZ = z;
+      });
       var open = Array.prototype.some.call(document.querySelectorAll('.modal'), function (m) { return !m.hidden; });
+      if (!open) topZ = 0;
       root.classList.toggle('modal-lock', open);
     }
     var mo = new MutationObserver(sync);
-    Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) { mo.observe(m, { attributes: true, attributeFilter: ['hidden'] }); });
+    Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) { mo.observe(m, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); });
     sync();
   })();
   function closeModal(m) {
