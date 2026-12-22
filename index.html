@@ -4167,6 +4167,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 #cs-exco .ex-older-one .club-exco-thumb, #cs-exco .ex-older-one .ex-ph { width: 46px; height: 46px; }
 #cs-exco .ex-older-one .club-exco-head h3 { font-size: 15px; }
 #cs-exco .ex-older-one .club-exco-date { font-size: 11px; }
+/* Feature switches: a section an admin turned off is gone for everyone */
+.off-polls #club-polls, .off-signups #club-sign, .off-photos #club-gal, .off-cal #club-cal, .off-song #club-player, .off-fund .pref-fund,
+.off-run #type-filter [data-type="Run"], .off-run .card.is-run, .off-exco #cs-exco { display: none !important; }
+#feat-list .pref-row, #p-alerts .pref-row { align-items: center; }
+.m-kick { justify-self: start; margin-top: 6px; }
 /* Neon cards: in dark mode every main card gets a fluorescent aqua edge and soft glow; light mode is unchanged */
 .club-hero, .club-sign, .club-polls, .club-cal, .club-gal, .rn-box, .rn-stat, .pref-group, .pf-tile, .hf-card, .hf-most, .at-box { border-color: var(--neon-line); box-shadow: var(--neon-shadow); background-image: var(--neon-wash); }
 .card { border-color: var(--neon-line); box-shadow: var(--neon-shadow); }
@@ -4559,6 +4564,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <div><strong>Live Match &amp; Club Alerts</strong><small id="p-push-sub">Get notified for kick-offs, goals, full-time scores &amp; club announcements.</small></div>
           <button class="btn btn-sm push-cta" type="button" id="p-push-btn">Enable</button>
         </div>
+        <div id="p-alerts"></div>
       </div>
 
       <div class="pref-group" data-site>
@@ -4580,6 +4586,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
 
       <div class="pref-group" data-site>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-eye"/></svg></span>Features</h2>
+        <p class="hint" style="margin:0;padding:0 18px 4px">Turn a section off and it disappears for everyone. Nothing is deleted, so turning it back on brings it all back.</p>
+        <div id="feat-list"></div>
+      </div>
+
+      <div class="pref-group" data-site>
         <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-gear"/></svg></span>Club</h2>
         <label class="pref-row field">
           <div><strong>Admin number</strong><small>Members who forget their password are asked to call or message this number.</small></div>
@@ -4598,7 +4610,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button class="btn btn-ghost btn-sm" type="button" id="dl-preds">Download</button>
         </div>
         <div class="pref-row">
-          <div><strong>Full backup</strong><small>All tournaments, matches, teams, predictions, members and feedback in one file.</small></div>
+          <div><strong>Full backup</strong><small>Everything in one file: tournaments, predictions, members, ExCo, polls, sign-ups, calendar, runs, events, fund and the activity log. Big pictures are left out.</small></div>
           <button class="btn btn-ghost btn-sm" type="button" id="dl-all">Download</button>
         </div>
       </div>
@@ -4619,6 +4631,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           </div>
         </div>
         <em class="err" id="p-logo-err" hidden>That file could not be read. Try a PNG or JPG image.</em>
+        <div class="pref-row">
+          <div><strong>Theme colour</strong><small>Buttons, links and the dark-mode glow. Award gold stays as it is.</small></div>
+          <div class="tc-swatches" id="p-accent" role="radiogroup" aria-label="Theme colour"></div>
+        </div>
       </div>
 
       <div class="pref-group" data-site>
@@ -4920,7 +4936,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.21</span>
+    <span class="site-ver">Version 2.9.22</span>
   </div>
 </footer>
 
@@ -6459,6 +6475,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       hb.appendChild(el('span', 'bn-main', words.slice(-2).join(' ')));
       fitBrand();
     } else if (hb) hb.classList.remove('bn-split');
+    try { applyFeatures(); applyAccent(); } catch (e) {}
     document.documentElement.style.setProperty('--crest', 'url("' + String(prefs.logo || 'icons/icon-512.png').replace(/"/g, '%22') + '")');
     document.querySelectorAll('[data-logo]').forEach(function (n) {
       n.textContent = '';
@@ -6581,7 +6598,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   function cardFor(t) {
     var type = typeOf(t.category);
-    var card = el('article', 'card');
+    var card = el('article', 'card' + (type.run ? ' is-run' : ''));
     if (t.color) { card.classList.add('has-color'); card.style.setProperty('--tc', t.color); }
     // A big faint sport icon in the corner: a ball for futsal, a quiz mark for quizzes
     var wm = el('span', 'card-wm'); wm.setAttribute('aria-hidden', 'true');
@@ -7374,6 +7391,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       f.teams.value = prefs.teams || 8;
       f.date.value = todayISO();
     }
+    var rOpt = f.cat.querySelector('option[value="Run"]'); if (rOpt) rOpt.disabled = rOpt.hidden = featOff('run') && !(t && typeOf(t.category).run);
     var sOpt = f.format.querySelector('option[value="single"]'); sOpt.hidden = sOpt.disabled = !!(t && t.format !== 'single');
     document.getElementById('f-hidden').setAttribute('aria-checked', t && t.hidden ? 'true' : 'false');
     formLogo = t && t.logo ? t.logo : null; syncFormLogo();
@@ -16102,7 +16120,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!cloud || readOnly) return;
     clearTimeout(siteTimer);
     siteTimer = setTimeout(function () {
-      var body = { name: prefs.name || '', logo: prefs.logo || null, phone: prefs.phone || '', yt: prefs.yt || '' };
+      var body = { name: prefs.name || '', logo: prefs.logo || null, phone: prefs.phone || '', yt: prefs.yt || '', off: prefs.off || {}, accent: prefs.accent || '' };
       var json = JSON.stringify(body);
       if (json === siteSynced) return;
       cloud.doc('site/settings').set(body).then(function () { siteSynced = json; }, cloudError);
@@ -16114,9 +16132,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return;
     }
     var d = snap.data();
-    siteSynced = JSON.stringify({ name: d.name || '', logo: d.logo || null, phone: d.phone || '', yt: d.yt || '' });
+    siteSynced = JSON.stringify({ name: d.name || '', logo: d.logo || null, phone: d.phone || '', yt: d.yt || '', off: d.off || {}, accent: d.accent || '' });
     if (siteTimer && !snap.metadata.hasPendingWrites) return;
-    prefs.name = d.name || ''; prefs.logo = d.logo || null; prefs.phone = d.phone || ''; prefs.yt = d.yt || '';
+    prefs.name = d.name || ''; prefs.logo = d.logo || null; prefs.phone = d.phone || ''; prefs.yt = d.yt || ''; prefs.off = d.off && typeof d.off === 'object' ? d.off : {}; prefs.accent = typeof d.accent === 'string' ? d.accent : '';
     if (!prefs.logo) delete prefs.logo;
     drawYt();
     try { localStorage.setItem('prefs', JSON.stringify(prefs)); } catch (e) {}
@@ -16723,13 +16741,103 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     applyRole();
   }
 
+  // ---- Feature switches: admins turn whole club sections on or off for everyone ----
+  function featOff(k) { return !!(prefs.off && prefs.off[k]); }
+  function featList() {
+    return [['polls', 'Polls', 'Club polls and voting'], ['signups', 'Sign-ups', 'I\u2019m in lists for games and trips'], ['photos', 'Photos', 'Club photo albums'],
+      ['cal', 'Activity', 'Club calendar and dates'], ['exco', 'ExCo', 'Executive committee history'], ['song', 'Club song', 'Song player on the Club page'],
+      ['run', 'Strava challenges', 'Run challenge cards and the Run type'], ['fund', 'Club fund', 'Fund tile on Profile']];
+  }
+  function applyFeatures() {
+    var root = document.documentElement;
+    featList().forEach(function (f) { root.classList.toggle('off-' + f[0], featOff(f[0])); });
+    var box = document.getElementById('feat-list');
+    if (box) Array.prototype.forEach.call(box.querySelectorAll('[data-feat]'), function (b) { b.setAttribute('aria-checked', featOff(b.dataset.feat) ? 'false' : 'true'); });
+    var bar = document.getElementById('club-quick'); if (bar) { bar.dataset.key = ''; try { renderClubQuick(); } catch (e) {} }
+  }
+  (function () {
+    var box = document.getElementById('feat-list'); if (!box) return;
+    featList().forEach(function (f) {
+      var row = el('div', 'pref-row');
+      var tx = el('div'); tx.appendChild(el('strong', null, f[1])); tx.appendChild(el('small', null, f[2])); row.appendChild(tx);
+      var sw = el('button', 'switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.dataset.feat = f[0]; sw.setAttribute('aria-label', f[1]); sw.appendChild(el('span'));
+      sw.setAttribute('aria-checked', featOff(f[0]) ? 'false' : 'true');
+      sw.addEventListener('click', function () {
+        if (!isSiteAdmin()) return;
+        var off = Object.assign({}, prefs.off || {});
+        if (off[f[0]]) delete off[f[0]]; else off[f[0]] = true;
+        prefs.off = off; saveSite(); applyFeatures();
+        toast(f[1] + (off[f[0]] ? ' turned off' : ' turned on'));
+      });
+      row.appendChild(sw); box.appendChild(row);
+    });
+    applyFeatures();
+  })();
+  // ---- Theme colour: the club's main colour for buttons, links and the dark-mode glow ----
+  function accentList() { return [['', 'Teal (default)', '#2f7a79'], ['#1f3263', 'Navy', '#1f3263'], ['#2f6fd0', 'Blue', '#2f6fd0'], ['#2e7d4f', 'Green', '#2e7d4f'], ['#8b2e3c', 'Maroon', '#8b2e3c'], ['#5b4bb7', 'Purple', '#5b4bb7'], ['#b9770e', 'Gold', '#b9770e']]; }
+  function applyAccent() {
+    var c = /^#[0-9a-f]{6}$/i.test(prefs.accent || '') ? prefs.accent : '';
+    var tag = document.getElementById('accent-style');
+    if (!tag) { tag = document.createElement('style'); tag.id = 'accent-style'; document.head.appendChild(tag); }
+    if (!c) tag.textContent = '';
+    else {
+      var L = 'color-mix(in srgb, ' + c + ' 72%, #fff)';
+      tag.textContent = ':root:not(.is-dark){--teal:' + c + ';--teal-hover:color-mix(in srgb,' + c + ' 84%,#000);--teal-ring:color-mix(in srgb,' + c + ' 22%,transparent);--on-teal:#fff}' +
+        ':root.is-dark{--teal:' + L + ';--teal-hover:color-mix(in srgb,' + c + ' 60%,#fff);--teal-ring:color-mix(in srgb,' + c + ' 30%,transparent);--on-teal:#fff;--neon:' + L +
+        ';--neon-line:color-mix(in srgb,' + L + ' 30%,transparent);--neon-line-hi:color-mix(in srgb,' + L + ' 50%,transparent);--neon-shadow:0 8px 22px -16px color-mix(in srgb,' + L + ' 40%,transparent);--neon-shadow-hi:0 10px 26px -14px color-mix(in srgb,' + L + ' 50%,transparent);--neon-wash:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,' + L + ' 5%,transparent),transparent 55%)}';
+    }
+    var box = document.getElementById('p-accent');
+    if (box) Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-checked', String((b.dataset.c || '') === c)); });
+  }
+  (function () {
+    var box = document.getElementById('p-accent'); if (!box) return;
+    accentList().forEach(function (a) {
+      var b = el('button', 'tc-sw'); b.type = 'button'; b.setAttribute('role', 'radio'); b.title = a[1]; b.setAttribute('aria-label', a[1]);
+      b.dataset.c = a[0]; b.style.setProperty('--sw', a[2]);
+      b.addEventListener('click', function () { if (!isSiteAdmin()) return; prefs.accent = a[0]; saveSite(); applyAccent(); toast('Theme colour: ' + a[1]); });
+      box.appendChild(b);
+    });
+    applyAccent();
+  })();
+  // ---- Alert choices: each member picks which alerts reach their phone (saved as push tags) ----
+  (function () {
+    var box = document.getElementById('p-alerts'); if (!box) return;
+    var KEYS = [['a_match', 'Match alerts', 'Kick-offs, goals and full-time scores'], ['a_club', 'Club news', 'Announcements, polls and the news board'], ['a_events', 'Sign-ups and events', 'New sign-ups, club dates and challenges']];
+    var mine = {}; try { mine = JSON.parse(localStorage.getItem('alertPrefs') || '{}') || {}; } catch (e) {}
+    function push() {
+      var tags = {}; KEYS.forEach(function (k) { tags[k[0]] = mine[k[0]] === false ? '0' : '1'; });
+      if (window.OneSignalDeferred) window.OneSignalDeferred.push(function (OS) { try { if (OS.User && OS.User.addTags) OS.User.addTags(tags); } catch (e) {} });
+    }
+    KEYS.forEach(function (k) {
+      var row = el('div', 'pref-row');
+      var tx = el('div'); tx.appendChild(el('strong', null, k[1])); tx.appendChild(el('small', null, k[2])); row.appendChild(tx);
+      var sw = el('button', 'switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', k[1]); sw.appendChild(el('span'));
+      sw.setAttribute('aria-checked', mine[k[0]] === false ? 'false' : 'true');
+      sw.addEventListener('click', function () {
+        mine[k[0]] = mine[k[0]] === false; sw.setAttribute('aria-checked', mine[k[0]] === false ? 'false' : 'true');
+        try { localStorage.setItem('alertPrefs', JSON.stringify(mine)); } catch (e) {}
+        push(); toast(k[1] + (mine[k[0]] === false ? ' off' : ' on'));
+      });
+      row.appendChild(sw); box.appendChild(row);
+    });
+    push();
+  })();
+  // ---- Full backup: every club list in one file (big pictures are left out to keep it small) ----
+  function bkColl(name) {
+    var st = jrStore();
+    if (!st) { var o = jrLocal('jr.' + name); return Promise.resolve(Object.keys(o).map(function (k) { return Object.assign({ _id: k }, o[k]); })); }
+    var ref = st.collection(name);
+    var p = typeof ref.get === 'function' ? ref.get() : new Promise(function (ok, bad) { var u = null; u = ref.onSnapshot(function (s) { if (u) u(); ok(s); }, bad); });
+    return p.then(function (s) { return s.docs.map(function (d) { return Object.assign({ _id: d.id }, d.data()); }); }, function () { return null; });
+  }
+  function bkSlim(v) { return JSON.parse(JSON.stringify(v, function (k, x) { return typeof x === 'string' && x.length > 20000 ? '[picture left out]' : x; })); }
   // Admin settings live in the Admin portal, not on Profile
   (function () {
     var box = document.getElementById('ad-set');
     document.querySelectorAll('#preferences .pref-group[data-site]').forEach(function (g) { box.appendChild(g); });
   })();
   // Settings as tiles: tap one to open just that section underneath
-  var AD_SET = { 'Send a push': ['Announce to phones', 'ti-su'], 'Club': ['Admin number, live link', 'ti-tour'], 'Download data': ['Predictions, full backup', 'ti-mem'], 'Brand': ['Site name and logo', 'ti-gal'], 'New tournaments': ['Default type and teams', 'ti-ev'], 'Data': ['Delete tournaments', 'ti-fb'], 'Activity log': ['Who changed what', 'ti-log'] };
+  var AD_SET = { 'Send a push': ['Announce to phones', 'ti-su'], 'Club': ['Admin number, live link', 'ti-tour'], 'Download data': ['Predictions, full backup', 'ti-mem'], 'Brand': ['Name, logo and colour', 'ti-gal'], 'Features': ['Turn sections on or off', 'ti-su'], 'New tournaments': ['Default type and teams', 'ti-ev'], 'Data': ['Delete tournaments', 'ti-fb'], 'Activity log': ['Who changed what', 'ti-log'] };
   function adOpenSet(g, scroll) {
     var box = document.getElementById('ad-set'); if (!g) return;
     var was = g.classList.contains('ad-show');
@@ -17391,13 +17499,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function renderClubQuick() {
     var bar = document.getElementById('club-quick'); if (!bar) return;
     var me = auth.account && auth.account.id, today = calKey(new Date());
-    function shown(id) { var n = document.getElementById(id); return n && !n.hidden; }
+    function shown(id) { var fk = { 'club-cal': 'cal', 'club-polls': 'polls', 'club-sign': 'signups', 'club-gal': 'photos', 'club-player': 'song' }[id]; if (fk && featOff(fk)) return false; var n = document.getElementById(id); return n && !n.hidden; }
     var items = [];
     if (shown('club-cal')) items.push(['club-cal', 'Activity', 'ic-calendar', calAll().filter(function (it) { return it.day === today; }).length, 'today']);
     if (shown('club-polls')) items.push(['club-polls', 'Polls', 'ic-chat', polls.filter(function (p) { return pollOpen(p) && !pollVotes.some(function (v) { return v.p === p.id && v.member === me; }); }).length, 'to vote']);
     if (shown('club-sign')) items.push(['club-sign', 'Sign-ups', 'ic-user-plus', signups.filter(function (s) { return !suOver(s); }).length, 'open']);
     if (shown('club-gal')) items.push(['club-gal', 'Photos', 'ic-photo', 0]);
-    items.push(['exco', 'ExCo', 'ic-users', 0]);
+    if (!featOff('exco')) items.push(['exco', 'ExCo', 'ic-users', 0]);
     if (shown('club-player')) items.push(['club-player', 'Song', 'ic-music', 0]);
     var key = items.map(function (x) { return x[0] + x[3]; }).join('|');
     if (bar.dataset.key === key) return;
@@ -18935,6 +19043,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (m.title) body.title = m.title;
     if (m.joinedAt) body.joinedAt = m.joinedAt;
     if (m.lastSeen) body.lastSeen = m.lastSeen;
+    if (m.kick) body.kick = m.kick;
     memberWrites = memberWrites.then(function () { return membersDb.collection('members').doc(m.id).set(body); }).catch(cloudError);
   }
   function removeMembers(ids) {
@@ -19307,7 +19416,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (mates.length) facts.appendChild(el('small', 'm-dev', 'Same phone as ' + mates.map(function (k) { return k + ' ' + memberLabel(k); }).join(', ')));
       if (m.resetAsked) facts.appendChild(el('small', 'm-ask', 'Wants a new password'));
       else if (m.reset) facts.appendChild(el('small', 'm-ask done', 'Password reset'));
+      if (m.kick) facts.appendChild(el('small', 'm-ask done', 'Signed out everywhere · ' + joinedText(new Date(m.kick).toISOString())));
       body.appendChild(facts);
+      if (m.joined && isSiteAdmin() && !(auth.account && auth.account.id === m.id)) {
+        var ko = el('button', 'btn btn-ghost btn-sm danger-text m-kick', 'Sign out everywhere'); ko.type = 'button';
+        ko.addEventListener('click', function () {
+          if (!ko.dataset.sure) { ko.dataset.sure = '1'; ko.textContent = 'Tap again to sign ' + (m.name || m.id) + ' out'; setTimeout(function () { delete ko.dataset.sure; ko.textContent = 'Sign out everywhere'; }, 4000); return; }
+          m.kick = Date.now(); writeMember(m); renderMembers();
+          toast((m.name || m.id) + ' will be signed out on every phone next time the site opens');
+        });
+        body.appendChild(ko);
+      }
       var ctrls = el('div', 'm-ctrls');
       var role = el('select', 'm-role');
       role.setAttribute('aria-label', 'Role for ' + m.id);
@@ -19598,6 +19717,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function fbLogin(email, pass, create) {
     // Unticked "Stay signed in": the login ends when the browser tab is closed
     var keep = document.getElementById('au-stay').checked;
+    try { localStorage.setItem('signedAt', String(Date.now())); } catch (e) {}
     var P = firebase.auth.Auth.Persistence;
     return fb.auth.setPersistence(keep ? P.LOCAL : P.SESSION).catch(function () {}).then(function () { return doLogin(email, pass, create); });
   }
@@ -19701,6 +19821,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         fb.auth.signOut(); fbSetAccount(null);
         throw { msg: 'This login is not linked to a member ID any more. Ask the site admin.' };
       }
+      var sAt = 0; try { sAt = +localStorage.getItem('signedAt') || 0; } catch (e) {}
+      if (m.kick && m.kick > sAt) { fb.auth.signOut(); fbSetAccount(null); throw { msg: 'An admin signed you out of every phone. Sign in again with your ID and password.' }; }
       fbSetAccount(m);
       fbSeen(m);
       return m;
@@ -20071,15 +20193,25 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   });
   document.getElementById('dl-all').addEventListener('click', function () {
     if (!isSiteAdmin()) return;
-    var data = {
-      exported: new Date().toISOString(),
-      version: (document.querySelector('.site-ver') || {}).textContent || '',
-      tournaments: tournaments,
-      entries: Object.keys(entries).map(function (k) { return entries[k]; }),
-      members: members,
-      feedback: feedback
-    };
-    saveFile(stampName('nprc-backup', 'json'), JSON.stringify(data, null, 1), 'application/json');
+    var btn = document.getElementById('dl-all'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
+    var names = ['events', 'exco', 'calendar', 'polls', 'pollvotes', 'signups', 'signupres', 'notices', 'birthdays', 'chessjoin', 'runlog', 'motm', 'checkins', 'gallery', 'fund', 'fundslips', 'fundpaid', 'receipts', 'adminlog'];
+    function done() { btn.disabled = false; btn.textContent = was; }
+    Promise.all(names.map(bkColl)).then(function (res) {
+      var data = {
+        exported: new Date().toISOString(),
+        version: (document.querySelector('.site-ver') || {}).textContent || '',
+        site: { name: prefs.name || '', phone: prefs.phone || '', yt: prefs.yt || '', off: prefs.off || {}, accent: prefs.accent || '' },
+        tournaments: tournaments,
+        entries: Object.keys(entries).map(function (k) { return entries[k]; }),
+        members: members,
+        feedback: feedback
+      };
+      var skipped = [];
+      names.forEach(function (n, i) { if (res[i]) data[n] = bkSlim(res[i]); else skipped.push(n); });
+      if (skipped.length) data.notSaved = skipped;
+      saveFile(stampName('nprc-backup', 'json'), JSON.stringify(data, null, 1), 'application/json');
+      done(); toast('Backup saved');
+    }).catch(function () { done(); toast('Could not make the backup. Check your internet and try again.'); });
   });
 
   // Predictions, picks and quiz answers: one record per member per tournament
