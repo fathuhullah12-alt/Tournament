@@ -4335,7 +4335,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a class="bday-home" id="bday-today" href="#club" hidden></a>
 <div class="news-board" id="news-board" hidden></div>
       <div class="todo-list" id="todo-list" hidden></div>
-      <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song">
+      <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song" hidden>
         <audio id="tour-audio" preload="metadata" loop src="audio/tournament-song.mp3"></audio>
         <div class="tsong-left">
           <div class="tsong-disc" aria-hidden="true"><img id="tsong-disc-img" src="icons/icon-192.png?v=2" alt=""></div>
@@ -4428,6 +4428,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="btn btn-ghost btn-sm remind-btn d-remind" type="button" id="d-remind" hidden><svg class="i"><use href="#ic-calendar"/></svg>Remind me</button>
       <button class="btn btn-ghost btn-sm remind-btn d-remind d-invite" type="button" id="d-invite" hidden><svg class="i"><use href="#ic-whatsapp"/></svg>Invite friends on WhatsApp</button>
       <a class="btn btn-sm d-ref-bar" id="d-ref-panel" href="https://referee.noonuprc.com/" target="_blank" rel="noopener noreferrer" hidden>⚖️ Open Referee Panel</a>
+      <button class="btn btn-sm btn-ghost d-ref-bar" id="d-ep-panel" type="button" hidden style="margin-left:8px;">📋 Event Planner &amp; Budget</button>
       <p class="lock-note" id="d-lock" hidden><svg class="i"><use href="#ic-lock"/></svg>This tournament is finished, so it's locked. Only the owner or an admin can change it.</p>
 
       <div class="awards" id="d-awards">
@@ -4461,6 +4462,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <h1 class="detail-title">Leaderboard</h1>
       <p class="hf-sub">Top predictors across every tournament. Exact score 5 points, right winner and goal difference 3, right result 2, plus tournament picks.</p>
       <div id="lb-body"></div>
+    </div>
+  </section>
+
+  <section class="block detail" id="fund" hidden>
+    <div class="wrap" style="padding-top:6px;">
+      <iframe id="fund-frame" title="Club Fund" style="width:100%;height:calc(100svh - 126px);min-height:660px;border:0;border-radius:16px;background:var(--bg);display:block;"></iframe>
     </div>
   </section>
   <section class="block detail" id="club" hidden>
@@ -4574,7 +4581,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
       <nav class="pf-tiles" aria-label="Club tools">
         <a class="pf-tile pf-admin" href="#admin" data-site><span class="pf-ti ti-adm"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span><strong>Admin portal</strong><small>To-dos and every tool</small><b class="fb-badge pf-sum" hidden></b></a>
-        <a class="pf-tile pref-fund" href="fund.html" hidden><span class="pf-ti ti-fund"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg></span><strong>Club fund</strong><small>Your months and slips</small></a>
+        <a class="pf-tile pref-fund" href="#fund" hidden><span class="pf-ti ti-fund"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg></span><strong>Club fund</strong><small>Your months and slips</small></a>
         <a class="pf-tile pref-events" href="#events"><span class="pf-ti ti-ev"><svg class="i" aria-hidden="true"><use href="#ic-clipboard"/></svg></span><strong>Event manager</strong><small>Budget, tasks, teams</small></a>
         <a class="pf-tile" href="#members" data-site><span class="pf-ti ti-mem"><svg class="i" aria-hidden="true"><use href="#ic-users"/></svg></span><strong>Members</strong><small>IDs and roles</small><b class="fb-badge rs-badge" hidden></b></a>
         <a class="pf-tile" href="#feedback" data-site><span class="pf-ti ti-fb"><svg class="i" aria-hidden="true"><use href="#ic-chat"/></svg></span><strong>Feedback</strong><small>What members say</small><b class="fb-badge fb-badge-b" hidden></b></a>
@@ -5673,7 +5680,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
       <label class="field">
         <span>Player name</span>
-        <input id="pl-name" type="text" maxlength="40" placeholder="e.g. Ali Hassan">
+        <input id="pl-name" type="text" maxlength="40" list="ev-people" placeholder="Search by Service ID or Name (e.g. 1001 or Ali Hassan)">
       </label>
       <div class="field-row">
         <label class="field"><span>Jersey number</span><input id="pl-number" type="number" min="0" max="99" inputmode="numeric" placeholder="e.g. 10"></label>
@@ -7116,8 +7123,30 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   var view = { tab: 'current', type: 'all' };
   function isArchived(t) { return statusOf(t) === 'completed'; }
+  function evCloseBlockers(ev) {
+    if (!ev) return [];
+    var out = [];
+    var openTasks = (ev.tasks || []).filter(function (x) { return x.status !== 'done'; }).length;
+    if (openTasks) out.push(openTasks + ' task' + (openTasks === 1 ? '' : 's') + ' not done');
+    if (typeof evStage === 'function') {
+      var stg = evStage(ev);
+      if (stg && stg.all && stg.done < stg.all) out.push((stg.all - stg.done) + ' process step' + (stg.all - stg.done === 1 ? '' : 's') + ' remaining');
+    }
+    var hasLines = (ev.lines || []).length > 0;
+    if (hasLines && !ev.fundSettled) out.push('Event fund not settled to Club Fund');
+    return out;
+  }
+  function linkedEventFor(t) {
+    if (!t || typeof events === 'undefined' || !Array.isArray(events)) return null;
+    return events.find(function (e) { return e && (e.tournamentId === t.id || sameName(e.name, t.name)); }) || null;
+  }
   function setStatus(t, key) {
     if (statusOf(t) === key) return;
+    if (key === 'completed') {
+      var lev = linkedEventFor(t);
+      var blk = evCloseBlockers(lev);
+      if (blk.length) { toast('Cannot close yet: ' + blk.join(', ') + '.'); return; }
+    }
     t.status = key;
     save(tournaments);
     render();
@@ -8680,7 +8709,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var mid = auth.account.id, id = t.id + '__' + String(mid).replace(/[^A-Za-z0-9_-]/g, '-') + '__' + Date.now().toString(36);
         var body = {
           t: t.id, kind: 'sadaqat', member: mid, name: String(auth.account.name || '').slice(0, 80),
-          km: Math.round(amt * 100) / 100, amount: Math.round(amt * 100) / 100,
+          km: 1, amount: Math.round(amt * 100) / 100,
           anon: !!sh.querySelector('#sqm-anon').checked,
           note: sh.querySelector('#sqm-note').value.trim().slice(0, 100),
           day: todayISO(), at: Date.now(), st: 'p'
@@ -8689,14 +8718,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (ocrResult.match != null) body.ocrMatch = ocrResult.match;
         if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
         jrSetDoc('runlog/' + id, body).then(function () {
-          return jrSetDoc('runimg/' + id, { img: slipData, member: mid });
+          return jrSetDoc('runimg/' + id, { img: slipData, member: mid }).catch(function (x) {
+            return jrDelDoc('runlog/' + id).then(function () { throw x; }, function () { throw x; });
+          });
         }).then(function () {
           if (!jrStore()) followRuns();
           wrap.remove();
           toast(cfg.autoConfirm !== false ? 'JazakAllah Khair! Donation confirmed ✓' : 'Slip uploaded — awaiting confirmation');
-        }, function () {
+        }, function (err) {
           go.disabled = false; go.textContent = 'Submit Slip';
-          er.textContent = 'Could not upload. Check your internet.'; er.hidden = false;
+          er.textContent = 'Could not upload' + (err && err.code ? ' (' + err.code + ')' : '') + '. Check your internet or sign in again.'; er.hidden = false;
         });
       });
     }, btn);
@@ -8829,8 +8860,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           elE.hidden = false;
           elE.textContent = bits.length ? ('Original details captured: ' + bits.join(' · ')) : ('Original file captured: ' + (ex.fileName || 'photo'));
         });
-        // Keep exact original file bytes if under 700 KB so EXIF stays intact in file too; otherwise compress after EXIF extraction
-        if (f1.size <= 700000) {
+        // Keep exact original file bytes if under 320 KB (safe under Firestore doc limit); otherwise compress AFTER original EXIF is extracted
+        if (f1.size <= 320000) {
           var rdr = new FileReader();
           rdr.onload = function () { imgData = rdr.result; var pv = sh.querySelector('#phm-prev'); pv.src = imgData; pv.hidden = false; };
           rdr.readAsDataURL(f1);
@@ -8854,13 +8885,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (exifData) body.exif = exifData;
         if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
         jrSetDoc('runlog/' + id, body).then(function () {
-          return jrSetDoc('runimg/' + id, { img: imgData, member: mid, fileName: (exifData && exifData.fileName) || '' });
+          return jrSetDoc('runimg/' + id, { img: imgData, member: mid }).catch(function (x) {
+            return jrDelDoc('runlog/' + id).then(function () { throw x; }, function () { throw x; });
+          });
         }).then(function () {
           if (!jrStore()) followRuns();
           wrap.remove(); toast('Photo & original EXIF details submitted!');
-        }, function () {
+        }, function (err) {
           go.disabled = false; go.textContent = 'Submit Photo';
-          er.textContent = 'Could not upload. Check your internet.'; er.hidden = false;
+          er.textContent = 'Could not upload' + (err && err.code ? ' (' + err.code + ')' : '') + '. Try a smaller photo or sign in again.'; er.hidden = false;
         });
       });
     }, btn);
@@ -9039,12 +9072,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var form = el('form', 'ch-add'); form.setAttribute('novalidate', '');
       var inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Player name or Member ID'; inp.setAttribute('aria-label', 'Player name'); inp.setAttribute('list', 'ch-members');
       var dl = el('datalist'); dl.id = 'ch-members';
-      (members || []).forEach(function (m) { if (m && m.name) { var o = el('option'); o.value = m.name; dl.appendChild(o); } });
+      (members || []).forEach(function (m) {
+        if (!m || !m.name) return;
+        var o1 = el('option'); o1.value = m.name; o1.label = m.id ? ('ID ' + m.id) : ''; dl.appendChild(o1);
+        if (m.id) { var o2 = el('option'); o2.value = m.id + ' · ' + m.name; dl.appendChild(o2); }
+      });
       var add = el('button', 'btn', 'Add'); add.type = 'submit';
       form.appendChild(inp); form.appendChild(add); form.appendChild(dl);
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var v = inp.value.trim(); if (!v) { inp.focus(); return; }
+        if (v.indexOf(' · ') > -1) v = v.split(' · ')[0].trim();
         if (chAll(t).length >= max) { toast('This tournament is full (' + max + ' players). Edit it to allow more.'); return; }
         var m = memberById(v) || (members || []).filter(function (x) { return x && sameName(x.name, v); })[0] || null;
         var name = m ? m.name : v;
@@ -9275,14 +9313,30 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var di = document.getElementById('d-invite');
     di.hidden = st === 'completed';
     di.onclick = function () { openInvite(t, di); };
-    // Universal Referee / Judge Panel button for Admins, Managers, and Referees on all tournament types
+    // Universal Referee / Judge Panel + Linked Event Planner buttons for Admins & Managers on ALL event/tournament types
     var refBar = document.getElementById('d-ref-panel');
     if (refBar) {
-      var canRef = !type.sadaqat && !type.quiz && (isAdmin() || roleOf() === 'referee');
+      var canRef = isAdmin() || roleOf() === 'referee';
       refBar.hidden = !canRef;
       if (canRef) {
         refBar.href = 'https://referee.noonuprc.com/?t=' + encodeURIComponent(t.id);
-        refBar.textContent = type.photo ? '⚖️ Open Judge Panel' : type.run ? '⚖️ Open Strava Referee Panel' : type.chess ? '♟️ Open Chess Referee Panel' : type.digu ? '⚖️ Open Digu Referee Panel' : '⚖️ Open Referee Panel';
+        refBar.textContent = type.photo ? '⚖️ Open Judge Panel' : type.sadaqat ? '⚖️ Open Sadaqat Panel' : type.run ? '⚖️ Open Strava Referee Panel' : type.chess ? '♟️ Open Chess Referee Panel' : type.digu ? '⚖️ Open Digu Referee Panel' : '⚖️ Open Referee Panel';
+      }
+    }
+    var epBar = document.getElementById('d-ep-panel');
+    if (epBar) {
+      var canEp = isAdmin() && typeof canEventsAny === 'function' && canEventsAny();
+      epBar.hidden = !canEp;
+      if (canEp) {
+        epBar.onclick = function () {
+          var existing = linkedEventFor(t);
+          if (existing) { location.hash = '#e-' + existing.id; return; }
+          var ne = { id: 'e' + Date.now().toString(36), tournamentId: t.id, name: t.name, kind: t.category || 'Tournament', date: t.date || todayISO(), status: 'planning', lines: [], tasks: [], team: [], notes: '', created: new Date().toISOString(), updated: new Date().toISOString() };
+          events.unshift(ne);
+          if (typeof saveEvents === 'function') saveEvents();
+          toast('Linked Event Planner created for ' + t.name);
+          location.hash = '#e-' + ne.id;
+        };
       }
     }
     var desc = document.getElementById('d-desc');
@@ -14015,6 +14069,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var arch = ta.getAttribute('aria-selected') === 'true', c = +(n.textContent || 0);
       link.hidden = !arch && !c;
       link.textContent = arch ? '‹ Back to current tournaments' : 'Archive (' + c + ') ›';
+      var tsb = document.getElementById('tsong-bar');
+      if (tsb) tsb.hidden = !arch;
     }
     link.addEventListener('click', function () { (ta.getAttribute('aria-selected') === 'true' ? tc : ta).click(); window.scrollTo(0, 0); });
     new MutationObserver(sync).observe(document.getElementById('fbar'), { subtree: true, attributes: true, childList: true, characterData: true });
@@ -14775,7 +14831,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var seg = el('div', 'segmented ev-status-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Event status');
     EV_STATUS.slice(0, 4).forEach(function (s) {
       var b = el('button', null, s[1]); b.type = 'button'; b.setAttribute('aria-pressed', e.status === s[0] ? 'true' : 'false');
-      b.addEventListener('click', function () { e.status = s[0]; e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast('Status: ' + s[1]); });
+      b.addEventListener('click', function () {
+        if (s[0] === 'done') {
+          var blk = evCloseBlockers(e);
+          if (blk.length) { toast('Cannot close event yet: ' + blk.join(', ') + '.'); return; }
+        }
+        e.status = s[0]; e.updated = new Date().toISOString(); saveEvents(); renderEvent(); toast('Status: ' + s[1]);
+      });
       seg.appendChild(b);
     });
     inner.appendChild(seg);
@@ -16044,11 +16106,28 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     inp.addEventListener('blur', function () { setTimeout(function () { res.hidden = true; }, 150); });
   });
   function fillPeople(e) {
-    var dl = document.getElementById('ev-people'); dl.textContent = '';
+    var dl = document.getElementById('ev-people'); if (!dl) return;
+    dl.textContent = '';
     var seen = {};
-    (e && e.team || []).map(function (p) { return p.name; }).concat((members || []).map(function (m) { return m.name; }), (e && e.tasks || []).map(function (x) { return x.who; }))
+    (members || []).forEach(function (m) {
+      if (!m || !m.name) return;
+      var v1 = m.name, v2 = m.id ? (m.id + ' · ' + m.name) : '';
+      if (!seen[v1]) { seen[v1] = true; var o1 = el('option'); o1.value = v1; o1.label = m.id ? ('ID ' + m.id) : ''; dl.appendChild(o1); }
+      if (v2 && !seen[v2]) { seen[v2] = true; var o2 = el('option'); o2.value = v2; dl.appendChild(o2); }
+    });
+    (e && e.team || []).map(function (p) { return p.name; }).concat((e && e.tasks || []).map(function (x) { return x.who; }))
       .forEach(function (n) { if (n && !seen[n]) { seen[n] = true; var o = el('option'); o.value = n; dl.appendChild(o); } });
   }
+  // Auto-resolve "1001 · Ali Hassan" or bare service number "1001" to member name on player inputs
+  document.addEventListener('change', function (ev) {
+    var inp = ev.target;
+    if (!inp || inp.tagName !== 'INPUT' || inp.getAttribute('list') !== 'ev-people') return;
+    var val = (inp.value || '').trim();
+    if (!val) return;
+    if (val.indexOf(' · ') > -1) { inp.value = val.split(' · ').slice(1).join(' · ').trim(); return; }
+    var hit = (members || []).find(function (m) { return m && String(m.id || '').toLowerCase() === val.toLowerCase(); });
+    if (hit && hit.name) inp.value = hit.name;
+  });
 
   // Event details form
   var evModal = document.getElementById('ev-modal'), evEditing = null;
@@ -16430,6 +16509,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       hallSection.hidden = false;
       renderHall();
+    } else if (location.hash === '#fund') {
+      detail.id = null;
+      listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
+      var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
+      if (fSec) fSec.hidden = false;
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1';
+      if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -16445,6 +16531,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!jrStore()) { followNews(); followBdays(); followChessJoin(); followExco(); }
     }
     if (location.hash !== '#preferences') prefsSection.hidden = true;
+    var fSecHide = document.getElementById('fund'); if (fSecHide && location.hash !== '#fund') fSecHide.hidden = true;
     if (location.hash !== '#hall') hallSection.hidden = true;
     if (location.hash !== '#club') clubSection.hidden = true;
     if (location.hash !== '#leaderboard') lbSection.hidden = true;
@@ -17815,10 +17902,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!mine || !/^\d{4}-\d{2}$/.test(mine.from || '') || !(+pub.fee > 0)) { todoFund = null; renderTodo(); return; }
       var paid = {}; (mine.months || []).forEach(function (x) { if (x && x.k) paid[x.k] = true; });
       var wait = {}; slips.forEach(function (s) { if (s && s.status === 'pending' && /^\d{4}-\d{2}$/.test(s.from || '')) for (var i = 0; i < Math.min(24, +s.n || 1); i++) wait[ymAdd(s.from, i)] = true; });
-      var due = [], k = mine.from, now = ymNow(), guard = 0;
+      var due = [], k = (mine.from && mine.from >= '2027-01') ? mine.from : '2027-01', now = ymNow(), guard = 0;
       while (k <= now && guard++ < 120) { if (!paid[k] && !wait[k]) due.push(k); k = ymAdd(k, 1); }
       todoFund = { due: due, fee: +pub.fee, cur: pub.cur || 'MVR' };
       renderTodo();
+      // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1'; }, 1800);
     }, function () { todoFund = null; });
   }
   function todoItems() {
@@ -17858,7 +17947,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var d = todoFund.due, cur = d[d.length - 1] === ymNow();
       out.push({ id: 'fund|' + d.join(','), icon: '💰', cls: 'td-fund',
         title: d.length === 1 ? 'Club fund: ' + ymName(d[0]) + ' not paid yet' : 'Club fund: ' + d.length + ' months not paid',
-        sub: (d.length === 1 ? todoFund.cur + ' ' + todoFund.fee : todoFund.cur + ' ' + (todoFund.fee * d.length) + ' due') + ' · send your slip', go: 'Pay', href: 'fund.html', at: cur ? 1 : 2 });
+        sub: (d.length === 1 ? todoFund.cur + ' ' + todoFund.fee : todoFund.cur + ' ' + (todoFund.fee * d.length) + ' due') + ' · send your slip', go: 'Pay', href: '#fund', at: cur ? 1 : 2 });
     }
     return out;
   }
@@ -19191,7 +19280,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function srItems() {
     var out = [];
     function add(k, title, sub, go, mid) { if (title) out.push({ k: k, t: String(title), s: sub || '', go: go, mid: mid }); }
-    [['Home', '#top', 'Live matches and tournaments'], ['Club', '#club', 'News, sign-ups, activity and photos'], ['Leaderboard', '#leaderboard', 'Top predictors'], ['Hall of Fame', '#hall', 'Champions and top scorers'], ['Profile', '#preferences', 'Your account, badges and settings'], ['Club fund', 'fund.html', 'Monthly fees and slips']].forEach(function (p) { add('page', p[0], p[2], p[1]); });
+    [['Home', '#top', 'Live matches and tournaments'], ['Club', '#club', 'News, sign-ups, activity and photos'], ['Leaderboard', '#leaderboard', 'Top predictors'], ['Hall of Fame', '#hall', 'Champions and top scorers'], ['Profile', '#preferences', 'Your account, badges and settings'], ['Club fund', '#fund', 'Monthly fees and slips']].forEach(function (p) { add('page', p[0], p[2], p[1]); });
     if (isSiteAdmin()) add('page', 'Admin portal', 'Tools and site settings', '#admin');
     var stLabel = { live: 'Live', upcoming: 'Upcoming', completed: 'Finished' };
     tournaments.forEach(function (t) {
@@ -20032,7 +20121,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     [
       ['New tournament', 'Futsal, Digu, Chess, Photo, Sadaqat', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
       ['Referee Panel', 'Live scoreboards & judges', 'ic-rank', 'ti-ev', 'https://referee.noonuprc.com/'],
-      ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', 'fund.html'],
+      ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', '#fund'],
       ['Event Planner', 'Budget, tasks, check-in', 'ic-clipboard', 'ti-ev', function () { adGo('#events'); }],
       ['Members', 'IDs, roles, passwords', 'ic-users', 'ti-mem', function () { adGo('#members'); }],
       ['News board', 'Post a notice', 'ic-bell', 'ti-fb', function (a) { openNews(a); }],
