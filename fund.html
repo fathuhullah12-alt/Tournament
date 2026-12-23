@@ -1495,7 +1495,7 @@ function addById(){
 function followFull(){
   let rt=null;const qRender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(booted)render()},60)};
   try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
-  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data());try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;qRender()}},()=>{}));
+  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
     if(d.metadata.hasPendingWrites)return;
     const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
@@ -1520,8 +1520,8 @@ function followMember(){
   unsub.push(db.doc('fund/public').onSnapshot(d=>{pub=d.exists?d.data():{};build()},fail));
   unsub.push(db.doc('fundpaid/'+ME.id).onSnapshot(d=>{mine=d.exists?d.data():null;build()},fail));
   let my1=[],my2=[];const mergeMy=()=>{const seen=new Set();my=[...my1,...my2].filter(x=>!x.id||(!seen.has(x.id)&&seen.add(x.id)));build()};
-  unsub.push(db.collection('fundslips').where('member','==',ME.id).onSnapshot(q=>{my1=q.docs.map(d=>d.data());mergeMy()},fail));
-  unsub.push(db.collection('fundslips').where('paidBy','==',ME.id).onSnapshot(q=>{my2=q.docs.map(d=>d.data());mergeMy()},()=>{}));
+  unsub.push(db.collection('fundslips').where('member','==',ME.id).onSnapshot(q=>{my1=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));mergeMy()},fail));
+  unsub.push(db.collection('fundslips').where('paidBy','==',ME.id).onSnapshot(q=>{my2=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));mergeMy()},()=>{}));
 }
 async function cloudBoot(){
   if(!fastBoot())gate('Loading the club fund…','');

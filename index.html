@@ -8132,18 +8132,54 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   // ---- Strava challenge: members log runs with a screenshot, managers approve, approved km make the leaderboard ----
   var STRAVA_CLUB = 'https://www.strava.com/clubs/2452032';
-  var rnRows = [], rnOn = false, rnUnsub = null, rnOpenFor = null;
+  var rnRows = [], rnBaseRows = [], evSlipRows = [], rnOn = false, rnUnsub = null, evSlipUnsub = null, rnOpenFor = null;
+  function slipToEventRow(s) {
+    if (!s || !s.coll || typeof s.coll !== 'string') return null;
+    if (s.coll.indexOf('sadaqat:') === 0) {
+      var tid = s.coll.slice(8), note = String(s.note || ''), anon = note.indexOf('[ANON]') === 0;
+      if (anon) note = note.replace(/^\[ANON\]\s*/, '');
+      var st = s.status === 'received' ? 'a' : s.status === 'rejected' ? 'r' : 'p';
+      if (s.img) sqImgCache[s.id] = s.img;
+      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch };
+    }
+    if (s.coll.indexOf('photo:') === 0) {
+      var ptid = s.coll.slice(6), meta = {};
+      try { meta = JSON.parse(s.note || '{}') || {}; } catch (e) { meta = { cap: s.note || '' }; }
+      if (s.img) phImgCache[s.id] = s.img;
+      return { id: s.id, _slip: true, t: ptid, kind: 'photo', member: s.member, name: s.name || s.member, km: 1, title: meta.title || s.collName || 'Photo', caption: meta.cap || '', exif: meta.exif || null, score: meta.score != null ? meta.score : null, rank: meta.rank || 0, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: s.status === 'rejected' ? 'r' : 'p' };
+    }
+    return null;
+  }
+  function mergeRunAndSlipRows() {
+    var seen = {}, out = [];
+    evSlipRows.concat(rnBaseRows).forEach(function (x) {
+      if (!x || !x.t || !x.member || seen[x.id]) return;
+      seen[x.id] = true; out.push(x);
+    });
+    rnRows = out;
+    rnRefresh();
+  }
   function followRuns() {
     var st = jrStore();
-    if (!st) { var o = jrLocal('jr.runlog'); rnRows = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.t && x.member; }); rnRefresh(); return; }
+    if (!st) {
+      var o = jrLocal('jr.runlog'); rnBaseRows = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.t && x.member; });
+      var o2 = jrLocal('jr.fundslips'); evSlipRows = Object.keys(o2).map(function (k) { return slipToEventRow(Object.assign({ id: k }, o2[k])); }).filter(Boolean);
+      mergeRunAndSlipRows(); return;
+    }
     if (rnOn) return;
     if (FB_MODE && !auth.account) return;
     if (rnUnsub) { rnUnsub(); rnUnsub = null; }
+    if (evSlipUnsub) { evSlipUnsub(); evSlipUnsub = null; }
     rnOn = true;
     rnUnsub = st.collection('runlog').onSnapshot(function (snap) {
-      rnRows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.t && x.member; });
-      rnRefresh();
+      rnBaseRows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.t && x.member; });
+      mergeRunAndSlipRows();
     }, function () { rnOn = false; rnUnsub = null; });
+    var qSlips = isAdmin() ? st.collection('fundslips') : st.collection('fundslips').where('member', '==', auth.account.id);
+    evSlipUnsub = qSlips.onSnapshot(function (snap) {
+      evSlipRows = snap.docs.map(function (d) { return slipToEventRow(Object.assign({ id: d.id }, d.data())); }).filter(Boolean);
+      mergeRunAndSlipRows();
+    }, function () {});
   }
   function rnRefresh() {
     if (tournaments.some(function (x) { var ty = typeOf(x.category); return ty.run || ty.photo || ty.sadaqat; })) render();
@@ -8716,34 +8752,25 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (!(amt > 0)) { er.textContent = 'Enter a valid amount.'; er.hidden = false; return; }
         if (!slipData) { er.textContent = 'Attach your transfer slip photo.'; er.hidden = false; return; }
         var go = sh.querySelector('#sqm-go'); go.disabled = true; go.textContent = 'Uploading…';
-        var mid = auth.account.id, id = t.id + '__' + String(mid).replace(/[^A-Za-z0-9_-]/g, '-') + '__' + Date.now().toString(36);
-        var body = {
-          t: t.id, kind: 'sadaqat', member: mid, name: String(auth.account.name || '').slice(0, 80),
-          km: 1, amount: Math.round(amt * 100) / 100,
-          anon: !!sh.querySelector('#sqm-anon').checked,
-          note: sh.querySelector('#sqm-note').value.trim().slice(0, 100),
-          day: todayISO(), at: Date.now(), st: 'p'
+        var mid = auth.account.id, id = 'sq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        var amtVal = Math.round(amt * 100) / 100;
+        var noteRaw = sh.querySelector('#sqm-note').value.trim().slice(0, 100);
+        var slipDoc = {
+          id: id, member: mid, name: String(auth.account.name || mid).slice(0, 80),
+          to: '', from: ymNow(), n: 1, amt: amtVal, date: todayISO(),
+          img: slipData, note: (sh.querySelector('#sqm-anon').checked ? '[ANON] ' : '') + noteRaw,
+          status: cfg.autoConfirm !== false ? 'received' : 'pending',
+          at: todayISO() + ' ' + new Date().toTimeString().slice(0, 5),
+          coll: 'sadaqat:' + t.id, collName: String(t.name || 'Sadaqat').slice(0, 80)
         };
-        if (ocrResult.amt != null) body.ocrAmt = ocrResult.amt;
-        if (ocrResult.match != null) body.ocrMatch = ocrResult.match;
-        if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
-        jrSetDoc('runlog/' + id, body).catch(function (e1) {
-          if (e1 && e1.code === 'permission-denied') {
-            var strictBody = {
-              t: t.id, member: mid,
-              name: ((body.anon ? 'Anonymous' : body.name) + ' · ' + body.amount).slice(0, 80),
-              km: Math.min(300, Math.max(0.01, body.amount <= 300 ? body.amount : 1)),
-              day: body.day, at: body.at, st: 'p'
-            };
-            if (body.uid) strictBody.uid = body.uid;
-            return jrSetDoc('runlog/' + id, strictBody);
-          }
-          throw e1;
-        }).then(function () {
-          return jrSetDoc('runimg/' + id, { img: slipData, member: mid }).catch(function (x) {
-            return jrDelDoc('runlog/' + id).then(function () { throw x; }, function () { throw x; });
-          });
-        }).then(function () {
+        if (ocrResult.amt != null) slipDoc.ocrAmt = ocrResult.amt;
+        if (ocrResult.match != null) slipDoc.ocrMatch = ocrResult.match;
+        if (slipDoc.img && slipDoc.img.length > 880000) {
+          go.disabled = false; go.textContent = 'Submit Slip';
+          er.textContent = 'Slip image is too large — try a screenshot instead.'; er.hidden = false; return;
+        }
+        jrSetDoc('fundslips/' + id, slipDoc).then(function () {
+          sqImgCache[id] = slipData;
           if (!jrStore()) followRuns();
           wrap.remove();
           toast(cfg.autoConfirm !== false ? 'JazakAllah Khair! Donation confirmed ✓' : 'Slip uploaded — awaiting confirmation');
@@ -8904,30 +8931,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (!title) { er.textContent = 'Add a photo title.'; er.hidden = false; return; }
         if (!imgData) { er.textContent = 'Choose a photo to upload.'; er.hidden = false; return; }
         var go = sh.querySelector('#phm-go'); go.disabled = true; go.textContent = 'Uploading…';
-        var mid = auth.account.id, id = t.id + '__' + String(mid).replace(/[^A-Za-z0-9_-]/g, '-') + '__' + Date.now().toString(36);
-        var body = {
-          t: t.id, kind: 'photo', member: mid, name: String(auth.account.name || '').slice(0, 80),
-          km: 1, title: title, caption: sh.querySelector('#phm-cap').value.trim().slice(0, 140),
-          day: todayISO(), at: Date.now(), st: 'p'
+        var mid = auth.account.id, id = 'ph_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        var metaPayload = { title: title, cap: sh.querySelector('#phm-cap').value.trim().slice(0, 140) };
+        if (exifData) metaPayload.exif = exifData;
+        var photoDoc = {
+          id: id, member: mid, name: String(auth.account.name || mid).slice(0, 80),
+          to: '', from: ymNow(), n: 1, amt: 1, date: todayISO(),
+          img: imgData, note: JSON.stringify(metaPayload),
+          status: 'pending', at: todayISO() + ' ' + new Date().toTimeString().slice(0, 5),
+          coll: 'photo:' + t.id, collName: title.slice(0, 80)
         };
-        if (exifData) body.exif = exifData;
-        if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
-        jrSetDoc('runlog/' + id, body).catch(function (e1) {
-          if (e1 && e1.code === 'permission-denied') {
-            var strictBody = {
-              t: t.id, member: mid,
-              name: (title + ' — ' + body.name).slice(0, 80),
-              km: 1, day: body.day, at: body.at, st: 'p'
-            };
-            if (body.uid) strictBody.uid = body.uid;
-            return jrSetDoc('runlog/' + id, strictBody);
-          }
-          throw e1;
-        }).then(function () {
-          return jrSetDoc('runimg/' + id, { img: imgData, member: mid }).catch(function (x) {
-            return jrDelDoc('runlog/' + id).then(function () { throw x; }, function () { throw x; });
-          });
-        }).then(function () {
+        if (photoDoc.img && photoDoc.img.length > 880000) {
+          go.disabled = false; go.textContent = 'Submit Photo';
+          er.textContent = 'Compressed photo still exceeded 880 KB — try another photo.'; er.hidden = false; return;
+        }
+        jrSetDoc('fundslips/' + id, photoDoc).then(function () {
+          phImgCache[id] = imgData;
           if (!jrStore()) followRuns();
           wrap.remove(); toast('Photo & original EXIF details submitted!');
         }, function (err) {
