@@ -4178,6 +4178,41 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-player { border-color: var(--neon-line); }
 .card { background: var(--neon-wash), radial-gradient(110% 140% at 0% 90%, var(--card-glow), transparent 60%), var(--card); }
 .card:hover, .pf-tile:hover, .hf-card:hover { border-color: var(--neon-line-hi); box-shadow: var(--neon-shadow-hi); }
+/* Photo Competition, Digu & Sadaqat Fundraising */
+.t-rose { background: color-mix(in srgb, #e11d48 16%, transparent); color: #e11d48; border-color: color-mix(in srgb, #e11d48 34%, transparent); }
+.t-teal { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); border-color: color-mix(in srgb, var(--teal) 34%, transparent); }
+.sq-cardline { display: grid; gap: 6px; margin-top: 10px; padding: 10px 12px; border-radius: 13px; background: color-mix(in srgb, #10b981 10%, var(--bg)); border: 1px solid color-mix(in srgb, #10b981 30%, var(--line)); }
+.sq-cl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.sq-cl-top b { font: 800 16px/1.1 var(--font-display); color: #10b981; }
+.sq-cl-top small { color: var(--fg-muted); font-weight: 600; }
+.sq-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+.sq-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10b981, #14b8a6, #f59e0b); transition: width .45s ease; }
+.sq-wrap, .ph-wrap { display: grid; gap: 14px; }
+.sq-hero { display: grid; gap: 12px; padding: 18px; border-radius: 20px; border: 1px solid color-mix(in srgb, #10b981 36%, var(--line)); background: linear-gradient(145deg, color-mix(in srgb, #10b981 12%, var(--bg-raised)), var(--bg-raised)); }
+.sq-nums { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sq-raised { font: 800 32px/1 var(--font-display); color: #10b981; }
+.sq-target { font-size: 14px; color: var(--fg-muted); font-weight: 700; }
+.sq-lvl { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: color-mix(in srgb, #f59e0b 18%, transparent); color: #d97706; border: 1px solid color-mix(in srgb, #f59e0b 38%, transparent); }
+.sq-bank { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+.sq-bank b { display: block; font-size: 13.5px; }
+.sq-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sq-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-soft); flex-wrap: wrap; }
+.sq-rtx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.sq-rtx b { font-size: 14.5px; }
+.sq-rtx small { font-size: 12px; color: var(--fg-muted); }
+.sq-amt { font: 800 17px/1 var(--font-display); color: #10b981; white-space: nowrap; }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.ph-card { display: grid; gap: 8px; padding: 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-raised); overflow: hidden; }
+.ph-card.is-win { border-color: color-mix(in srgb, #f59e0b 55%, var(--line)); box-shadow: 0 8px 22px -12px rgba(245, 158, 11, .45); }
+.ph-img-wrap { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: var(--bg); cursor: pointer; display: grid; place-items: center; }
+.ph-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-rank { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; font: 800 11.5px/1 var(--font-body); background: rgba(15, 23, 42, .85); color: #fbbf24; backdrop-filter: blur(6px); }
+.ph-score-pill { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border-radius: 999px; font: 800 11.5px/1 var(--font-body); background: rgba(15, 23, 42, .85); color: #34d399; backdrop-filter: blur(6px); }
+.ph-meta { display: grid; gap: 2px; }
+.ph-meta b { font-size: 14.5px; }
+.ph-meta small { font-size: 12px; color: var(--fg-muted); }
+.ph-jacts { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.d-ref-bar { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -4259,7 +4294,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a href="#admin" data-site class="nav-admin"><span class="nav-ic"><svg class="i"><use href="#ic-shield"/></svg></span><span>Admin portal</span><b class="fb-badge pf-sum ad-sum" hidden></b></a>
       <a href="#members" data-site><span class="nav-ic"><svg class="i"><use href="#ic-users"/></svg></span><span>Members</span><b class="fb-badge rs-badge" hidden></b></a>
       <a href="#feedback" data-site><span class="nav-ic"><svg class="i"><use href="#ic-chat"/></svg></span><span>Feedback</span><b class="fb-badge" id="fb-badge" hidden></b></a>
-      <a href="#events" data-admin><span class="nav-ic"><svg class="i"><use href="#ic-clipboard"/></svg></span><span>Events</span></a>
+      <a href="#events" data-admin><span class="nav-ic"><svg class="i"><use href="#ic-clipboard"/></svg></span><span>Event Planner</span></a>
       <a href="#leaderboard" class="nav-lb"><span class="nav-ic"><svg class="i"><use href="#ic-rank"/></svg></span><span>Leaderboard</span></a>
       <a href="#hall"><span class="nav-ic"><svg class="i"><use href="#ic-trophy"/></svg></span><span>Hall of Fame</span></a>
       <a href="#preferences"><span class="nav-ic"><svg class="i"><use href="#ic-gear"/></svg></span><span>Settings</span></a>
@@ -4348,6 +4383,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button type="button" data-type="Football" aria-pressed="false">Football</button>
           <button type="button" data-type="Chess" aria-pressed="false">Chess</button>
           <button type="button" data-type="Run" aria-pressed="false">Run</button>
+          <button type="button" data-type="Photo" aria-pressed="false">Photo</button>
+          <button type="button" data-type="Digu" aria-pressed="false">Digu</button>
+          <button type="button" data-type="Sadaqat" aria-pressed="false">Sadaqat</button>
           <button type="button" data-type="Futsal" aria-pressed="false">Futsal</button>
         </div>
       </div>
@@ -4387,6 +4425,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="pred-sw" id="d-predsw" data-admin hidden><span class="ps-ic"><svg class="i"><use href="#ic-target"/></svg></span><div><b>Score predictions</b><small id="d-predsw-note"></small></div><button class="switch" type="button" role="switch" id="d-predsw-btn" aria-checked="false" aria-label="Score predictions"><span></span></button></div>
       <button class="btn btn-ghost btn-sm remind-btn d-remind" type="button" id="d-remind" hidden><svg class="i"><use href="#ic-calendar"/></svg>Remind me</button>
       <button class="btn btn-ghost btn-sm remind-btn d-remind d-invite" type="button" id="d-invite" hidden><svg class="i"><use href="#ic-whatsapp"/></svg>Invite friends on WhatsApp</button>
+      <a class="btn btn-sm d-ref-bar" id="d-ref-panel" href="https://referee.noonuprc.com/" target="_blank" rel="noopener noreferrer" hidden>⚖️ Open Referee Panel</a>
       <p class="lock-note" id="d-lock" hidden><svg class="i"><use href="#ic-lock"/></svg>This tournament is finished, so it's locked. Only the owner or an admin can change it.</p>
 
       <div class="awards" id="d-awards">
@@ -4802,7 +4841,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <a class="back" href="#tournaments"><svg class="i"><use href="#ic-left"/></svg>All tournaments</a>
       <div class="ev-head">
         <div>
-          <h1 class="detail-title">Events</h1>
+          <h1 class="detail-title">Event Planner</h1>
           <p class="detail-sub">Plan tournaments, fundraisers and club events: budget, tasks and progress. Only admins and managers see this page.</p>
         </div>
         <button class="btn" type="button" id="ev-new"><svg class="i"><use href="#ic-plus"/></svg>New event</button>
@@ -4820,7 +4859,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   <section class="block detail" id="event-page" hidden>
     <div class="wrap prefs">
-      <a class="back" href="#events"><svg class="i"><use href="#ic-left"/></svg>All events</a>
+      <a class="back" href="#events"><svg class="i"><use href="#ic-left"/></svg>Event Planner</a>
       <div class="ev-top">
         <div class="ev-chips" id="ev-chips"></div>
         <h1 class="detail-title" id="ev-title"></h1>
@@ -5031,9 +5070,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <input id="f-rend" type="date">
           <em class="err" id="err-rend" hidden>Pick an end date on or after the start.</em>
         </label>
-        <label class="field">
+        <label class="field" id="row-rgoal">
           <span>Goal per runner, km (optional)</span>
           <input id="f-rgoal" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="e.g. 50">
+        </label>
+      </div>
+      <div id="row-sadaqat" hidden style="display:grid;gap:10px;">
+        <div class="field-row">
+          <label class="field">
+            <span>Initial target (MVR)</span>
+            <input id="f-sq-target" type="number" min="100" step="100" value="5000" inputmode="numeric" placeholder="e.g. 5000">
+          </label>
+          <label class="field">
+            <span>Auto step-up amount</span>
+            <input id="f-sq-step" type="number" min="100" step="100" value="5000" inputmode="numeric" placeholder="e.g. 5000">
+          </label>
+        </div>
+        <label class="field">
+          <span>Bank / Account details (optional)</span>
+          <input id="f-sq-bank" type="text" maxlength="120" placeholder="e.g. BML MVR 7730000... · NPRC">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer;">
+          <input id="f-sq-auto" type="checkbox" checked>
+          <span>Auto-confirm member donation slips (Admins can edit/change anytime)</span>
         </label>
       </div>
       <div class="field-row" id="row-single" hidden>
@@ -6445,6 +6504,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     { name: 'Quiz', tag: 'Daily quiz', tone: 'amber', quiz: true, aliases: ['Daily quiz'] },
     { name: 'Chess', tag: 'Chess', tone: 'violet', chess: true },
     { name: 'Run', tag: 'Strava challenge', tone: 'orange', run: true },
+    { name: 'Photo', tag: 'Photo competition', tone: 'rose', photo: true },
+    { name: 'Digu', tag: 'Digu tournament', tone: 'teal', digu: true },
+    { name: 'Sadaqat', tag: 'Sadaqat', tone: 'green', sadaqat: true },
     { name: 'Football', tag: 'Football', tone: 'blue' },
     { name: 'Futsal', tag: 'Futsal', tone: 'green' }
   ];
@@ -6524,6 +6586,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Saved status wins; older tournaments fall back to their date
   function statusOf(t) {
     if (t.run) { if (t.status === 'completed') return 'completed'; var rd = todayISO(); return rd < t.date ? 'upcoming' : rd > (t.run.end || t.date) ? 'completed' : 'live'; }
+    if (t.photo) { if (t.status === 'completed') return 'completed'; var pd = todayISO(); return pd < t.date ? 'upcoming' : (t.photo.end && pd > t.photo.end) ? 'completed' : 'live'; }
+    if (t.sadaqat) { if (t.status === 'completed') return 'completed'; var sd = todayISO(); return sd < t.date ? 'upcoming' : (t.sadaqat.end && sd > t.sadaqat.end) ? 'completed' : 'live'; }
     // Once the first match has kicked off (or has a result) the tournament is Live until it is marked Completed
     if (t.status !== 'completed' && t.chess && (t.chess.rounds || []).length) return 'live';
     if (t.status !== 'completed' && (t.matches || []).some(function (m) { return m.started || (m.goals || []).length || (m.hs != null && m.as != null); })) return 'live';
@@ -6655,6 +6719,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       ft.appendChild(fr); card.appendChild(ft);
     } else if (type.run) {
       card.appendChild(runCardLine(t));
+    } else if (type.photo) {
+      card.appendChild(photoCardLine(t));
+    } else if (type.sadaqat) {
+      card.appendChild(sadaqatCardLine(t));
     } else if (type.chess) {
       card.appendChild(chessCardLine(t));
     } else if (championOf(t)) {
@@ -7303,21 +7371,25 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var b = e.currentTarget; b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
   });
   function syncFields() {
-    var run = !!typeOf(f.cat.value).run, quiz = typeOf(f.cat.value).quiz || run, chess = !!typeOf(f.cat.value).chess;
-    document.getElementById('row-loc').hidden = !!quiz;
-    var single = !quiz && !chess && f.format.value === 'single';
+    var ty = typeOf(f.cat.value);
+    var run = !!ty.run, photo = !!ty.photo, sadaqat = !!ty.sadaqat, digu = !!ty.digu;
+    var special = ty.quiz || run || photo || sadaqat, chess = !!ty.chess;
+    document.getElementById('row-loc').hidden = !!special;
+    var single = !special && !chess && f.format.value === 'single';
     document.getElementById('row-chess').hidden = !chess;
-    document.getElementById('row-run').hidden = !run;
-    f.date.previousElementSibling.textContent = run ? 'Starts on' : 'Date';
+    document.getElementById('row-run').hidden = !(run || photo || sadaqat);
+    document.getElementById('row-rgoal').hidden = !run;
+    document.getElementById('row-sadaqat').hidden = !sadaqat;
+    f.date.previousElementSibling.textContent = (run || photo || sadaqat) ? 'Starts on' : 'Date';
     document.getElementById('row-crounds').hidden = !chess || document.getElementById('f-cfmt').value !== 'swiss';
-    document.getElementById('f-teams-l').textContent = chess ? 'Maximum players' : 'Maximum teams';
+    document.getElementById('f-teams-l').textContent = (chess || digu) ? 'Maximum players' : 'Maximum teams';
     document.getElementById('f-cfmt').disabled = !!(chess && editing && editing.chess && (editing.chess.rounds || []).length);
-    document.getElementById('row-teams').hidden = !!quiz || single;
-    document.getElementById('row-format').hidden = !!quiz || chess || !!(editing && editing.format === 'single');
-    document.getElementById('row-groups').hidden = !!quiz || chess || f.format.value !== 'groups';
+    document.getElementById('row-teams').hidden = !!special || single;
+    document.getElementById('row-format').hidden = !!special || chess || !!(editing && editing.format === 'single');
+    document.getElementById('row-groups').hidden = !!special || chess || f.format.value !== 'groups';
     document.getElementById('row-single').hidden = !single;
     document.getElementById('row-time').hidden = !single;
-    document.getElementById('form-title').textContent = (editing ? 'Edit ' : 'New ') + (single ? 'match' : run ? 'challenge' : 'tournament');
+    document.getElementById('form-title').textContent = (editing ? 'Edit ' : 'New ') + (single ? 'match' : run ? 'challenge' : photo ? 'photo competition' : sadaqat ? 'Sadaqat fundraiser' : 'tournament');
   }
   f.cat.addEventListener('change', syncFields);
   f.format.addEventListener('change', syncFields);
@@ -7380,6 +7452,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       f.loc.value = t.location || ''; f.teams.value = t.teams || 8;
       f.format.value = t.format || 'league'; f.groups.value = t.groups || 2; f.desc.value = t.description || '';
       if (t.run) { document.getElementById('f-rend').value = t.run.end || ''; document.getElementById('f-rgoal').value = t.run.goal || ''; }
+      if (t.photo) { document.getElementById('f-rend').value = t.photo.end || ''; }
+      if (t.sadaqat) {
+        document.getElementById('f-rend').value = t.sadaqat.end || '';
+        document.getElementById('f-sq-target').value = t.sadaqat.target || 5000;
+        document.getElementById('f-sq-step').value = t.sadaqat.step || 5000;
+        document.getElementById('f-sq-bank').value = t.sadaqat.bank || '';
+        document.getElementById('f-sq-auto').checked = t.sadaqat.autoConfirm !== false;
+      }
       if (typeOf(t.category).chess) { f.format.value = 'league'; document.getElementById('f-cfmt').value = t.format === 'rr' || t.format === 'ko' ? t.format : 'swiss'; document.getElementById('f-crounds').value = t.rounds || 5; }
       if (t.format === 'single') {
         var sq = t.squads || [], m0 = (t.matches || [])[0];
@@ -7736,7 +7816,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var run = !!typeOf(f.cat.value).run, quiz = typeOf(f.cat.value).quiz || run, chess = !!typeOf(f.cat.value).chess;
+    var ty = typeOf(f.cat.value);
+    var run = !!ty.run, photo = !!ty.photo, sadaqat = !!ty.sadaqat;
+    var quiz = ty.quiz || run || photo || sadaqat, chess = !!ty.chess;
     var format = chess ? document.getElementById('f-cfmt').value : f.format.value;
     var crounds = Math.min(15, Math.max(1, parseInt(document.getElementById('f-crounds').value, 10) || 5));
     var name = f.name.value.trim();
@@ -7758,11 +7840,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       setError(f[er[0]], er[1], bad[er[0]]);
       if (bad[er[0]] && !first) first = f[er[0]];
     });
-    var rend = document.getElementById('f-rend'), rbad = run && (!rend.value || (!!f.date.value && rend.value < f.date.value));
+    var rend = document.getElementById('f-rend'), rbad = (run || photo) && (!rend.value || (!!f.date.value && rend.value < f.date.value));
+    if (sadaqat && rend.value && f.date.value && rend.value < f.date.value) rbad = true;
     setError(rend, 'err-rend', !!rbad);
     if (rbad && !first) first = rend;
     if (first) { first.focus(); return; }
     var runObj = run ? { end: rend.value, goal: Math.max(0, Math.min(5000, parseInt(document.getElementById('f-rgoal').value, 10) || 0)) } : null;
+    var photoObj = photo ? { end: rend.value } : null;
+    var sqObj = sadaqat ? {
+      end: rend.value || '',
+      target: Math.max(100, parseInt(document.getElementById('f-sq-target').value, 10) || 5000),
+      step: Math.max(100, parseInt(document.getElementById('f-sq-step').value, 10) || 5000),
+      bank: document.getElementById('f-sq-bank').value.trim(),
+      autoConfirm: !!document.getElementById('f-sq-auto').checked,
+      cur: 'MVR',
+      manual: (editing && editing.sadaqat && Array.isArray(editing.sadaqat.manual)) ? editing.sadaqat.manual : []
+    } : null;
 
     if (editing) {
       editing.name = name;
@@ -7773,6 +7866,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!(chess && editing.chess && (editing.chess.rounds || []).length)) editing.format = quiz ? '' : format;
       if (chess) { chOf(editing); editing.rounds = crounds; editing.predOff = true; }
       if (run) { editing.run = runObj; editing.predOff = true; } else delete editing.run;
+      if (photo) { editing.photo = Object.assign(editing.photo || {}, photoObj); editing.predOff = true; } else delete editing.photo;
+      if (sadaqat) { editing.sadaqat = sqObj; editing.predOff = true; } else delete editing.sadaqat;
       editing.groups = !quiz && format === 'groups' ? groups : 0;
       editing.description = f.desc.value.trim();
       editing.hidden = document.getElementById('f-hidden').getAttribute('aria-checked') === 'true';
@@ -7817,6 +7912,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     if (chess) { added.chess = { players: [], rounds: [], open: true }; added.rounds = crounds; added.predOff = true; }
     if (run) { added.run = runObj; added.predOff = true; delete added.status; }
+    if (photo) { added.photo = photoObj; added.predOff = true; delete added.status; }
+    if (sadaqat) { added.sadaqat = sqObj; added.predOff = true; delete added.status; }
     if (formLogo) added.logo = formLogo;
     if (formColor) added.color = formColor;
     view.tab = isArchived(added) ? 'archive' : 'current';
@@ -8014,12 +8111,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }, function () { rnOn = false; rnUnsub = null; });
   }
   function rnRefresh() {
-    if (tournaments.some(function (x) { return typeOf(x.category).run; })) render();
-    var t = current(); if (t && !detailSection.hidden && typeOf(t.category).run) renderDetail();
+    if (tournaments.some(function (x) { var ty = typeOf(x.category); return ty.run || ty.photo || ty.sadaqat; })) render();
+    var t = current(); if (t && !detailSection.hidden) { var ty = typeOf(t.category); if (ty.run || ty.photo || ty.sadaqat) renderDetail(); }
   }
   function rnOf(t) { if (!t.run || typeof t.run !== 'object') t.run = { end: t.date, goal: 0 }; return t.run; }
   function rnEnd(t) { return rnOf(t).end || t.date; }
-  function rnLogs(t) { return rnRows.filter(function (r) { return r.t === t.id; }); }
+  function rnLogs(t) { return rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'run'); }); }
   function rnKmText(x) { var v = Math.round((+x || 0) * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + ' km'; }
   function rnShortDate(iso) { var p = String(iso || '').split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? '' : DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
   function rnOpen(t) { var d = todayISO(); return t.status !== 'completed' && d >= t.date && d <= rnEnd(t); }
@@ -8198,6 +8295,365 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       closeModal(rnModal); toast('Sent. A manager will check it soon.');
     }, function () { save.disabled = false; no('Could not send. Check your internet and try again.'); });
   });
+
+  // ===== Sadaqat Fundraising (Home cards, auto-confirm slips, auto-stepping targets) =====
+  function sqOf(t) {
+    if (!t.sadaqat || typeof t.sadaqat !== 'object') t.sadaqat = { target: 5000, step: 5000, bank: '', autoConfirm: true, cur: 'MVR', manual: [] };
+    if (!Array.isArray(t.sadaqat.manual)) t.sadaqat.manual = [];
+    return t.sadaqat;
+  }
+  function sqLogs(t) { return rnRows.filter(function (r) { return r.t === t.id && r.kind === 'sadaqat'; }); }
+  function sqIsConfirmed(t, r) {
+    var auto = sqOf(t).autoConfirm !== false;
+    return r.st === 'a' || (auto && r.st !== 'r');
+  }
+  function sqFmt(cur, n) {
+    var v = Math.round((+n || 0) * 100) / 100;
+    return (cur || 'MVR') + ' ' + v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+  function sqStats(t) {
+    var cfg = sqOf(t), logs = sqLogs(t), raised = 0, donors = 0, pending = 0;
+    logs.forEach(function (r) {
+      var amt = +(r.amount != null ? r.amount : r.km) || 0;
+      if (sqIsConfirmed(t, r)) { raised += amt; donors++; }
+      else if (r.st === 'p') pending++;
+    });
+    (cfg.manual || []).forEach(function (m) {
+      var amt = +m.amount || 0;
+      if (amt > 0) { raised += amt; donors++; }
+    });
+    // Auto-step target up whenever raised reaches 85%–100% of current target
+    var base = Math.max(100, +cfg.target || 5000);
+    var step = Math.max(100, +cfg.step || base);
+    var target = base, level = 1;
+    while (raised >= target * 0.85 && level < 50) { target += step; level++; }
+    var pct = Math.min(100, Math.round((raised / target) * 100));
+    return { raised: raised, target: target, base: base, step: step, level: level, pct: pct, donors: donors, pending: pending, cur: cfg.cur || 'MVR' };
+  }
+  function sadaqatCardLine(t) {
+    var st = sqStats(t), box = el('div', 'sq-cardline');
+    var top = el('div', 'sq-cl-top');
+    top.appendChild(el('b', null, '🤲 ' + sqFmt(st.cur, st.raised)));
+    top.appendChild(el('small', null, 'Target: ' + sqFmt(st.cur, st.target) + (st.level > 1 ? ' · Tier ' + st.level : '') + ' (' + st.pct + '%)'));
+    box.appendChild(top);
+    var bar = el('div', 'sq-bar'), fill = el('i'); fill.style.width = Math.max(2, st.pct) + '%'; bar.appendChild(fill);
+    box.appendChild(bar);
+    return box;
+  }
+  function renderSadaqat(t) {
+    var root = document.getElementById('d-content'); root.textContent = '';
+    var cfg = sqOf(t), st = sqStats(t), logs = sqLogs(t).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var mgr = isAdmin(), open = statusOf(t) !== 'completed';
+    var wrap = el('div', 'sq-wrap');
+
+    var hero = el('div', 'sq-hero');
+    var nums = el('div', 'sq-nums');
+    var leftN = el('div');
+    leftN.appendChild(el('div', 'sq-raised', sqFmt(st.cur, st.raised)));
+    leftN.appendChild(el('div', 'sq-target', 'Raised of ' + sqFmt(st.cur, st.target) + ' target · ' + st.pct + '% · ' + st.donors + (st.donors === 1 ? ' donation' : ' donations')));
+    nums.appendChild(leftN);
+    if (st.level > 1) nums.appendChild(el('span', 'sq-lvl', '🎯 Target Tier ' + st.level + ' (auto-stepped!)'));
+    hero.appendChild(nums);
+    var bar = el('div', 'sq-bar'), fill = el('i'); fill.style.width = Math.max(2, st.pct) + '%'; bar.appendChild(fill);
+    hero.appendChild(bar);
+
+    if (cfg.bank) {
+      var bk = el('div', 'sq-bank');
+      var btx = el('div'); btx.appendChild(el('small', null, 'Transfer Account')); btx.appendChild(el('b', null, cfg.bank));
+      bk.appendChild(btx);
+      var cp = el('button', 'btn btn-ghost btn-xs', 'Copy'); cp.type = 'button';
+      cp.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(cfg.bank).then(function () { toast('Account copied'); });
+      });
+      bk.appendChild(cp);
+      hero.appendChild(bk);
+    }
+
+    var acts = el('div', 'sq-acts');
+    if (open) {
+      var up = el('button', 'btn', '🤲 Upload Donation Slip'); up.type = 'button';
+      up.addEventListener('click', function () { openSadaqatSlipModal(t, up); });
+      acts.appendChild(up);
+    }
+    if (mgr) {
+      var man = el('button', 'btn btn-ghost btn-sm', '+ Add Offline Donation'); man.type = 'button';
+      man.addEventListener('click', function () {
+        var who = prompt('Donor name (or leave blank for Anonymous):', '') || 'Anonymous';
+        var amt = parseFloat(prompt('Amount (' + st.cur + '):', ''));
+        if (!(amt > 0)) return;
+        cfg.manual.unshift({ id: uid(), name: who.trim() || 'Anonymous', amount: Math.round(amt * 100) / 100, at: Date.now() });
+        save(tournaments); renderDetail(); render(); toast('Offline donation added');
+      });
+      acts.appendChild(man);
+      var autoBtn = el('button', 'btn btn-ghost btn-sm', 'Auto-confirm: ' + (cfg.autoConfirm !== false ? 'ON ✓' : 'OFF')); autoBtn.type = 'button';
+      autoBtn.addEventListener('click', function () {
+        cfg.autoConfirm = cfg.autoConfirm === false;
+        save(tournaments); renderDetail(); render();
+        toast('Slip auto-confirm ' + (cfg.autoConfirm ? 'ON' : 'OFF'));
+      });
+      acts.appendChild(autoBtn);
+    }
+    hero.appendChild(acts);
+    hero.appendChild(el('small', null, 'Target automatically increases by +' + sqFmt(st.cur, st.step) + ' whenever fundraising reaches 85% of the current goal.' + (cfg.autoConfirm !== false ? ' Member slips confirm automatically (Admins can verify/adjust anytime).' : ' Member slips wait for Admin confirmation.')));
+    wrap.appendChild(hero);
+
+    var listBox = el('div', 'rn-box');
+    listBox.appendChild(el('h3', null, 'Donations (' + (logs.length + cfg.manual.length) + ')'));
+    if (!logs.length && !cfg.manual.length) {
+      listBox.appendChild(el('p', 'rn-empty', 'No donations yet. Be the first to contribute!'));
+    }
+    logs.forEach(function (r) {
+      var confirmed = sqIsConfirmed(t, r), amt = +(r.amount != null ? r.amount : r.km) || 0;
+      var row = el('div', 'sq-row');
+      var tx = el('div', 'sq-rtx');
+      var who = r.anon ? (mgr ? (r.name || r.member) + ' (Anonymous)' : 'Anonymous Donor') : (r.name || r.member || 'Member');
+      tx.appendChild(el('b', null, who));
+      tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval')));
+      row.appendChild(tx);
+      row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, amt)));
+      if (mgr || (auth.account && auth.account.id === r.member)) {
+        var btns = el('div', 'rn-rbtns');
+        var slip = el('button', 'btn btn-ghost btn-xs', 'Slip'); slip.type = 'button';
+        slip.addEventListener('click', function () { rnShot(r, slip); });
+        btns.appendChild(slip);
+        if (mgr) {
+          if (r.st !== 'a') {
+            var ok = el('button', 'btn btn-xs rn-ok', 'Confirm'); ok.type = 'button';
+            ok.addEventListener('click', function () { rnSetSt(r, 'a'); });
+            btns.appendChild(ok);
+          }
+          if (r.st !== 'r') {
+            var rej = el('button', 'btn btn-ghost btn-xs', 'Reject'); rej.type = 'button';
+            rej.addEventListener('click', function () { rnSetSt(r, 'r'); });
+            btns.appendChild(rej);
+          }
+          var ed = el('button', 'btn btn-ghost btn-xs', 'Edit'); ed.type = 'button';
+          ed.addEventListener('click', function () {
+            var nv = parseFloat(prompt('Update amount (' + st.cur + '):', String(amt)));
+            if (!(nv > 0)) return;
+            var body = Object.assign({}, r); delete body.id; body.amount = body.km = Math.round(nv * 100) / 100;
+            r.amount = r.km = body.amount; rnRefresh();
+            jrSetDoc('runlog/' + r.id, body).then(function () { toast('Amount updated'); });
+          });
+          btns.appendChild(ed);
+          var dl = el('button', 'btn btn-ghost btn-xs', 'Delete'); dl.type = 'button';
+          dl.addEventListener('click', function () { if (confirm('Delete this donation slip?')) rnDelete(r); });
+          btns.appendChild(dl);
+        }
+        row.appendChild(btns);
+      }
+      listBox.appendChild(row);
+    });
+    cfg.manual.forEach(function (m, idx) {
+      var row = el('div', 'sq-row');
+      var tx = el('div', 'sq-rtx');
+      tx.appendChild(el('b', null, m.name || 'Anonymous'));
+      tx.appendChild(el('small', null, 'Offline / Cash · Confirmed ✓'));
+      row.appendChild(tx);
+      row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, m.amount)));
+      if (mgr) {
+        var dl = el('button', 'btn btn-ghost btn-xs', 'Remove'); dl.type = 'button';
+        dl.addEventListener('click', function () { cfg.manual.splice(idx, 1); save(tournaments); renderDetail(); render(); });
+        row.appendChild(dl);
+      }
+      listBox.appendChild(row);
+    });
+    wrap.appendChild(listBox);
+    root.appendChild(wrap);
+  }
+  function openSadaqatSlipModal(t, btn) {
+    needMember('Sign in to upload your donation slip.', function () {
+      var cfg = sqOf(t), slipData = null;
+      var wrap = el('div', 'modal');
+      var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
+      var sh = el('form', 'sheet');
+      sh.innerHTML = '<div class="sheet-head"><h3>🤲 Upload Sadaqat Slip</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
+        + '<div class="sheet-body" style="display:grid;gap:10px;">'
+        + (cfg.bank ? '<div class="sq-bank"><div><small>Transfer Account</small><b>' + cfg.bank.replace(/</g, '&lt;') + '</b></div></div>' : '')
+        + '<label class="field"><span>Amount (' + (cfg.cur || 'MVR') + ')</span><input id="sqm-amt" type="number" min="1" step="0.01" required placeholder="e.g. 500"></label>'
+        + '<label class="field"><span>Note (optional)</span><input id="sqm-note" type="text" maxlength="100" placeholder="e.g. For family support"></label>'
+        + '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer;"><input id="sqm-anon" type="checkbox"><span>Show as Anonymous Donor</span></label>'
+        + '<label class="field"><span>Transfer Slip Photo</span><input id="sqm-file" type="file" accept="image/*" required></label>'
+        + '<img id="sqm-prev" hidden style="max-height:180px;border-radius:10px;object-fit:contain;background:var(--bg);">'
+        + '<em class="err" id="sqm-err" hidden></em>'
+        + '</div><div class="sheet-actions"><button class="btn btn-ghost btn-sm" type="button" data-sqx>Cancel</button><button class="btn btn-sm" type="submit" id="sqm-go">Submit Slip</button></div>';
+      wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
+      sh.querySelector('.sheet-close').addEventListener('click', function () { wrap.remove(); });
+      sh.querySelector('[data-sqx]').addEventListener('click', function () { wrap.remove(); });
+      sh.querySelector('#sqm-file').addEventListener('change', function (e) {
+        var f1 = e.target.files[0]; if (!f1) return;
+        rnShrink(f1).then(function (u) { slipData = u; var pv = sh.querySelector('#sqm-prev'); pv.src = u; pv.hidden = false; },
+          function () { var er = sh.querySelector('#sqm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
+      });
+      sh.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var er = sh.querySelector('#sqm-err'), amt = parseFloat(sh.querySelector('#sqm-amt').value);
+        if (!(amt > 0)) { er.textContent = 'Enter a valid amount.'; er.hidden = false; return; }
+        if (!slipData) { er.textContent = 'Attach your transfer slip photo.'; er.hidden = false; return; }
+        var go = sh.querySelector('#sqm-go'); go.disabled = true; go.textContent = 'Uploading…';
+        var mid = auth.account.id, id = t.id + '__' + String(mid).replace(/[^A-Za-z0-9_-]/g, '-') + '__' + Date.now().toString(36);
+        var body = {
+          t: t.id, kind: 'sadaqat', member: mid, name: String(auth.account.name || '').slice(0, 80),
+          km: Math.round(amt * 100) / 100, amount: Math.round(amt * 100) / 100,
+          anon: !!sh.querySelector('#sqm-anon').checked,
+          note: sh.querySelector('#sqm-note').value.trim().slice(0, 100),
+          day: todayISO(), at: Date.now(), st: 'p'
+        };
+        if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
+        jrSetDoc('runlog/' + id, body).then(function () {
+          return jrSetDoc('runimg/' + id, { img: slipData, member: mid });
+        }).then(function () {
+          if (!jrStore()) followRuns();
+          wrap.remove();
+          toast(cfg.autoConfirm !== false ? 'JazakAllah Khair! Donation confirmed ✓' : 'Slip uploaded — awaiting confirmation');
+        }, function () {
+          go.disabled = false; go.textContent = 'Submit Slip';
+          er.textContent = 'Could not upload. Check your internet.'; er.hidden = false;
+        });
+      });
+    }, btn);
+  }
+
+  // ===== Photo Competition (Members submit photos; Admins/Judges score & pick winners) =====
+  var phImgCache = {};
+  function phLogs(t) { return rnRows.filter(function (r) { return r.t === t.id && r.kind === 'photo'; }); }
+  function photoCardLine(t) {
+    var logs = phLogs(t), box = el('div', 'rn-cardline');
+    box.appendChild(el('span', 'rn-ic', '📸'));
+    var win = logs.filter(function (r) { return r.rank === 1; })[0];
+    var tx = el('span');
+    if (win) { tx.appendChild(document.createTextNode(logs.length + ' photos · 🥇 Winner: ')); tx.appendChild(el('b', null, win.name || win.member)); }
+    else tx.textContent = logs.length ? (logs.length + (logs.length === 1 ? ' photo submitted' : ' photos submitted') + (t.photo && t.photo.end ? ' · Ends ' + rnShortDate(t.photo.end) : '')) : 'Submit your best photo · Judges pick winners';
+    box.appendChild(tx);
+    return box;
+  }
+  function renderPhoto(t) {
+    var root = document.getElementById('d-content'); root.textContent = '';
+    var logs = phLogs(t).slice().sort(function (a, b) {
+      var ra = a.rank || 99, rb = b.rank || 99;
+      if (ra !== rb) return ra - rb;
+      return (+b.score || 0) - (+a.score || 0) || (b.at || 0) - (a.at || 0);
+    });
+    var mgr = isAdmin() || roleOf() === 'referee', open = statusOf(t) !== 'completed';
+    var wrap = el('div', 'ph-wrap');
+
+    var acts = el('div', 'sq-acts');
+    if (open) {
+      var sub = el('button', 'btn', '📸 Submit Photo'); sub.type = 'button';
+      sub.addEventListener('click', function () { openPhotoSubmitModal(t, sub); });
+      acts.appendChild(sub);
+    }
+    wrap.appendChild(acts);
+    wrap.appendChild(el('p', 'rn-goal', 'Members can submit their photos here. Admins & Judges review, score (1–10), and pick the official winners.'));
+
+    var visible = mgr ? logs : logs.filter(function (r) { return r.st !== 'r'; });
+    if (!visible.length) {
+      wrap.appendChild(el('p', 'rn-empty', 'No photos submitted yet.'));
+    } else {
+      var grid = el('div', 'ph-grid');
+      visible.forEach(function (r) {
+        var card = el('div', 'ph-card' + (r.rank ? ' is-win' : ''));
+        var imgWrap = el('div', 'ph-img-wrap');
+        var img = document.createElement('img'); img.alt = r.title || 'Photo entry';
+        img.src = phImgCache[r.id] || '';
+        if (!phImgCache[r.id]) {
+          jrGetDoc('runimg/' + r.id).then(function (d) {
+            if (d && d.img) { phImgCache[r.id] = d.img; img.src = d.img; }
+          }, function () {});
+        }
+        imgWrap.appendChild(img);
+        if (r.rank) imgWrap.appendChild(el('span', 'ph-rank', r.rank === 1 ? '🥇 1st Place' : r.rank === 2 ? '🥈 2nd Place' : '🥉 3rd Place'));
+        if (r.score > 0) imgWrap.appendChild(el('span', 'ph-score-pill', '★ ' + r.score + '/10'));
+        imgWrap.addEventListener('click', function () { rnShot(r, imgWrap); });
+        card.appendChild(imgWrap);
+
+        var meta = el('div', 'ph-meta');
+        meta.appendChild(el('b', null, r.title || 'Untitled Photo'));
+        meta.appendChild(el('small', null, 'By ' + (r.name || r.member) + (r.caption ? ' · ' + r.caption : '')));
+        if (r.judgeNote) meta.appendChild(el('small', null, 'Judge: ' + r.judgeNote));
+        card.appendChild(meta);
+
+        if (mgr) {
+          var ja = el('div', 'ph-jacts');
+          var scBtn = el('button', 'btn btn-xs', r.score ? 'Score (' + r.score + ')' : 'Score'); scBtn.type = 'button';
+          scBtn.addEventListener('click', function () {
+            var s = parseFloat(prompt('Judge score (1–10) for "' + (r.title || 'Photo') + '":', r.score || ''));
+            if (!(s >= 0 && s <= 10)) return;
+            var body = Object.assign({}, r); delete body.id; body.score = Math.round(s * 10) / 10; body.st = 'a';
+            r.score = body.score; r.st = 'a'; rnRefresh();
+            jrSetDoc('runlog/' + r.id, body).then(function () { toast('Scored ' + body.score + '/10'); });
+          });
+          ja.appendChild(scBtn);
+          [1, 2, 3].forEach(function (rk) {
+            var rb = el('button', 'btn btn-ghost btn-xs', rk === 1 ? '🥇' : rk === 2 ? '🥈' : '🥉'); rb.type = 'button';
+            rb.title = 'Set as #' + rk + ' winner';
+            if (r.rank === rk) rb.style.borderColor = '#f59e0b';
+            rb.addEventListener('click', function () {
+              var body = Object.assign({}, r); delete body.id;
+              if (r.rank === rk) { delete body.rank; delete r.rank; } else { body.rank = rk; r.rank = rk; body.st = 'a'; r.st = 'a'; }
+              rnRefresh();
+              jrSetDoc('runlog/' + r.id, body).then(function () { toast(r.rank ? 'Picked #' + rk + ' Winner!' : 'Winner badge cleared'); });
+            });
+            ja.appendChild(rb);
+          });
+          var dl = el('button', 'btn btn-ghost btn-xs', '×'); dl.type = 'button'; dl.title = 'Remove entry';
+          dl.addEventListener('click', function () { if (confirm('Delete this photo entry?')) rnDelete(r); });
+          ja.appendChild(dl);
+          card.appendChild(ja);
+        }
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+    }
+    root.appendChild(wrap);
+  }
+  function openPhotoSubmitModal(t, btn) {
+    needMember('Sign in to submit a photo.', function () {
+      var imgData = null;
+      var wrap = el('div', 'modal');
+      var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
+      var sh = el('form', 'sheet');
+      sh.innerHTML = '<div class="sheet-head"><h3>📸 Submit Competition Photo</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
+        + '<div class="sheet-body" style="display:grid;gap:10px;">'
+        + '<label class="field"><span>Photo Title</span><input id="phm-title" type="text" maxlength="60" required placeholder="e.g. Sunset over Manadhoo"></label>'
+        + '<label class="field"><span>Caption / Story (optional)</span><input id="phm-cap" type="text" maxlength="140" placeholder="Short description"></label>'
+        + '<label class="field"><span>Choose Photo</span><input id="phm-file" type="file" accept="image/*" required></label>'
+        + '<img id="phm-prev" hidden style="max-height:200px;border-radius:10px;object-fit:contain;background:var(--bg);">'
+        + '<em class="err" id="phm-err" hidden></em>'
+        + '</div><div class="sheet-actions"><button class="btn btn-ghost btn-sm" type="button" data-phx>Cancel</button><button class="btn btn-sm" type="submit" id="phm-go">Submit Photo</button></div>';
+      wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
+      sh.querySelector('.sheet-close').addEventListener('click', function () { wrap.remove(); });
+      sh.querySelector('[data-phx]').addEventListener('click', function () { wrap.remove(); });
+      sh.querySelector('#phm-file').addEventListener('change', function (e) {
+        var f1 = e.target.files[0]; if (!f1) return;
+        rnShrink(f1).then(function (u) { imgData = u; var pv = sh.querySelector('#phm-prev'); pv.src = u; pv.hidden = false; },
+          function () { var er = sh.querySelector('#phm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
+      });
+      sh.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var er = sh.querySelector('#phm-err'), title = sh.querySelector('#phm-title').value.trim();
+        if (!title) { er.textContent = 'Add a photo title.'; er.hidden = false; return; }
+        if (!imgData) { er.textContent = 'Choose a photo to upload.'; er.hidden = false; return; }
+        var go = sh.querySelector('#phm-go'); go.disabled = true; go.textContent = 'Uploading…';
+        var mid = auth.account.id, id = t.id + '__' + String(mid).replace(/[^A-Za-z0-9_-]/g, '-') + '__' + Date.now().toString(36);
+        var body = {
+          t: t.id, kind: 'photo', member: mid, name: String(auth.account.name || '').slice(0, 80),
+          km: 1, title: title, caption: sh.querySelector('#phm-cap').value.trim().slice(0, 140),
+          day: todayISO(), at: Date.now(), st: 'p'
+        };
+        if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
+        jrSetDoc('runlog/' + id, body).then(function () {
+          return jrSetDoc('runimg/' + id, { img: imgData, member: mid });
+        }).then(function () {
+          if (!jrStore()) followRuns();
+          wrap.remove(); toast('Photo submitted for judging!');
+        }, function () {
+          go.disabled = false; go.textContent = 'Submit Photo';
+          er.textContent = 'Could not upload. Check your internet.'; er.hidden = false;
+        });
+      });
+    }, btn);
+  }
   function renderChess(t) {
     var root = document.getElementById('d-content'); root.textContent = '';
     var c = chOf(t), ed = canEdit();
@@ -8572,7 +9028,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (t.location) sub.push(['pin', t.location]);
     var isSingle = t.format === 'single';
     if (type.run) sub[0] = ['calendar', rnShortDate(t.date) + ' – ' + rnShortDate(rnEnd(t))];
-    sub.push(type.run ? ['users', rnTable(t).length + (rnTable(t).length === 1 ? ' runner' : ' runners')] : type.chess ? ['users', chAll(t).length + '/' + t.teams + ' players'] : isSingle ? ['users', 'Single match'] : ['users', (t.squads || []).length + '/' + t.teams + ' teams']);
+    if (type.photo && t.photo && t.photo.end) sub[0] = ['calendar', rnShortDate(t.date) + ' – ' + rnShortDate(t.photo.end)];
+    if (type.sadaqat && t.sadaqat && t.sadaqat.end) sub[0] = ['calendar', rnShortDate(t.date) + ' – ' + rnShortDate(t.sadaqat.end)];
+    sub.push(
+      type.run ? ['users', rnTable(t).length + (rnTable(t).length === 1 ? ' runner' : ' runners')]
+      : type.photo ? ['users', phLogs(t).length + (phLogs(t).length === 1 ? ' entry' : ' entries')]
+      : type.sadaqat ? ['users', sqStats(t).donors + (sqStats(t).donors === 1 ? ' donation' : ' donations')]
+      : (type.chess || type.digu) ? ['users', (type.chess ? chAll(t).length : (t.squads || []).length) + '/' + t.teams + ' players']
+      : isSingle ? ['users', 'Single match']
+      : ['users', (t.squads || []).length + '/' + t.teams + ' teams']
+    );
     // Single match: Fixtures, Stats, Players, Teams only
     if (isSingle && (detail.tab === 'Standings' || detail.tab === 'Groups')) detail.tab = 'Fixtures';
     if (t.predOff && detail.tab === 'Predictions') detail.tab = isSingle ? 'Fixtures' : 'Standings';
@@ -8591,15 +9056,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var di = document.getElementById('d-invite');
     di.hidden = st === 'completed';
     di.onclick = function () { openInvite(t, di); };
+    // Universal Referee / Judge Panel button for Admins, Managers, and Referees on all tournament types
+    var refBar = document.getElementById('d-ref-panel');
+    if (refBar) {
+      var canRef = !type.sadaqat && !type.quiz && (isAdmin() || roleOf() === 'referee');
+      refBar.hidden = !canRef;
+      if (canRef) {
+        refBar.href = 'https://referee.noonuprc.com/?t=' + encodeURIComponent(t.id);
+        refBar.textContent = type.photo ? '⚖️ Open Judge Panel' : type.run ? '⚖️ Open Strava Referee Panel' : type.chess ? '♟️ Open Chess Referee Panel' : type.digu ? '⚖️ Open Digu Referee Panel' : '⚖️ Open Referee Panel';
+      }
+    }
     var desc = document.getElementById('d-desc');
     desc.textContent = t.description || ''; desc.hidden = !t.description;
 
     detailLocked = lockedFor(t);
     document.getElementById('detail').classList.toggle('locked', detailLocked);
     document.getElementById('d-lock').hidden = !(detailLocked && isAdmin());
-    document.getElementById('detail').classList.toggle('is-chess', !!(type.chess || type.run));
+    document.getElementById('detail').classList.toggle('is-chess', !!(type.chess || type.run || type.photo || type.sadaqat));
     if (type.chess) { renderChess(t); return; }
     if (type.run) { renderRun(t); return; }
+    if (type.photo) { renderPhoto(t); return; }
+    if (type.sadaqat) { renderSadaqat(t); return; }
     document.getElementById('d-awards').hidden = st !== 'completed' && !championOf(t);
     var rows = awardRows(t);
     document.getElementById('d-awards-empty').hidden = rows.length > 0;
@@ -16998,7 +17475,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var h = location.hash;
     if (/^#t-/.test(h) && typeof current === 'function') { var t = current(); if (t) return t.name; }
     if (/^#e-/.test(h) && typeof evCurrent === 'function') { var e = evCurrent(); if (e) return 'Event: ' + e.name; }
-    return { '#members': 'Members', '#feedback': 'Feedback', '#preferences': 'Settings', '#club': 'Club page', '#events': 'Events' }[h] || '';
+    return { '#members': 'Members', '#feedback': 'Feedback', '#preferences': 'Settings', '#club': 'Club page', '#events': 'Event Planner' }[h] || '';
   }
   function alogNote(text) {
     try {
@@ -17782,7 +18259,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     body.appendChild(grid);
     var key = el('div', 'cal-key'); key.appendChild(el('span', 'k-match', 'Matches')); key.appendChild(el('span', 'k-club', 'Club dates'));
-    if (canEventsAny()) key.appendChild(el('span', 'k-event', 'Events'));
+    if (canEventsAny()) key.appendChild(el('span', 'k-event', 'Event Planner'));
     body.appendChild(key);
     var days = Object.keys(byDay).filter(function (k) { return actaDay ? k === actaDay : k.slice(0, 7) === actaMonth; }).sort();
     var cnt = days.reduce(function (s, k) { return s + byDay[k].length; }, 0);
@@ -19299,7 +19776,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var tools = document.getElementById('ad-tools'); tools.textContent = '';
     [
       ['Members', 'IDs, roles, passwords', 'ic-users', 'ti-mem', function () { adGo('#members'); }],
-      ['Events', 'Budget, tasks, check-in', 'ic-clipboard', 'ti-ev', function () { adGo('#events'); }],
+      ['Event Planner', 'Budget, tasks, check-in', 'ic-clipboard', 'ti-ev', function () { adGo('#events'); }],
       ['Feedback', 'What members say', 'ic-chat', 'ti-fb', function () { adGo('#feedback'); }],
       ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', 'fund.html'],
       ['New tournament', 'Set up a competition', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
@@ -19464,13 +19941,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         ctrls.appendChild(fd);
       }
       if (m.role === 'manager') {
-        var ev = el('button', 'm-key m-ev' + (m.events ? ' on' : '')); ev.type = 'button'; ev.appendChild(icon('ic-clipboard')); ev.appendChild(document.createTextNode('Events'));
-        ev.title = m.events ? 'Can open Events (tap to remove)' : 'Give Events access';
-        ev.setAttribute('aria-pressed', m.events ? 'true' : 'false'); ev.setAttribute('aria-label', 'Events access for ' + m.id);
+        var ev = el('button', 'm-key m-ev' + (m.events ? ' on' : '')); ev.type = 'button'; ev.appendChild(icon('ic-clipboard')); ev.appendChild(document.createTextNode('Event Planner'));
+        ev.title = m.events ? 'Can open Event Planner (tap to remove)' : 'Give Event Planner access';
+        ev.setAttribute('aria-pressed', m.events ? 'true' : 'false'); ev.setAttribute('aria-label', 'Event Planner access for ' + m.id);
         ev.addEventListener('click', function () {
           if (m.events) delete m.events; else m.events = true;
           writeMember(m); renderMembers(); applyRole();
-          toast((m.name || m.id) + (m.events ? ' can open Events now' : ' can no longer open Events'));
+          toast((m.name || m.id) + (m.events ? ' can open Event Planner now' : ' can no longer open Event Planner'));
         });
         ctrls.appendChild(ev);
       }
