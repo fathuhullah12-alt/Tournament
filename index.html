@@ -15062,34 +15062,74 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       b.addEventListener('click', function () { openEvLine(e, null, x[0], b); });
       add.appendChild(b);
     });
-    if (FB_MODE && fb.db && (m.inAct > 0 || m.outAct > 0)) {
+    var clubDrawNow = Math.round((+fp.clubFund || 0) * 100) / 100;
+    if (FB_MODE && fb.db && (clubDrawNow > 0 || m.inAct > 0 || m.outAct > 0)) {
       var netNow = Math.round((m.inAct - m.outAct) * 100) / 100;
-      var stl = el('button', 'btn btn-sm btn-ghost', e.fundSettled ? '🔄 Update Settled Fund (' + money(netNow) + ')' : '💰 Settle Net to Club Fund');
+      var stlLbl = e.fundSettled
+        ? ('🔄 Update Settled Fund' + (clubDrawNow > 0 ? ' (−' + money(clubDrawNow) + ')' : ' (' + money(netNow) + ')'))
+        : (clubDrawNow > 0 ? '💰 Settle & Deduct ' + money(clubDrawNow) + ' from Club Fund' : '💰 Settle Net to Club Fund');
+      var stl = el('button', 'btn btn-sm btn-ghost', stlLbl);
       stl.type = 'button';
       stl.addEventListener('click', function () {
+        var clubDraw = Math.round((+fp.clubFund || 0) * 100) / 100;
         var net = Math.round((m.inAct - m.outAct) * 100) / 100;
-        var label = (e.name || 'Event') + (net >= 0 ? ' — Net Surplus' : ' — Net Cost');
-        var msg = e.fundSettled
-          ? ('Update settled Club Fund entry for "' + (e.name || 'Event') + '" to ' + money(net) + '?')
-          : ('Post "' + label + '" (' + money(Math.abs(net)) + ') to the main Club Fund ledger?');
-        if (!confirm(msg)) return;
+        var costBreakdown = (e.budget || []).filter(function (b) { return b.type === 'out' && ((+b.act || +b.plan) > 0); }).map(function (b) {
+          return { label: b.label || b.cat || 'Expense', cat: b.cat || '', amt: Math.round((+b.act || +b.plan) * 100) / 100, note: b.note || '' };
+        });
+        var summaryParts = [];
+        if (clubDraw > 0) summaryParts.push('deduct ' + money(clubDraw) + ' (From Club Fund) as an expense');
+        if (clubDraw > 0 && net > 0) summaryParts.push('return ' + money(net) + ' net surplus as income');
+        if (clubDraw <= 0 && net !== 0) summaryParts.push('post ' + money(Math.abs(net)) + ' as ' + (net > 0 ? 'income' : 'expense'));
+        if (!summaryParts.length) { toast('Enter "From Club Fund" or actual income/costs first.'); return; }
+        if (!confirm((e.fundSettled ? 'Update Club Fund for "' : 'Settle "') + (e.name || 'Event') + '": ' + summaryParts.join(' and ') + '?')) return;
         stl.disabled = true; stl.textContent = e.fundSettled ? 'Updating…' : 'Settling…';
         fb.db.doc('fund/state').get().then(function (doc) {
           var st = doc.exists ? doc.data() : { tx: [] };
           if (!Array.isArray(st.tx)) st.tx = [];
           var txId = e.fundSettledTxId || ('ev_' + e.id);
-          st.tx = st.tx.filter(function (x) { return x && x.id !== txId; });
-          if (net !== 0) {
+          st.tx = st.tx.filter(function (x) { return x && x.id !== txId && x.evId !== e.id; });
+          var whoName = (auth.account && auth.account.name) || 'Admin';
+          if (clubDraw > 0) {
             st.tx.push({
               id: txId,
+              evId: e.id,
+              date: todayISO(),
+              type: 'expense',
+              cat: 'events',
+              event: e.name || 'Event',
+              desc: (e.name || 'Event') + ' — Funded from Club Fund',
+              amt: clubDraw,
+              who: whoName,
+              method: 'Club Fund',
+              breakdown: costBreakdown
+            });
+            if (net > 0) {
+              st.tx.push({
+                id: txId + '_surplus',
+                evId: e.id,
+                date: todayISO(),
+                type: 'income',
+                cat: 'spons',
+                event: e.name || 'Event',
+                desc: (e.name || 'Event') + ' — Surplus returned to Club Fund',
+                amt: net,
+                who: whoName,
+                method: 'Bank transfer'
+              });
+            }
+          } else if (net !== 0) {
+            st.tx.push({
+              id: txId,
+              evId: e.id,
               date: todayISO(),
               type: net > 0 ? 'income' : 'expense',
               cat: net > 0 ? 'spons' : 'events',
               event: e.name || 'Event',
-              desc: label + ' (from Event Planner)',
+              desc: (e.name || 'Event') + (net > 0 ? ' — Net Surplus' : ' — Net Cost'),
               amt: Math.abs(net),
-              who: (auth.account && auth.account.name) || 'Admin',
-              method: 'Bank transfer'
+              who: whoName,
+              method: 'Bank transfer',
+              breakdown: net < 0 ? costBreakdown : []
             });
           }
           e.fundSettledTxId = txId;
@@ -15099,9 +15139,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           e.updated = new Date().toISOString();
           saveEvents();
           renderEvent();
-          toast(e.fundSettledTxId ? ('Club Fund synced to ' + money(net) + ' ✓') : ('Net ' + money(net) + ' settled to Club Fund ✓'));
+          toast(clubDraw > 0 ? (money(clubDraw) + ' deducted from Club Fund under ' + (e.name || 'Event') + ' ✓') : ('Club Fund synced to ' + money(net) + ' ✓'));
         }, function () {
-          stl.disabled = false; stl.textContent = e.fundSettled ? '🔄 Update Settled Fund' : '💰 Settle Net to Club Fund';
+          stl.disabled = false; stl.textContent = stlLbl;
           toast('Could not update Club Fund. Check permissions.');
         });
       });
