@@ -15011,6 +15011,43 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
   function evBudget(e, body) {
     var m = evMoney(e);
+    // Step 1: Target Budget & Funding Sources Plan (Club Fund, Sponsor, Volunteer)
+    var fp = (e.fundPlan && typeof e.fundPlan === 'object') ? e.fundPlan : { target: 0, clubFund: 0, sponsor: 0, volunteer: 0 };
+    var planBox = el('div', 'pref-group ev-panel');
+    planBox.innerHTML = '<h2 class="ev-h-row"><span>1. Budget &amp; Funding Plan</span><small style="font-weight:600;color:var(--fg-muted)">Set target &amp; funding sources</small></h2>';
+    var pi = el('div', 'ev-pad'); pi.style.display = 'grid'; pi.style.gap = '10px';
+    var fGrid = el('div', null); fGrid.style.display = 'grid'; fGrid.style.gridTemplateColumns = 'repeat(auto-fit,minmax(145px,1fr))'; fGrid.style.gap = '10px';
+    var fpFields = [
+      ['target', 'Target Budget (MVR)'],
+      ['clubFund', 'From Club Fund'],
+      ['sponsor', 'From Sponsors'],
+      ['volunteer', 'From Volunteers']
+    ];
+    var fpStatus = el('div', null); fpStatus.style.fontSize = '13px'; fpStatus.style.fontWeight = '700';
+    function refreshFpStatus() {
+      var tgt = +fp.target || 0, cov = (+fp.clubFund || 0) + (+fp.sponsor || 0) + (+fp.volunteer || 0);
+      if (!tgt && !cov) { fpStatus.style.color = 'var(--fg-muted)'; fpStatus.textContent = 'Enter your target event budget above, then allocate how much comes from Club Fund, Sponsors & Volunteers.'; return; }
+      var diff = cov - tgt;
+      fpStatus.style.color = diff >= 0 ? 'var(--green-fg)' : 'var(--amber)';
+      fpStatus.textContent = 'Planned funding: ' + money(cov) + (tgt ? (' of ' + money(tgt) + ' target · ' + (diff >= 0 ? '✓ Fully covered' : money(-diff) + ' still needed')) : '');
+    }
+    fpFields.forEach(function (fld) {
+      var lb = el('label', 'field');
+      lb.appendChild(el('span', null, fld[1]));
+      var inp = el('input'); inp.type = 'number'; inp.min = '0'; inp.step = '0.01'; inp.placeholder = '0';
+      inp.value = +fp[fld[0]] > 0 ? fp[fld[0]] : '';
+      inp.addEventListener('change', function () {
+        fp[fld[0]] = Math.max(0, Math.round((parseFloat(inp.value) || 0) * 100) / 100);
+        e.fundPlan = fp; e.updated = new Date().toISOString();
+        saveEvents(); refreshFpStatus(); toast('Budget plan saved');
+      });
+      lb.appendChild(inp); fGrid.appendChild(lb);
+    });
+    refreshFpStatus();
+    pi.appendChild(fGrid); pi.appendChild(fpStatus);
+    planBox.appendChild(pi);
+    body.appendChild(planBox);
+
     var sum = el('div', 'm-stats ev-money');
     tile(sum, money(m.inPlan).replace('MVR ', ''), 'MVR income planned');
     tile(sum, money(m.outPlan).replace('MVR ', ''), 'MVR costs planned');
@@ -15026,37 +15063,46 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       add.appendChild(b);
     });
     if (FB_MODE && fb.db && (m.inAct > 0 || m.outAct > 0)) {
-      var stl = el('button', 'btn btn-sm btn-ghost', e.fundSettled ? '✓ Settled to Club Fund' : '💰 Settle Net to Club Fund');
+      var netNow = Math.round((m.inAct - m.outAct) * 100) / 100;
+      var stl = el('button', 'btn btn-sm btn-ghost', e.fundSettled ? '🔄 Update Settled Fund (' + money(netNow) + ')' : '💰 Settle Net to Club Fund');
       stl.type = 'button';
-      stl.disabled = !!e.fundSettled;
       stl.addEventListener('click', function () {
         var net = Math.round((m.inAct - m.outAct) * 100) / 100;
-        if (!net) { toast('Net balance is MVR 0 — nothing to settle.'); return; }
-        var label = (e.name || 'Event') + (net > 0 ? ' — Net Surplus' : ' — Net Cost');
-        if (!confirm('Post "' + label + '" (' + money(Math.abs(net)) + ') to the main Club Fund ledger?')) return;
-        stl.disabled = true; stl.textContent = 'Settling…';
+        var label = (e.name || 'Event') + (net >= 0 ? ' — Net Surplus' : ' — Net Cost');
+        var msg = e.fundSettled
+          ? ('Update settled Club Fund entry for "' + (e.name || 'Event') + '" to ' + money(net) + '?')
+          : ('Post "' + label + '" (' + money(Math.abs(net)) + ') to the main Club Fund ledger?');
+        if (!confirm(msg)) return;
+        stl.disabled = true; stl.textContent = e.fundSettled ? 'Updating…' : 'Settling…';
         fb.db.doc('fund/state').get().then(function (doc) {
           var st = doc.exists ? doc.data() : { tx: [] };
           if (!Array.isArray(st.tx)) st.tx = [];
-          st.tx.push({
-            id: uid(),
-            date: todayISO(),
-            type: net > 0 ? 'income' : 'expense',
-            cat: net > 0 ? 'spons' : 'events',
-            desc: label + ' (from Event Planner)',
-            amt: Math.abs(net),
-            who: (auth.account && auth.account.name) || 'Admin',
-            method: 'Bank transfer'
-          });
+          var txId = e.fundSettledTxId || ('ev_' + e.id);
+          st.tx = st.tx.filter(function (x) { return x && x.id !== txId; });
+          if (net !== 0) {
+            st.tx.push({
+              id: txId,
+              date: todayISO(),
+              type: net > 0 ? 'income' : 'expense',
+              cat: net > 0 ? 'spons' : 'events',
+              event: e.name || 'Event',
+              desc: label + ' (from Event Planner)',
+              amt: Math.abs(net),
+              who: (auth.account && auth.account.name) || 'Admin',
+              method: 'Bank transfer'
+            });
+          }
+          e.fundSettledTxId = txId;
           return fb.db.doc('fund/state').set(st);
         }).then(function () {
           e.fundSettled = Date.now();
-          evSave(e);
+          e.updated = new Date().toISOString();
+          saveEvents();
           renderEvent();
-          toast('Net ' + money(net) + ' settled to Club Fund ✓');
+          toast(e.fundSettledTxId ? ('Club Fund synced to ' + money(net) + ' ✓') : ('Net ' + money(net) + ' settled to Club Fund ✓'));
         }, function () {
-          stl.disabled = false; stl.textContent = '💰 Settle Net to Club Fund';
-          toast('Could not settle to Club Fund. Check permissions.');
+          stl.disabled = false; stl.textContent = e.fundSettled ? '🔄 Update Settled Fund' : '💰 Settle Net to Club Fund';
+          toast('Could not update Club Fund. Check permissions.');
         });
       });
       add.appendChild(stl);
