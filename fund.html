@@ -73,12 +73,16 @@ body.member .tabs,body.member .per,body.gated .tabs,body.gated .per{display:none
 .brand h1{font-size:18px;font-weight:600}.brand small{display:block;font-size:13px;opacity:.75;font-weight:600}
 .per{display:flex;gap:8px;justify-self:end}
 body:not(.at-transactions):not(.at-budgets) .per{display:none}
-.ez-bal{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;color:#fff;background:radial-gradient(120% 100% at 100% 0%,rgb(255 255 255/.12),transparent 60%),linear-gradient(140deg,#0b4650,#1b938f);box-shadow:var(--sh)}
-.ez-bal>div{flex:1;min-width:0}.ez-bal small{font-size:12.5px;opacity:.8}.ez-bal b{display:block;font-size:30px;font-weight:600;letter-spacing:-.01em;margin:2px 0}.ez-bal span{font-size:12.5px;opacity:.85}
+.ez-bal{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;color:#fff;background:radial-gradient(120% 100% at 100% 0%,rgb(255 255 255/.12),transparent 60%),linear-gradient(140deg,#0b4650,#1b938f);box-shadow:var(--sh);cursor:pointer;transition:transform .14s,box-shadow .18s;border:0;width:100%;text-align:left;font:inherit}.ez-bal:hover{transform:translateY(-1px);box-shadow:0 16px 34px -14px rgba(11,70,80,.55)}
+.ez-bal>div{flex:1;min-width:0}.ez-bal small{font-size:12.5px;opacity:.85}.ez-bal b{display:block;font-size:30px;font-weight:600;letter-spacing:-.01em;margin:2px 0}.ez-bal span{font-size:12.5px;opacity:.88}
 .ez-ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#7ff0dc calc(var(--p)*1%),rgb(255 255 255/.18) 0)}.ez-ring b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#11636b;font-size:14px!important;margin:0!important}
-.ez-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.ez-q button{font:inherit;display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--sh);cursor:pointer;font-size:12px;line-height:1.2;text-align:center}
-.ez-q button .ic{width:22px;height:22px;padding:9px;box-sizing:content-box;border-radius:14px;background:var(--soft);color:var(--sea2)}.ez-q button:active{transform:scale(.97)}
+.ez-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.ez-q button{font:inherit;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--sh);cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.15;text-align:left}
+.ez-q button .ic{width:16px;height:16px;padding:6px;box-sizing:content-box;border-radius:10px;background:var(--soft);color:var(--sea2);flex:none}.ez-q button:active{transform:scale(.97)}
+@media (max-width:600px){.ez-q{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bs-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.bs-tbl th{text-align:left;padding:8px 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border-bottom:1px solid var(--line)}.bs-tbl th.num,.bs-tbl td.num{text-align:right;white-space:nowrap}
+.bs-row{cursor:pointer;border-bottom:1px solid var(--line);transition:background .12s}.bs-row:hover{background:var(--soft)}.bs-row td{padding:11px 10px;font-weight:600}.bs-chev{display:inline-block;margin-right:6px;transition:transform .15s;color:var(--mut)}.bs-row.open .bs-chev{transform:rotate(90deg);color:var(--sea2)}
+.bs-det td{padding:0 10px 10px 26px;background:color-mix(in srgb,var(--soft) 55%,var(--card));border-bottom:1px solid var(--line)}.bs-sub{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}.bs-sub:last-child{border-bottom:0}.bs-sub small{display:block;color:var(--mut);font-size:11.5px}
 .ez-todo{padding:14px 16px}.ez-todo h3{margin-bottom:6px}
 .ez-t{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border-top:1px solid var(--line);font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;text-decoration:none;cursor:pointer}.ez-todo h3+.ez-t{border-top:0}
 .ez-t>span:nth-child(2){flex:1;min-width:0}.ez-t b{display:block;font-weight:500;font-size:14.5px}.ez-t small{font-size:12px;color:var(--mut)}.ez-t .hb-c{width:18px;height:18px;color:var(--mut);flex:none}
@@ -417,6 +421,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
       <div class="w2"><div class="seg" role="group" aria-label="Type"><button type="button" data-t="expense">Expense</button><button type="button" data-t="income">Income</button></div></div>
       <label>Date<input type="date" id="fDate" required></label>
       <label>Amount<input type="number" id="fAmt" min="0" step="0.01" inputmode="decimal" required></label>
+      <label class="w2">Event / Source (required)<input id="fEvent" list="fEventList" required placeholder="Select an event (e.g. Chess, Futsal, Sponsor) or type reason"></label>
+      <datalist id="fEventList"><option value="Sponsor"><option value="Club General"><option value="Equipment"><option value="Venue &amp; Facilities"></datalist>
       <label class="w2">Description<input id="fDesc" required placeholder="e.g. Pitch hire for March"></label>
       <label>Category<select id="fCat"></select></label>
       <label>Method<select id="fMeth"><option>Bank transfer</option><option>Cash</option></select></label>
@@ -821,18 +827,49 @@ function hub(){
   if(apN)todo.push(`<a class="ez-t" href="#transactions"><span class="ez-d y">${apN}</span><span><b>Expense${apN===1?'':'s'} to approve</b><small>Needs a second organizer</small></span>${chev}</a>`);
   if(notN>0)todo.push(`<button type="button" class="ez-t" data-ez="who"><span class="ez-d r">${notN}</span><span><b>Not paid for ${M[+cm.slice(5)-1]}</b><small>See who, and send a reminder</small></span>${chev}</button>`);
   openC.slice(0,2).forEach(x=>todo.push(`<a class="ez-t" href="#collect"><span class="ez-d p">${x.n}</span><span><b>Not paid: ${esc(x.c.name)}</b><small>${money(x.c.amt)} each</small></span>${chev}</a>`));
-  $('ezTop').innerHTML=`<div class="ez-bal"><div><small>Club balance</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${M[+cm.slice(5)-1]} · ${money(S.fee)} a month</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></div>
-   <div class="ez-q"><button type="button" data-ez="pay">${ic('check')}<span>Record<br>payment</span></button><button type="button" data-ez="exp">${ic('down')}<span>Add<br>expense</span></button><button type="button" data-ez="inc">${ic('up')}<span>Add<br>income</span></button><button type="button" data-ez="note">${ic('mega')}<span>Post<br>notice</span></button></div>
+  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${M[+cm.slice(5)-1]} · ${money(S.fee)} a month</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></button>
+   <div class="ez-q"><button type="button" data-ez="pay">${ic('check')}<span>Record payment</span></button><button type="button" data-ez="exp">${ic('down')}<span>Add expense</span></button><button type="button" data-ez="inc">${ic('up')}<span>Add income</span></button><button type="button" data-ez="note">${ic('mega')}<span>Post notice</span></button></div>
    <div class="card ez-todo"><h3>${ic('clock')}To do</h3>${todo.join('')||'<p class="ez-ok">'+ic('check')+'All done. Nothing waiting for you.</p>'}</div>`;
-  const cl=(S.colls||[]).filter(c=>!c.closed);
   $('hub').innerHTML=
-  `<button type="button" class="hb t1" data-ez="members"><span class="hb-i">${ic('users')}</span><b>Members</b><small>${S.members.length} on the fund</small></button>`+
+  `<button type="button" class="hb t1" data-ez="members"><span class="hb-i">${ic('users')}</span><b>Members &amp; Grid</b><small>${S.members.length} members · paid/due</small></button>`+
   `<a class="hb t2" href="#slips"><span class="hb-i">${ic('slip')}</span>${pend?`<span class="hb-b">${pend}</span>`:''}<b>Slips</b><small>${pend?pend+' to confirm':'All confirmed'}</small></a>`+
-  `<a class="hb t3" href="#transactions"><span class="hb-i">${ic('list')}</span><b>Money</b><small>${money(inc)} in · ${money(spent)} out</small></a>`+
-  `<a class="hb t6" href="#collect"><span class="hb-i">${ic('flag')}</span><b>Collections</b><small>${cl.length?cl.length+' open':'Trips, jerseys, fees'}</small></a>`+
-  `<button type="button" class="hb t7" data-report><span class="hb-i">${ic('doc')}</span><b>Report</b><small>Monthly PDF</small></button>`+
-  `<a class="hb t4" href="#budgets"><span class="hb-i">${ic('pie')}</span><b>Budgets</b><small>${budT?bp+'% used':'Not set'}</small></a>`+
-  `<a class="hb t5 hb-sm" href="#setup"><span class="hb-i">${ic('set')}</span><b>Setup</b><small>Approval limit, categories, backup</small></a>`}
+  `<button type="button" class="hb t7" data-report><span class="hb-i">${ic('doc')}</span><b>Monthly Report</b><small>Download PDF</small></button>`+
+  `<a class="hb t5" href="#setup"><span class="hb-i">${ic('set')}</span><b>Settings</b><small>Fee, collectors, backup</small></a>`;
+}
+function openFundSheet(){
+  const groups={};
+  const addG=(key,tx)=>{if(!groups[key])groups[key]={name:key,inc:0,exp:0,rows:[]};if(tx.type==='income')groups[key].inc+=+tx.amt||0;else groups[key].exp+=+tx.amt||0;groups[key].rows.push(tx)};
+  (S.tx||[]).forEach(t=>{
+    const key=t.cat==='fund'?'Club Members Fund':(t.event&&t.event.trim())?t.event.trim():cat(t.cat).name;
+    addG(key,t);
+  });
+  const list=Object.values(groups).sort((a,b)=>(a.name==='Club Members Fund'?-1:b.name==='Club Members Fund'?1:(b.inc+b.exp)-(a.inc+a.exp)));
+  const totIn=list.reduce((a,g)=>a+g.inc,0),totOut=list.reduce((a,g)=>a+g.exp,0),net=totIn-totOut;
+  let sh=$('balSheet');if(!sh){sh=document.createElement('div');sh.id='balSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');document.body.appendChild(sh)}
+  sh.innerHTML=`<div class="wsh-b" style="max-width:680px"><div class="wsh-h"><div><b>Club Fund Breakdown Sheet</b><small>Tap any row to expand exact member, event, or sponsor details</small></div><button type="button" class="wsh-x" data-bsx aria-label="Close">${ic('x')}</button></div>
+   <table class="bs-tbl"><thead><tr><th>Event / Source</th><th class="num">Income</th><th class="num">Expense</th></tr></thead><tbody>
+   ${list.map((g,idx)=>`<tr class="bs-row" data-bsg="${idx}"><td><span class="bs-chev">▸</span>${esc(g.name)} <small style="color:var(--mut);font-weight:400">(${g.rows.length})</small></td><td class="num" style="color:var(--inc)">${g.inc?money(g.inc):'—'}</td><td class="num" style="color:var(--exp)">${g.exp?money(g.exp):'—'}</td></tr>
+   <tr class="bs-det" id="bsDet${idx}" hidden><td colspan="3">${g.rows.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>`<div class="bs-sub"><div><b>${esc(r.desc||r.who||g.name)}</b><small>${esc(r.date||'')}${r.who?' · '+esc(r.who):''}${r.method?' · '+esc(r.method):''}</small></div><b class="num" style="color:${r.type==='income'?'var(--inc)':'var(--exp)'}">${r.type==='income'?'+':'−'}${money(r.amt)}</b></div>`).join('')}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No transactions recorded yet.</td></tr>'}
+   </tbody><tfoot><tr style="border-top:2px solid var(--line);font-weight:700"><td style="padding:11px 10px">Total · Net ${money(net)}</td><td class="num" style="padding:11px 10px;color:var(--inc)">${money(totIn)}</td><td class="num" style="padding:11px 10px;color:var(--exp)">${money(totOut)}</td></tr></tfoot></table>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#transactions" data-bsx style="flex:1;justify-content:center">${ic('list')}All transactions</a><button type="button" class="btn pri" data-report data-bsx style="flex:1;justify-content:center">${ic('doc')}Monthly PDF Report</button></div></div>`;
+  sh.classList.add('on');document.body.style.overflow='hidden';
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-sheet]')){openFundSheet();return}
+  const bsg=e.target.closest('[data-bsg]');if(bsg){const d=$('bsDet'+bsg.dataset.bsg);if(d){d.hidden=!d.hidden;bsg.classList.toggle('open',!d.hidden)}return}
+  const bsh=$('balSheet');if(bsh&&bsh.classList.contains('on')&&(e.target===bsh||e.target.closest('[data-bsx]'))){bsh.classList.remove('on');document.body.style.overflow='';return}
+});
+function populateEventChoices(){
+  const dl=$('fEventList');if(!dl)return;
+  const set=new Set(['Sponsor','Club General','Equipment','Venue & Facilities']);
+  (S&&S.tx||[]).forEach(t=>{if(t.event)set.add(t.event)});
+  if(CLOUD&&db){
+    Promise.all([db.collection('tournaments').get().catch(()=>null),db.collection('events').get().catch(()=>null)]).then(res=>{
+      res.forEach(q=>{if(q&&q.docs)q.docs.forEach(d=>{const x=d.data();if(x&&x.name)set.add(x.name)})});
+      dl.innerHTML=[...set].sort().map(n=>`<option value="${esc(n)}">`).join('');
+    });
+  }else{dl.innerHTML=[...set].sort().map(n=>`<option value="${esc(n)}">`).join('')}
+}
 let whoM=null,whoTab='no';
 function whoPaid(){const box=$('ovWho');if(!box)return;const cm=curYM();if(!whoM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
   const due=S.members.filter(m=>(m.from||'')<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
@@ -921,7 +958,7 @@ function drawChart(){
 function txList(list,actions){
   if(!list.length)return '<div class="empty">No transactions here yet.</div>';
   return '<div class="txl">'+list.map(t=>{const inc=t.type==='income';
-    const sub=[cat(t.cat).name,t.who,t.method,t.cat==='fund'?'to '+toName(t.to):'',t.ref?'Ref '+t.ref:''].filter(Boolean).map(esc).join(' · ');
+    const sub=[t.event?'Event: '+t.event:'',cat(t.cat).name,t.who,t.method,t.cat==='fund'?'to '+toName(t.to):'',t.ref?'Ref '+t.ref:''].filter(Boolean).map(esc).join(' · ');
     return `<div class="tx"><span class="ico ${inc?'in':'out'}">${ic(inc?'up':'down')}</span><div><b>${esc(t.desc)}</b><div class="sub">${sub}</div></div><div class="amt num ${inc?'in':'out'}">${inc?'+':'−'}${money(t.amt)}<small>${esc(t.date)}</small></div>${actions?`<div class="rb"><button class="btn icn" data-ed="${esc(t.id)}" aria-label="Edit ${esc(t.desc)}">${ic('edit')}</button><button class="btn icn" data-del="${esc(t.id)}" aria-label="Delete ${esc(t.desc)}">${ic('trash')}</button></div>`:''}</div>`}).join('')+'</div>';
 }
 const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date));
@@ -944,14 +981,14 @@ function resetForm(){editId=null;$('txForm').reset();$('fDate').value=today();$(
 $('fCancel').onclick=resetForm;
 $('txForm').onsubmit=e=>{e.preventDefault();
   const orig=editId?S.tx.find(x=>x.id===editId):null;
-  const t={...(orig||{}),id:editId||uid(),date:$('fDate').value,type:fType,cat:$('fCat').value,desc:$('fDesc').value.trim(),amt:Math.round(+$('fAmt').value*100)/100,who:$('fWho').value.trim(),method:$('fMeth').value,ref:$('fRef').value.trim()};
-  if(!t.date||!t.desc||!(t.amt>0))return;
+  const t={...(orig||{}),id:editId||uid(),date:$('fDate').value,type:fType,cat:$('fCat').value,event:($('fEvent')?$('fEvent').value.trim():''),desc:$('fDesc').value.trim(),amt:Math.round(+$('fAmt').value*100)/100,who:$('fWho').value.trim(),method:$('fMeth').value,ref:$('fRef').value.trim()};
+  if(!t.date||!t.event||!t.desc||!(t.amt>0))return;
   if(!editId&&t.type==='expense'&&+S.apprLimit>0&&t.amt>=+S.apprLimit){t.reqBy=ME?ME.id:'';t.reqName=ME?ME.name:'You';t.reqAt=stamp();S.pend.push(t);save();toast('Sent for approval. Another organizer has to OK it.');resetForm();render();return}
   if(editId)S.tx=S.tx.map(x=>x.id===editId?t:x);else S.tx.push(t);
   save();toast(editId?'Transaction updated':'Transaction added');resetForm();fillPeriod();render()};
 $('txList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ed){const t=S.tx.find(x=>x.id===b.dataset.ed);if(!t)return;editId=t.id;setType(t.type);
-    $('fDate').value=t.date;$('fAmt').value=t.amt;$('fDesc').value=t.desc;$('fCat').value=t.cat;$('fMeth').value=t.method;$('fWho').value=t.who||'';$('fRef').value=t.ref||'';
+    $('fDate').value=t.date;$('fAmt').value=t.amt;if($('fEvent'))$('fEvent').value=t.event||'';$('fDesc').value=t.desc;$('fCat').value=t.cat;$('fMeth').value=t.method;$('fWho').value=t.who||'';$('fRef').value=t.ref||'';
     $('fSave').innerHTML=ic('check')+'Save changes';$('fTitle').lastChild.textContent='Edit transaction';$('fCancel').hidden=false;$('txForm').scrollIntoView({behavior:'smooth'});$('fDesc').focus({preventScroll:true})}
   if(b.dataset.del){const i=S.tx.findIndex(x=>x.id===b.dataset.del);if(i<0)return;const [gone]=S.tx.splice(i,1);save();render();
     toast('Transaction deleted',()=>{S.tx.splice(i,0,gone);save();render()})}};
@@ -1374,7 +1411,7 @@ function render(){
   fillCats();renderTx();renderSetup();renderFund();renderSlips();meFrom();collPick();drawChart();
 }
 let booted=false,GATED=false;
-function start(){GATED=false;if(CLOUD&&ROLE!=='member')askStaff();if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
+function start(){GATED=false;if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
 
 /* ---- member view ---- */
 function seenSet(){try{return JSON.parse(localStorage.getItem('fundSeen'))||{}}catch(e){return {}}}
