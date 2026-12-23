@@ -695,7 +695,7 @@ function normalise(){
   S.members.forEach(m=>{if(!m.from||m.from<FUND_START_YM)m.from=FUND_START_YM});
 }
 if(S)normalise();
-const save=()=>{if(CLOUD){if(ROLE==='full')cloudSave();return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{if(CLOUD){if(!LIVE){toast('Still connecting. Try that again in a second.');return false}if(ROLE==='full')cloudSave();return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const money=v=>{const n=Number(v)||0;return S.cur+' '+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})};
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',type:'expense',budget:0};
 
@@ -1417,7 +1417,21 @@ const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 function loadJS(src){return new Promise((ok,bad)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=bad;document.head.appendChild(x)})}
 function gate(t,p,signin){GATED=true;$('gateT').textContent=t;$('gateP').textContent=p||'';$('gateA').hidden=!signin;
   route()}
-let unsub=[],slipCache=[],lastState='',saveT=null;const sent={};
+let unsub=[],slipCache=[],lastState='',saveT=null,LIVE=false;const sent={};
+// Fast open: show the figures saved on this phone straight away, then swap in the live ones once signed in
+const BOOT_KEY='fund.boot';
+function slim(a){return (a||[]).map(x=>{const y={};for(const k in x){const v=x[k];if(!(typeof v==='string'&&v.length>2000))y[k]=v}return y})}
+function keepBoot(){try{localStorage.setItem(BOOT_KEY,JSON.stringify({id:ME.id,name:ME.name,admin:ME.admin,role:ROLE}))}catch(e){}}
+function dropBoot(){try{['fund.boot','fund.state.cache','fund.slips.cache','fund.member.cache'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function fastBoot(){try{
+  const b=JSON.parse(localStorage.getItem(BOOT_KEY)||'null'),acc=JSON.parse(localStorage.getItem('account')||'null');
+  if(!b||!acc||acc.id!==b.id)return false;
+  const raw=localStorage.getItem(b.role==='full'?'fund.state.cache':'fund.member.cache');if(!raw)return false;
+  ME={id:b.id,name:b.name,admin:!!b.admin};ROLE=b.role==='full'?'full':'member';
+  S=JSON.parse(raw);
+  if(ROLE==='full'){slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
+  $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
+  normalise();start();return true}catch(e){S=null;return false}}
 function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;db.doc(path).set(JSON.parse(j)).catch(()=>{delete sent[path]})}
 function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
@@ -1425,7 +1439,7 @@ function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
-function slipPut(x){if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
+function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
 function addById(){
   const box=$('memList').parentNode;let f=box.querySelector('.addm');
   if(!f){f=document.createElement('div');f.className='addm';f.innerHTML=`<input id="newMid" placeholder="Member ID" autocapitalize="characters" aria-label="Member ID"><button class="btn pri sm" id="newMidGo" type="button">${ic('plus')}Add</button>${ME&&ME.admin?`<button class="btn sm" id="addAll" type="button">${ic('users')}Add all club members</button>`:''}`;
@@ -1444,14 +1458,14 @@ function addById(){
 function followFull(){
   let rt=null;const qRender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(booted)render()},60)};
   try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
-  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data());if(S){S.slips=slipCache;qRender()}},()=>{}));
+  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data());try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
     if(d.metadata.hasPendingWrites)return;
     const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
     try{localStorage.setItem('fund.state.cache',j)}catch(e){}
-    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start();
+    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;LIVE=true;normalise();start();
     if(!d.exists&&!d.metadata.fromCache)save();
-  },()=>gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')));
+  },()=>{dropBoot();gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')}));
 }
 function followMember(){
   let pub,mine,my;
@@ -1463,6 +1477,7 @@ function followMember(){
       tx:((mine&&mine.months)||[]).map(x=>({id:'p'+x.k,date:x.d||x.k+'-01',type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(x.k),amt:+x.a,member:ME.id,month:x.k,to:x.to||''})),
       slips:my,notices:pub.notices||[],pend:[],
       colls:(pub.colls||[]).map(c=>({...c})),myColls:(mine&&mine.colls)||[]};
+    LIVE=true;try{localStorage.setItem('fund.member.cache',JSON.stringify({...S,slips:slim(S.slips)}))}catch(e){}
     normalise();start()};
   const fail=()=>gate('Could not load your fund','Check your internet and reload. If it keeps happening, ask an admin to publish the latest Firebase rules.');
   unsub.push(db.doc('fund/public').onSnapshot(d=>{pub=d.exists?d.data():{};build()},fail));
@@ -1472,22 +1487,24 @@ function followMember(){
   unsub.push(db.collection('fundslips').where('paidBy','==',ME.id).onSnapshot(q=>{my2=q.docs.map(d=>d.data());mergeMy()},()=>{}));
 }
 async function cloudBoot(){
-  gate('Loading the club fund…','');
+  if(!fastBoot())gate('Loading the club fund…','');
   try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
-  catch(e){gate('Could not connect','Check your internet and reload the page.');return}
+  catch(e){if(booted&&S)toast('Offline. Showing the last saved figures.');else gate('Could not connect','Check your internet and reload the page.');return}
   if(!firebase.apps.length)firebase.initializeApp(FBC);
   db=firebase.firestore();
   try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  const fastId=ME&&ME.id;
   firebase.auth().onAuthStateChanged(async u=>{
     unsub.forEach(f=>f());unsub=[];
-    if(!u){gate('Sign in first','The club fund uses your club Member ID. Sign in on the club site, then come back here.',true);return}
+    if(!u){dropBoot();LIVE=false;gate('Sign in first','The club fund uses your club Member ID. Sign in on the club site, then come back here.',true);return}
     try{
       const link=await db.collection('uids').doc(u.uid).get();if(!link.exists)throw 0;
       const md=await db.collection('members').doc(link.data().id).get();const m=md.exists?md.data():null;if(!m||m.uid!==u.uid)throw 0;
       ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};ROLE=(m.role==='admin'||(m.fund===true&&!!m.title))?'full':'member';
       $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
+      if(fastId&&fastId!==ME.id){S=null;booted=false;gate('Loading the club fund…','')}keepBoot();
       if(ROLE==='full')followFull();else followMember();
-    }catch(e){gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
+    }catch(e){dropBoot();gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
   });
 }
 if(CLOUD)cloudBoot();else start();
