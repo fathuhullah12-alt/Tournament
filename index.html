@@ -4248,6 +4248,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <symbol id="ic-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
     <symbol id="ic-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2.2"/><path d="M7 21.5l3.2-5.8 3.3 2.6v3.2M5 11.5l3.4-3.3 4.6.6 2.6 3.7 3.4 1M10.2 15.7l2.3-6.9"/></symbol>
     <symbol id="ic-chess" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.6"/><path d="M9.2 10.4h5.6M10.2 10.4 9 16.8h6l-1.2-6.4M6.8 20.6h10.4l-.9-3.8H7.7z"/></symbol>
+    <symbol id="ic-digu" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="16" rx="2"/><path d="M15 7h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-1"/><path d="M9.5 10l2 2-2 2-2-2z"/></symbol>
+    <symbol id="ic-sadaqat" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.2-8.2C1.2 10 2.5 6.5 6 5.6c2-.5 4 .3 6 2.2 2-1.9 4-2.7 6-2.2 3.5.9 4.8 4.4 3.2 7.2C19 16.65 12 21 12 21z"/></symbol>
     <symbol id="ic-futsal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 8l3.4 2.5-1.3 4h-4.2l-1.3-4Z"/><path d="M12 8V2.5M15.4 10.5l5-1.7M14.1 14.5l3 4.4M9.9 14.5l-3 4.4M8.6 10.5l-5-1.7"/></symbol>
     <symbol id="ic-basketball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5v19"/><path d="M5.3 5.3a10 10 0 0 1 0 13.4M18.7 5.3a10 10 0 0 0 0 13.4"/></symbol>
     <symbol id="ic-volleyball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c0 5 2 8 6 10.5M12 12c-4.3 2.5-8 2.3-9.3 1.4M12 12c4.3 2.5 5.5 6 5.2 7.4"/></symbol>
@@ -6505,7 +6507,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     { name: 'Chess', tag: 'Chess', tone: 'violet', chess: true },
     { name: 'Run', tag: 'Strava challenge', tone: 'orange', run: true },
     { name: 'Photo', tag: 'Photo competition', tone: 'rose', photo: true },
-    { name: 'Digu', tag: 'Digu tournament', tone: 'teal', digu: true },
+    { name: 'Digu', tag: 'Digu · Gin Rummy', tone: 'teal', digu: true },
     { name: 'Sadaqat', tag: 'Sadaqat', tone: 'green', sadaqat: true },
     { name: 'Football', tag: 'Football', tone: 'blue' },
     { name: 'Futsal', tag: 'Futsal', tone: 'green' }
@@ -6666,7 +6668,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (t.color) { card.classList.add('has-color'); card.style.setProperty('--tc', t.color); }
     // A big faint sport icon in the corner: a ball for futsal, a quiz mark for quizzes
     var wm = el('span', 'card-wm'); wm.setAttribute('aria-hidden', 'true');
-    wm.appendChild(svgIcon(type.quiz ? 'ic-quiz' : type.chess ? 'ic-chess' : type.run ? 'ic-run' : 'ic-futsal'));
+    wm.appendChild(svgIcon(type.quiz ? 'ic-quiz' : type.chess ? 'ic-chess' : type.run ? 'ic-run' : type.photo ? 'ic-photo' : type.digu ? 'ic-digu' : type.sadaqat ? 'ic-sadaqat' : 'ic-futsal'));
     card.appendChild(wm);
     var top = el('div', 'card-top');
     top.appendChild(el('span', 'tag t-' + type.tone, type.tag));
@@ -8296,6 +8298,163 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }, function () { save.disabled = false; no('Could not send. Check your internet and try again.'); });
   });
 
+  // ===== Client-side OCR Slip Amount Scanner (lazy-loads Tesseract.js only on slip upload) =====
+  var ocrLibP = null;
+  function loadOcrLib() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!ocrLibP) ocrLibP = loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function () { return window.Tesseract; });
+    return ocrLibP;
+  }
+  function parseReceiptAmounts(txt) {
+    var out = [], s = String(txt || '').replace(/,/g, '');
+    var re = /(?:MVR|RF|USD|AMOUNT|TOTAL|PAID|TRANSFER)\s*[:.]?\s*(\d{1,7}(?:\.\d{1,2})?)|(\d{2,7}\.\d{2})\b/gi, m;
+    while ((m = re.exec(s))) {
+      var v = parseFloat(m[1] || m[2]);
+      if (v >= 1 && v <= 5000000 && out.indexOf(v) === -1) out.push(v);
+    }
+    if (!out.length) {
+      var re2 = /\b(\d{2,6}(?:\.\d{1,2})?)\b/g;
+      while ((m = re2.exec(s))) {
+        var v2 = parseFloat(m[1]);
+        if (v2 >= 10 && v2 <= 1000000 && (v2 < 2020 || v2 > 2035) && out.indexOf(v2) === -1) out.push(v2);
+      }
+    }
+    return out;
+  }
+  function scanSlipAmount(imgUrl) {
+    return loadOcrLib().then(function (T) {
+      if (!T || !T.recognize) return { amounts: [], text: '' };
+      return T.recognize(imgUrl, 'eng').then(function (res) {
+        var text = (res && res.data && res.data.text) || '';
+        return { amounts: parseReceiptAmounts(text), text: text };
+      });
+    }).catch(function () { return { amounts: [], text: '' }; });
+  }
+
+  // ===== Pure-JS Original Photo EXIF & Metadata Extractor (runs BEFORE compression) =====
+  function readPhotoExif(file) {
+    return new Promise(function (resolve) {
+      var meta = {
+        fileName: file.name || '',
+        fileSize: file.size || 0,
+        fileType: file.type || '',
+        lastModified: file.lastModified ? new Date(file.lastModified).toISOString().slice(0, 19).replace('T', ' ') : ''
+      };
+      var imgUrl = URL.createObjectURL(file), im = new Image();
+      var dimP = new Promise(function (ok) {
+        im.onload = function () { meta.width = im.naturalWidth; meta.height = im.naturalHeight; URL.revokeObjectURL(imgUrl); ok(); };
+        im.onerror = function () { URL.revokeObjectURL(imgUrl); ok(); };
+        im.src = imgUrl;
+      });
+      var fr = new FileReader();
+      var exifP = new Promise(function (ok) {
+        fr.onload = function () {
+          try {
+            var v = new DataView(fr.result);
+            if (v.byteLength < 12 || v.getUint16(0, false) !== 0xFFD8) return ok();
+            var off = 2;
+            while (off + 4 < v.byteLength) {
+              var marker = v.getUint16(off, false); off += 2;
+              if (marker === 0xFFE1) {
+                var len = v.getUint16(off, false); off += 2;
+                if (v.getUint32(off, false) !== 0x45786966) break;
+                var tiff = off + 6, le = v.getUint16(tiff, false) === 0x4949;
+                var u16 = function (o) { return v.getUint16(o, le); };
+                var u32 = function (o) { return v.getUint32(o, le); };
+                var str = function (o, n) { var s = ''; for (var i = 0; i < n && o + i < v.byteLength; i++) { var c = v.getUint8(o + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); };
+                var rat = function (o) { var a = u32(o), b = u32(o + 4); return b ? a / b : 0; };
+                var readIfd = function (dirOff) {
+                  var out = {}, cnt = u16(dirOff);
+                  for (var i = 0; i < cnt; i++) {
+                    var e = dirOff + 2 + i * 12;
+                    if (e + 12 > v.byteLength) break;
+                    var tag = u16(e), typ = u16(e + 2), num = u32(e + 4), valOff = e + 8;
+                    if (typ === 2) { var p = num > 4 ? tiff + u32(valOff) : valOff; out[tag] = str(p, num); }
+                    else if (typ === 3) out[tag] = u16(valOff);
+                    else if (typ === 4) out[tag] = u32(valOff);
+                    else if (typ === 5) {
+                      var p5 = tiff + u32(valOff);
+                      if (num === 1) out[tag] = rat(p5);
+                      else { var arr = []; for (var j = 0; j < num && j < 4; j++) arr.push(rat(p5 + j * 8)); out[tag] = arr; }
+                    }
+                  }
+                  return out;
+                };
+                var ifd0 = readIfd(tiff + u32(tiff + 4));
+                if (ifd0[0x010F]) meta.make = ifd0[0x010F];
+                if (ifd0[0x0110]) meta.model = ifd0[0x0110];
+                if (ifd0[0x0131]) meta.software = ifd0[0x0131];
+                if (ifd0[0x0132]) meta.dateTime = ifd0[0x0132];
+                if (ifd0[0x8769]) {
+                  var ex = readIfd(tiff + ifd0[0x8769]);
+                  if (ex[0x9003]) meta.dateTaken = ex[0x9003];
+                  if (ex[0x8827]) meta.iso = ex[0x8827];
+                  if (ex[0x829D]) meta.fNumber = 'f/' + Math.round(ex[0x829D] * 10) / 10;
+                  if (ex[0x829A]) meta.exposure = ex[0x829A] < 1 ? '1/' + Math.round(1 / ex[0x829A]) + 's' : (Math.round(ex[0x829A] * 10) / 10) + 's';
+                  if (ex[0x920A]) meta.focal = Math.round(ex[0x920A] * 10) / 10 + 'mm';
+                  if (ex[0xA434]) meta.lens = ex[0xA434];
+                }
+                if (ifd0[0x8825]) {
+                  var gps = readIfd(tiff + ifd0[0x8825]);
+                  if (Array.isArray(gps[2]) && Array.isArray(gps[4])) {
+                    var lat = gps[2][0] + gps[2][1] / 60 + (gps[2][2] || 0) / 3600;
+                    var lng = gps[4][0] + gps[4][1] / 60 + (gps[4][2] || 0) / 3600;
+                    if (gps[1] === 'S') lat = -lat;
+                    if (gps[3] === 'W') lng = -lng;
+                    if (isFinite(lat) && isFinite(lng)) { meta.lat = Math.round(lat * 1e6) / 1e6; meta.lng = Math.round(lng * 1e6) / 1e6; }
+                  }
+                }
+                break;
+              } else if ((marker & 0xFF00) !== 0xFF00) break;
+              else off += v.getUint16(off, false);
+            }
+          } catch (e) {}
+          ok();
+        };
+        fr.onerror = function () { ok(); };
+        fr.readAsArrayBuffer(file.slice(0, 131072));
+      });
+      Promise.all([dimP, exifP]).then(function () { resolve(meta); });
+    });
+  }
+  function showPhotoExifModal(r) {
+    var ex = r.exif || {};
+    var rows = [
+      ['Photographer', r.name || r.member || '—'],
+      ['Original File', ex.fileName || '—'],
+      ['File Size', ex.fileSize ? (ex.fileSize >= 1048576 ? (ex.fileSize / 1048576).toFixed(2) + ' MB' : Math.round(ex.fileSize / 1024) + ' KB') : '—'],
+      ['Resolution', (ex.width && ex.height) ? (ex.width + ' × ' + ex.height + ' px') : '—'],
+      ['Phone / Camera', [ex.make, ex.model].filter(Boolean).join(' ') || 'Not embedded in file'],
+      ['Lens', ex.lens || '—'],
+      ['Date Taken', ex.dateTaken || ex.dateTime || ex.lastModified || '—'],
+      ['Settings', [ex.focal, ex.fNumber, ex.exposure, ex.iso ? 'ISO ' + ex.iso : ''].filter(Boolean).join(' · ') || '—'],
+      ['Software', ex.software || '—'],
+      ['GPS Location', (ex.lat != null && ex.lng != null) ? (ex.lat + ', ' + ex.lng) : 'No GPS tag']
+    ];
+    var wrap = el('div', 'modal');
+    var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
+    var sh = el('div', 'sheet');
+    sh.innerHTML = '<div class="sheet-head"><h3>📋 Original Photo Metadata</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
+      + '<div class="sheet-body" style="display:grid;gap:6px;font-size:13.5px;">'
+      + rows.map(function (rw) {
+          var v = String(rw[1]).replace(/</g, '&lt;');
+          if (rw[0] === 'GPS Location' && ex.lat != null && ex.lng != null) {
+            v = '<a href="https://maps.google.com/?q=' + ex.lat + ',' + ex.lng + '" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:700;">' + v + ' · Open Map ↗</a>';
+          }
+          return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line-soft);"><span style="color:var(--fg-muted);">' + rw[0] + '</span><b style="text-align:right;word-break:break-word;">' + v + '</b></div>';
+        }).join('')
+      + '</div><div class="sheet-actions"><button class="btn btn-ghost btn-sm" type="button" id="ex-dl">⬇ Download File</button><button class="btn btn-sm" type="button" data-exx>Close</button></div>';
+    wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
+    sh.querySelector('.sheet-close').addEventListener('click', function () { wrap.remove(); });
+    sh.querySelector('[data-exx]').addEventListener('click', function () { wrap.remove(); });
+    sh.querySelector('#ex-dl').addEventListener('click', function () {
+      jrGetDoc('runimg/' + r.id).then(function (d) {
+        if (!d || !d.img) { toast('File not found.'); return; }
+        var a = document.createElement('a'); a.href = d.img; a.download = (ex.fileName || (r.title || 'photo') + '.jpg'); a.click();
+      });
+    });
+  }
+
   // ===== Sadaqat Fundraising (Home cards, auto-confirm slips, auto-stepping targets) =====
   function sqOf(t) {
     if (!t.sadaqat || typeof t.sadaqat !== 'object') t.sadaqat = { target: 5000, step: 5000, bank: '', autoConfirm: true, cur: 'MVR', manual: [] };
@@ -8408,7 +8567,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var tx = el('div', 'sq-rtx');
       var who = r.anon ? (mgr ? (r.name || r.member) + ' (Anonymous)' : 'Anonymous Donor') : (r.name || r.member || 'Member');
       tx.appendChild(el('b', null, who));
-      tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval')));
+      var ocrBadge = r.ocrMatch === true ? ' · ✓ OCR Verified' : r.ocrMatch === false && r.ocrAmt ? (' · ⚠️ Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : '';
+      tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval') + ocrBadge));
       row.appendChild(tx);
       row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, amt)));
       if (mgr || (auth.account && auth.account.id === r.member)) {
@@ -8463,31 +8623,57 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function openSadaqatSlipModal(t, btn) {
     needMember('Sign in to upload your donation slip.', function () {
-      var cfg = sqOf(t), slipData = null;
+      var cfg = sqOf(t), slipData = null, ocrResult = { amounts: [], match: null, amt: null };
       var wrap = el('div', 'modal');
       var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
       var sh = el('form', 'sheet');
       sh.innerHTML = '<div class="sheet-head"><h3>🤲 Upload Sadaqat Slip</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
         + (cfg.bank ? '<div class="sq-bank"><div><small>Transfer Account</small><b>' + cfg.bank.replace(/</g, '&lt;') + '</b></div></div>' : '')
+        + '<label class="field"><span>Transfer Slip Photo (auto-scans amount with OCR)</span><input id="sqm-file" type="file" accept="image/*" required></label>'
+        + '<div id="sqm-ocr" style="font-size:12.5px;font-weight:700;color:var(--teal);" hidden></div>'
+        + '<img id="sqm-prev" hidden style="max-height:170px;border-radius:10px;object-fit:contain;background:var(--bg);">'
         + '<label class="field"><span>Amount (' + (cfg.cur || 'MVR') + ')</span><input id="sqm-amt" type="number" min="1" step="0.01" required placeholder="e.g. 500"></label>'
         + '<label class="field"><span>Note (optional)</span><input id="sqm-note" type="text" maxlength="100" placeholder="e.g. For family support"></label>'
         + '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer;"><input id="sqm-anon" type="checkbox"><span>Show as Anonymous Donor</span></label>'
-        + '<label class="field"><span>Transfer Slip Photo</span><input id="sqm-file" type="file" accept="image/*" required></label>'
-        + '<img id="sqm-prev" hidden style="max-height:180px;border-radius:10px;object-fit:contain;background:var(--bg);">'
         + '<em class="err" id="sqm-err" hidden></em>'
         + '</div><div class="sheet-actions"><button class="btn btn-ghost btn-sm" type="button" data-sqx>Cancel</button><button class="btn btn-sm" type="submit" id="sqm-go">Submit Slip</button></div>';
       wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
       sh.querySelector('.sheet-close').addEventListener('click', function () { wrap.remove(); });
       sh.querySelector('[data-sqx]').addEventListener('click', function () { wrap.remove(); });
+      var amtInp = sh.querySelector('#sqm-amt'), ocrEl = sh.querySelector('#sqm-ocr');
+      function updateOcrMatch() {
+        if (!ocrResult.amounts.length) return;
+        var entered = parseFloat(amtInp.value);
+        if (!(entered > 0)) {
+          amtInp.value = String(ocrResult.amounts[0]);
+          entered = ocrResult.amounts[0];
+        }
+        var hit = ocrResult.amounts.some(function (v) { return Math.abs(v - entered) < 0.02; });
+        ocrResult.match = hit;
+        ocrResult.amt = hit ? entered : ocrResult.amounts[0];
+        ocrEl.hidden = false;
+        ocrEl.style.color = hit ? '#10b981' : '#d97706';
+        ocrEl.textContent = hit
+          ? ('✓ OCR Verified: Receipt amount ' + sqFmt(cfg.cur, entered) + ' matched!')
+          : ('⚠️ OCR read ' + sqFmt(cfg.cur, ocrResult.amounts[0]) + ' on slip (entered ' + sqFmt(cfg.cur, entered) + ')');
+      }
+      amtInp.addEventListener('input', updateOcrMatch);
       sh.querySelector('#sqm-file').addEventListener('change', function (e) {
         var f1 = e.target.files[0]; if (!f1) return;
-        rnShrink(f1).then(function (u) { slipData = u; var pv = sh.querySelector('#sqm-prev'); pv.src = u; pv.hidden = false; },
-          function () { var er = sh.querySelector('#sqm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
+        rnShrink(f1).then(function (u) {
+          slipData = u; var pv = sh.querySelector('#sqm-prev'); pv.src = u; pv.hidden = false;
+          ocrEl.hidden = false; ocrEl.style.color = 'var(--fg-muted)'; ocrEl.textContent = '🔍 Scanning receipt amount with OCR…';
+          scanSlipAmount(u).then(function (res) {
+            ocrResult.amounts = res.amounts || [];
+            if (ocrResult.amounts.length) updateOcrMatch();
+            else { ocrEl.textContent = 'ℹ️ OCR could not read amount clearly — enter amount manually.'; }
+          });
+        }, function () { var er = sh.querySelector('#sqm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
       });
       sh.addEventListener('submit', function (e) {
         e.preventDefault();
-        var er = sh.querySelector('#sqm-err'), amt = parseFloat(sh.querySelector('#sqm-amt').value);
+        var er = sh.querySelector('#sqm-err'), amt = parseFloat(amtInp.value);
         if (!(amt > 0)) { er.textContent = 'Enter a valid amount.'; er.hidden = false; return; }
         if (!slipData) { er.textContent = 'Attach your transfer slip photo.'; er.hidden = false; return; }
         var go = sh.querySelector('#sqm-go'); go.disabled = true; go.textContent = 'Uploading…';
@@ -8499,6 +8685,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           note: sh.querySelector('#sqm-note').value.trim().slice(0, 100),
           day: todayISO(), at: Date.now(), st: 'p'
         };
+        if (ocrResult.amt != null) body.ocrAmt = ocrResult.amt;
+        if (ocrResult.match != null) body.ocrMatch = ocrResult.match;
         if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
         jrSetDoc('runlog/' + id, body).then(function () {
           return jrSetDoc('runimg/' + id, { img: slipData, member: mid });
@@ -8596,6 +8784,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             });
             ja.appendChild(rb);
           });
+          var exBtn = el('button', 'btn btn-ghost btn-xs', '📋 EXIF'); exBtn.type = 'button'; exBtn.title = 'Original photo metadata & download';
+          exBtn.addEventListener('click', function () { showPhotoExifModal(r); });
+          ja.appendChild(exBtn);
           var dl = el('button', 'btn btn-ghost btn-xs', '×'); dl.type = 'button'; dl.title = 'Remove entry';
           dl.addEventListener('click', function () { if (confirm('Delete this photo entry?')) rnDelete(r); });
           ja.appendChild(dl);
@@ -8609,7 +8800,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function openPhotoSubmitModal(t, btn) {
     needMember('Sign in to submit a photo.', function () {
-      var imgData = null;
+      var imgData = null, exifData = null;
       var wrap = el('div', 'modal');
       var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
       var sh = el('form', 'sheet');
@@ -8617,7 +8808,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
         + '<label class="field"><span>Photo Title</span><input id="phm-title" type="text" maxlength="60" required placeholder="e.g. Sunset over Manadhoo"></label>'
         + '<label class="field"><span>Caption / Story (optional)</span><input id="phm-cap" type="text" maxlength="140" placeholder="Short description"></label>'
-        + '<label class="field"><span>Choose Photo</span><input id="phm-file" type="file" accept="image/*" required></label>'
+        + '<label class="field"><span>Choose Original Photo (EXIF metadata preserved for Judges)</span><input id="phm-file" type="file" accept="image/*" required></label>'
+        + '<div id="phm-exif" style="font-size:12px;color:var(--fg-muted);" hidden></div>'
         + '<img id="phm-prev" hidden style="max-height:200px;border-radius:10px;object-fit:contain;background:var(--bg);">'
         + '<em class="err" id="phm-err" hidden></em>'
         + '</div><div class="sheet-actions"><button class="btn btn-ghost btn-sm" type="button" data-phx>Cancel</button><button class="btn btn-sm" type="submit" id="phm-go">Submit Photo</button></div>';
@@ -8626,8 +8818,26 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       sh.querySelector('[data-phx]').addEventListener('click', function () { wrap.remove(); });
       sh.querySelector('#phm-file').addEventListener('change', function (e) {
         var f1 = e.target.files[0]; if (!f1) return;
-        rnShrink(f1).then(function (u) { imgData = u; var pv = sh.querySelector('#phm-prev'); pv.src = u; pv.hidden = false; },
-          function () { var er = sh.querySelector('#phm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
+        readPhotoExif(f1).then(function (ex) {
+          exifData = ex;
+          var elE = sh.querySelector('#phm-exif');
+          var bits = [];
+          if (ex.make || ex.model) bits.push('📱 ' + [ex.make, ex.model].filter(Boolean).join(' '));
+          if (ex.width && ex.height) bits.push(ex.width + '×' + ex.height);
+          if (ex.dateTaken) bits.push(ex.dateTaken);
+          if (ex.lat != null) bits.push('📍 GPS');
+          elE.hidden = false;
+          elE.textContent = bits.length ? ('Original details captured: ' + bits.join(' · ')) : ('Original file captured: ' + (ex.fileName || 'photo'));
+        });
+        // Keep exact original file bytes if under 700 KB so EXIF stays intact in file too; otherwise compress after EXIF extraction
+        if (f1.size <= 700000) {
+          var rdr = new FileReader();
+          rdr.onload = function () { imgData = rdr.result; var pv = sh.querySelector('#phm-prev'); pv.src = imgData; pv.hidden = false; };
+          rdr.readAsDataURL(f1);
+        } else {
+          rnShrink(f1).then(function (u) { imgData = u; var pv = sh.querySelector('#phm-prev'); pv.src = u; pv.hidden = false; },
+            function () { var er = sh.querySelector('#phm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
+        }
       });
       sh.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -8641,12 +8851,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           km: 1, title: title, caption: sh.querySelector('#phm-cap').value.trim().slice(0, 140),
           day: todayISO(), at: Date.now(), st: 'p'
         };
+        if (exifData) body.exif = exifData;
         if (FB_MODE && fb.auth && fb.auth.currentUser) body.uid = fb.auth.currentUser.uid;
         jrSetDoc('runlog/' + id, body).then(function () {
-          return jrSetDoc('runimg/' + id, { img: imgData, member: mid });
+          return jrSetDoc('runimg/' + id, { img: imgData, member: mid, fileName: (exifData && exifData.fileName) || '' });
         }).then(function () {
           if (!jrStore()) followRuns();
-          wrap.remove(); toast('Photo submitted for judging!');
+          wrap.remove(); toast('Photo & original EXIF details submitted!');
         }, function () {
           go.disabled = false; go.textContent = 'Submit Photo';
           er.textContent = 'Could not upload. Check your internet.'; er.hidden = false;
@@ -9038,19 +9249,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       : isSingle ? ['users', 'Single match']
       : ['users', (t.squads || []).length + '/' + t.teams + ' teams']
     );
-    // Single match: Fixtures, Stats, Players, Teams only
+    // Single match: Fixtures, Stats, Players, Teams only; Digu (Gin Rummy): hide football Stats/Goals & relabel Teams -> Players
     if (isSingle && (detail.tab === 'Standings' || detail.tab === 'Groups')) detail.tab = 'Fixtures';
-    if (t.predOff && detail.tab === 'Predictions') detail.tab = isSingle ? 'Fixtures' : 'Standings';
-    Array.prototype.forEach.call(dTabs.children, function (b) { b.hidden = isSingle && (b.textContent === 'Standings' || b.textContent === 'Groups'); });
+    if (type.digu && (detail.tab === 'Stats' || detail.tab === 'Players')) detail.tab = 'Fixtures';
+    if ((t.predOff || type.digu || type.photo || type.sadaqat) && detail.tab === 'Predictions') detail.tab = isSingle ? 'Fixtures' : 'Standings';
+    Array.prototype.forEach.call(dTabs.children, function (b) {
+      var orig = b.dataset.origTab || (b.dataset.origTab = b.textContent.trim());
+      b.hidden = (isSingle && (orig === 'Standings' || orig === 'Groups')) || (type.digu && (orig === 'Stats' || orig === 'Players'));
+      b.textContent = type.digu ? (orig === 'Fixtures' ? 'Matches' : orig === 'Teams' ? 'Players' : orig) : orig;
+    });
+    var addTmBtn = document.getElementById('d-add-team');
+    if (addTmBtn && addTmBtn.lastChild) addTmBtn.lastChild.textContent = type.digu ? 'Add player' : 'Add team';
     dTabs.classList.toggle('sm-tabs', isSingle);
-    document.getElementById('d-pred').hidden = !!t.predOff;
+    document.getElementById('d-pred').hidden = !!(t.predOff || type.digu || type.photo || type.sadaqat || type.chess || type.run);
     var psw = document.getElementById('d-predsw');
-    psw.hidden = !isSingle || !isAdmin();
+    psw.hidden = !isSingle || !isAdmin() || type.digu;
     document.getElementById('d-predsw-btn').setAttribute('aria-checked', t.predOff ? 'false' : 'true');
     document.getElementById('d-predsw-note').textContent = t.predOff ? 'Off. Members can\'t predict this match yet.' : 'On. Members can predict until kick-off.';
     metaPills(document.getElementById('d-sub'), sub);
     var dk = document.getElementById('d-kick');
-    dk.dataset.kick = t.id; fillNextKick(dk, t);
+    if (type.photo || type.sadaqat || type.run || type.chess) { dk.hidden = true; }
+    else { dk.dataset.kick = t.id; fillNextKick(dk, t); }
     // Futsal tournaments have no match reminders
     document.getElementById('d-remind').hidden = true;
     var di = document.getElementById('d-invite');
@@ -19772,23 +19991,25 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (x[2] != null) { var b = el('span', 'ad-bar'), i = el('i'); i.style.width = Math.round(x[2] * 100) + '%'; b.appendChild(i); c.appendChild(b); }
       st.appendChild(c);
     });
-    // Tools
+    // Tools (most-used daily admin actions at top)
     var tools = document.getElementById('ad-tools'); tools.textContent = '';
     [
-      ['Members', 'IDs, roles, passwords', 'ic-users', 'ti-mem', function () { adGo('#members'); }],
-      ['Event Planner', 'Budget, tasks, check-in', 'ic-clipboard', 'ti-ev', function () { adGo('#events'); }],
-      ['Feedback', 'What members say', 'ic-chat', 'ti-fb', function () { adGo('#feedback'); }],
+      ['New tournament', 'Futsal, Digu, Chess, Photo, Sadaqat', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
+      ['Referee Panel', 'Live scoreboards & judges', 'ic-rank', 'ti-ev', 'https://referee.noonuprc.com/'],
       ['Club fund', 'Slips and collectors', 'ic-key', 'ti-fund', 'fund.html'],
-      ['New tournament', 'Set up a competition', 'ic-trophy', 'ti-tour', function () { var b = document.querySelector('[data-new]'); if (b) b.click(); }],
+      ['Event Planner', 'Budget, tasks, check-in', 'ic-clipboard', 'ti-ev', function () { adGo('#events'); }],
+      ['Members', 'IDs, roles, passwords', 'ic-users', 'ti-mem', function () { adGo('#members'); }],
       ['News board', 'Post a notice', 'ic-bell', 'ti-fb', function (a) { openNews(a); }],
-      ['Sign-ups', 'New sign-up for a game or trip', 'ic-user-plus', 'ti-su', function (a) { openSuForm(a); }],
       ['Polls', 'Ask the club', 'ic-rank', 'ti-poll', function (a) { openPollForm(a); }],
-      ['Photos', 'Add to the gallery', 'ic-upload', 'ti-gal', function (a) { openGalUp(a); }],
+      ['Sign-ups', 'New sign-up for a game or trip', 'ic-user-plus', 'ti-su', function (a) { openSuForm(a); }],
       ['Activity', 'Add a club date', 'ic-calendar', 'ti-cal', function (a) { openCalForm(a); }],
-      ['ExCo', 'Add an elected committee', 'ic-users', 'ti-mem', function (a) { openExco(null, a); }]
+      ['Photos', 'Add to the gallery', 'ic-upload', 'ti-gal', function (a) { openGalUp(a); }],
+      ['ExCo', 'Add an elected committee', 'ic-users', 'ti-mem', function (a) { openExco(null, a); }],
+      ['Feedback', 'What members say', 'ic-chat', 'ti-fb', function () { adGo('#feedback'); }]
     ].forEach(function (x) {
       var a = el('a', 'ad-tool');
-      if (typeof x[4] === 'string') a.href = x[4]; else { a.href = '#admin'; a.addEventListener('click', function (e) { e.preventDefault(); x[4](a); }); }
+      if (typeof x[4] === 'string') { a.href = x[4]; if (/^https?:/.test(x[4])) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } }
+      else { a.href = '#admin'; a.addEventListener('click', function (e) { e.preventDefault(); x[4](a); }); }
       var ti = el('span', 'pf-ti ' + x[3]); ti.appendChild(icon(x[2])); a.appendChild(ti);
       a.appendChild(el('strong', null, x[0])); a.appendChild(el('small', null, x[1]));
       tools.appendChild(a);

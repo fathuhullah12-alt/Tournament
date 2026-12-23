@@ -1155,16 +1155,43 @@ async function shrink(file){
   URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.6)}
 function slipTotal(){$('sAmt').value=Math.max(1,+$('sN').value||1)*(+S.fee||0)}
 $('sN').addEventListener('input',slipTotal);
-$('sImg').addEventListener('change',()=>{const f=$('sImg').files[0];
-  if(f){$('sImgName').textContent=f.name;const u=URL.createObjectURL(f);$('sPv').style.backgroundImage=`url("${u}")`;$('sPv').innerHTML=''}
+let slipOcr={amounts:[],amt:null,match:null};
+async function scanFundSlip(imgUrl){
+  try{
+    if(!window.Tesseract)await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    if(!window.Tesseract||!window.Tesseract.recognize)return [];
+    const res=await window.Tesseract.recognize(imgUrl,'eng');
+    const s=String((res&&res.data&&res.data.text)||'').replace(/,/g,'');
+    const out=[];let m;
+    const re=/(?:MVR|RF|USD|AMOUNT|TOTAL|PAID|TRANSFER)\s*[:.]?\s*(\d{1,7}(?:\.\d{1,2})?)|(\d{2,7}\.\d{2})\b/gi;
+    while((m=re.exec(s))){const v=parseFloat(m[1]||m[2]);if(v>=1&&v<=5000000&&!out.includes(v))out.push(v)}
+    if(!out.length){const re2=/\b(\d{2,6}(?:\.\d{1,2})?)\b/g;while((m=re2.exec(s))){const v=parseFloat(m[1]);if(v>=10&&v<=1000000&&(v<2020||v>2035)&&!out.includes(v))out.push(v)}}
+    return out;
+  }catch(e){return []}
+}
+function checkFundOcr(){
+  if(!slipOcr.amounts.length)return;
+  const entered=parseFloat($('sAmt').value);
+  const hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
+  slipOcr.match=hit;slipOcr.amt=hit?entered:slipOcr.amounts[0];
+  $('slipMsg').textContent=hit?`✓ OCR Verified: Receipt amount ${money(entered)} matched!`:`⚠️ OCR read ${money(slipOcr.amounts[0])} on receipt (entered ${money(entered||0)}).`;
+}
+$('sAmt').addEventListener('input',checkFundOcr);
+$('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0];slipOcr={amounts:[],amt:null,match:null};
+  if(f){$('sImgName').textContent=f.name;const u=URL.createObjectURL(f);$('sPv').style.backgroundImage=`url("${u}")`;$('sPv').innerHTML='';
+    $('slipMsg').textContent='🔍 Scanning receipt amount with OCR…';
+    const small=await shrink(f).catch(()=>null);
+    if(small){slipOcr.amounts=await scanFundSlip(small);if(slipOcr.amounts.length)checkFundOcr();else $('slipMsg').textContent='ℹ️ Could not read receipt amount automatically — verify manually.'}}
   else{$('sImgName').textContent='Add slip photo or screenshot';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload')}});
-function resetSlip(){$('sFrom').value=curYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
+function resetSlip(){slipOcr={amounts:[],amt:null,match:null};$('sFrom').value=curYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
 $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(CLOUD&&ME&&forOther&&(!oId||!oName.trim())){$('slipMsg').textContent='Type the Member ID and name of the person you are paying for.';($('oId').value?$('oName'):$('oId')).focus();return}
   const other=CLOUD&&ME&&forOther&&oId.toLowerCase()!==ME.id.toLowerCase();
   const mem=other?(S.members.find(m=>m.id===oId)||{id:oId,name:oName.trim()}):CLOUD&&ME?(S.members.find(m=>m.id===ME.id)||{id:ME.id,name:ME.name}):S.members.find(m=>m.id===$('sMem').value);if(!mem){$('slipMsg').textContent='Add members first (Fund tab).';return}
   const cf=$('sFor').value?collOf($('sFor').value):null;
   const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:Math.min(24,Math.max(1,+$('sN').value||1)),amt:Math.round(+$('sAmt').value*100)/100,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:'pending',at:stamp()};
+  if(slipOcr.amt!=null)s.ocrAmt=slipOcr.amt;
+  if(slipOcr.match!=null)s.ocrMatch=slipOcr.match;
   if(cf){s.coll=cf.id;s.collName=cf.name;s.from=curYM();s.n=1}
   if(!s.from||!s.date||!(s.amt>0)){$('slipMsg').textContent='Fill in the month, date and amount.';return}
   const f=$('sImg').files[0];
@@ -1358,10 +1385,13 @@ function addById(){
   $('newMid').focus();
 }
 function followFull(){
-  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data());if(S){S.slips=slipCache;if(booted)render()}},()=>{}));
+  let rt=null;const qRender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(booted)render()},60)};
+  try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
+  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data());if(S){S.slips=slipCache;qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
     if(d.metadata.hasPendingWrites)return;
     const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
+    try{localStorage.setItem('fund.state.cache',j)}catch(e){}
     S=v;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start();
     if(!d.exists&&!d.metadata.fromCache)save();
   },()=>gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')));
@@ -1390,6 +1420,7 @@ async function cloudBoot(){
   catch(e){gate('Could not connect','Check your internet and reload the page.');return}
   if(!firebase.apps.length)firebase.initializeApp(FBC);
   db=firebase.firestore();
+  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   firebase.auth().onAuthStateChanged(async u=>{
     unsub.forEach(f=>f());unsub=[];
     if(!u){gate('Sign in first','The club fund uses your club Member ID. Sign in on the club site, then come back here.',true);return}
