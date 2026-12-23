@@ -14905,6 +14905,42 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       b.addEventListener('click', function () { openEvLine(e, null, x[0], b); });
       add.appendChild(b);
     });
+    if (FB_MODE && fb.db && (m.inAct > 0 || m.outAct > 0)) {
+      var stl = el('button', 'btn btn-sm btn-ghost', e.fundSettled ? '✓ Settled to Club Fund' : '💰 Settle Net to Club Fund');
+      stl.type = 'button';
+      stl.disabled = !!e.fundSettled;
+      stl.addEventListener('click', function () {
+        var net = Math.round((m.inAct - m.outAct) * 100) / 100;
+        if (!net) { toast('Net balance is MVR 0 — nothing to settle.'); return; }
+        var label = (e.name || 'Event') + (net > 0 ? ' — Net Surplus' : ' — Net Cost');
+        if (!confirm('Post "' + label + '" (' + money(Math.abs(net)) + ') to the main Club Fund ledger?')) return;
+        stl.disabled = true; stl.textContent = 'Settling…';
+        fb.db.doc('fund/state').get().then(function (doc) {
+          var st = doc.exists ? doc.data() : { tx: [] };
+          if (!Array.isArray(st.tx)) st.tx = [];
+          st.tx.push({
+            id: uid(),
+            date: todayISO(),
+            type: net > 0 ? 'income' : 'expense',
+            cat: net > 0 ? 'spons' : 'events',
+            desc: label + ' (from Event Planner)',
+            amt: Math.abs(net),
+            who: (auth.account && auth.account.name) || 'Admin',
+            method: 'Bank transfer'
+          });
+          return fb.db.doc('fund/state').set(st);
+        }).then(function () {
+          e.fundSettled = Date.now();
+          evSave(e);
+          renderEvent();
+          toast('Net ' + money(net) + ' settled to Club Fund ✓');
+        }, function () {
+          stl.disabled = false; stl.textContent = '💰 Settle Net to Club Fund';
+          toast('Could not settle to Club Fund. Check permissions.');
+        });
+      });
+      add.appendChild(stl);
+    }
     body.appendChild(add);
     [['in', 'Money in', m.inPlan, m.inAct, 'received'], ['out', 'Costs', m.outPlan, m.outAct, 'paid']].forEach(function (sec) {
       var rows = (e.budget || []).filter(function (b) { return b.type === sec[0]; });

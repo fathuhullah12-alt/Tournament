@@ -464,7 +464,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .tot{font-weight:600;font-size:18px;grid-column:1/-1;margin:0}
 </style>
 <section class="view" id="v-fund">
-  <div class="vh"><div><h2>Monthly member fund</h2><p>Each member transfers a fixed amount every month to a club collector or the club account.</p></div></div>
+  <div class="vh" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div><h2>Monthly member fund</h2><p>Each member transfers a fixed amount every month to a club collector or the club account.</p></div><button class="btn pri" type="button" data-report><svg class="ic"><use href="#i-doc"/></svg>Monthly PDF Report</button></div>
   <div class="g" id="fKpis"></div>
   <div class="g" style="margin-top:16px">
     <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg><span id="gridTitle">Who has paid</span></h3>
@@ -1037,7 +1037,7 @@ function reportHTML(k){const [y,m]=k.split('-').map(Number),end=k+'-31',inM=t=>t
   const due=S.members.filter(mm=>(mm.from||'')<=k),pd=due.filter(mm=>paidFor(mm.id,k)),np=due.filter(mm=>!paidFor(mm.id,k));
   const byCat=(L)=>{const o={};L.forEach(t=>{const n=cat(t.cat).name;o[n]=(o[n]||0)+ +t.amt});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const pct=due.length?Math.round(pd.length/due.length*100):0;
-  return `<div class="rp" id="rpBody"><div class="rp-h"><small>${esc(S.club)}</small><h2>Monthly report · ${M[m-1]} ${y}</h2><span>Prepared ${esc(fmtWhen(stamp()))}${ME?' by '+esc(ME.name):''}</span></div>
+  return `<div class="rp" id="rpBody"><div class="rp-h" style="display:flex;align-items:center;gap:14px;"><img src="icons/icon-192.png" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;flex:none;border:1px solid var(--line);"><div><small>${esc(S.club)}</small><h2 style="margin:2px 0;">Monthly Club Fund Report · ${M[m-1]} ${y}</h2><span>Prepared ${esc(fmtWhen(stamp()))}${ME?' by '+esc(ME.name):''}</span></div></div>
    <div class="rp-k"><div><small>Money in</small><b style="color:var(--inc)">${money(sum(inc))}</b></div><div><small>Money out</small><b style="color:var(--exp)">${money(sum(exp))}</b></div><div><small>Balance at month end</small><b>${money(tot.i-tot.e)}</b></div><div><small>Fund paid</small><b>${pct}% <em>${pd.length}/${due.length}</em></b></div></div>
    <h3>Money in by category</h3>${byCat(inc).map(([n,v])=>`<div class="rp-r"><span>${esc(n)}</span><b>${money(v)}</b></div>`).join('')||'<p class="muted">Nothing this month.</p>'}
    <h3>Money out</h3>${exp.slice().sort((a,b)=>b.amt-a.amt).map(t=>`<div class="rp-r"><span>${esc(t.desc)} <em>${esc(cat(t.cat).name)} · ${esc(fmtWhen(t.date))}</em></span><b>${money(t.amt)}</b></div>`).join('')||'<p class="muted">No expenses this month.</p>'}
