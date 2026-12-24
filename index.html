@@ -688,6 +688,38 @@ section.block { padding-block: 48px 8px; }
 .bd-streak { margin: 0; font-size: 14px; font-weight: 700; }
 .bd-streak span { color: var(--fg-muted); font-weight: 600; }
 .bd-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.bd-row.is-clamped { max-height: 40px; overflow: hidden; }
+.com-list.is-clamped > li:nth-child(n+2) { display: none; }
+.pf-more-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 8px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--teal);
+  font: 700 12.5px/1 var(--font-body); cursor: pointer; align-self: flex-start;
+  transition: border-color .15s, background .15s;
+}
+.pf-more-btn:hover { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg)); }
+.pf-more-btn svg { width: 14px; height: 14px; flex: none; transition: transform .2s ease; }
+.pf-more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* Standout Member Club Fund Card */
+.pf-tile.pref-fund {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(255, 255, 255, .18), transparent 55%), linear-gradient(135deg, #0b4650 0%, #11707a 55%, #1b938f 100%) !important;
+  border: 1px solid rgba(46, 196, 182, .45) !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 28px -14px rgba(11, 70, 80, .65) !important;
+}
+.pf-tile.pref-fund:hover {
+  border-color: rgba(127, 240, 224, .75) !important;
+  box-shadow: 0 16px 32px -14px rgba(11, 70, 80, .8) !important;
+  transform: translateY(-1px);
+}
+.pf-tile.pref-fund .pf-ti.ti-fund {
+  background: rgba(255, 255, 255, .18) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+.pf-tile.pref-fund strong { color: #ffffff !important; font-size: 17px; letter-spacing: .01em; }
+.pf-tile.pref-fund small { color: rgba(255, 255, 255, .86) !important; font-weight: 500; }
+.pf-tile.pref-fund::after { border-color: rgba(255, 255, 255, .85) !important; }
 .bd { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, #e0b21a 50%, var(--line)); background: color-mix(in srgb, #e0b21a 13%, var(--bg-raised)); color: var(--fg); font: 700 13px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bd-e { font-size: 16px; line-height: 1; }
 .bd.off { border-color: var(--line); background: var(--bg); color: var(--fg-dim); font-weight: 600; }
@@ -17506,6 +17538,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     committee = list; renderCommittee(); renderProfile();
     cloud.doc('site/committee').set({ list: list }).catch(function () {});
   }
+  var comExpanded = false;
   function renderCommittee() {
     var box = document.getElementById('pf-com'), ul = document.getElementById('com-list'); if (!box || !ul) return;
     var me = member() ? member().id : null;
@@ -17518,6 +17551,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (c.id === me) li.appendChild(el('span', 'com-you', 'You'));
       ul.appendChild(li);
     });
+    var oldBtn = box.querySelector('.pf-more-btn'); if (oldBtn) oldBtn.remove();
+    ul.classList.toggle('is-clamped', !comExpanded && committee.length > 1);
+    if (committee.length > 1) {
+      var btn = el('button', 'pf-more-btn'); btn.type = 'button';
+      btn.setAttribute('aria-expanded', comExpanded ? 'true' : 'false');
+      btn.innerHTML = '<span>' + (comExpanded ? 'Show less' : ('Show all ' + committee.length + ' committee members')) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+      btn.addEventListener('click', function () { comExpanded = !comExpanded; renderCommittee(); });
+      box.appendChild(btn);
+    }
   }
   function applyRole() {
     var admin = isAdmin();
@@ -20241,7 +20283,26 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     act('Take the tour', null, '', function () { openTour(); });
     if (acts.children.length) box.appendChild(acts);
     var pbx = document.getElementById('pf-badges');
-    if (pbx) { pbx.textContent = ''; pbx.hidden = !auth.account; if (auth.account) pbx.appendChild(badgeBox(myKey(), true)); }
+    if (pbx) {
+      pbx.textContent = ''; pbx.hidden = !auth.account;
+      if (auth.account) {
+        var bBox = badgeBox(myKey(), true);
+        var bRow = bBox.querySelector('.bd-row');
+        if (bRow && bRow.children.length > 2) {
+          bRow.classList.add('is-clamped');
+          var bMore = el('button', 'pf-more-btn'); bMore.type = 'button';
+          bMore.setAttribute('aria-expanded', 'false');
+          bMore.innerHTML = '<span>Show all ' + bRow.children.length + ' badges</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+          bMore.addEventListener('click', function () {
+            var exp = bRow.classList.toggle('is-clamped') === false;
+            bMore.setAttribute('aria-expanded', exp ? 'true' : 'false');
+            bMore.querySelector('span').textContent = exp ? 'Show less' : ('Show all ' + bRow.children.length + ' badges');
+          });
+          bBox.appendChild(bMore);
+        }
+        pbx.appendChild(bBox);
+      }
+    }
   }
   document.getElementById('account-btn').addEventListener('click', function (e) {
     if (!auth.account && !auth.realAdmin) openAuth(null, null, e.currentTarget);
