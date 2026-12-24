@@ -253,7 +253,19 @@ button.wp-r{width:100%;font:inherit;color:inherit;background:none;border:0;borde
 .wp-n{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wp-n small{display:block;font-size:11.5px;color:var(--mut)}
 .wp-tag{font-size:11.5px;font-weight:500;padding:3px 9px;border-radius:99px;flex:none}.wp-tag.n{background:color-mix(in srgb,var(--exp) 13%,transparent);color:var(--exp)}.wp-tag.w{background:color-mix(in srgb,var(--sand) 35%,transparent);color:light-dark(#7a5200,#ffd27a)}.wp-tag.y{background:color-mix(in srgb,var(--inc) 14%,transparent);color:var(--inc)}
 .hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-@media(min-width:900px){.hub{grid-template-columns:2fr repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){.hub{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:960px){
+  .top .in{max-width:100%;padding-inline:28px}
+  main{max-width:100%;padding:22px 28px 48px}
+  #v-overview.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px 18px;align-items:start}
+  #v-overview>#sampleNote,#v-overview>#ezTop,#v-overview>#hub,#v-overview>#ezMore{grid-column:1/-1}
+  #v-overview>#ovWho{grid-column:1;margin-top:0}
+  #v-overview>#ovNotice{grid-column:2;margin-top:0}
+  #v-overview>#ovPay{grid-column:2;margin-top:0!important}
+  .wsh{align-items:center}
+  .wsh-b{max-width:720px;border-radius:22px;padding:22px}
+  .rp-b{max-width:920px}
+}
 .hb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--sh);overflow:hidden;transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .hb:active{transform:scale(.97)}
 .hb::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--tint);opacity:.12;pointer-events:none}
@@ -849,7 +861,7 @@ function openFundSheet(){
   const totIn=list.reduce((a,g)=>a+g.inc,0),totOut=list.reduce((a,g)=>a+g.exp,0),net=totIn-totOut;
   let sh=$('balSheet');if(!sh){sh=document.createElement('div');sh.id='balSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.style.padding='0';document.body.appendChild(sh)}
   sh.innerHTML=`<div class="wsh-b" style="width:100vw;max-width:100vw;height:100svh;max-height:100svh;border-radius:0;margin:0;padding:20px 24px 36px;overflow-y:auto;display:flex;flex-direction:column"><div class="wsh-h" style="position:sticky;top:0;background:var(--card);padding:4px 0 14px;margin-bottom:8px;border-bottom:1px solid var(--line);z-index:2"><div style="display:flex;align-items:center;gap:12px"><button type="button" class="btn sm" data-bsx>‹ Back</button><div><b>Club Fund Breakdown Sheet</b><small>Tap any row to expand exact member, event, or sponsor details</small></div></div><button type="button" class="wsh-x" data-bsx aria-label="Close">${ic('x')}</button></div>
-   <div style="flex:1;max-width:960px;width:100%;margin:0 auto">
+   <div style="flex:1;max-width:1440px;width:100%;margin:0 auto">
    <table class="bs-tbl"><thead><tr><th>Event / Source</th><th class="num">Income</th><th class="num">Expense</th></tr></thead><tbody>
    ${list.map((g,idx)=>`<tr class="bs-row" data-bsg="${idx}"><td><span class="bs-chev">▸</span>${esc(g.name)} <small style="color:var(--mut);font-weight:400">(${g.rows.length})</small></td><td class="num" style="color:var(--inc)">${g.inc?money(g.inc):'—'}</td><td class="num" style="color:var(--exp)">${g.exp?money(g.exp):'—'}</td></tr>
    <tr class="bs-det" id="bsDet${idx}" hidden><td colspan="3">${g.rows.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>`<div class="bs-sub" style="flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;gap:10px;width:100%"><div><b>${esc(r.desc||r.who||g.name)}</b><small>${esc(r.date||'')}${r.who?' · '+esc(r.who):''}${r.method?' · '+esc(r.method):''}</small></div><b class="num" style="color:${r.type==='income'?'var(--inc)':'var(--exp)'}">${r.type==='income'?'+':'−'}${money(r.amt)}</b></div>${Array.isArray(r.breakdown)&&r.breakdown.length?`<div style="margin:2px 0 4px 12px;padding-left:10px;border-left:2px solid var(--line);display:grid;gap:3px">${r.breakdown.map(b=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)"><span>↳ ${esc(b.label)}${b.cat?' ('+esc(b.cat)+')':''}${b.note?' · '+esc(b.note):''}</span><span class="num">${money(b.amt)}</span></div>`).join('')}</div>`:''}</div>`).join('')}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No transactions recorded yet.</td></tr>'}

@@ -4488,6 +4488,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </div>
   </section>
 
+  <style>
+    @media (min-width: 900px) {
+      #fund { padding: 0 !important; }
+      #fund > .wrap { max-width: 100% !important; width: 100% !important; padding: 8px 18px 16px !important; }
+      #fund-frame { height: calc(100svh - 86px) !important; min-height: calc(100svh - 86px) !important; border-radius: 14px !important; }
+    }
+    .ph-ctrl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--bg-raised); border: 1px solid var(--line); }
+    .ph-ctrl-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ph-ctrl-bar select { min-height: 34px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 600 13px/1.2 var(--font-body); }
+    .ph-rd-pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg-muted); font: 700 12.5px/1 var(--font-body); cursor: pointer; }
+    .ph-rd-pill.is-on { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .ph-pub-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--teal) 14%, var(--bg-raised)); border: 1.5px solid color-mix(in srgb, var(--teal) 45%, transparent); color: var(--fg); font-size: 13.5px; }
+    .ph-wait-note { padding: 10px 14px; border-radius: 12px; background: var(--bg-raised); border: 1px solid var(--line); color: var(--fg-muted); font-size: 13px; }
+    .ph-rd-tag { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(6, 20, 26, .76); color: #fff; font: 700 11px/1.2 var(--font-body); backdrop-filter: blur(4px); }
+    .ph-done-pill { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 12px; background: color-mix(in srgb, #10b981 16%, var(--bg-raised)); border: 1px solid color-mix(in srgb, #10b981 45%, transparent); color: #059669; font: 700 13.5px/1.2 var(--font-body); }
+    :root[data-theme="dark"] .ph-done-pill { color: #34d399; }
+  </style>
   <section class="block detail" id="fund" hidden>
     <div class="wrap" style="padding-top:6px;">
       <iframe id="fund-frame" title="Club Fund" style="width:100%;height:calc(100svh - 126px);min-height:660px;border:0;border-radius:16px;background:var(--bg);display:block;"></iframe>
@@ -8174,7 +8191,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var ptid = s.coll.slice(6), meta = {};
       try { meta = JSON.parse(s.note || '{}') || {}; } catch (e) { meta = { cap: s.note || '' }; }
       if (s.img) phImgCache[s.id] = s.img;
-      return { id: s.id, _slip: true, t: ptid, kind: 'photo', member: s.member, name: s.name || s.member, km: 1, title: meta.title || s.collName || 'Photo', caption: meta.cap || '', exif: meta.exif || null, score: meta.score != null ? meta.score : null, rank: meta.rank || 0, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: s.status === 'rejected' ? 'r' : 'p' };
+      return { id: s.id, _slip: true, t: ptid, kind: 'photo', member: s.member, name: s.name || s.member, km: 1, title: meta.title || s.collName || 'Photo', caption: meta.cap || '', exif: meta.exif || null, round: Math.max(1, +meta.round || 1), score: meta.score != null ? meta.score : null, rank: meta.rank || 0, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: s.status === 'rejected' ? 'r' : 'p' };
     }
     return null;
   }
@@ -8815,50 +8832,177 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }, btn);
   }
 
-  // ===== Photo Competition (Members submit photos; Admins/Judges score & pick winners) =====
+  // ===== Photo Competition (Single or Multi-Round, 1 photo/round, Admin Publish Results) =====
+  var phRoundFilter = 0;
+  function phCfg(t) {
+    var p = (t.photo && typeof t.photo === 'object') ? t.photo : {};
+    var rounds = Math.max(1, Math.min(10, +p.rounds || 1));
+    var currentRound = Math.max(1, Math.min(rounds, +p.currentRound || 1));
+    return {
+      rounds: rounds,
+      currentRound: currentRound,
+      published: !!p.published,
+      judging: (p.judging && typeof p.judging === 'object') ? p.judging : {},
+      end: p.end || ''
+    };
+  }
   function phLogs(t) {
-    var jMap = (t.photo && t.photo.judging && typeof t.photo.judging === 'object') ? t.photo.judging : {};
+    var jMap = phCfg(t).judging;
     return rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'photo'); }).map(function (r) {
       var j = jMap[r.id];
-      return j ? Object.assign({}, r, { score: j.score != null ? j.score : r.score, rank: j.rank != null ? j.rank : r.rank }) : r;
+      return j ? Object.assign({}, r, { round: Math.max(1, +r.round || 1), score: j.score != null ? j.score : r.score, rank: j.rank != null ? j.rank : r.rank }) : Object.assign({}, r, { round: Math.max(1, +r.round || 1) });
     });
   }
   function photoCardLine(t) {
-    var logs = phLogs(t), box = el('div', 'rn-cardline');
+    var cfg = phCfg(t), logs = phLogs(t), box = el('div', 'rn-cardline');
+    var showRes = cfg.published || isAdmin() || roleOf() === 'referee';
     box.appendChild(el('span', 'rn-ic', '📸'));
-    var win = logs.filter(function (r) { return r.rank === 1; })[0];
+    var win = showRes ? logs.filter(function (r) { return r.rank === 1; })[0] : null;
     var tx = el('span');
+    var rdTxt = cfg.rounds > 1 ? (' · Round ' + cfg.currentRound + '/' + cfg.rounds) : '';
     if (win) { tx.appendChild(document.createTextNode(logs.length + ' photos · 🥇 Winner: ')); tx.appendChild(el('b', null, win.name || win.member)); }
-    else tx.textContent = logs.length ? (logs.length + (logs.length === 1 ? ' photo submitted' : ' photos submitted') + (t.photo && t.photo.end ? ' · Ends ' + rnShortDate(t.photo.end) : '')) : 'Submit your best photo · Judges pick winners';
+    else tx.textContent = logs.length ? (logs.length + (logs.length === 1 ? ' photo submitted' : ' photos submitted') + rdTxt + (cfg.end ? ' · Ends ' + rnShortDate(cfg.end) : '')) : ('Submit your best photo' + rdTxt + ' · Judges pick winners');
     box.appendChild(tx);
     return box;
   }
   function renderPhoto(t) {
     var root = document.getElementById('d-content'); root.textContent = '';
-    var logs = phLogs(t).slice().sort(function (a, b) {
-      var ra = a.rank || 99, rb = b.rank || 99;
-      if (ra !== rb) return ra - rb;
-      return (+b.score || 0) - (+a.score || 0) || (b.at || 0) - (a.at || 0);
+    var cfg = phCfg(t), mgr = isAdmin() || roleOf() === 'referee', open = statusOf(t) !== 'completed';
+    var showRes = mgr || cfg.published;
+    var allLogs = phLogs(t);
+    var me = auth.account && auth.account.id;
+    var myCurPhoto = me ? allLogs.find(function (r) { return r.member === me && (r.round || 1) === cfg.currentRound && r.st !== 'r'; }) : null;
+
+    var logs = allLogs.slice().sort(function (a, b) {
+      if (showRes) {
+        var ra = a.rank || 99, rb = b.rank || 99;
+        if (ra !== rb) return ra - rb;
+        if ((+b.score || 0) !== (+a.score || 0)) return (+b.score || 0) - (+a.score || 0);
+      }
+      return (b.at || 0) - (a.at || 0);
     });
-    var mgr = isAdmin() || roleOf() === 'referee', open = statusOf(t) !== 'completed';
+    if (cfg.rounds > 1 && phRoundFilter > 0 && phRoundFilter <= cfg.rounds) {
+      logs = logs.filter(function (r) { return (r.round || 1) === phRoundFilter; });
+    } else if (phRoundFilter > cfg.rounds) {
+      phRoundFilter = 0;
+    }
+
     var wrap = el('div', 'ph-wrap');
 
+    // Admin / Judge Controls: Rounds Setup + Active Round + Publish Results Button
+    if (mgr) {
+      var bar = el('div', 'ph-ctrl-bar');
+      var g1 = el('div', 'ph-ctrl-grp');
+      g1.appendChild(el('small', null, 'Format:'));
+      var rdSel = document.createElement('select');
+      [1, 2, 3, 4, 5].forEach(function (n) {
+        var opt = document.createElement('option');
+        opt.value = String(n);
+        opt.textContent = n === 1 ? 'Single Round (1 photo only)' : (n + ' Rounds (1 photo / round)');
+        if (cfg.rounds === n) opt.selected = true;
+        rdSel.appendChild(opt);
+      });
+      rdSel.addEventListener('change', function () {
+        if (!t.photo || typeof t.photo !== 'object') t.photo = {};
+        t.photo.rounds = Number(rdSel.value);
+        if ((t.photo.currentRound || 1) > t.photo.rounds) t.photo.currentRound = t.photo.rounds;
+        phRoundFilter = 0;
+        save(tournaments); renderDetail(); render();
+        toast(t.photo.rounds === 1 ? 'Set to Single Round (1 photo per member)' : ('Set to ' + t.photo.rounds + ' Rounds'));
+      });
+      g1.appendChild(rdSel);
+      bar.appendChild(g1);
+
+      if (cfg.rounds > 1) {
+        var g2 = el('div', 'ph-ctrl-grp');
+        g2.appendChild(el('small', null, 'Active Round:'));
+        for (var rIdx = 1; rIdx <= cfg.rounds; rIdx++) {
+          (function (rn) {
+            var rb = el('button', 'ph-rd-pill' + (cfg.currentRound === rn ? ' is-on' : ''), 'R' + rn);
+            rb.type = 'button';
+            rb.addEventListener('click', function () {
+              if (!t.photo || typeof t.photo !== 'object') t.photo = {};
+              t.photo.currentRound = rn;
+              save(tournaments); renderDetail(); render();
+              toast('Active submission round set to Round ' + rn);
+            });
+            g2.appendChild(rb);
+          })(rIdx);
+        }
+        bar.appendChild(g2);
+      }
+
+      var pubBtn = el('button', 'btn btn-sm', cfg.published ? '✓ Results Published (Hide)' : '📢 Publish Results');
+      pubBtn.type = 'button';
+      pubBtn.style.marginLeft = 'auto';
+      if (cfg.published) {
+        pubBtn.style.background = '#10b981'; pubBtn.style.color = '#fff'; pubBtn.style.borderColor = '#10b981';
+      }
+      pubBtn.addEventListener('click', function () {
+        if (!t.photo || typeof t.photo !== 'object') t.photo = {};
+        var nextPub = !t.photo.published;
+        if (nextPub && !confirm('Publish official scores & rankings so all members can see the results?')) return;
+        t.photo.published = nextPub;
+        save(tournaments); renderDetail(); render();
+        toast(nextPub ? '📢 Official results published to all members!' : 'Results hidden from members (judging mode)');
+      });
+      bar.appendChild(pubBtn);
+      wrap.appendChild(bar);
+    }
+
+    // Published Results Banner or Judging-In-Progress Notice
+    if (cfg.published) {
+      var pBan = el('div', 'ph-pub-banner');
+      var winners = allLogs.filter(function (r) { return r.rank >= 1 && r.rank <= 3; }).sort(function (a, b) { return a.rank - b.rank; });
+      var winTxt = winners.length ? winners.map(function (w) { return (w.rank === 1 ? '🥇 ' : w.rank === 2 ? '🥈 ' : '🥉 ') + (w.name || w.member); }).join('  ·  ') : 'Scores and rankings are now live.';
+      pBan.innerHTML = '<b>🏆 Official Results Published</b><span>' + winTxt.replace(/</g, '&lt;') + '</span>';
+      wrap.appendChild(pBan);
+    } else if (!mgr) {
+      wrap.appendChild(el('div', 'ph-wait-note', '⏳ Judging in progress · Scores and rankings will be visible once published by Admin.'));
+    }
+
+    // Submit Photo Action (enforces 1 photo per member per round)
     var acts = el('div', 'sq-acts');
     if (open) {
-      var sub = el('button', 'btn', '📸 Submit Photo'); sub.type = 'button';
-      sub.addEventListener('click', function () { openPhotoSubmitModal(t, sub); });
-      acts.appendChild(sub);
+      if (myCurPhoto) {
+        acts.appendChild(el('span', 'ph-done-pill', cfg.rounds > 1 ? ('✓ Photo submitted for Round ' + cfg.currentRound) : '✓ You have submitted your photo'));
+      } else {
+        var sub = el('button', 'btn', cfg.rounds > 1 ? ('📸 Submit Photo · Round ' + cfg.currentRound) : '📸 Submit Photo');
+        sub.type = 'button';
+        sub.addEventListener('click', function () { openPhotoSubmitModal(t, sub); });
+        acts.appendChild(sub);
+      }
     }
     wrap.appendChild(acts);
-    wrap.appendChild(el('p', 'rn-goal', 'Members can submit their photos here. Admins & Judges review, score (1–10), and pick the official winners.'));
+
+    // Round Filter Pills when Multi-Round
+    if (cfg.rounds > 1) {
+      var rfBar = el('div', 'ph-ctrl-grp');
+      var allPill = el('button', 'ph-rd-pill' + (phRoundFilter === 0 ? ' is-on' : ''), 'All Rounds (' + allLogs.length + ')');
+      allPill.type = 'button';
+      allPill.addEventListener('click', function () { phRoundFilter = 0; renderPhoto(t); });
+      rfBar.appendChild(allPill);
+      for (var fi = 1; fi <= cfg.rounds; fi++) {
+        (function (rn) {
+          var cnt = allLogs.filter(function (r) { return (r.round || 1) === rn; }).length;
+          var fp = el('button', 'ph-rd-pill' + (phRoundFilter === rn ? ' is-on' : ''), 'Round ' + rn + ' (' + cnt + ')' + (rn === cfg.currentRound ? ' •' : ''));
+          fp.type = 'button';
+          fp.addEventListener('click', function () { phRoundFilter = rn; renderPhoto(t); });
+          rfBar.appendChild(fp);
+        })(fi);
+      }
+      wrap.appendChild(rfBar);
+    }
+
+    wrap.appendChild(el('p', 'rn-goal', (cfg.rounds > 1 ? ('Multi-round competition (' + cfg.rounds + ' rounds · currently accepting Round ' + cfg.currentRound + '). ') : '') + 'Each member can submit 1 photo' + (cfg.rounds > 1 ? ' per round' : '') + '. Judges score (1–10) and Admins publish official results.'));
 
     var visible = mgr ? logs : logs.filter(function (r) { return r.st !== 'r'; });
     if (!visible.length) {
-      wrap.appendChild(el('p', 'rn-empty', 'No photos submitted yet.'));
+      wrap.appendChild(el('p', 'rn-empty', phRoundFilter ? ('No photos submitted in Round ' + phRoundFilter + ' yet.') : 'No photos submitted yet.'));
     } else {
       var grid = el('div', 'ph-grid');
       visible.forEach(function (r) {
-        var card = el('div', 'ph-card' + (r.rank ? ' is-win' : ''));
+        var card = el('div', 'ph-card' + (showRes && r.rank ? ' is-win' : ''));
         var imgWrap = el('div', 'ph-img-wrap');
         var img = document.createElement('img'); img.alt = r.title || 'Photo entry';
         img.src = phImgCache[r.id] || '';
@@ -8868,15 +9012,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           }, function () {});
         }
         imgWrap.appendChild(img);
-        if (r.rank) imgWrap.appendChild(el('span', 'ph-rank', r.rank === 1 ? '🥇 1st Place' : r.rank === 2 ? '🥈 2nd Place' : '🥉 3rd Place'));
-        if (r.score > 0) imgWrap.appendChild(el('span', 'ph-score-pill', '★ ' + r.score + '/10'));
+        if (cfg.rounds > 1) imgWrap.appendChild(el('span', 'ph-rd-tag', 'Round ' + (r.round || 1)));
+        if (showRes && r.rank) imgWrap.appendChild(el('span', 'ph-rank', r.rank === 1 ? '🥇 1st Place' : r.rank === 2 ? '🥈 2nd Place' : '🥉 3rd Place'));
+        if (showRes && r.score > 0) imgWrap.appendChild(el('span', 'ph-score-pill', '★ ' + r.score + '/10'));
         imgWrap.addEventListener('click', function () { rnShot(r, imgWrap); });
         card.appendChild(imgWrap);
 
         var meta = el('div', 'ph-meta');
         meta.appendChild(el('b', null, r.title || 'Untitled Photo'));
         meta.appendChild(el('small', null, 'By ' + (r.name || r.member) + (r.caption ? ' · ' + r.caption : '')));
-        if (r.judgeNote) meta.appendChild(el('small', null, 'Judge: ' + r.judgeNote));
+        if (showRes && r.judgeNote) meta.appendChild(el('small', null, 'Judge: ' + r.judgeNote));
         card.appendChild(meta);
 
         if (mgr) {
@@ -8956,11 +9101,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function openPhotoSubmitModal(t, btn) {
     needMember('Sign in to submit a photo.', function () {
+      var cfg = phCfg(t), me = auth.account && auth.account.id;
+      var already = phLogs(t).find(function (r) { return r.member === me && (r.round || 1) === cfg.currentRound && r.st !== 'r'; });
+      if (already) {
+        toast(cfg.rounds > 1 ? ('You already submitted a photo for Round ' + cfg.currentRound + '.') : 'You have already submitted your photo for this competition.');
+        return;
+      }
       var imgData = null, exifData = null;
       var wrap = el('div', 'modal');
       var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
       var sh = el('form', 'sheet');
-      sh.innerHTML = '<div class="sheet-head"><h3>📸 Submit Competition Photo</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
+      sh.innerHTML = '<div class="sheet-head"><h3>📸 Submit Photo' + (cfg.rounds > 1 ? (' · Round ' + cfg.currentRound) : '') + '</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
         + '<label class="field"><span>Photo Title</span><input id="phm-title" type="text" maxlength="60" required placeholder="e.g. Sunset over Manadhoo"></label>'
         + '<label class="field"><span>Caption / Story (optional)</span><input id="phm-cap" type="text" maxlength="140" placeholder="Short description"></label>'
@@ -9009,7 +9160,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (!imgData) { er.textContent = 'Choose a photo to upload.'; er.hidden = false; return; }
         var go = sh.querySelector('#phm-go'); go.disabled = true; go.textContent = 'Uploading…';
         var mid = auth.account.id, id = 'ph_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-        var metaPayload = { title: title, cap: sh.querySelector('#phm-cap').value.trim().slice(0, 140) };
+        var metaPayload = { title: title, cap: sh.querySelector('#phm-cap').value.trim().slice(0, 140), round: cfg.currentRound };
         if (exifData) metaPayload.exif = exifData;
         var photoDoc = {
           id: id, member: mid, name: String(auth.account.name || mid).slice(0, 80),
