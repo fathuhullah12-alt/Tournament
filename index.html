@@ -8132,7 +8132,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   // ---- Strava challenge: members log runs with a screenshot, managers approve, approved km make the leaderboard ----
   var STRAVA_CLUB = 'https://www.strava.com/clubs/2452032';
-  var rnRows = [], rnBaseRows = [], evSlipRows = [], rnOn = false, rnUnsub = null, evSlipUnsub = null, rnOpenFor = null;
+  var rnRows = [], rnBaseRows = [], evSlipRows = [], sqImgCache = {}, phImgCache = {}, rnOn = false, rnUnsub = null, evSlipUnsub = null, rnOpenFor = null;
   function slipToEventRow(s) {
     if (!s || !s.coll || typeof s.coll !== 'string') return null;
     if (s.coll.indexOf('sadaqat:') === 0) {
@@ -8304,6 +8304,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     im.hidden = true; im.removeAttribute('src'); note.hidden = false; note.textContent = 'Loading…';
     document.getElementById('rs-title').textContent = (r.name || r.member) + ' · ' + rnKmText(r.km);
     rnShotModal.returnFocus = btn || null; rnShotModal.hidden = false;
+    var cachedShot = sqImgCache[r.id] || phImgCache[r.id];
+    if (cachedShot) { im.src = cachedShot; im.hidden = false; note.hidden = true; return; }
     jrGetDoc('runimg/' + r.id).then(function (d) { if (d && d.img) { im.src = d.img; im.hidden = false; note.hidden = true; } else note.textContent = 'No screenshot was saved for this run.'; },
       function () { note.textContent = 'Could not load the screenshot.'; });
   }
@@ -8517,6 +8519,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     sh.querySelector('.sheet-close').addEventListener('click', function () { wrap.remove(); });
     sh.querySelector('[data-exx]').addEventListener('click', function () { wrap.remove(); });
     sh.querySelector('#ex-dl').addEventListener('click', function () {
+      var cachedPh = phImgCache[r.id] || sqImgCache[r.id];
+      if (cachedPh) { var a0 = document.createElement('a'); a0.href = cachedPh; a0.download = (ex.fileName || (r.title || 'photo') + '.jpg'); a0.click(); return; }
       jrGetDoc('runimg/' + r.id).then(function (d) {
         if (!d || !d.img) { toast('File not found.'); return; }
         var a = document.createElement('a'); a.href = d.img; a.download = (ex.fileName || (r.title || 'photo') + '.jpg'); a.click();
@@ -8783,7 +8787,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
 
   // ===== Photo Competition (Members submit photos; Admins/Judges score & pick winners) =====
-  var phImgCache = {};
   function phLogs(t) { return rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'photo'); }); }
   function photoCardLine(t) {
     var logs = phLogs(t), box = el('div', 'rn-cardline');
