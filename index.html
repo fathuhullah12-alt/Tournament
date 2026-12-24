@@ -15349,7 +15349,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       add.appendChild(b);
     });
     var clubDrawNow = Math.round((+fp.clubFund || 0) * 100) / 100;
-    if (FB_MODE && fb.db && (clubDrawNow > 0 || m.inAct > 0 || m.outAct > 0)) {
+    if (clubDrawNow > 0 || m.inAct > 0 || m.outAct > 0) {
       var netNow = Math.round((m.inAct - m.outAct) * 100) / 100;
       var stlLbl = e.fundSettled
         ? ('🔄 Update Settled Fund' + (clubDrawNow > 0 ? ' (−' + money(clubDrawNow) + ')' : ' (' + money(netNow) + ')'))
@@ -15366,22 +15366,35 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (clubDraw > 0) summaryParts.push('deduct ' + money(clubDraw) + ' (From Club Fund) as an expense');
         if (clubDraw > 0 && net > 0) summaryParts.push('return ' + money(net) + ' net surplus as income');
         if (clubDraw <= 0 && net !== 0) summaryParts.push('post ' + money(Math.abs(net)) + ' as ' + (net > 0 ? 'income' : 'expense'));
+        if (!summaryParts.length && (m.inAct > 0 || m.outAct > 0)) summaryParts.push('mark balanced event (' + money(m.inAct) + ' in / ' + money(m.outAct) + ' out) as settled');
         if (!summaryParts.length) { toast('Enter "From Club Fund" or actual income/costs first.'); return; }
         if (!confirm((e.fundSettled ? 'Update Club Fund for "' : 'Settle "') + (e.name || 'Event') + '": ' + summaryParts.join(' and ') + '?')) return;
         stl.disabled = true; stl.textContent = e.fundSettled ? 'Updating…' : 'Settling…';
-        fb.db.doc('fund/state').get().then(function (doc) {
-          var st = doc.exists ? doc.data() : { tx: [] };
+
+        function applyFundSync(st) {
+          if (!st || typeof st !== 'object') st = {};
           if (!Array.isArray(st.tx)) st.tx = [];
+          if (!Array.isArray(st.cats)) st.cats = [];
+          function ensureCat(name, type, fallbackId) {
+            var hit = st.cats.find(function (c) { return c && c.type === type && String(c.name || '').toLowerCase().indexOf(name.toLowerCase()) >= 0; });
+            if (hit) return hit.id;
+            var nc = { id: fallbackId, name: name, type: type, budget: 0 };
+            st.cats.push(nc);
+            return nc.id;
+          }
+          var evCatId = ensureCat('Events', 'expense', 'events');
+          var spCatId = ensureCat('Sponsorship', 'income', 'spons');
           var txId = e.fundSettledTxId || ('ev_' + e.id);
-          st.tx = st.tx.filter(function (x) { return x && x.id !== txId && x.evId !== e.id; });
+          st.tx = st.tx.filter(function (x) { return x && x.id !== txId && x.id !== (txId + '_surplus') && x.evId !== e.id; });
           var whoName = (auth.account && auth.account.name) || 'Admin';
           if (clubDraw > 0) {
             st.tx.push({
               id: txId,
               evId: e.id,
+              fromPlanner: true,
               date: todayISO(),
               type: 'expense',
-              cat: 'events',
+              cat: evCatId,
               event: e.name || 'Event',
               desc: (e.name || 'Event') + ' — Funded from Club Fund',
               amt: clubDraw,
@@ -15393,9 +15406,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               st.tx.push({
                 id: txId + '_surplus',
                 evId: e.id,
+                fromPlanner: true,
                 date: todayISO(),
                 type: 'income',
-                cat: 'spons',
+                cat: spCatId,
                 event: e.name || 'Event',
                 desc: (e.name || 'Event') + ' — Surplus returned to Club Fund',
                 amt: net,
@@ -15407,9 +15421,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             st.tx.push({
               id: txId,
               evId: e.id,
+              fromPlanner: true,
               date: todayISO(),
               type: net > 0 ? 'income' : 'expense',
-              cat: net > 0 ? 'spons' : 'events',
+              cat: net > 0 ? spCatId : evCatId,
               event: e.name || 'Event',
               desc: (e.name || 'Event') + (net > 0 ? ' — Net Surplus' : ' — Net Cost'),
               amt: Math.abs(net),
@@ -15419,17 +15434,38 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             });
           }
           e.fundSettledTxId = txId;
-          return fb.db.doc('fund/state').set(st);
-        }).then(function () {
+          return st;
+        }
+
+        function afterSync() {
           e.fundSettled = Date.now();
           e.updated = new Date().toISOString();
           saveEvents();
           renderEvent();
-          toast(clubDraw > 0 ? (money(clubDraw) + ' deducted from Club Fund under ' + (e.name || 'Event') + ' ✓') : ('Club Fund synced to ' + money(net) + ' ✓'));
-        }, function () {
-          stl.disabled = false; stl.textContent = stlLbl;
-          toast('Could not update Club Fund. Check permissions.');
-        });
+          var ff = document.getElementById('fund-frame');
+          if (ff && ff.contentWindow) { try { ff.contentWindow.postMessage({ type: 'nprc-fund-sync' }, '*'); } catch (err) {} }
+          toast(clubDraw > 0 ? (money(clubDraw) + ' deducted from Club Fund under ' + (e.name || 'Event') + ' ✓') : (net !== 0 ? ('Club Fund synced to ' + money(net) + ' ✓') : 'Event fund settled ✓'));
+        }
+
+        if (FB_MODE && fb.db) {
+          fb.db.doc('fund/state').get().then(function (doc) {
+            var st = applyFundSync(doc.exists ? doc.data() : {});
+            return fb.db.doc('fund/state').set(JSON.parse(JSON.stringify(st)));
+          }).then(afterSync, function () {
+            stl.disabled = false; stl.textContent = stlLbl;
+            toast('Could not update Club Fund. Check permissions.');
+          });
+        } else {
+          try {
+            var raw = localStorage.getItem('clubBudgetPortal.v1');
+            var st = applyFundSync(raw ? JSON.parse(raw) : {});
+            localStorage.setItem('clubBudgetPortal.v1', JSON.stringify(st));
+            afterSync();
+          } catch (err) {
+            stl.disabled = false; stl.textContent = stlLbl;
+            toast('Could not update local Club Fund.');
+          }
+        }
       });
       add.appendChild(stl);
     }
