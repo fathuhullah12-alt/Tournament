@@ -164,8 +164,16 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}
 .btn.icn{width:40px;min-height:40px;padding:0;border-color:transparent;background:transparent;color:var(--mut)}
 .btn.icn:hover{background:var(--soft);color:var(--ink)}
-input,select,textarea{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);width:100%;transition:border-color .15s,background .15s}
-input:focus,select:focus,textarea:focus{background:var(--card);border-color:var(--aqua);outline:none;box-shadow:0 0 0 3px rgb(46 196 182/.25)}
+input,select,textarea{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%;transition:border-color .15s,background .15s}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:pointer;background-color:var(--soft);color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6f75' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:15px}
+:root[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239eb6bc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")}
+select option{background:var(--card);color:var(--ink)}
+:root[data-theme=dark] select option{background:#102429;color:#ebf4f5}
+:root[data-theme=light] select option{background:#ffffff;color:#0d1f24}
+.per select{background-color:rgb(255 255 255/.14)!important;color:#fff!important;border:1px solid rgb(255 255 255/.24)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")!important}
+.per select option{background:#ffffff;color:#0d1f24}
+:root[data-theme=dark] .per select option{background:#102429;color:#ebf4f5}
+input:focus,select:focus,textarea:focus{background-color:var(--card);border-color:var(--aqua);outline:none;box-shadow:0 0 0 3px rgb(46 196 182/.25)}
 label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .empty{padding:28px;text-align:center;color:var(--mut);background:var(--soft);border-radius:16px}
 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:#fff;flex:none}
@@ -301,10 +309,12 @@ body.member .qnav,body.gated .qnav{display:none!important}
   main{max-width:100%;padding:16px 28px 48px}
   .charts-deck{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr)}
   #v-overview.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px 18px;align-items:start}
-  #v-overview>#sampleNote,#v-overview>#ezTop,#v-overview>#topCharts,#v-overview>#hub,#v-overview>#ezMore{grid-column:1/-1}
+  #v-overview>#sampleNote,#v-overview>#ezTop,#v-overview>#topCharts,#v-overview>#hub{grid-column:1/-1}
   #v-overview>#ovWho{grid-column:1;margin-top:0}
+  #v-overview>#ovRecent{grid-column:1;margin-top:0}
   #v-overview>#ovNotice{grid-column:2;margin-top:0}
   #v-overview>#ovPay{grid-column:2;margin-top:0!important}
+  #v-overview>#ovBud{grid-column:2;margin-top:0}
   .wsh{align-items:center}
   .wsh-b{max-width:740px;border-radius:22px;padding:22px}
   .rp-b{max-width:960px}
@@ -452,13 +462,9 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
   <nav class="hub" id="hub" aria-label="Sections"></nav>
   <div class="card wpaid" id="ovWho"></div>
   <div class="card nb" id="ovNotice"></div>
+  <div class="card" id="ovRecent" style="margin-top:12px"><h3 style="justify-content:space-between"><span style="display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-list"/></svg>Latest activity</span><a class="lnk" href="#transactions">See all</a></h3><div id="recent"></div></div>
   <div class="paybox" id="ovPay" style="margin-top:12px"></div>
-  <details class="card ezmore" id="ezMore"><summary><svg class="ic"><use href="#i-list"/></svg>Budgets &amp; latest activity<svg class="hb-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></summary>
-  <div class="g" id="kpis" style="margin-top:12px"></div>
-  <div class="g" style="margin-top:16px">
-    <div class="card s5"><h3><svg class="ic"><use href="#i-pie"/></svg>Spending vs budget</h3><div id="ovBars"></div></div>
-    <div class="card s7"><h3 style="justify-content:space-between"><span style="display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-list"/></svg>Latest activity</span><a class="lnk" href="#transactions">See all</a></h3><div id="recent"></div></div>
-  </div></details>
+  <div class="card" id="ovBud" style="margin-top:12px"><h3 style="justify-content:space-between"><span style="display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-pie"/></svg>Spending vs budget</span><a class="lnk" href="#setup">Edit budgets</a></h3><div id="ovBars"></div></div>
 </section>
 
 <style>
@@ -781,6 +787,12 @@ function normalise(){
   if(!S.cats.some(c=>c.id==='coll'))S.cats.push({id:'coll',name:'One-off collections',type:'income',budget:0});
   if(S.fee==null)S.fee=500;
   if(!S.cats.some(c=>c.id==='fund'))S.cats.unshift({id:'fund',name:'Monthly member fund',type:'income',budget:0});
+  if(!S.cats.some(c=>c.type==='expense')){
+    S.cats.push({id:'events',name:'Events',type:'expense',budget:0},{id:'equip',name:'Equipment',type:'expense',budget:0},{id:'venue',name:'Venue & facilities',type:'expense',budget:0},{id:'general',name:'General expenses',type:'expense',budget:0});
+  }
+  if(!S.cats.some(c=>c.type==='income'&&c.id!=='fund'&&c.id!=='coll')){
+    S.cats.push({id:'spons',name:'Sponsorship',type:'income',budget:0});
+  }
   S.startYm=FUND_START_YM;
   S.members.forEach(m=>{if(!m.from||m.from<FUND_START_YM)m.from=FUND_START_YM});
 }
@@ -804,14 +816,21 @@ if(EMBED){
     }
   });
 }
-const per={y:Math.max(new Date().getFullYear(),2027),m:''};
+const per={y:new Date().getFullYear(),m:''};
+let perPicked=false;
 function fillPeriod(){
-  const ys=new Set(S.tx.map(t=>+t.date.slice(0,4)).filter(y=>y>=2027));ys.add(Math.max(new Date().getFullYear(),2027));ys.add(2027);
-  $('pYear').innerHTML=[...ys].sort((a,b)=>b-a).map(y=>`<option${y===per.y?' selected':''}>${y}</option>`).join('');
+  const ys=new Set(S.tx.map(t=>+String(t.date||'').slice(0,4)).filter(Boolean));
+  ys.add(new Date().getFullYear());ys.add(2027);
+  const sortedY=[...ys].sort((a,b)=>b-a);
+  if(!perPicked){
+    const txYears=[...new Set(S.tx.map(t=>+String(t.date||'').slice(0,4)).filter(Boolean))].sort((a,b)=>b-a);
+    if(txYears.length&&!txYears.includes(per.y))per.y=txYears[0];
+  }
+  $('pYear').innerHTML=sortedY.map(y=>`<option value="${y}"${y===per.y?' selected':''}>${y}</option>`).join('');
   $('pMonth').innerHTML='<option value="">Whole year</option>'+M.map((m,i)=>`<option value="${i+1}"${String(i+1)===per.m?' selected':''}>${m}</option>`).join('');
 }
-$('pYear').onchange=e=>{per.y=+e.target.value;render()};
-$('pMonth').onchange=e=>{per.m=e.target.value;render()};
+$('pYear').onchange=e=>{perPicked=true;per.y=+e.target.value;render()};
+$('pMonth').onchange=e=>{perPicked=true;per.m=e.target.value;render()};
 const inPer=t=>+t.date.slice(0,4)===per.y&&(!per.m||+t.date.slice(5,7)===+per.m);
 const scale=()=>per.m?1/12:1;
 const label=()=>per.m?M[per.m-1]+' '+per.y:String(per.y);
@@ -846,7 +865,8 @@ function meFrom(){if(!CLOUD||!ME)return;
 function payBox(org){const c=S.members.filter(colOk);
   const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>`).join('');
   const shareTxt=c.filter(m=>m.acc).map(m=>`${m.accName||m.name}: ${m.acc}`).join('\n');
-  return `<div class="pb"><div class="pb-h"><span class="pb-hi">${ic('home')}</span><div><b>Pay your fund to</b><small>${money(S.fee)} a month · bank transfer or cash</small></div>${rows?`<button type="button" class="pb-share" data-share="${esc(S.club+' club fund\n'+shareTxt)}">${ic('upload')}Share</button>`:''}</div>
+  const feeSub=(S.feeTiers&&S.feeTiers.length)?'Monthly club fund · bank transfer or cash':`${money(S.fee)} a month · bank transfer or cash`;
+  return `<div class="pb"><div class="pb-h"><span class="pb-hi">${ic('home')}</span><div><b>Pay your fund to</b><small>${feeSub}</small></div>${rows?`<button type="button" class="pb-share" data-share="${esc(S.club+' club fund\n'+shareTxt)}">${ic('upload')}Share</button>`:''}</div>
   ${rows||`<p class="pb-empty">${org?'No account number yet. Tick a member as Collector on the Fund page and add their account number.':'The fund team has not added an account number yet.'}</p>`}
   ${org?`<a class="pb-edit" href="#fund">${ME&&!ME.admin?'Edit my account number':'Edit receivers'}</a>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const t=b.dataset.share;
@@ -907,8 +927,8 @@ function hubExtra(){const cl=(S.colls||[]).filter(c=>!c.closed),pa=(S.pend||[]).
   `<button type="button" class="hb t7" data-report><span class="hb-i">${ic('doc')}</span><b>Report</b><small>Monthly summary · PDF</small></button>`+
   (pa?`<a class="hb t8 hb-wide2" href="#transactions"><span class="hb-i">${ic('check')}</span><span class="hb-b">${pa}</span><b>Approvals</b><small>${pa} expense${pa===1?'':'s'} waiting for OK</small></a>`:'')}
 function hub(){
-  const pend=S.slips.filter(x=>x.status==='pending'&&canOk(x)).length,bud=S.cats.filter(c=>+c.budget>0),cm=curYM();
-  const due=S.members.filter(m=>(m.from||'')<=cm),paidN=due.filter(m=>paidFor(m.id,cm)).length;
+  const pend=S.slips.filter(x=>x.status==='pending'&&canOk(x)).length,bud=S.cats.filter(c=>+c.budget>0),cm=defaultFundYM();
+  const due=S.members.filter(m=>effFrom(m.from)<=cm),paidN=due.filter(m=>paidFor(m.id,cm)).length;
   const spent=S.tx.filter(t=>t.type==='expense'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0),budT=bud.filter(c=>c.type==='expense').reduce((a,c)=>a+ +c.budget,0);
   const inc=S.tx.filter(t=>t.type==='income'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0);
   const pct=due.length?Math.round(paidN/due.length*100):0,bp=budT?Math.min(100,Math.round(spent/budT*100)):0;
@@ -918,9 +938,9 @@ function hub(){
   const todo=[];
   if(pend)todo.push(`<a class="ez-t" href="#slips"><span class="ez-d o">${pend}</span><span><b>Slip${pend===1?'':'s'} to confirm</b><small>Check the money arrived, then tap ✓</small></span>${chev}</a>`);
   if(apN)todo.push(`<a class="ez-t" href="#transactions"><span class="ez-d y">${apN}</span><span><b>Expense${apN===1?'':'s'} to approve</b><small>Needs a second organizer</small></span>${chev}</a>`);
-  if(notN>0)todo.push(`<button type="button" class="ez-t" data-ez="who"><span class="ez-d r">${notN}</span><span><b>Not paid for ${M[+cm.slice(5)-1]}</b><small>See who, and send a reminder</small></span>${chev}</button>`);
+  if(notN>0)todo.push(`<button type="button" class="ez-t" data-ez="who"><span class="ez-d r">${notN}</span><span><b>Not paid for ${esc(ymLabel(cm))}</b><small>See who, and send a reminder</small></span>${chev}</button>`);
   openC.slice(0,2).forEach(x=>todo.push(`<a class="ez-t" href="#collect"><span class="ez-d p">${x.n}</span><span><b>Not paid: ${esc(x.c.name)}</b><small>${money(x.c.amt)} each</small></span>${chev}</a>`));
-  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${M[+cm.slice(5)-1]} · In ${money(inc)} · Out ${money(spent)}</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></button>
+  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${esc(ymLabel(cm))} · ${per.y}: In ${money(inc)} · Out ${money(spent)}</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></button>
    <div class="ez-q"><button type="button" data-ez="pay">${ic('check')}<span>Record dues</span></button><button type="button" data-ez="inc">${ic('up')}<span>Add income</span></button><button type="button" data-ez="exp">${ic('down')}<span>Add expense</span></button><button type="button" data-report>${ic('doc')}<span>Monthly report</span></button></div>
    ${todo.length?`<div class="card ez-todo"><h3>${ic('clock')}Needs attention</h3>${todo.join('')}</div>`:''}`;
   $('hub').innerHTML=
@@ -967,15 +987,15 @@ function populateEventChoices(){
   }else{dl.innerHTML=[...set].sort().map(n=>`<option value="${esc(n)}">`).join('')}
 }
 let whoM=null,whoTab='no';
-function whoPaid(){const box=$('ovWho');if(!box)return;const cm=curYM();if(!whoM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
-  const due=S.members.filter(m=>(m.from||'')<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
+function whoPaid(){const box=$('ovWho');if(!box)return;const cm=defaultFundYM(),maxM=curYM()<FUND_START_YM?'2027-12':curYM();if(!whoM||whoM<FUND_START_YM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
+  const due=S.members.filter(m=>effFrom(m.from)<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
   const wait=new Set(S.slips.filter(x=>x.status==='pending'&&!x.coll&&slipMonths(x).includes(k)).map(x=>x.member));
   const pct=due.length?Math.round(paid.length/due.length*100):0,C=2*Math.PI*26;
   const list=(whoTab==='no'?not:paid).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const arr='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
   box.innerHTML=`<div class="wp-h"><div class="wp-ring" style="--p:${pct}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg"${pct?'':' style="opacity:0"'} stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b></div>
    <div class="wp-t"><small>Who paid</small><b>${M[mm-1]} ${yy}</b><span>${paid.length} paid · ${not.length} not paid</span></div>
-   <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month">${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=cm?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
+   <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month"${k<=FUND_START_YM?' disabled':''}>${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=maxM?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
    <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download all</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}</div>
    <div class="wp-tabs" role="tablist"><button type="button" role="tab" data-wt="no" aria-selected="${whoTab==='no'}">Not paid <em>${not.length}</em></button><button type="button" role="tab" data-wt="yes" aria-selected="${whoTab==='yes'}">Paid <em>${paid.length}</em></button></div>
    <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<button type="button" class="wp-r" data-wid="${esc(m.id)}">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</button>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
@@ -1016,8 +1036,10 @@ document.addEventListener('click',e=>{const sh=$('wpSheet');
   const d=e.target.closest('[data-wdl]');if(d){const id=d.dataset.wdl;id==='all'?payCsv(payRows(null),(S.club||'Club')+' fund payments'):payCsv(payRows(id),memName(id)+' fund payments');return}
   const w=e.target.closest('#ovWho [data-wid]');if(w){memSheet(w.dataset.wid);return}});
 document.addEventListener('click',e=>{const b=e.target.closest('#ovWho [data-wm],#ovWho [data-wt]');if(!b)return;
-  if(b.dataset.wt){whoTab=b.dataset.wt}else{whoM=addMonths(whoM||curYM(),+b.dataset.wm);if(whoM>curYM())whoM=curYM()}whoPaid()});
+  const maxM=curYM()<FUND_START_YM?'2027-12':curYM();
+  if(b.dataset.wt){whoTab=b.dataset.wt}else{whoM=addMonths(whoM||defaultFundYM(),+b.dataset.wm);if(whoM<FUND_START_YM)whoM=FUND_START_YM;if(whoM>maxM)whoM=maxM}whoPaid()});
 function kpis(){
+  if(!$('kpis'))return;
   const {i,e}=totals(S.tx.filter(inPer));
   const end=per.m?per.y+'-'+pad(per.m)+'-31':per.y+'-12-31';
   const all=totals(S.tx.filter(t=>t.date<=end)),net=i-e;
@@ -1325,7 +1347,7 @@ function renderFund(){
   const got=ft.reduce((a,t)=>a+ +t.amt,0);
   let owedN=0,owedAmt=0;const owers=new Set();
   for(const m of S.members)for(const k of dueKeys(m,true))if(!paidFor(m.id,k)){owedN++;owedAmt+=memberFee(m);owers.add(m.id)}
-  const cm=curYM(),dueNow=S.members.filter(m=>(m.from||'')<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
+  const cm=defaultFundYM(),dueNow=S.members.filter(m=>effFrom(m.from)<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
   const exp=fundExpected(false),rate=exp?Math.round(got/exp*100):0;
   $('fKpis').innerHTML=`
    <div class="hero" style="min-height:170px"><span>Fund collected for ${esc(label())}</span><b class="num">${money(got)}</b><span class="chg">${S.members.length} member${S.members.length===1?'':'s'} · default ${money(S.fee)}/mo</span>
@@ -1676,7 +1698,7 @@ function render(){
   if(CLOUD&&$('saveNote'))$('saveNote').textContent='Saved online. Everyone with Fund access sees the same data on any device. Members see only their own months and slips.';
   kpis();hub();whoPaid();renderNotice();renderAppr();renderColls();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income vs Expenses · '+per.y;
   $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
-  $('recent').innerHTML=txList(sorted(S.tx.filter(inPer)).slice(0,6),false);
+  $('recent').innerHTML=txList(sorted(S.tx).slice(0,8),false);
   fillCats();renderTx();renderSetup();renderFund();renderSlips();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();
 }
 let booted=false,GATED=false;
