@@ -4951,6 +4951,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <div class="qcard" id="q-today-card" hidden>
           <span class="qday" id="q-today-day"></span>
           <h2 id="q-today-q"></h2>
+          <img id="q-today-img" hidden alt="Quiz question" draggable="false" style="width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:var(--bg);border:1px solid var(--line);margin:8px 0 12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">
           <button class="q-mine" type="button" id="q-mine" hidden></button>
           <div class="qopts" id="q-today-opts"></div>
           <button class="btn q-submit" type="button" id="q-submit" hidden disabled>Submit answer</button>
@@ -4967,8 +4968,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div id="q-questions" hidden>
         <button class="btn" type="button" id="q-add"><svg class="i"><use href="#ic-plus"/></svg>Add question</button>
         <form class="qform" id="q-form" novalidate hidden>
-          <label class="field"><span>Question</span><textarea id="q-text" rows="3" maxlength="600" dir="auto" placeholder="Type in English or ދިވެހި"></textarea></label>
-          <em class="err" id="q-err" hidden>Write the question and at least two answers, then pick the correct one.</em>
+          <label class="field"><span>Question <small>(type text, upload photo, or both)</small></span><textarea id="q-text" rows="3" maxlength="600" dir="auto" placeholder="Type in English or ދިވެހި (optional if you upload a question photo)"></textarea></label>
+          <div class="field" style="display:grid;gap:8px;">
+            <span>Question Photo <small>(anti copy-paste · optional)</small></span>
+            <label class="file-pick" for="q-img-file"><span id="q-img-lbl">📸 Upload Question Photo</span><input id="q-img-file" type="file" accept="image/*"></label>
+            <div id="q-img-wrap" hidden style="display:grid;gap:6px;">
+              <img id="q-img-prev" alt="Question preview" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+              <button class="btn btn-ghost btn-xs" type="button" id="q-img-rm" style="justify-self:start;">Remove photo</button>
+            </div>
+          </div>
+          <em class="err" id="q-err" hidden>Add question text or a question photo, plus at least two answers, and pick the correct one.</em>
           <small class="hint">Dhivehi works too: switch your keyboard to ދިވެހި and the text goes right to left by itself.</small>
           <fieldset class="field qanswers">
             <legend>Answers <small>(choose the correct one)</small></legend>
@@ -13776,7 +13785,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       document.getElementById('q-today-text').textContent = text;
     } else {
       document.getElementById('q-today-day').textContent = 'Question ' + (day + 1) + ' of ' + qs.length;
-      textDir(document.getElementById('q-today-q'), q.q).textContent = q.q;
+      var qhEl = document.getElementById('q-today-q');
+      textDir(qhEl, q.q || '').textContent = q.q || '';
+      qhEl.hidden = !q.q && !!q.img;
+      var qImgEl = document.getElementById('q-today-img');
+      if (qImgEl) { qImgEl.hidden = !q.img; if (q.img) qImgEl.src = q.img; else qImgEl.removeAttribute('src'); }
       var opts = document.getElementById('q-today-opts');
       opts.textContent = '';
       var result = document.getElementById('q-today-result');
@@ -13908,7 +13921,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var top = el('div', 'qp-top'); top.appendChild(el('span', 'qday', 'Question ' + (i + 1)));
       top.appendChild(el('small', null, all.length ? good + ' of ' + all.length + ' got it right' : 'No answers'));
       li.appendChild(top);
-      li.appendChild(textDir(el('strong', null, item.q), item.q));
+      if (item.img) { var pim = el('img'); pim.src = item.img; pim.alt = 'Question'; pim.style.cssText = 'width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin:6px 0;background:var(--bg);border:1px solid var(--line);'; li.appendChild(pim); }
+      if (item.q) li.appendChild(textDir(el('strong', null, item.q), item.q));
+      else if (!item.img) li.appendChild(el('strong', null, 'Question ' + (i + 1)));
       var ans = el('p', 'qp-ans'); ans.appendChild(el('span', null, 'Answer: '));
       if (item.answer != null) ans.appendChild(optText(el('b'), LETTERS[item.answer], item.options[item.answer]));
       else ans.appendChild(el('b', null, 'on its way…'));
@@ -13980,7 +13995,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (item.showAt && !isShown) when.push('Shows ' + whenText(item.showAt));
       if (item.revealAt && !qRevealed(t, i)) when.push('Answer at ' + whenText(item.revealAt));
       if (when.length) qh.appendChild(el('small', 'qwhen', when.join(' · ')));
-      li.appendChild(textDir(el('strong', null, item.q != null ? item.q : 'Loading…'), item.q || ''));
+      if (item.img) { var lim = el('img'); lim.src = item.img; lim.alt = 'Question'; lim.style.cssText = 'width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin:6px 0;background:var(--bg);border:1px solid var(--line);'; li.appendChild(lim); }
+      li.appendChild(textDir(el('strong', null, item.q ? item.q : (item.img ? '📷 Photo question' : (item.q != null ? '' : 'Loading…'))), item.q || ''));
       var ans = el('small', null, 'Answer: ');
       ans.appendChild(el('b', null, item.options && item.answer != null ? item.options[item.answer] : '…'));
       li.appendChild(ans);
@@ -14031,12 +14047,28 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var t = current();
     if (t) openSettings(t, e.currentTarget);
   });
+  var qImgData = '';
+  function setQImg(src) {
+    qImgData = src || '';
+    var w = document.getElementById('q-img-wrap'), pv = document.getElementById('q-img-prev'), lb = document.getElementById('q-img-lbl');
+    if (w) w.hidden = !qImgData;
+    if (pv) { if (qImgData) pv.src = qImgData; else pv.removeAttribute('src'); }
+    if (lb) lb.textContent = qImgData ? '✓ Question photo attached (tap to change)' : '📸 Upload Question Photo';
+  }
+  var qImgFile = document.getElementById('q-img-file');
+  if (qImgFile) qImgFile.addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    rnShrink(f).then(function (u) { setQImg(u); }, function () { toast('Could not read that image.'); });
+  });
+  var qImgRm = document.getElementById('q-img-rm');
+  if (qImgRm) qImgRm.addEventListener('click', function () { setQImg(''); if (qImgFile) qImgFile.value = ''; });
   function editQuestion(t, i) {
     var item = t.questions[i];
     qForm.reset();
     quiz.editing = i;
     document.getElementById('q-err').hidden = true;
-    document.getElementById('q-text').value = item.q;
+    document.getElementById('q-text').value = item.q || '';
+    setQImg(item.img || '');
     setTimeout(growQ, 0);
     qOpts.forEach(function (input, k) { input.value = (item.options || [])[k] || ''; });
     var pick = qForm.querySelector('[name="q-correct"][value="' + item.answer + '"]');
@@ -14054,6 +14086,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     quiz.editing = null;
     document.getElementById('q-save').textContent = 'Save question';
     qForm.reset();
+    setQImg('');
     document.getElementById('q-err').hidden = true;
     document.getElementById('q-time-err').hidden = true;
     qForm.hidden = false;
@@ -14077,13 +14110,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (i === correct) answer = options.length;
       options.push(v);
     });
-    if (!text || options.length < 2 || answer < 0) { document.getElementById('q-err').hidden = false; return; }
+    if ((!text && !qImgData) || options.length < 2 || answer < 0) { document.getElementById('q-err').hidden = false; return; }
     var showAt = document.getElementById('q-show-at').value, revealAt = document.getElementById('q-reveal-at').value;
     var timeErr = document.getElementById('q-time-err');
     timeErr.hidden = !(showAt && revealAt && new Date(revealAt) <= new Date(showAt));
     if (!timeErr.hidden) return;
     var t = current(), editing = quiz.editing;
     var fresh = { q: text, options: options, answer: answer };
+    if (qImgData) fresh.img = qImgData;
     if (showAt) fresh.showAt = showAt;
     if (revealAt) fresh.revealAt = revealAt;
     if (editing !== null && t.questions[editing]) {
@@ -16888,7 +16922,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function publicQ(t, i) {
     var q = t.questions[i], c = {};
     Object.keys(q).forEach(function (k) { if (k !== 'q' && k !== 'options' && k !== 'answer') c[k] = q[k]; });
-    if (qShown(t, i) && q.q != null) { c.q = q.q; c.options = q.options; }
+    if (qShown(t, i) && q.q != null) { c.q = q.q; c.options = q.options; if (q.img) c.img = q.img; }
     if (qRevealed(t, i) && q.answer != null) c.answer = q.answer;
     return c;
   }
@@ -16897,7 +16931,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     (t.questions || []).forEach(function (q) {
       if (!q.k) return;
       var c = quizKeys[qDocId(t, q)] || {};
-      if (q.q != null && q.options && (c.q !== q.q || JSON.stringify(c.options) !== JSON.stringify(q.options))) { c.q = q.q; c.options = q.options; got = true; }
+      if (q.q != null && q.options && (c.q !== q.q || (c.img || '') !== (q.img || '') || JSON.stringify(c.options) !== JSON.stringify(q.options))) { c.q = q.q; c.options = q.options; if (q.img) c.img = q.img; else delete c.img; got = true; }
       if (q.answer != null && c.answer !== q.answer) { c.answer = q.answer; got = true; }
       quizKeys[qDocId(t, q)] = c;
     });
@@ -16908,6 +16942,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var c = q.k && quizKeys[qDocId(t, q)];
       if (!c) return;
       if (q.q == null && c.q != null) { q.q = c.q; q.options = c.options; }
+      if (!q.img && c.img) q.img = c.img;
       if (q.answer == null && c.answer != null) q.answer = c.answer;
     });
   }
@@ -16981,8 +17016,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!q.k || q.q == null || !q.options || q.answer == null) return;
       var id = qDocId(t, q), rt = qRevealTime(q), st = q.showAt ? new Date(q.showAt) : null;
       var qd = { t: t.id, q: q.q, options: q.options, showAt: st && !isNaN(st) ? TS.fromDate(st) : null };
+      if (q.img) qd.img = q.img;
       var ad = { t: t.id, answer: q.answer, revealAt: rt && !isNaN(rt) ? TS.fromDate(rt) : null };
-      var json = JSON.stringify([q.q, q.options, st && +st, q.answer, rt && +rt]);
+      var json = JSON.stringify([q.q, q.img || '', q.options, st && +st, q.answer, rt && +rt]);
       if (keysSynced[id] === json) return;
       jobs.push(Promise.all([fb.db.collection('quizQ').doc(id).set(qd), fb.db.collection('quizA').doc(id).set(ad)])
         .then(function () { keysSynced[id] = json; }));
