@@ -18180,12 +18180,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!auth.account || auth.account.id !== id) return;
       var pub = r[0] || {}, mine = r[1], slips = r[2] || [];
       fundMine = (mine && /^\d{4}-\d{2}$/.test(mine.from || '')) ? id : null; fundVis();
-      if (!mine || !/^\d{4}-\d{2}$/.test(mine.from || '') || !(+pub.fee > 0)) { todoFund = null; renderTodo(); return; }
+      var myFee = (mine && +mine.fee > 0) ? +mine.fee : (+pub.fee || 0);
+      if (!mine || !/^\d{4}-\d{2}$/.test(mine.from || '') || !(myFee > 0)) { todoFund = null; renderTodo(); return; }
       var paid = {}; (mine.months || []).forEach(function (x) { if (x && x.k) paid[x.k] = true; });
       var wait = {}; slips.forEach(function (s) { if (s && s.status === 'pending' && /^\d{4}-\d{2}$/.test(s.from || '')) for (var i = 0; i < Math.min(24, +s.n || 1); i++) wait[ymAdd(s.from, i)] = true; });
       var due = [], k = (mine.from && mine.from >= '2027-01') ? mine.from : '2027-01', now = ymNow(), guard = 0;
       while (k <= now && guard++ < 120) { if (!paid[k] && !wait[k]) due.push(k); k = ymAdd(k, 1); }
-      todoFund = { due: due, fee: +pub.fee, cur: pub.cur || 'MVR' };
+      todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
       setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1'; }, 1800);
