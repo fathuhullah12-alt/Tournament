@@ -4224,9 +4224,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .ph-meta b { font-size: 14.5px; }
 .ph-meta small { font-size: 12px; color: var(--fg-muted); }
 .ph-jacts { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
-.d-ref-bar { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; background: var(--teal) !important; color: #ffffff !important; border: 1.5px solid var(--teal) !important; font-weight: 700; text-decoration: none; }
+.d-admin-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.d-admin-row:not(:has(> :not([hidden]))) { display: none; }
+.d-ref-bar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; background: var(--teal) !important; color: #ffffff !important; border: 1.5px solid var(--teal) !important; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .d-ref-bar:hover { filter: brightness(1.08); }
 #d-ep-panel.d-ref-bar { background: var(--bg-raised) !important; color: var(--fg) !important; border: 1.5px solid var(--teal) !important; }
+@media (max-width: 600px) { .d-admin-row .d-ref-bar { flex: 1 1 calc(50% - 4px); min-width: 140px; } }
 .file-pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 14px; border: 1.5px dashed var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); color: var(--fg); font: 700 14px/1.2 var(--font-body); cursor: pointer; text-align: center; transition: background .15s, border-color .15s; }
 .file-pick:hover { background: color-mix(in srgb, var(--teal) 18%, var(--bg-raised)); }
 .file-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -4445,8 +4448,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="pred-sw" id="d-predsw" data-admin hidden><span class="ps-ic"><svg class="i"><use href="#ic-target"/></svg></span><div><b>Score predictions</b><small id="d-predsw-note"></small></div><button class="switch" type="button" role="switch" id="d-predsw-btn" aria-checked="false" aria-label="Score predictions"><span></span></button></div>
       <button class="btn btn-ghost btn-sm remind-btn d-remind" type="button" id="d-remind" hidden><svg class="i"><use href="#ic-calendar"/></svg>Remind me</button>
       <button class="btn btn-ghost btn-sm remind-btn d-remind d-invite" type="button" id="d-invite" hidden><svg class="i"><use href="#ic-whatsapp"/></svg>Invite friends on WhatsApp</button>
-      <a class="btn btn-sm d-ref-bar" id="d-ref-panel" href="https://referee.noonuprc.com/" target="_blank" rel="noopener noreferrer" hidden>⚖️ Open Referee Panel</a>
-      <button class="btn btn-sm btn-ghost d-ref-bar" id="d-ep-panel" type="button" hidden style="margin-left:8px;">📋 Event Planner &amp; Budget</button>
+      <div class="d-admin-row" id="d-admin-row">
+        <a class="btn btn-sm d-ref-bar" id="d-ref-panel" href="https://referee.noonuprc.com/" target="_blank" rel="noopener noreferrer" hidden>⚖️ Open Referee Panel</a>
+        <button class="btn btn-sm btn-ghost d-ref-bar" id="d-ep-panel" type="button" hidden>📋 Event Planner &amp; Budget</button>
+      </div>
       <p class="lock-note" id="d-lock" hidden><svg class="i"><use href="#ic-lock"/></svg>This tournament is finished, so it's locked. Only the owner or an admin can change it.</p>
 
       <div class="awards" id="d-awards">
