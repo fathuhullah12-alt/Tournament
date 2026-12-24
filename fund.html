@@ -187,7 +187,7 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
   <a href="#fund"><svg class="ic" style="width:15px;height:15px"><use href="#i-users"/></svg>Members &amp; Dues</a>
   <a href="#transactions"><svg class="ic" style="width:15px;height:15px"><use href="#i-list"/></svg>Income &amp; Expenses</a>
   <a href="#slips"><svg class="ic" style="width:15px;height:15px"><use href="#i-slip"/></svg>Monthly Slips<span class="qnb" id="qSlipBdg" hidden></span></a>
-  <button type="button" data-report><svg class="ic" style="width:15px;height:15px"><use href="#i-doc"/></svg>Monthly Report</button>
+  <a href="#report"><svg class="ic" style="width:15px;height:15px"><use href="#i-doc"/></svg>Monthly Report</a>
   <a href="#setup"><svg class="ic" style="width:15px;height:15px"><use href="#i-set"/></svg>Settings</a>
 </nav>
 
@@ -243,7 +243,27 @@ button.wp-tag{font:inherit;font-size:11.5px;font-weight:500;border:0;cursor:poin
 .rp-k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.rp-k div{background:var(--soft);border-radius:14px;padding:10px 12px}.rp-k small{display:block;font-size:11.5px;color:var(--mut)}.rp-k b{font-size:17px;font-weight:600}.rp-k em{font-style:normal;font-size:12px;color:var(--mut);font-weight:400}
 .rp h3{font-size:14px;margin:16px 0 6px;color:var(--sea2)}.rp-r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.rp-r em{font-style:normal;color:var(--mut);font-size:12px;display:block}.rp-r b{font-weight:500;white-space:nowrap}
 .rp-names{font-size:13.5px;line-height:1.5;margin:0}.rp-a{display:flex;gap:8px;margin-top:16px}.rp-a .btn{flex:1;justify-content:center}
-@media print{body.printing>*:not(#rpSheet){display:none!important}body.printing #rpSheet{position:static;display:block;background:#fff}body.printing .wsh-b{max-height:none;overflow:visible;box-shadow:none;border-radius:0;animation:none;max-width:none}body.printing .noprint{display:none!important}body.printing .rp-k div{border:1px solid #ddd}}
+@media print{
+  body.printing .top,body.printing .qnav,body.printing .noprint,body.printing .view:not(#v-report){display:none!important}
+  body.printing main{padding:0!important;max-width:none!important}
+  body.printing #v-report{display:block!important}
+  body.printing .rp-paper{box-shadow:none!important;border:0!important;padding:0!important;max-width:none!important}
+  body.printing .rp-k div{border:1px solid #ddd}
+}
+.rp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.rp-paper{max-width:980px;margin:0 auto;padding:24px 28px}
+@media(max-width:600px){.rp-paper{padding:16px}}
+.me-split{display:grid;gap:16px;grid-template-columns:1fr;align-items:start;margin-top:16px}
+@media(min-width:960px){.me-split{grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr)}.me-right{position:sticky;top:16px}}
+.me-left{display:grid;gap:16px}
+.me-hero{border-radius:22px;padding:20px 22px;color:#fff;background:radial-gradient(110% 120% at 100% 0%,rgb(255 255 255/.14),transparent 55%),linear-gradient(140deg,#0b4650,#11707a 55%,#1b938f);box-shadow:var(--sh);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.me-hero h2{font-size:clamp(20px,3vw,26px);margin:2px 0 4px}
+.me-hero small{opacity:.85;font-size:13px}
+.me-hero-stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.me-stat{background:rgb(255 255 255/.14);border-radius:14px;padding:10px 14px;min-width:110px}
+.me-stat small{display:block;font-size:11.5px;opacity:.82}
+.me-stat b{display:block;font-size:18px;font-weight:700;margin-top:2px}
+.mc button.cell{width:100%;max-width:64px;height:46px}
 button.wp-r{width:100%;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}button.wp-r:first-child{border-top:0}button.wp-r:active{background:var(--soft)}
 .wp-dl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:inherit;font-size:13px;font-weight:500;color:var(--sea2);background:none;border:0;padding:0;cursor:pointer}.wp-dl .ic{width:16px;height:16px}
 .wsh{position:fixed;inset:0;z-index:45;background:rgb(4 18 22/.5);display:none;align-items:flex-end;justify-content:center}.wsh.on{display:flex}
@@ -408,17 +428,25 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
   <div class="card gate"><span class="gi"><svg class="ic"><use href="#i-lock"/></svg></span><h2 id="gateT">Loading the club fund…</h2><p class="muted" id="gateP"></p><a class="btn pri" id="gateA" href="./#preferences" hidden>Open the club site to sign in</a></div>
 </section>
 <section class="view" id="v-me">
-  <div class="vh"><div><h2>My club fund</h2><p id="meSub"></p></div></div>
-  <div class="note" id="meNote" hidden></div>
-  <div id="meNotice"></div>
-  <div class="paybox" id="mePay"></div>
-  <div class="card mcoll" id="meColl" hidden></div>
-  <div class="g" id="meKpis" style="margin-top:16px"></div>
-  <div class="g" style="margin-top:16px">
-    <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg><span id="meGridT">My months</span></h3><div class="mg" id="meGrid"></div>
-      <div class="key"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due</span></div></div>
+  <div class="me-hero" id="meHero"></div>
+  <div class="note" id="meNote" hidden style="margin-top:14px"></div>
+  <div id="meNotice" style="margin-top:12px"></div>
+  <div class="me-split">
+    <div class="me-left">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0"><svg class="ic"><use href="#i-users"/></svg><span id="meGridT">My 2027 months</span></h3>
+          <small class="muted">Tap any month to upload slip</small>
+        </div>
+        <div class="mg" id="meGrid"></div>
+        <div class="key" style="margin-top:12px;margin-bottom:0"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due</span><span><i style="background:var(--soft)"></i>Upcoming</span></div>
+      </div>
+      <div class="paybox" id="mePay"></div>
+      <div class="card mcoll" id="meColl" hidden></div>
+      <div class="card" id="meSlipsCard"><h3><svg class="ic"><use href="#i-bell"/></svg>My slips &amp; receipts</h3><div id="meSlipsList"></div></div>
+    </div>
+    <div class="me-right" id="meSlot"></div>
   </div>
-  <div class="g" style="margin-top:16px" id="meSlot"></div>
 </section>
 <style>
 .gate{max-width:460px;margin:40px auto;text-align:center;display:grid;gap:12px;justify-items:center;padding:32px 24px}
@@ -718,37 +746,79 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
 .ov.on{display:grid}.ov img{max-width:100%;max-height:86vh;border-radius:12px}.ov .btn{position:absolute;top:14px;right:14px}
 </style>
 <section class="view" id="v-slips">
-  <div class="vh"><div><h2>Transfer slips</h2><p>Members send their slip; the receiver confirms it and the member gets a “Fund received” message.</p></div></div>
-  <div class="g">
-    <form class="card form s7" id="slipForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
-      <h3 class="w4" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-upload"/></svg>Send a transfer slip</h3>
-      <div class="w4 sf-done" id="sfDone" hidden></div>
-      <div class="w4 me-from" id="sMeFrom" hidden></div>
-      <label class="pick-who">I am<select id="sMem" required></select></label>
-      <label class="pick-who">I transferred to<select id="sTo"></select></label>
-      <label class="w4" id="sForL" hidden>What is this for?<select id="sFor"></select></label>
-      <label class="mo-f">First month paid for<input type="month" id="sFrom" required></label>
-      <label class="mo-f">Number of months<input type="number" id="sN" min="1" max="24" value="1" inputmode="numeric" required></label>
-      <label>Total amount sent<input type="number" id="sAmt" min="0" step="0.01" inputmode="decimal" required></label>
-      <label>Transfer date<input type="date" id="sDate" required></label>
-      <label class="drop"><input type="file" id="sImg" accept="image/*"><span class="pv" id="sPv"><svg class="ic"><use href="#i-upload"/></svg></span><span><b id="sImgName">Add slip photo or screenshot</b>JPG or PNG from your bank app</span></label>
-      <label class="w4">Note (optional)<input id="sNote" placeholder="e.g. Paid for my brother too"></label>
-      <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-upload"/></svg>Send slip</button></div>
-      <p class="muted" id="slipMsg" role="status" style="grid-column:1/-1;margin:0"></p>
-    </form>
-    <div class="card s5"><h3><svg class="ic"><use href="#i-bell"/></svg>Slip history</h3>
-      <div class="pick"><label>Show history for<select id="mWho"></select></label></div>
-      <div id="msgs"></div></div>
-    <div class="card s12" id="confirmCard"><h3><svg class="ic"><use href="#i-slip"/></svg>Member fund slips by month</h3>
-      <div class="pick">
-        <label>Month<select id="rMonth"><option value="">All months</option></select></label>
-        <label>Status<select id="rSt"><option value="">All statuses</option><option value="pending">Waiting</option><option value="received">Confirmed</option><option value="rejected">Not received</option></select></label>
-        <label id="rWhoL">Received by<select id="rWho"></select></label>
-        <label>Search member<input id="rSrch" type="search" placeholder="Name or ID…"></label>
+  <div class="vh">
+    <div><h2>Monthly Slips</h2><p>Review, verify, and confirm member transfer slips by month.</p></div>
+    <button type="button" class="btn pri sm" data-stab="upload"><svg class="ic"><use href="#i-upload"/></svg>Upload slip</button>
+  </div>
+  <div class="tx-kpis" id="slipKpis"></div>
+  <div class="f-subtabs" id="sSubtabs" role="tablist" aria-label="Slips sections">
+    <button type="button" data-stab="review" aria-pressed="true"><svg class="ic" style="width:16px;height:16px"><use href="#i-slip"/></svg>Review Slips</button>
+    <button type="button" data-stab="upload" aria-pressed="false"><svg class="ic" style="width:16px;height:16px"><use href="#i-upload"/></svg>Upload Slip &amp; My History</button>
+  </div>
+  <div class="f-pane" id="sp-review">
+    <div class="card" id="confirmCard">
+      <div class="tx-pills" id="slipPills" role="group" aria-label="Slip status">
+        <button type="button" data-spst="" aria-pressed="true">All</button>
+        <button type="button" data-spst="pending" aria-pressed="false">Waiting</button>
+        <button type="button" data-spst="received" aria-pressed="false">Confirmed</button>
+        <button type="button" data-spst="rejected" aria-pressed="false">Not received</button>
+      </div>
+      <div class="tools" style="margin-bottom:8px">
+        <div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="rSrch" type="search" placeholder="Search member by name or ID…" aria-label="Search member"></div>
+        <select id="rMonth" aria-label="Filter by month"><option value="">All months</option></select>
+        <select id="rSt" aria-label="Status" hidden><option value="">All statuses</option><option value="pending">Waiting</option><option value="received">Confirmed</option><option value="rejected">Not received</option></select>
+        <label id="rWhoL" style="flex:0 1 180px;display:block"><select id="rWho" aria-label="Received by"></select></label>
       </div>
       <div class="sums" id="slipSum"></div>
-      <div class="slips" id="slipList"></div></div>
+      <div class="slips" id="slipList"></div>
+    </div>
   </div>
+  <div class="f-pane" id="sp-upload" hidden>
+    <div class="f-2col">
+      <form class="card form" id="slipForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
+        <h3 class="w4" style="font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:4px"><svg class="ic"><use href="#i-upload"/></svg>Upload a transfer slip</h3>
+        <div class="w4 sf-done" id="sfDone" hidden></div>
+        <div class="w4 me-from" id="sMeFrom" hidden></div>
+        <label class="pick-who">I am<select id="sMem" required></select></label>
+        <label class="pick-who">I transferred to<select id="sTo"></select></label>
+        <label class="w4" id="sForL" hidden>What is this for?<select id="sFor"></select></label>
+        <label class="mo-f">First month paid for<input type="month" id="sFrom" min="2027-01" required></label>
+        <label class="mo-f">Number of months<input type="number" id="sN" min="1" max="24" value="1" inputmode="numeric" required></label>
+        <label>Total amount sent<input type="number" id="sAmt" min="0" step="0.01" inputmode="decimal" required></label>
+        <label>Transfer date<input type="date" id="sDate" required></label>
+        <label class="drop"><input type="file" id="sImg" accept="image/*"><span class="pv" id="sPv"><svg class="ic"><use href="#i-upload"/></svg></span><span><b id="sImgName">Add slip photo or screenshot</b>JPG or PNG from your bank app · OCR auto-scans amount</span></label>
+        <label class="w4">Note (optional)<input id="sNote" placeholder="e.g. Paid for my brother too"></label>
+        <div class="acts"><button class="btn pri" type="submit" style="flex:1"><svg class="ic"><use href="#i-upload"/></svg>Send slip</button></div>
+        <p class="muted" id="slipMsg" role="status" style="grid-column:1/-1;margin:0"></p>
+      </form>
+      <div class="card"><h3><svg class="ic"><use href="#i-bell"/></svg>My slip history</h3>
+        <div class="pick"><label>Show history for<select id="mWho"></select></label></div>
+        <div id="msgs"></div></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-report">
+  <div class="vh noprint">
+    <div><h2>Monthly Report</h2><p>Switch between Executive Summary and Detailed Audit Report, then download PDF.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn pri sm" data-rpp><svg class="ic"><use href="#i-doc"/></svg>Save / Print PDF</button>
+      <button type="button" class="btn sm" data-rps><svg class="ic"><use href="#i-send"/></svg>Share</button>
+    </div>
+  </div>
+  <div class="card noprint" style="padding:12px 16px;margin-bottom:16px">
+    <div class="rp-bar" style="margin:0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn sm" data-rpm="-1" aria-label="Previous month">‹ Prev</button>
+        <input type="month" id="rpMonthPick" style="width:auto;min-height:38px;padding:6px 10px" aria-label="Select report month">
+        <button type="button" class="btn sm" data-rpm="1" aria-label="Next month">Next ›</button>
+      </div>
+      <div class="rp-mode" style="margin:0;min-width:260px" role="group" aria-label="Report detail level">
+        <button type="button" data-rpmode="summary" aria-pressed="true">Summary report</button>
+        <button type="button" data-rpmode="detailed" aria-pressed="false">Detailed report</button>
+      </div>
+    </div>
+  </div>
+  <div class="card rp-paper" id="rpViewBody"></div>
 </section>
 <div class="ov" id="ov" role="dialog" aria-label="Transfer slip"><img id="ovImg" alt="Transfer slip"><button class="btn" id="ovX"><svg class="ic"><use href="#i-x"/></svg>Close</button></div>
 
@@ -946,7 +1016,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
   const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};if(b.classList.contains('pb-btn'))setTimeout(goSlip,600);
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
 let sendMode=false,slipOpen=false;
-function goSlip(){const f=$('slipForm');if(!f)return;slipOpen=true;f.classList.remove('done');$('sfDone').hidden=true;if(!f.offsetParent){sendMode=true;location.hash='#slips'}else if(location.hash==='#slips')document.body.classList.add('sending');
+function goSlip(){const f=$('slipForm');if(!f)return;slipOpen=true;f.classList.remove('done');$('sfDone').hidden=true;if(ROLE!=='member'){setSlipTab('upload');if(location.hash!=='#slips')location.hash='#slips'}
   setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),1800)},120)}
 const mySlip=s=>CLOUD&&!!ME&&(s.member===ME.id||s.paidBy===ME.id);
 // A slip sent to a collector is confirmed only by that collector; one sent to the club account, by any organizer
@@ -1505,17 +1575,24 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM
    ${detailed?detailBody:summaryBody}
    ${(S.colls||[]).filter(c=>!c.closed).map(c=>{const p2=S.members.filter(mm=>collTx(c.id,mm.id)).length;return `<div class="rp-r"><span>${esc(c.name)} <em>collection</em></span><b>${p2}/${S.members.length} paid</b></div>`}).join('')}
    ${(S.pend||[]).length?`<p class="muted">${S.pend.length} expense${S.pend.length===1?'':'s'} still waiting for approval (not counted).</p>`:''}</div>`}
-function openReport(){if(!rpM)rpM=defaultFundYM();const sh=$('rpSheet');if(sh.parentNode!==document.body)document.body.appendChild(sh);const arr='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
-  sh.innerHTML=`<div class="wsh-b rp-b"><div class="wsh-h noprint"><div><b>Monthly report</b><small>Switch between Summary and Detailed, then save as PDF</small></div><div class="wp-nav"><button type="button" data-rpm="-1" aria-label="Previous month">${arr}</button><button type="button" data-rpm="1" aria-label="Next month" style="transform:scaleX(-1)">${arr}</button></div><button type="button" class="wsh-x" data-rcx aria-label="Close">${ic('x')}</button></div>
-   <div class="rp-mode noprint" role="group" aria-label="Report detail level"><button type="button" data-rpmode="summary" aria-pressed="${rpMode==='summary'}">Summary report</button><button type="button" data-rpmode="detailed" aria-pressed="${rpMode==='detailed'}">Detailed report</button></div>
-   ${reportHTML(rpM,rpMode)}<div class="rp-a noprint"><button type="button" class="btn pri" data-rpp>${ic('doc')}Save as PDF</button><button type="button" class="btn" data-rps>${ic('send')}Share report</button></div></div>`;
-  sh.classList.add('on');document.body.style.overflow='hidden'}
+function renderReportView(){
+  if(!rpM)rpM=defaultFundYM();
+  if($('rpMonthPick'))$('rpMonthPick').value=rpM;
+  document.querySelectorAll('#v-report [data-rpmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rpmode===rpMode)));
+  if($('rpViewBody'))$('rpViewBody').innerHTML=reportHTML(rpM,rpMode);
+}
+function openReport(){
+  if(!rpM)rpM=defaultFundYM();
+  if(location.hash!=='#report')location.hash='#report';
+  else renderReportView();
+}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-report]')){openReport();return}
-  const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;openReport();return}
-  const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM,+mv.dataset.rpm);openReport();return}
+  const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;renderReportView();return}
+  const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);renderReportView();return}
   if(e.target.closest('[data-rpp]')){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500);return}
-  if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody').innerText||'').replace(/\n{2,}/g,'\n'));return}});
+  if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody')?.innerText||'').replace(/\n{2,}/g,'\n'));return}});
+if($('rpMonthPick'))$('rpMonthPick').addEventListener('change',e=>{if(e.target.value){rpM=e.target.value;renderReportView()}});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
 document.querySelector('.brand-t').addEventListener('click',()=>document.querySelector('.top .back').click());
@@ -1815,8 +1892,26 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   }
   $('slipMsg').textContent=`Slip sent to ${toName(s.to)}. You'll get a message here once they confirm it.`;
   $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();toast(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to))};
+let slipTab='review',slipStPill='';
+function setSlipTab(t){
+  slipTab=t;
+  document.querySelectorAll('#sSubtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stab===t)));
+  ['review','upload'].forEach(k=>{const el=$('sp-'+k);if(el)el.hidden=(k!==t)});
+}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('[data-stab]');if(sb){setSlipTab(sb.dataset.stab);return}
+  const sp=e.target.closest('[data-spst]');if(sp){slipStPill=sp.dataset.spst;if($('rSt'))$('rSt').value=slipStPill;document.querySelectorAll('#slipPills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spst===slipStPill)));renderSlips()}
+});
 function renderSlips(){
   const pend=S.slips.filter(s=>s.status==='pending'&&canOk(s)).length;$('slipBadge').textContent=pend||'';
+  const allW=S.slips.filter(s=>s.status==='pending'),allC=S.slips.filter(s=>s.status==='received'),allAmt=S.slips.reduce((a,s)=>a+(+s.amt||0),0);
+  if($('slipKpis')){
+    $('slipKpis').innerHTML=`
+      <button type="button" class="tx-kpi${slipStPill==='pending'?' on':''}" data-spst="pending"><small>Waiting Confirmation</small><b class="num" style="color:#d97706">${allW.length}</b></button>
+      <button type="button" class="tx-kpi${slipStPill==='received'?' on':''}" data-spst="received"><small>Confirmed Slips</small><b class="num" style="color:var(--inc)">${allC.length}</b></button>
+      <button type="button" class="tx-kpi${slipStPill===''?' on':''}" data-spst=""><small>Total Slips Value</small><b class="num">${money(allAmt)}</b></button>`;
+  }
+  setSlipTab(slipTab);
   const opts=S.members.filter(m=>ROLE!=='member'||m.id===ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   const keep=(id,html)=>{const had=$(id).options.length,v=$(id).value;$(id).innerHTML=html;if(had&&[...$(id).options].some(o=>o.value===v))$(id).value=v};
   keep('sMem',opts||'<option value="">Add members first</option>');
@@ -1908,14 +2003,15 @@ $('csvBtn').onclick=()=>{const rows=[['Date','Type','Category','Event / Source',
 $('bkDl').onclick=()=>dl(`club fund backup ${today()}.json`,JSON.stringify(S),'application/json');
 
 /* routing + render */
-const views=['overview','fund','slips','transactions','collect','budgets','setup','me','gate'];
+const views=['overview','fund','slips','transactions','report','collect','budgets','setup','me','gate'];
 function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';if(v==='me'||v==='gate')v='overview';if(GATED)v='gate';else if(ROLE==='member')v='me';
   document.body.classList.toggle('member',ROLE==='member'&&!GATED);document.body.classList.toggle('gated',GATED);
   views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);document.body.classList.toggle('at-'+x,x===v)});
   document.querySelectorAll('.tabs a, #qnav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const bk=document.querySelector('.top .back');if(bk){const sub=v!=='overview'&&v!=='me'&&v!=='gate';bk.setAttribute('href',sub?'#overview':'./#preferences');bk.setAttribute('aria-label',sub?'Back to Home':'Back to the club site');if(EMBED&&!sub){bk.onclick=ev=>{ev.preventDefault();try{window.parent.location.hash='#preferences'}catch(e){}}}else{bk.onclick=null}}
   window.scrollTo(0,0);
-  if(v==='overview'&&S){drawChart();drawAllocDonut();drawMemChart()}}
+  if(v==='overview'&&S){drawChart();drawAllocDonut();drawMemChart()}
+  if(v==='report'&&S){renderReportView()}}
 window.addEventListener('hashchange',()=>{route();document.body.classList.toggle('sending',sendMode);sendMode=false;window.scrollTo(0,0);if(ezNext){const f=ezNext;ezNext=null;setTimeout(f,60)}});
 function render(){
   if(prefs().name)S.club=prefs().name;$('sampleNote').hidden=!S.sample;
@@ -1924,7 +2020,7 @@ function render(){
   kpis();hub();whoPaid();renderNotice();renderAppr();renderColls();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income vs Expenses · '+per.y;
   $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
   $('recent').innerHTML=txList(sorted(S.tx).slice(0,8),false);
-  fillCats();renderTx();renderSetup();renderFund();renderSlips();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();
+  fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();
 }
 let booted=false,GATED=false;
 function start(){GATED=false;if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
@@ -1936,34 +2032,61 @@ function slipMsgs(mid){const r=seenSet();return S.slips.filter(x=>x.member===mid
   :{title:'Transfer not received',body:`${x.by||toName(x.to)} could not find your ${money(x.amt)} transfer for ${slipLabel(x)}.`+(x.reason?' Reason: '+x.reason+'.':'')+' Please check and send the slip again.',at:x.done||'',read:!!r[x.id]})}
 let meMoved=false;
 function renderMe(){
-  if(!meMoved){meMoved=true;$('meSlot').append($('slipForm'));const mc=$('msgs').closest('.card');if(mc)mc.hidden=true;$('mWho').closest('.pick').hidden=true}
+  if(!meMoved){meMoved=true;$('meSlot').append($('slipForm'));$('mWho').closest('.pick').hidden=true}
   if($('meColl'))$('meColl').hidden=true;
-  if($('meNotice'))$('meNotice').innerHTML='';
+  const me=S.members.find(m=>m.id===ME.id)||{from:FUND_START_YM},y=Math.max(new Date().getFullYear(),2027),cm=curYM(),refM=defaultFundYM(),ef=effFrom(me.from);
+  const slNow=S.slips.filter(x=>x.member===ME.id&&!x.coll&&x.status!=='rejected'&&slipMonths(x).includes(refM)).pop();
+  const pdNow=paidFor(ME.id,refM)||(slNow&&slNow.status==='received');
+  const fold=!slipOpen&&(pdNow||slNow);
+  $('slipForm').classList.toggle('done',!!fold);$('sfDone').hidden=!fold;
+  if(fold)$('sfDone').innerHTML=`<span class="sfd-i${pdNow?' ok':''}">${ic(pdNow?'check':'slip')}</span><span class="sfd-t"><b>${pdNow?esc(ymLabel(refM))+' is paid':'Slip sent for '+esc(ymLabel(refM))}</b><small>${pdNow?'Thank you! Nothing more to send for this month.':'Waiting for '+esc(toName(slNow.to))+' to confirm it.'}</small></span><button type="button" class="btn sm" id="sfMore">Upload another slip</button>`;
 
-  const me=S.members.find(m=>m.id===ME.id)||{from:FUND_START_YM},y=Math.max(new Date().getFullYear(),2027),cm=curYM(),ef=effFrom(me.from);
-  // This month already paid or sent: fold the slip form to one line
-  {const refM=defaultFundYM();const sl=S.slips.filter(x=>x.member===ME.id&&!x.coll&&x.status!=='rejected'&&slipMonths(x).includes(refM)).pop(),pd=paidFor(ME.id,refM)||(sl&&sl.status==='received');
-   const fold=!slipOpen&&(pd||sl);$('slipForm').classList.toggle('done',!!fold);$('sfDone').hidden=!fold;
-   if(fold)$('sfDone').innerHTML=`<span class="sfd-i${pd?' ok':''}">${ic(pd?'check':'slip')}</span><span class="sfd-t"><b>${pd?esc(ymLabel(refM))+' is paid':'Slip sent for '+esc(ymLabel(refM))}</b><small>${pd?'Thank you! Nothing more to send this month.':'Waiting for '+esc(toName(sl.to))+' to confirm it.'}</small></span><button type="button" class="btn sm" id="sfMore">Upload another slip</button>`}
-  const onList=!!ME.onList;
-  const myFee=memberFee(me);
-  $('meSub').textContent='Hello '+ME.name.split(' ')[0]+'. Monthly fund starts Jan 2027 ('+money(myFee)+'/month).';
-  $('meNote').hidden=onList;$('meNote').textContent='You are not on the club fund list yet. You can still upload your slip below.';
-  let paid=0,owe=0,cells='';
+  const onList=!!ME.onList,myFee=memberFee(me);
+  $('meNote').hidden=onList;$('meNote').textContent='You are not on the club fund list yet. You can still upload your transfer slip on the right.';
+  let paid=0,paidCnt=0,owe=0,cells='';
   for(let m=1;m<=12;m++){const k=y+'-'+pad(m),p=paidFor(ME.id,k);
     let c;
-    if(p){paid+=+p.amt;c=`<span class="cell paid" aria-label="Paid">${ic('check')}</span>`}
+    if(p){paid+=+p.amt;paidCnt++;c=`<span class="cell paid" aria-label="Paid">${ic('check')}</span>`}
     else if(slipFor(ME.id,k))c=`<span class="cell sent" aria-label="Slip waiting">${ic('clock')}</span>`;
-    else if(!onList||k<ef||k>cm)c=`<span class="cell na" aria-label="Upcoming">·</span>`;
-    else{owe++;c=`<span class="cell due" aria-label="Due">Due</span>`}
-    cells+=`<div class="mc${k===cm?' now':''}">${c}<span>${M[m-1]}</span></div>`}
-  $('meGridT').textContent='My paid months · '+y;$('meGrid').innerHTML=cells;
-  const nowP=paidFor(ME.id,defaultFundYM()),nowS=slipFor(ME.id,defaultFundYM());
-  $('meKpis').innerHTML=`<div class="hero"><span>Paid in ${y}</span><b class="num">${money(paid)}</b><span class="chg">${ic('check')}${Math.round(paid/(myFee||1))} month${Math.round(paid/(myFee||1))===1?'':'s'}</span>
-    <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C80 50 160 90 240 66 S360 50 400 62 V100 H0Z" fill="rgb(46 196 182/.22)"/><path d="M0 88 C100 76 180 100 280 88 S370 80 400 86 V100 H0Z" fill="rgb(255 255 255/.1)"/></svg></div>
-   <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('clock')}</i>Still owed</span><b class="num" style="color:${owe?'var(--exp)':'var(--inc)'}">${money(owe*myFee)}</b><span class="muted">${owe?owe+' month'+(owe===1?'':'s'):'All paid up'}</span></div>
-   <div class="card kp"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>${ymLabel(defaultFundYM())}</span><b>${nowP?'Paid':nowS?'Waiting':(defaultFundYM()>cm?'Upcoming':onList?'Due':'—')}</b><span class="muted">${nowP?'Thank you!':nowS?'Slip sent':'Upload your slip below'}</span></div>`;
+    else if(!onList||k<ef||k>cm)c=`<button type="button" class="cell" data-mepick="${k}" title="Upload slip for ${M[m-1]} ${y}" aria-label="Pay ${M[m-1]} ${y}">·</button>`;
+    else{owe++;c=`<button type="button" class="cell due" data-mepick="${k}" title="Upload slip for ${M[m-1]} ${y}" aria-label="Due ${M[m-1]} ${y}">Due</button>`}
+    cells+=`<div class="mc${k===refM?' now':''}">${c}<span>${M[m-1]}</span></div>`}
+  $('meGridT').textContent='My '+y+' months';$('meGrid').innerHTML=cells;
+  const stTxt=pdNow?'Paid':slNow?'Slip waiting':(refM>cm?'Starts Jan 2027':onList?'Due':'—');
+  if($('meHero')){
+    $('meHero').innerHTML=`
+      <div>
+        <small>Member ID ${esc(ME.id)} · ${money(myFee)}/month · Starts Jan 2027</small>
+        <h2>Hello, ${esc(ME.name.split(' ')[0])}</h2>
+        <small>${owe?owe+' month'+(owe===1?'':'s')+' due ('+money(owe*myFee)+')':'All caught up · No overdue dues'}</small>
+      </div>
+      <div class="me-hero-stats">
+        <div class="me-stat"><small>Paid in ${y}</small><b class="num">${money(paid)}</b></div>
+        <div class="me-stat"><small>Months Paid</small><b>${paidCnt} / 12</b></div>
+        <div class="me-stat"><small>${esc(ymLabel(refM))}</small><b>${esc(stTxt)}</b></div>
+      </div>`;
+  }
+  if($('meSlipsList')){
+    const mine=S.slips.filter(x=>x.member===ME.id||x.paidBy===ME.id).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+    const lab={pending:'Waiting',received:'Confirmed',rejected:'Not received'};
+    $('meSlipsList').innerHTML=mine.length?`<div class="hlist" style="margin:0">${mine.slice(0,10).map(x=>`
+      <div class="hrow h-${esc(x.status)}">
+        <span class="hi">${ic(x.status==='received'?'check':x.status==='rejected'?'x':'clock')}</span>
+        <div class="hx">
+          <div class="h1"><b>${esc(slipLabel(x))}</b><span class="num">${money(x.amt)}</span><span class="hp">${lab[x.status]||''}</span></div>
+          <small>${esc(x.date||'')}${x.by?' · '+esc(x.by):''}${x.reason?' · '+esc(x.reason):''}${x.status==='received'?` · <button type="button" class="hrc" data-rslip="${esc(x.id)}">Receipt</button>`:''}${x.img?` · <button type="button" class="hrc" data-img2="${esc(x.id)}">View slip</button>`:''}</small>
+        </div>
+      </div>`).join('')}</div>`:'<div class="empty" style="padding:16px">No transfer slips uploaded yet.</div>';
+  }
 }
+document.addEventListener('click',e=>{
+  const mp=e.target.closest('[data-mepick]');if(!mp)return;
+  slipOpen=true;$('slipForm').classList.remove('done');$('sfDone').hidden=true;
+  if($('sFrom'))$('sFrom').value=mp.dataset.mepick;
+  slipTotal();
+  $('slipForm').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('Selected '+ymLabel(mp.dataset.mepick)+' — attach your slip to upload');
+});
 
 /* ---- online (Firebase) ---- */
 const FBC={apiKey:'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA',authDomain:'tournament-app-bb436.firebaseapp.com',projectId:'tournament-app-bb436',storageBucket:'tournament-app-bb436.firebasestorage.app',messagingSenderId:'511407905467',appId:'1:511407905467:web:08ccc8fe934ff7c2c3e79e'};
