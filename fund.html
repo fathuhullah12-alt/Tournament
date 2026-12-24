@@ -978,7 +978,7 @@ function whoPaid(){const box=$('ovWho');if(!box)return;const cm=curYM();if(!whoM
    <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month">${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=cm?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
    <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download all</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}</div>
    <div class="wp-tabs" role="tablist"><button type="button" role="tab" data-wt="no" aria-selected="${whoTab==='no'}">Not paid <em>${not.length}</em></button><button type="button" role="tab" data-wt="yes" aria-selected="${whoTab==='yes'}">Paid <em>${paid.length}</em></button></div>
-   <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<button type="button" class="wp-r" data-wid="${esc(m.id)}">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</button>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid. 🎉':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
+   <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<button type="button" class="wp-r" data-wid="${esc(m.id)}">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</button>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
 function payRows(id){const out=[];
   S.tx.filter(t=>t.cat==='fund'&&t.month&&(id==null||t.member===id)).forEach(t=>{const sl=t.slip?S.slips.find(x=>x.id===t.slip):null;
     out.push({id:t.member,name:memName(t.member),month:t.month,amt:+t.amt,date:t.date,sent:sl?sl.at:'',payer:sl&&sl.paidBy?(sl.paidByName||sl.paidBy):'',method:t.method||'',to:toName(t.to||''),by:sl?(sl.by||''):'',done:sl?(sl.done||''):(t.at||''),status:'Received',slip:sl&&sl.img?sl.id:''})});
@@ -1201,7 +1201,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cop],[data
     S.tx.push({id:uid(),date:today(),type:'income',cat:'coll',coll:cid,desc:c.name+' – '+memName(mid),amt:+c.amt,who:memName(mid),method:'Cash',ref:'',member:mid});save();fillPeriod();render();toast(memName(mid)+' marked paid',()=>{S.tx=S.tx.filter(t=>!(t.cat==='coll'&&t.coll===cid&&t.member===mid));save();render()});return}
   if(b.dataset.cun){const [cid,mid]=b.dataset.cun.split('|');const g=S.tx.filter(t=>t.cat==='coll'&&t.coll===cid&&t.member===mid);S.tx=S.tx.filter(t=>!g.includes(t));save();render();toast('Payment removed',()=>{S.tx.push(...g);save();render()});return}
   if(b.dataset.crem){const c=collOf(b.dataset.crem);if(!c)return;const nn=S.members.filter(m=>!collTx(c.id,m.id)).map(m=>m.name);
-    shareText(c.name,`${S.club}\n${c.name}: ${money(c.amt)} per member${c.due?', please pay by '+fmtWhen(c.due):''}.\nNot paid yet: ${nn.join(', ')||'everyone has paid 🎉'}${payToLine()}\nSend your slip on the club fund page.`);return}
+    shareText(c.name,`${S.club}\n${c.name}: ${money(c.amt)} per member${c.due?', please pay by '+fmtWhen(c.due):''}.\nNot paid yet: ${nn.join(', ')||'everyone has paid'}${payToLine()}\nSend your slip on the club fund page.`);return}
   if(b.dataset.cclose){const c=collOf(b.dataset.cclose);if(!c)return;c.closed=!c.closed;save();render();return}
   if(b.dataset.cdel){const i=S.colls.findIndex(c=>c.id===b.dataset.cdel);if(i<0)return;if(S.tx.some(t=>t.coll===S.colls[i].id)){toast('This collection has payments. Close it instead.');return}const [g]=S.colls.splice(i,1);save();render();toast('Collection deleted',()=>{S.colls.splice(i,0,g);save();render()})}});
 function collPick(){const L=(S.colls||[]).filter(c=>!c.closed),sel=$('sFor'),cur=sel.value;$('sForL').hidden=!L.length;
@@ -1533,14 +1533,14 @@ function checkFundOcr(){
   const entered=parseFloat($('sAmt').value);
   const hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
   slipOcr.match=hit;slipOcr.amt=hit?entered:slipOcr.amounts[0];
-  $('slipMsg').textContent=hit?`✓ OCR Verified: Receipt amount ${money(entered)} matched!`:`⚠️ OCR read ${money(slipOcr.amounts[0])} on receipt (entered ${money(entered||0)}).`;
+  $('slipMsg').textContent=hit?`OCR Verified: Receipt amount ${money(entered)} matched`:`OCR mismatch: read ${money(slipOcr.amounts[0])} on receipt (entered ${money(entered||0)})`;
 }
 $('sAmt').addEventListener('input',checkFundOcr);
 $('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0];slipOcr={amounts:[],amt:null,match:null};
   if(f){$('sImgName').textContent=f.name;const u=URL.createObjectURL(f);$('sPv').style.backgroundImage=`url("${u}")`;$('sPv').innerHTML='';
-    $('slipMsg').textContent='🔍 Scanning receipt amount with OCR…';
+    $('slipMsg').textContent='Scanning receipt amount with OCR…';
     const small=await shrink(f).catch(()=>null);
-    if(small){slipOcr.amounts=await scanFundSlip(small);if(slipOcr.amounts.length)checkFundOcr();else $('slipMsg').textContent='ℹ️ Could not read receipt amount automatically — verify manually.'}}
+    if(small){slipOcr.amounts=await scanFundSlip(small);if(slipOcr.amounts.length)checkFundOcr();else $('slipMsg').textContent='Could not read receipt amount automatically — verify manually.'}}
   else{$('sImgName').textContent='Add slip photo or screenshot';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload')}});
 function resetSlip(){slipOcr={amounts:[],amt:null,match:null};$('sFrom').value=defaultFundYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
 $('slipForm').onsubmit=async e=>{e.preventDefault();
@@ -1606,7 +1606,7 @@ function renderSlips(){
   $('slipList').innerHTML=list.map(s=>`<div class="srow st-${esc(s.status)}">
     <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
-      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.ocrMatch===true?' · ✓ OCR Verified':s.ocrMatch===false&&s.ocrAmt?' · ⚠️ OCR '+money(s.ocrAmt):''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
+      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.ocrMatch===true?' · OCR Verified':s.ocrMatch===false&&s.ocrAmt?' · OCR '+money(s.ocrAmt):''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
     ${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'&&!canOk(s)?`<div class="acts own">${esc(toName(s.to))} confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
     </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips for this filter.</div>';
 }

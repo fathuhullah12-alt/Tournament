@@ -8944,7 +8944,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (nextPub && !confirm('Publish official scores & rankings so all members can see the results?')) return;
         t.photo.published = nextPub;
         save(tournaments); renderDetail(); render();
-        toast(nextPub ? '📢 Official results published to all members!' : 'Results hidden from members (judging mode)');
+        toast(nextPub ? 'Official results published to all members' : 'Results hidden from members (judging mode)');
       });
       bar.appendChild(pubBtn);
       wrap.appendChild(bar);
@@ -9066,7 +9066,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               save(tournaments);
               wrap.remove();
               renderDetail(); render();
-              toast('Scored ★ ' + val + '/10 ✓');
+              toast('Scored ' + val + '/10');
             });
           });
           ja.appendChild(scBtn);
@@ -11207,7 +11207,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (el2 < 3200) requestAnimationFrame(frame); else cv.remove();
     }
     requestAnimationFrame(frame);
-    toast('🏆 ' + champ.name + ' are the champions!');
+    toast(champ.name + ' are the champions!');
   }
   function championOf(t) {
     var ms = t.matches || [];
@@ -22238,6 +22238,118 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   requestAnimationFrame(function () { document.documentElement.classList.remove('booting'); });
 })();
 </script>
-
-
+<style>
+  .ui-ic { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ui-ic-gold { color: #eab308; }
+  .ui-ic-silver { color: #94a3b8; }
+  .ui-ic-bronze { color: #cd7f32; }
+  .ui-ic-warn { color: #f59e0b; }
+  .ui-ic-ok { color: #10b981; }
+  .ui-ic-bad { color: #ef4444; }
+</style>
+<script>
+(function () {
+  var P = {
+    ball: '<circle cx="12" cy="12" r="9"/><polygon points="12,7 16,10 14.5,15 9.5,15 8,10"/>',
+    trophy: '<path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4Z"/><path d="M12 15v5"/><path d="M8 20h8"/>',
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    scale: '<path d="M12 3v18"/><path d="M5 7h14"/><path d="M7 21h10"/><path d="M5 7l-2.5 5a3 3 0 0 0 5 0Z"/><path d="M19 7l-2.5 5a3 3 0 0 0 5 0Z"/>',
+    medal: '<circle cx="12" cy="14" r="6"/><path d="M8.5 8.5 6 3h12l-2.5 5.5"/>',
+    chess: '<path d="M9 21h6"/><path d="M10 17h4l1 4H9l1-4Z"/><path d="M8 10h8l-1 7H9l-1-7Z"/><circle cx="12" cy="6" r="2.5"/>',
+    pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M2 21h20"/><path d="M12 7v4"/><path d="M12 4a1 1 0 0 0 0 2"/>',
+    party: '<path d="M4 20 10 6l8 8-14 6Z"/><path d="M15 4l1 2"/><path d="M20 9l-2 1"/><path d="M19 4l-2 2"/>',
+    receipt: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2H4z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
+    crown: '<path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4-2 10Z"/>',
+    clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 11h6"/><path d="M9 15h4"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    mega: '<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    flame: '<path d="M12 2c.5 3.5-2 5.5-2 8a4 4 0 0 0 8 0c0-3-2-5.5-4-8Z"/><path d="M8 14a4 4 0 0 0 8 0"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4.5a2.5 2.5 0 0 1-5 0"/><path d="M12 6v12"/>',
+    heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .9-4.5 2.5C10.5 3.9 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
+    xcirc: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    run: '<circle cx="15" cy="4" r="2"/><path d="M7 21l3-6 4 2v5"/><path d="M10 15l2-5 4 2 3-2"/><path d="M6 12l4-2"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><polyline points="21 3 21 8 16 8"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+    card: '<rect x="5" y="3" width="14" height="18" rx="2" fill="currentColor" stroke="none"/>',
+    cards: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M12 9l2 3-2 3-2-3 2-3z"/>',
+    star: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    dot: '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
+    spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z"/>',
+    building: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
+    flag: '<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+    call: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    vote: '<path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/>'
+  };
+  var MAP = {
+    '⚽':['ball'],'🏆':['trophy','ui-ic-gold'],'📸':['camera'],'📷':['camera'],'⚖️':['scale'],'⚖':['scale'],
+    '⭐':['star','ui-ic-gold'],'🥇':['medal','ui-ic-gold'],'🥈':['medal','ui-ic-silver'],'🥉':['medal','ui-ic-bronze'],'🏅':['medal','ui-ic-gold'],
+    '♟️':['chess'],'♟':['chess'],'📍':['pin'],'📌':['pin'],'🎂':['cake'],'🎉':['party'],'🧾':['receipt'],'👑':['crown','ui-ic-gold'],
+    '📋':['clip'],'🧤':['shield'],'🛡️':['shield'],'🛡':['shield'],'📢':['mega'],'⚠️':['warn','ui-ic-warn'],'⚠':['warn','ui-ic-warn'],
+    '🎯':['target'],'🔥':['flame','ui-ic-warn'],'💰':['coin'],'🤲':['heart'],'👁️':['eye'],'👁':['eye'],'🔍':['search'],
+    '⏳':['clock'],'⏰':['clock'],'⏱️':['clock'],'⏱':['clock'],'✅':['check','ui-ic-ok'],'❌':['xcirc','ui-ic-bad'],
+    '🏃':['run'],'📤':['upload'],'📱':['phone'],'📊':['chart'],'🔄':['refresh'],'🔒':['lock'],'📅':['cal'],'🗓️':['cal'],'🗓':['cal'],
+    '⚡':['bolt','ui-ic-warn'],'👤':['user'],'🙋':['user'],'📄':['doc'],'🃏':['cards'],'🏠':['home'],'🔔':['bell'],'🔕':['bell'],
+    '✨':['spark','ui-ic-gold'],'🏛️':['building'],'🏛':['building'],'🏁':['flag'],'📞':['call'],'🗳️':['vote'],'🗳':['vote'],
+    '🟨':['card','ui-ic-gold'],'🟥':['card','ui-ic-bad'],'🟢':['dot','ui-ic-ok'],'🟠':['dot','ui-ic-warn'],'🟡':['dot','ui-ic-gold'],'🟣':['dot'],
+    '💯':['star','ui-ic-gold'],'🔮':['spark'],'🎪':['flag'],'🌴':['spark'],'☕':['spark'],'🐣':['spark'],'👋':['user'],'➡️':['bolt'],'➕':['spark']
+  };
+  var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
+  var RE = new RegExp('(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'g');
+  var SKIP = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SELECT:1, OPTION:1, SVG:1, TITLE:1, CODE:1, PRE:1 };
+  function makeSvg(em) {
+    var spec = MAP[em]; if (!spec) return null;
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'ui-ic' + (spec[1] ? ' ' + spec[1] : ''));
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = P[spec[0]] || '';
+    return s;
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 1) {
+      if (node.tagName === 'OPTION' && RE.test(node.textContent)) {
+        node.textContent = node.textContent.replace(RE, '').replace(/\s{2,}/g, ' ').trim();
+        return;
+      }
+      if (SKIP[node.tagName]) return;
+      for (var c = node.firstChild; c; ) { var next = c.nextSibling; walk(c); c = next; }
+    } else if (node.nodeType === 3) {
+      var val = node.nodeValue;
+      if (!val || !RE.test(val)) return;
+      RE.lastIndex = 0;
+      var frag = document.createDocumentFragment(), last = 0, m;
+      while ((m = RE.exec(val))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+        var svg = makeSvg(m[0]);
+        if (svg) frag.appendChild(svg);
+        last = m.index + m[0].length;
+      }
+      if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    }
+  }
+  var pending = false;
+  function flush() { pending = false; walk(document.body); }
+  function schedule() { if (!pending) { pending = true; requestAnimationFrame(flush); } }
+  if (document.body) walk(document.body);
+  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </html>
