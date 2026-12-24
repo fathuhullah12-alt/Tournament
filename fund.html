@@ -501,8 +501,17 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
       <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-check"/></svg>Record payment</button></div>
     </form>
     <div class="card s5"><h3><svg class="ic"><use href="#i-users"/></svg>Held by collectors</h3><p class="muted" style="margin:-8px 0 6px" id="heldSub"></p><div id="held"></div></div>
+    <div class="card s12" id="tierCard"><h3><svg class="ic"><use href="#i-pie"/></svg>Monthly fee categories</h3>
+      <p class="muted" style="margin:-8px 0 12px">Create monthly amount tiers (e.g. 100 MVR, 50 MVR), adjust amounts anytime, and assign members to each category.</p>
+      <div id="tierList" style="display:grid;gap:8px"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="newTierName" placeholder="Category name (e.g. 100 MVR)" style="flex:1 1 180px;min-height:40px">
+        <input id="newTierAmt" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Amount" style="flex:0 1 120px;min-height:40px">
+        <button class="btn pri sm" id="addTier" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add category</button>
+      </div>
+    </div>
     <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg>Members</h3>
-      <div class="feeRow"><label>Monthly amount per member<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label><span class="muted" style="padding-bottom:12px">Only an admin can choose Collectors, from the club organizers. Their account number is shown to all members.</span></div>
+      <div class="feeRow"><label>Default monthly amount<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label><span class="muted" style="padding-bottom:12px">Used for members without a fee category. Only an admin can choose Collectors, from the club organizers.</span></div>
       <div id="memList"></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMem"><svg class="ic"><use href="#i-plus"/></svg>Add member</button></div>
       <p class="muted" id="memMsg" role="status"></p></div>
@@ -704,7 +713,7 @@ if(!CLOUD){
   if(!S||!Array.isArray(S.cats)||!Array.isArray(S.tx)||(S.sample&&!S.members))S=sample();
 }
 function normalise(){
-  for(const k of ['members','slips','msgs','colls','notices','pend'])if(!Array.isArray(S[k]))S[k]=[];
+  for(const k of ['members','slips','msgs','colls','notices','pend','feeTiers'])if(!Array.isArray(S[k]))S[k]=[];
   if(S.apprLimit==null)S.apprLimit=0;
   if(!S.cats.some(c=>c.id==='coll'))S.cats.push({id:'coll',name:'One-off collections',type:'income',budget:0});
   if(S.fee==null)S.fee=500;
@@ -791,7 +800,8 @@ const perMonths=()=>per.m?[+per.m]:M.map((_,i)=>i+1);
 const keyOf=m=>per.y+'-'+pad(m);
 const paidFor=(mid,key)=>S.tx.find(t=>t.cat==='fund'&&t.member===mid&&t.month===key);
 const dueKeys=(mem,uptoNow)=>perMonths().map(keyOf).filter(k=>k>=effFrom(mem.from)&&(!uptoNow||k<=curYM()));
-const memberFee=m=>(m&&+m.fee>0)?+m.fee:(+S.fee||0);
+const tierOf=m=>(m&&m.tier)?(S.feeTiers||[]).find(t=>t.id===m.tier)||null:null;
+const memberFee=m=>{const tr=tierOf(m);if(tr&&+tr.amt>0)return +tr.amt;return (m&&+m.fee>0)?+m.fee:(+S.fee||0)};
 const feeOf=mid=>memberFee(S.members.find(x=>x.id===mid));
 function fundExpected(whole){return S.members.reduce((a,m)=>a+dueKeys(m,!whole).length*memberFee(m),0)}
 function addMonths(key,n){let [y,m]=key.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+pad(m)}
@@ -1175,10 +1185,13 @@ function renderFund(){
         if(k<effFrom(mem.from))return `<td><span class="cell na" aria-label="Not a member yet">·</span></td>`;
         if(k>cm)return `<td><button class="cell" data-pay="${esc(mem.id)}|${k}" aria-label="Pay ahead for ${M[m-1]}"></button></td>`;
         owe++;return `<td><button class="cell due" data-pay="${esc(mem.id)}|${k}" aria-label="${esc(mem.name)} owes ${M[m-1]}">Due</button></td>`}).join('');
-      return `<tr><td><button type="button" class="nm" data-mdet="${esc(mem.id)}" style="background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left">${av(mem.name,1)}<span>${esc(mem.name)}${mem.collector?'<small>Collector</small>':''}${+mem.fee>0?`<small>${money(mem.fee)}/mo</small>`:''}</span></button></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*memberFee(mem)):'—'}</td></tr>`}).join('')}</tbody></table>`}
+      return `<tr><td><button type="button" class="nm" data-mdet="${esc(mem.id)}" style="background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left">${av(mem.name,1)}<span>${esc(mem.name)}${mem.collector?'<small>Collector</small>':''}${tierOf(mem)?`<small>${esc(tierOf(mem).name)} · ${money(memberFee(mem))}/mo</small>`:(+mem.fee>0?`<small>${money(mem.fee)}/mo</small>`:'')}</span></button></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*memberFee(mem)):'—'}</td></tr>`}).join('')}</tbody></table>`}
+  // fee categories
+  renderTiers();
   // members
   $('sFee').value=S.fee;
-  $('memList').innerHTML=S.members.map(m=>`<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',+m.fee>0?money(m.fee)+'/mo':'',m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Monthly amount (${esc(S.cur)})<input data-f="fee" type="number" min="0" step="0.01" inputmode="decimal" value="${+m.fee>0?m.fee:''}" placeholder="Default (${S.fee})"></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`).join('')||'<div class="empty">No members yet.</div>';
+  const tierOpts=cur=>`<option value="">Default (${money(S.fee)}/mo)</option>`+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)}/mo)</option>`).join('');
+  $('memList').innerHTML=S.members.map(m=>{const tr=tierOf(m);return `<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',tr?esc(tr.name)+' ('+money(tr.amt)+'/mo)':(+m.fee>0?money(m.fee)+'/mo':''),m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Fee category<select data-f="tier">${tierOpts(m.tier||'')}</select></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`}).join('')||'<div class="empty">No members yet.</div>';
   // pay form
   const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
   $('pMem').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Add members first</option>';
@@ -1239,10 +1252,81 @@ $('fGrid').onclick=e=>{
   const b=e.target.closest('button[data-pay]');if(!b)return;
   const [mid,k]=b.dataset.pay.split('|');openMonthPayModal(mid,k);
 };
+function renderTiers(){
+  const list=$('tierList');if(!list)return;
+  const tiers=S.feeTiers||[];
+  if(!tiers.length){list.innerHTML='<div class="empty" style="padding:14px">No fee categories yet. Add one below (e.g. <b>100 MVR</b>, <b>50 MVR</b>) and assign members to it.</div>';return}
+  list.innerHTML=tiers.map(t=>{
+    const cnt=S.members.filter(m=>m.tier===t.id).length;
+    return `<div class="tier-row" data-tid="${esc(t.id)}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)">
+      <input data-tf="name" value="${esc(t.name)}" aria-label="Category name" style="flex:1 1 150px;min-height:38px;background:var(--card)">
+      <input data-tf="amt" type="number" min="1" step="0.01" inputmode="decimal" value="${t.amt}" aria-label="Monthly amount" style="flex:0 1 110px;min-height:38px;background:var(--card)">
+      <button type="button" class="btn sm" data-tmem="${esc(t.id)}">${ic('users')}Members (${cnt})</button>
+      <button type="button" class="btn sm" data-tdel="${esc(t.id)}" style="color:var(--exp)" aria-label="Delete category">${ic('trash')}</button>
+    </div>`;
+  }).join('');
+}
+function openTierMembersModal(tid){
+  const t=(S.feeTiers||[]).find(x=>x.id===tid);if(!t)return;
+  let sh=$('tmSheet');if(!sh){sh=document.createElement('div');sh.id='tmSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');document.body.appendChild(sh)}
+  const renderRows=(q)=>{
+    const s=(q||'').trim().toLowerCase();
+    const list=S.members.filter(m=>!s||String(m.name||'').toLowerCase().includes(s)||String(m.id||'').toLowerCase().includes(s));
+    return list.map(m=>{
+      const inThis=m.tier===tid, other=!inThis&&tierOf(m);
+      return `<label style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid var(--line);cursor:pointer;font-weight:500;color:var(--ink)">
+        <input type="checkbox" data-tmid="${esc(m.id)}"${inThis?' checked':''} style="width:18px;height:18px;min-height:0;accent-color:var(--sea2)">
+        <span style="flex:1;min-width:0">${esc(m.name)} <small style="color:var(--mut)">${esc(m.id)}${other?' · currently in '+esc(other.name):''}</small></span>
+        <span class="pill" style="font-size:12px">${inThis?money(t.amt)+'/mo':other?money(other.amt)+'/mo':money(S.fee)+'/mo'}</span>
+      </label>`;
+    }).join('')||'<div class="empty" style="padding:16px">No matching members.</div>';
+  };
+  sh.innerHTML=`<div class="wsh-b"><div class="wsh-h"><div><b>${esc(t.name)} · ${money(t.amt)}/mo</b><small>Tick members to assign them to this monthly fee category</small></div><button type="button" class="wsh-x" data-tmx aria-label="Close">${ic('x')}</button></div>
+    <input id="tmSrch" type="search" placeholder="Search member by name or ID…" style="margin:12px 0 10px;min-height:40px">
+    <div id="tmRows" style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:14px">${renderRows('')}</div>
+    <div style="margin-top:12px;display:flex;justify-content:flex-end"><button type="button" class="btn pri sm" data-tmx>Done</button></div></div>`;
+  sh.classList.add('on');document.body.style.overflow='hidden';
+  sh.querySelector('#tmSrch').oninput=e=>{sh.querySelector('#tmRows').innerHTML=renderRows(e.target.value)};
+  sh.querySelector('#tmRows').onchange=e=>{
+    const cb=e.target.closest('input[data-tmid]');if(!cb)return;
+    const m=S.members.find(x=>x.id===cb.dataset.tmid);if(!m)return;
+    if(cb.checked){m.tier=tid;delete m.fee}else if(m.tier===tid){delete m.tier}
+    save();render();
+    sh.querySelector('#tmRows').innerHTML=renderRows(sh.querySelector('#tmSrch').value);
+  };
+}
+document.addEventListener('click',e=>{
+  const sh=$('tmSheet');
+  if(sh&&sh.classList.contains('on')&&(e.target===sh||e.target.closest('[data-tmx]'))){sh.classList.remove('on');document.body.style.overflow=''}
+});
+$('addTier').onclick=()=>{
+  const nEl=$('newTierName'),aEl=$('newTierAmt');
+  const amt=Math.round((+aEl.value||0)*100)/100;
+  const name=nEl.value.trim()||(amt>0?amt+' '+S.cur:'');
+  if(!name||!(amt>0)){toast('Enter a category name and monthly amount.');return}
+  S.feeTiers.push({id:uid(),name,amt});
+  nEl.value='';aEl.value='';save();render();toast(`Category "${name}" (${money(amt)}/mo) added`);
+};
+$('tierList').addEventListener('change',e=>{
+  const row=e.target.closest('.tier-row'),f=e.target.dataset.tf;if(!row||!f)return;
+  const t=S.feeTiers.find(x=>x.id===row.dataset.tid);if(!t)return;
+  if(f==='amt'){const v=Math.round((+e.target.value||0)*100)/100;if(v>0)t.amt=v;else e.target.value=t.amt}
+  else{const v=e.target.value.trim();if(v)t.name=v}
+  save();render();resetPay();toast(`Updated "${t.name}" (${money(t.amt)}/mo)`);
+});
+$('tierList').addEventListener('click',e=>{
+  const bm=e.target.closest('[data-tmem]');if(bm){openTierMembersModal(bm.dataset.tmem);return}
+  const bd=e.target.closest('[data-tdel]');if(!bd)return;
+  const tid=bd.dataset.tdel,i=S.feeTiers.findIndex(x=>x.id===tid);if(i<0)return;
+  const gone=S.feeTiers[i];
+  const affected=S.members.filter(m=>m.tier===tid);
+  if(affected.length&&!confirm(`Remove "${gone.name}"? ${affected.length} member(s) will return to the default amount (${money(S.fee)}).`))return;
+  S.feeTiers.splice(i,1);affected.forEach(m=>{delete m.tier});save();render();resetPay();toast(`Category "${gone.name}" removed`);
+});
 $('sFee').oninput=e=>{S.fee=Math.max(0,+e.target.value||0);save()};
 $('sFee').onchange=()=>{render();resetPay();slipTotal()};
 $('memList').addEventListener('change',e=>{const r=e.target.closest('.mem'),f=e.target.dataset.f;if(!r||!f)return;const m=S.members.find(x=>x.id===r.dataset.id);if(!m)return;
-  if(f==='fee'){const v=Math.round((+e.target.value||0)*100)/100;if(v>0)m.fee=v;else delete m.fee}
+  if(f==='tier'){if(e.target.value){m.tier=e.target.value;delete m.fee}else{delete m.tier;delete m.fee}}
   else m[f]=f==='collector'?e.target.checked:e.target.value.trim();
   save();render()});
 $('memList').onclick=e=>{const b=e.target.closest('button');const id=b?.dataset.rmm;if(!id)return;const n=fundTx().filter(t=>t.member===id).length;
@@ -1493,7 +1577,7 @@ function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
   writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
-  S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:+m.fee>0?+m.fee:0,colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
+  S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:memberFee(m),tier:m.tier||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
 function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
 function addById(){
