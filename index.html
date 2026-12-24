@@ -4227,6 +4227,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .d-ref-bar { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; background: var(--teal) !important; color: #ffffff !important; border: 1.5px solid var(--teal) !important; font-weight: 700; text-decoration: none; }
 .d-ref-bar:hover { filter: brightness(1.08); }
 #d-ep-panel.d-ref-bar { background: var(--bg-raised) !important; color: var(--fg) !important; border: 1.5px solid var(--teal) !important; }
+.file-pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 14px; border: 1.5px dashed var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); color: var(--fg); font: 700 14px/1.2 var(--font-body); cursor: pointer; text-align: center; transition: background .15s, border-color .15s; }
+.file-pick:hover { background: color-mix(in srgb, var(--teal) 18%, var(--bg-raised)); }
+.file-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#phm-go, #sqm-go, .ph-hero .btn:not(.btn-ghost), .sq-hero .btn:not(.btn-ghost) { background: var(--teal) !important; color: #ffffff !important; border: 1.5px solid var(--teal) !important; font-weight: 700; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -5420,7 +5424,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <div class="sheet-body">
       <label class="field">
         <span>Team name</span>
-        <input id="tm-name" type="text" maxlength="40" placeholder="e.g. Island Strikers">
+        <input id="tm-name" type="text" maxlength="40" list="ev-people" placeholder="Search member by Service ID or Name (or type team name)">
         <em class="err" id="tm-err" hidden>Give the team a name.</em>
       </label>
       <div class="crest-row">
@@ -8719,7 +8723,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       sh.innerHTML = '<div class="sheet-head"><h3>🤲 Upload Sadaqat Slip</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
         + (cfg.bank ? '<div class="sq-bank"><div><small>Transfer Account</small><b>' + cfg.bank.replace(/</g, '&lt;') + '</b></div></div>' : '')
-        + '<label class="field"><span>Transfer Slip Photo (auto-scans amount with OCR)</span><input id="sqm-file" type="file" accept="image/*" required></label>'
+        + '<label class="field"><span>Transfer Slip Photo (auto-scans amount with OCR)</span><label class="file-pick" for="sqm-file"><span id="sqm-file-lbl">📤 Choose Transfer Slip Photo</span><input id="sqm-file" type="file" accept="image/*" required></label></label>'
         + '<div id="sqm-ocr" style="font-size:12.5px;font-weight:700;color:var(--teal);" hidden></div>'
         + '<img id="sqm-prev" hidden style="max-height:170px;border-radius:10px;object-fit:contain;background:var(--bg);">'
         + '<label class="field"><span>Amount (' + (cfg.cur || 'MVR') + ')</span><input id="sqm-amt" type="number" min="1" step="0.01" required placeholder="e.g. 500"></label>'
@@ -8750,6 +8754,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       amtInp.addEventListener('input', updateOcrMatch);
       sh.querySelector('#sqm-file').addEventListener('change', function (e) {
         var f1 = e.target.files[0]; if (!f1) return;
+        var slbl = sh.querySelector('#sqm-file-lbl'); if (slbl) slbl.textContent = '✓ ' + f1.name;
         rnShrink(f1).then(function (u) {
           slipData = u; var pv = sh.querySelector('#sqm-prev'); pv.src = u; pv.hidden = false;
           ocrEl.hidden = false; ocrEl.style.color = 'var(--fg-muted)'; ocrEl.textContent = '🔍 Scanning receipt amount with OCR…';
@@ -8901,7 +8906,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
         + '<label class="field"><span>Photo Title</span><input id="phm-title" type="text" maxlength="60" required placeholder="e.g. Sunset over Manadhoo"></label>'
         + '<label class="field"><span>Caption / Story (optional)</span><input id="phm-cap" type="text" maxlength="140" placeholder="Short description"></label>'
-        + '<label class="field"><span>Choose Original Photo (max 20 MB · EXIF preserved for Judges)</span><input id="phm-file" type="file" accept="image/*" required></label>'
+        + '<label class="field"><span>Choose Original Photo (max 20 MB · EXIF preserved for Judges)</span><label class="file-pick" for="phm-file"><span id="phm-file-lbl">📸 Choose Photo (up to 20 MB)</span><input id="phm-file" type="file" accept="image/*" required></label></label>'
         + '<div id="phm-exif" style="font-size:12px;color:var(--fg-muted);" hidden></div>'
         + '<img id="phm-prev" hidden style="max-height:200px;border-radius:10px;object-fit:contain;background:var(--bg);">'
         + '<em class="err" id="phm-err" hidden></em>'
@@ -8911,6 +8916,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       sh.querySelector('[data-phx]').addEventListener('click', function () { wrap.remove(); });
       sh.querySelector('#phm-file').addEventListener('change', function (e) {
         var f1 = e.target.files[0]; if (!f1) return;
+        var plbl = sh.querySelector('#phm-file-lbl'); if (plbl) plbl.textContent = '✓ ' + f1.name + ' (' + (f1.size / (1024 * 1024)).toFixed(1) + ' MB)';
         var er0 = sh.querySelector('#phm-err'); er0.hidden = true;
         if (f1.size > 20 * 1024 * 1024) {
           imgData = null; e.target.value = '';
@@ -10009,6 +10015,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('tm-logo-remove').addEventListener('click', function () { teamState.logo = null; syncCrest(); });
 
   function openTeam(t, team, trigger) {
+    if (typeof fillPeople === 'function') fillPeople();
     teamState = { t: t, team: team || null, logo: team ? team.logo || null : null, players: team ? team.players.map(function (p) { return Object.assign({}, p); }) : [],
       officials: team && team.officials ? team.officials.map(function (o) { return Object.assign({}, o); }) : [] };
     renderOfficials();
