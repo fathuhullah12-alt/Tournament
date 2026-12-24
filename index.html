@@ -8816,7 +8816,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
 
   // ===== Photo Competition (Members submit photos; Admins/Judges score & pick winners) =====
-  function phLogs(t) { return rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'photo'); }); }
+  function phLogs(t) {
+    var jMap = (t.photo && t.photo.judging && typeof t.photo.judging === 'object') ? t.photo.judging : {};
+    return rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'photo'); }).map(function (r) {
+      var j = jMap[r.id];
+      return j ? Object.assign({}, r, { score: j.score != null ? j.score : r.score, rank: j.rank != null ? j.rank : r.rank }) : r;
+    });
+  }
   function photoCardLine(t) {
     var logs = phLogs(t), box = el('div', 'rn-cardline');
     box.appendChild(el('span', 'rn-ic', '📸'));
@@ -8909,14 +8915,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             sh.querySelectorAll('[data-tphn]').forEach(function (bn) { bn.addEventListener('click', function () { syncUI(Number(bn.dataset.tphn)); }); });
             rng.addEventListener('input', function () { syncUI(parseFloat(rng.value)); });
             sh.querySelector('#tphs-save').addEventListener('click', function () {
-              r.score = val; r.st = 'a'; rnRefresh();
-              if (r._slip && FB_MODE && fb.db) {
-                var meta = { title: r.title || 'Photo', cap: r.caption || '', exif: r.exif || null, score: val, rank: r.rank || 0 };
-                fb.db.collection('fundslips').doc(r.id).update({ note: JSON.stringify(meta), status: 'received' }).then(function () { wrap.remove(); toast('Scored ★ ' + val + '/10 ✓'); }, function () { toast('Could not save score.'); });
-              } else {
-                var body = Object.assign({}, r); delete body.id; body.score = val; body.st = 'a';
-                jrSetDoc('runlog/' + r.id, body).then(function () { wrap.remove(); toast('Scored ★ ' + val + '/10 ✓'); });
-              }
+              if (!t.photo || typeof t.photo !== 'object') t.photo = {};
+              if (!t.photo.judging || typeof t.photo.judging !== 'object') t.photo.judging = {};
+              t.photo.judging[r.id] = Object.assign({}, t.photo.judging[r.id] || {}, { score: val, rank: r.rank || 0 });
+              save(tournaments);
+              wrap.remove();
+              renderDetail(); render();
+              toast('Scored ★ ' + val + '/10 ✓');
             });
           });
           ja.appendChild(scBtn);
@@ -8925,10 +8930,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             rb.title = 'Set as #' + rk + ' winner';
             if (r.rank === rk) rb.style.borderColor = '#f59e0b';
             rb.addEventListener('click', function () {
-              var body = Object.assign({}, r); delete body.id;
-              if (r.rank === rk) { delete body.rank; delete r.rank; } else { body.rank = rk; r.rank = rk; body.st = 'a'; r.st = 'a'; }
-              rnRefresh();
-              jrSetDoc('runlog/' + r.id, body).then(function () { toast(r.rank ? 'Picked #' + rk + ' Winner!' : 'Winner badge cleared'); });
+              if (!t.photo || typeof t.photo !== 'object') t.photo = {};
+              if (!t.photo.judging || typeof t.photo.judging !== 'object') t.photo.judging = {};
+              var next = r.rank === rk ? 0 : rk;
+              t.photo.judging[r.id] = Object.assign({}, t.photo.judging[r.id] || {}, { score: r.score != null ? r.score : null, rank: next });
+              save(tournaments);
+              renderDetail(); render();
+              toast(next ? 'Picked #' + next + ' Winner!' : 'Winner badge cleared');
             });
             ja.appendChild(rb);
           });
