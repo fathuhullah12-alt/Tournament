@@ -8228,6 +8228,32 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     return null;
   }
+  function syncSadaqatPublicSummary() {
+    if (!isAdmin() || !FB_MODE || !fb.db) return;
+    var changed = false;
+    tournaments.forEach(function (t) {
+      if (!typeOf(t.category).sadaqat) return;
+      var cfg = sqOf(t);
+      var rawLogs = rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'sadaqat'); });
+      if (!rawLogs.length) return;
+      var pub = rawLogs.map(function (r) {
+        return {
+          id: r.id,
+          name: r.anon ? 'Anonymous Donor' : (r.name || r.member || 'Member'),
+          anon: !!r.anon,
+          amount: sqAmountOf(r),
+          note: r.note || '',
+          at: r.at || 0,
+          st: r.st || 'p'
+        };
+      }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      if (JSON.stringify(cfg.publicRows || []) !== JSON.stringify(pub)) {
+        cfg.publicRows = pub;
+        changed = true;
+      }
+    });
+    if (changed) save(tournaments);
+  }
   function mergeRunAndSlipRows() {
     var seen = {}, out = [];
     evSlipRows.concat(rnBaseRows).forEach(function (x) {
@@ -8235,6 +8261,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       seen[x.id] = true; out.push(x);
     });
     rnRows = out;
+    syncSadaqatPublicSummary();
     rnRefresh();
   }
   function followRuns() {
@@ -8366,13 +8393,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return row;
   }
   function rnSetSt(r, st) {
-    var body = Object.assign({}, r); delete body.id; body.st = st; body.by = auth.account ? auth.account.id : '';
     r.st = st; rnRefresh();
-    jrSetDoc('runlog/' + r.id, body).then(function () { if (!jrStore()) followRuns(); toast(st === 'a' ? 'Approved ' + rnKmText(r.km) + ' for ' + (r.name || r.member) : 'Rejected'); },
+    if (r._slip && FB_MODE && fb.db) {
+      fb.db.collection('fundslips').doc(r.id).update({ status: st === 'a' ? 'received' : 'rejected' }).then(function () {
+        syncSadaqatPublicSummary();
+        toast(st === 'a' ? 'Confirmed' : 'Rejected');
+      }, function () { toast('Could not save. Check your internet.'); rnOn = false; followRuns(); });
+      return;
+    }
+    var body = Object.assign({}, r); delete body.id; body.st = st; body.by = auth.account ? auth.account.id : '';
+    jrSetDoc('runlog/' + r.id, body).then(function () { if (!jrStore()) followRuns(); syncSadaqatPublicSummary(); toast(st === 'a' ? 'Approved ' + rnKmText(r.km) + ' for ' + (r.name || r.member) : 'Rejected'); },
       function () { toast('Could not save. Check your internet.'); rnOn = false; followRuns(); });
   }
   function rnDelete(r) {
-    rnRows = rnRows.filter(function (x) { return x.id !== r.id; }); rnRefresh();
+    rnRows = rnRows.filter(function (x) { return x.id !== r.id; });
+    evSlipRows = evSlipRows.filter(function (x) { return x.id !== r.id; });
+    rnBaseRows = rnBaseRows.filter(function (x) { return x.id !== r.id; });
+    syncSadaqatPublicSummary();
+    rnRefresh();
+    if (r._slip) {
+      jrDelDoc('fundslips/' + r.id).then(function () { if (!jrStore()) followRuns(); toast('Entry deleted'); },
+        function () { toast('Could not delete. Check your internet.'); rnOn = false; followRuns(); });
+      return;
+    }
     jrDelDoc('runlog/' + r.id).then(function () { return jrDelDoc('runimg/' + r.id).catch(function () {}); }).then(function () { if (!jrStore()) followRuns(); toast('Run deleted'); },
       function () { toast('Could not delete. Check your internet.'); rnOn = false; followRuns(); });
   }
@@ -8612,7 +8655,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!Array.isArray(t.sadaqat.manual)) t.sadaqat.manual = [];
     return t.sadaqat;
   }
-  function sqLogs(t) { return rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'sadaqat'); }); }
+  function sqLogs(t) {
+    var direct = rnRows.filter(function (r) { return r.t === t.id && (!r.kind || r.kind === 'sadaqat'); });
+    var pub = (t.sadaqat && Array.isArray(t.sadaqat.publicRows)) ? t.sadaqat.publicRows : [];
+    if (!pub.length) return direct;
+    var seen = {}, out = [];
+    direct.forEach(function (r) { seen[r.id] = true; out.push(r); });
+    pub.forEach(function (p) { if (p && p.id && !seen[p.id]) { seen[p.id] = true; out.push(Object.assign({ t: t.id, kind: 'sadaqat', _pub: true }, p)); } });
+    return out;
+  }
   function sqIsConfirmed(t, r) {
     var auto = sqOf(t).autoConfirm !== false;
     return r.st === 'a' || (auto && r.st !== 'r');
@@ -8748,9 +8799,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           ed.addEventListener('click', function () {
             var nv = parseFloat(prompt('Update amount (' + st.cur + '):', String(amt)));
             if (!(nv > 0)) return;
-            var body = Object.assign({}, r); delete body.id; body.amount = body.km = Math.round(nv * 100) / 100;
-            r.amount = r.km = body.amount; rnRefresh();
-            jrSetDoc('runlog/' + r.id, body).then(function () { toast('Amount updated'); });
+            var cleanAmt = Math.round(nv * 100) / 100;
+            r.amount = r.km = cleanAmt;
+            if (r._slip && FB_MODE && fb.db) {
+              fb.db.collection('fundslips').doc(r.id).update({ amt: cleanAmt }).then(function () {
+                syncSadaqatPublicSummary(); rnRefresh(); toast('Amount updated');
+              }, function () { toast('Could not update amount.'); });
+            } else {
+              var body = Object.assign({}, r); delete body.id; body.amount = body.km = cleanAmt;
+              rnRefresh();
+              jrSetDoc('runlog/' + r.id, body).then(function () { syncSadaqatPublicSummary(); toast('Amount updated'); });
+            }
           });
           btns.appendChild(ed);
           var dl = el('button', 'btn btn-ghost btn-xs', 'Delete'); dl.type = 'button';
@@ -17136,7 +17195,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // rules open those to members only once the show or reveal time has passed.
   var quizKeys = {}; // "<tournament>__<question key>" -> { q, options, answer }
   try { quizKeys = JSON.parse(localStorage.getItem('quizKeys.v1')) || {}; } catch (e) { quizKeys = {}; }
-  function saveQuizKeys() { try { localStorage.setItem('quizKeys.v1', JSON.stringify(quizKeys)); } catch (e) {} }
+  function saveQuizKeys() {
+    try { localStorage.setItem('quizKeys.v1', JSON.stringify(quizKeys)); } catch (e) {
+      try {
+        var slim = {};
+        Object.keys(quizKeys).forEach(function (k) { var v = Object.assign({}, quizKeys[k]); delete v.img; slim[k] = v; });
+        localStorage.setItem('quizKeys.v1', JSON.stringify(slim));
+      } catch (e2) {}
+    }
+  }
   function qDocId(t, q) { return t.id + '__' + q.k; }
   function ensureKeys(t) { (t.questions || []).forEach(function (q) { if (!q.k) q.k = Math.random().toString(36).slice(2, 10); }); }
   function dayAfter(v) { var p = String(v).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2] + 1); }
@@ -17149,7 +17216,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function publicQ(t, i) {
     var q = t.questions[i], c = {};
-    Object.keys(q).forEach(function (k) { if (k !== 'q' && k !== 'options' && k !== 'answer') c[k] = q[k]; });
+    Object.keys(q).forEach(function (k) { if (k !== 'q' && k !== 'options' && k !== 'answer' && k !== 'img') c[k] = q[k]; });
     if (qShown(t, i) && q.q != null) { c.q = q.q; c.options = q.options; if (q.img) c.img = q.img; }
     if (qRevealed(t, i) && q.answer != null) c.answer = q.answer;
     return c;
@@ -17188,7 +17255,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         return fb.db.collection(col).onSnapshot(function (snap) {
           snap.docs.forEach(function (d) {
             var v = d.data(), c = quizKeys[d.id] || (quizKeys[d.id] = {});
-            if (col === 'quizQ') { c.q = v.q; c.options = v.options; } else c.answer = v.answer;
+            if (col === 'quizQ') { c.q = v.q; c.options = v.options; if (v.img) c.img = v.img; } else c.answer = v.answer;
           });
           saveQuizKeys(); tournaments.forEach(mergeQuizKeys); keysChanged();
         }, function () {});
@@ -17227,7 +17294,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         }).then(function (d) {
           if (!d || !d.fields) return;
           var v = restVal({ mapValue: { fields: d.fields } }), c = quizKeys[id] || (quizKeys[id] = {});
-          if (col === 'quizQ') { c.q = v.q; c.options = v.options; } else c.answer = v.answer;
+          if (col === 'quizQ') { c.q = v.q; c.options = v.options; if (v.img) c.img = v.img; } else c.answer = v.answer;
           saveQuizKeys(); tournaments.forEach(mergeQuizKeys); keysChanged();
         }, function () {
           // Not open yet by the server's clock: look again shortly
