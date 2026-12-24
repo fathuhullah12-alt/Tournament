@@ -491,30 +491,64 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .srch{position:relative;flex:2 1 220px}.srch .ic{position:absolute;left:12px;top:13px;color:var(--mut)}.srch input{padding-left:40px}
 .tools select{flex:1 1 150px;width:auto}
 .sums{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tx-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:640px){.tx-kpis{grid-template-columns:1fr}}
+.tx-kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.tx-kpi:hover{border-color:var(--aqua);transform:translateY(-1px)}
+.tx-kpi.on{border-color:var(--sea2);box-shadow:0 0 0 2px color-mix(in srgb,var(--sea2) 22%,transparent)}
+.tx-kpi small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.tx-kpi b{display:block;font-size:22px;font-weight:700;margin-top:4px}
+.tx-split{display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
+@media(min-width:1040px){.tx-split{grid-template-columns:390px minmax(0,1fr)}#txForm{position:sticky;top:16px}}
+.tx-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tx-pills button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font:600 12.5px/1 inherit;cursor:pointer}
+.tx-pills button[aria-pressed=true]{background:var(--sea2);border-color:var(--sea2);color:#fff}
+.f-subtabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--soft);border-radius:14px;margin:16px 0 14px;border:1px solid var(--line)}
+.f-subtabs button{flex:1 1 auto;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 13.5px/1 inherit;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.f-subtabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgb(0 0 0/.08)}
+.f-pane[hidden]{display:none!important}
+.f-2col{display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
+@media(min-width:960px){.f-2col{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.f-2col-eq{display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
+@media(min-width:960px){.f-2col-eq{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
 </style>
 <section class="view" id="v-transactions">
-  <div class="vh"><div><h2>Money in and out</h2><p>Every income and expense for the club.</p></div></div>
-  <div class="g">
-    <div class="card s12 apc" id="apCard" hidden></div>
-    <form class="card form s12" id="txForm" autocomplete="off">
-      <h3 class="w4" id="fTitle" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-plus"/></svg>New transaction</h3>
-      <div class="w2"><div class="seg" role="group" aria-label="Type"><button type="button" data-t="expense">Expense</button><button type="button" data-t="income">Income</button></div></div>
+  <div class="vh">
+    <div><h2>Income &amp; Expenses</h2><p>Record club income, sponsorships, and expenses — synced with Event Planner.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn sm ok" id="txQuickIn"><svg class="ic"><use href="#i-up"/></svg>Add income</button>
+      <button type="button" class="btn sm pri" id="txQuickOut"><svg class="ic"><use href="#i-down"/></svg>Add expense</button>
+    </div>
+  </div>
+  <div class="card apc" id="apCard" hidden style="margin-bottom:16px"></div>
+  <div class="tx-kpis" id="txKpis"></div>
+  <div class="tx-split">
+    <form class="card form" id="txForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <h3 class="w4" id="fTitle" style="font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:4px"><svg class="ic"><use href="#i-plus"/></svg>Record transaction</h3>
+      <div class="w4"><div class="seg" role="group" aria-label="Type"><button type="button" data-t="expense">Expense</button><button type="button" data-t="income">Income</button></div></div>
+      <label>Amount (MVR)<input type="number" id="fAmt" min="0" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
       <label>Date<input type="date" id="fDate" required></label>
-      <label>Amount<input type="number" id="fAmt" min="0" step="0.01" inputmode="decimal" required></label>
-      <label class="w2">Event / Source (required)<input id="fEvent" list="fEventList" required placeholder="Select an event (e.g. Chess, Futsal, Sponsor) or type reason"></label>
+      <label class="w4">Event / Source (required)<input id="fEvent" list="fEventList" required placeholder="e.g. Chess, Futsal, Sponsor, Club General"></label>
       <datalist id="fEventList"><option value="Sponsor"><option value="Club General"><option value="Equipment"><option value="Venue &amp; Facilities"></datalist>
-      <label class="w2">Description<input id="fDesc" required placeholder="e.g. Pitch hire for March"></label>
+      <label class="w4">Description<input id="fDesc" required placeholder="e.g. Pitch hire for March"></label>
       <label>Category<select id="fCat"></select></label>
       <label>Method<select id="fMeth"><option>Bank transfer</option><option>Cash</option></select></label>
-      <label class="w2">Paid to / received from<input id="fWho" placeholder="Member, supplier or sponsor"></label>
-      <label class="w2">Receipt / reference<input id="fRef" placeholder="Optional"></label>
-      <div class="acts"><button class="btn pri" type="submit" id="fSave"><svg class="ic"><use href="#i-plus"/></svg>Add transaction</button><button class="btn" type="button" id="fCancel" hidden>Cancel edit</button></div>
+      <label>Paid to / from<input id="fWho" placeholder="Member, supplier, sponsor"></label>
+      <label>Reference<input id="fRef" placeholder="Optional"></label>
+      <div class="acts"><button class="btn pri" type="submit" id="fSave" style="flex:1"><svg class="ic"><use href="#i-plus"/></svg>Add transaction</button><button class="btn" type="button" id="fCancel" hidden>Cancel</button></div>
     </form>
-    <div class="card s12">
+    <div class="card">
+      <div class="tx-pills" id="txPills" role="group" aria-label="Quick filter">
+        <button type="button" data-txp="" aria-pressed="true">All</button>
+        <button type="button" data-txp="income" aria-pressed="false">Income</button>
+        <button type="button" data-txp="expense" aria-pressed="false">Expenses</button>
+        <button type="button" data-txp="planner" aria-pressed="false">Event Planner</button>
+      </div>
       <div class="tools">
-        <div class="srch"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search description, payee, reference" aria-label="Search"></div>
-        <select id="qType" aria-label="Filter type"><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+        <div class="srch"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search event, description, payee…" aria-label="Search"></div>
+        <select id="qType" aria-label="Filter type" hidden><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select>
         <select id="qCat" aria-label="Filter category"></select>
+        <select id="qPer" aria-label="Filter period"><option value="all">All dates</option><option value="cur">Selected year</option></select>
       </div>
       <div class="sums" id="txSum"></div>
       <div id="txList"></div>
@@ -550,39 +584,74 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .tot{font-weight:600;font-size:18px;grid-column:1/-1;margin:0}
 </style>
 <section class="view" id="v-fund">
-  <div class="vh" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div><h2>Monthly member fund</h2><p>Each member transfers a fixed amount every month to a club collector or the club account.</p></div><button class="btn pri" type="button" data-report><svg class="ic"><use href="#i-doc"/></svg>Monthly PDF Report</button></div>
+  <div class="vh" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <div><h2>Members &amp; Dues</h2><p>Monthly member fund cycle starts <b>January 2027</b>. Tap any month cell to record or edit.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm" type="button" data-ftab="pay"><svg class="ic"><use href="#i-check"/></svg>Record payment</button>
+      <button class="btn pri sm" type="button" data-report><svg class="ic"><use href="#i-doc"/></svg>Monthly Report</button>
+    </div>
+  </div>
   <div class="g" id="fKpis"></div>
-  <div class="g" style="margin-top:16px">
-    <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg><span id="gridTitle">Who has paid</span></h3>
-      <div class="key"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due — tap to record</span><span><i style="background:var(--soft)"></i>Upcoming</span></div>
-      <div class="fg" id="fGrid"></div></div>
-    <form class="card form s7" id="payForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
-      <h3 class="w4" style="font-size:18px;display:flex;gap:8px;align-items:center"><svg class="ic"><use href="#i-check"/></svg>Record a member payment</h3>
-      <label class="w4">Member<select id="pMem" required></select></label>
-      <label>First month paid for<input type="month" id="pFrom" required></label>
-      <label>Number of months<input type="number" id="pN" min="1" max="24" value="1" inputmode="numeric" required></label>
-      <label>Amount per month<input type="number" id="pAmt" min="0" step="0.01" inputmode="decimal" required></label>
-      <label>Date paid<input type="date" id="pDate" required></label>
-      <label>Received by<select id="pTo"></select></label>
-      <label>Method<select id="pMeth"><option>Bank transfer</option><option>Cash</option></select></label>
-      <p class="tot" id="pTot"></p>
-      <div class="acts"><button class="btn pri" type="submit"><svg class="ic"><use href="#i-check"/></svg>Record payment</button></div>
-    </form>
-    <div class="card s5"><h3><svg class="ic"><use href="#i-users"/></svg>Held by collectors</h3><p class="muted" style="margin:-8px 0 6px" id="heldSub"></p><div id="held"></div></div>
-    <div class="card s12" id="tierCard"><h3><svg class="ic"><use href="#i-pie"/></svg>Monthly fee categories</h3>
-      <p class="muted" style="margin:-8px 0 12px">Create monthly amount tiers (e.g. 100 MVR, 50 MVR), adjust amounts anytime, and assign members to each category.</p>
-      <div id="tierList" style="display:grid;gap:8px"></div>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="newTierName" placeholder="Category name (e.g. 100 MVR)" style="flex:1 1 180px;min-height:40px">
-        <input id="newTierAmt" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Amount" style="flex:0 1 120px;min-height:40px">
-        <button class="btn pri sm" id="addTier" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add category</button>
+  <div class="f-subtabs" id="fSubtabs" role="tablist" aria-label="Members & Dues sections">
+    <button type="button" data-ftab="grid" aria-pressed="true"><svg class="ic" style="width:16px;height:16px"><use href="#i-users"/></svg>Payment Grid</button>
+    <button type="button" data-ftab="pay" aria-pressed="false"><svg class="ic" style="width:16px;height:16px"><use href="#i-check"/></svg>Record Payment</button>
+    <button type="button" data-ftab="members" aria-pressed="false"><svg class="ic" style="width:16px;height:16px"><use href="#i-pie"/></svg>Fee Categories &amp; Members</button>
+  </div>
+  <div class="f-pane" id="fp-grid">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 style="margin:0"><svg class="ic"><use href="#i-users"/></svg><span id="gridTitle">Payment grid · 2027</span></h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1 1 280px;justify-content:flex-end">
+          <input id="fgSrch" type="search" placeholder="Search member…" style="flex:1 1 150px;max-width:220px;min-height:38px">
+          <select id="fgTier" aria-label="Filter by fee category" style="flex:0 1 180px;min-height:38px"></select>
+        </div>
+      </div>
+      <div class="key"><span><i style="background:linear-gradient(140deg,#0f8f7a,#2ec4b6)"></i>Paid</span><span><i style="background:var(--sand)"></i>Slip waiting</span><span><i style="border:1.5px dashed var(--exp)"></i>Due — tap to record</span><span><i style="background:var(--soft)"></i>Upcoming (Jan 2027+)</span></div>
+      <div class="fg" id="fGrid"></div>
+    </div>
+  </div>
+  <div class="f-pane" id="fp-pay" hidden>
+    <div class="f-2col">
+      <form class="card form" id="payForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
+        <h3 class="w4" style="font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:4px"><svg class="ic"><use href="#i-check"/></svg>Record a member payment</h3>
+        <label class="w4">Member<select id="pMem" required></select></label>
+        <label>First month paid for<input type="month" id="pFrom" min="2027-01" required></label>
+        <label>Number of months<input type="number" id="pN" min="1" max="24" value="1" inputmode="numeric" required></label>
+        <label>Amount per month<input type="number" id="pAmt" min="0" step="0.01" inputmode="decimal" required></label>
+        <label>Date paid<input type="date" id="pDate" required></label>
+        <label>Received by<select id="pTo"></select></label>
+        <label>Method<select id="pMeth"><option>Bank transfer</option><option>Cash</option></select></label>
+        <p class="tot" id="pTot"></p>
+        <div class="acts"><button class="btn pri" type="submit" style="flex:1"><svg class="ic"><use href="#i-check"/></svg>Record payment</button></div>
+      </form>
+      <div class="card"><h3><svg class="ic"><use href="#i-users"/></svg>Held by collectors</h3><p class="muted" style="margin:-8px 0 8px" id="heldSub"></p><div id="held"></div></div>
+    </div>
+  </div>
+  <div class="f-pane" id="fp-members" hidden>
+    <div class="f-2col-eq">
+      <div class="card" id="tierCard">
+        <h3><svg class="ic"><use href="#i-pie"/></svg>Monthly fee categories</h3>
+        <p class="muted" style="margin:-8px 0 12px">Create monthly amount tiers (e.g. 100 MVR, 50 MVR), adjust amounts anytime, and assign members.</p>
+        <div id="tierList" style="display:grid;gap:8px"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="newTierName" placeholder="Category name (e.g. 100 MVR)" style="flex:1 1 150px;min-height:40px">
+          <input id="newTierAmt" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Amount" style="flex:0 1 110px;min-height:40px">
+          <button class="btn pri sm" id="addTier" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add</button>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <label>Default monthly amount (for unassigned members)<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0"><svg class="ic"><use href="#i-users"/></svg>Members directory</h3>
+          <button class="btn sm pri" id="addMem" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add member</button>
+        </div>
+        <input id="memSrch" type="search" placeholder="Search member by name or ID…" style="margin-bottom:8px;min-height:40px">
+        <div id="memList"></div>
+        <p class="muted" id="memMsg" role="status"></p>
       </div>
     </div>
-    <div class="card s12"><h3><svg class="ic"><use href="#i-users"/></svg>Members</h3>
-      <div class="feeRow"><label>Default monthly amount<input type="number" id="sFee" min="0" step="0.01" inputmode="decimal"></label><span class="muted" style="padding-bottom:12px">Used for members without a fee category. Only an admin can choose Collectors, from the club organizers.</span></div>
-      <div id="memList"></div>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMem"><svg class="ic"><use href="#i-plus"/></svg>Add member</button></div>
-      <p class="muted" id="memMsg" role="status"></p></div>
   </div>
 </section>
 
@@ -1252,13 +1321,38 @@ function txList(list,actions){
     return `<div class="tx"><span class="ico ${inc?'in':'out'}">${ic(inc?'up':'down')}</span><div><b>${esc(t.desc)}${t.fromPlanner||t.evId?'<span class="ev-badge">Event Planner</span>':''}</b><div class="sub">${sub}</div></div><div class="amt num ${inc?'in':'out'}">${inc?'+':'−'}${money(t.amt)}<small>${esc(t.date)}</small></div>${actions?`<div class="rb"><button class="btn icn" data-ed="${esc(t.id)}" aria-label="Edit ${esc(t.desc)}">${ic('edit')}</button><button class="btn icn" data-del="${esc(t.id)}" aria-label="Delete ${esc(t.desc)}">${ic('trash')}</button></div>`:''}</div>`}).join('')+'</div>';
 }
 const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date));
+let txPill='';
 function renderTx(){
-  const q=$('q').value.trim().toLowerCase(),ty=$('qType').value,qc=$('qCat').value;
-  const list=sorted(S.tx.filter(inPer).filter(t=>(!ty||t.type===ty)&&(!qc||t.cat===qc)&&(!q||[t.desc,t.who,t.ref,cat(t.cat).name].join(' ').toLowerCase().includes(q))));
+  const q=$('q').value.trim().toLowerCase(),qc=$('qCat').value,qp=$('qPer')?$('qPer').value:'all';
+  const base=S.tx.filter(t=>qp==='cur'?inPer(t):true);
+  const {i:bi,e:be}=totals(base),bn=bi-be;
+  if($('txKpis')){
+    $('txKpis').innerHTML=`
+      <button type="button" class="tx-kpi${txPill==='income'?' on':''}" data-txp="income"><small>Total Income (${qp==='cur'?esc(label()):'All dates'})</small><b class="num" style="color:var(--inc)">+${money(bi)}</b></button>
+      <button type="button" class="tx-kpi${txPill==='expense'?' on':''}" data-txp="expense"><small>Total Expenses (${qp==='cur'?esc(label()):'All dates'})</small><b class="num" style="color:var(--exp)">−${money(be)}</b></button>
+      <button type="button" class="tx-kpi${txPill===''?' on':''}" data-txp=""><small>Net Balance</small><b class="num" style="color:${bn>=0?'var(--inc)':'var(--exp)'}">${bn>=0?'+':'−'}${money(Math.abs(bn))}</b></button>`;
+  }
+  const list=sorted(base.filter(t=>{
+    if(txPill==='income'&&t.type!=='income')return false;
+    if(txPill==='expense'&&t.type!=='expense')return false;
+    if(txPill==='planner'&&!(t.fromPlanner||t.evId))return false;
+    if(qc&&t.cat!==qc)return false;
+    if(q&&![t.desc,t.event,t.who,t.ref,cat(t.cat).name].join(' ').toLowerCase().includes(q))return false;
+    return true;
+  }));
   const {i,e}=totals(list);
-  $('txSum').innerHTML=`<span class="pill">${list.length} in ${esc(label())}</span><span class="pill received">In ${money(i)}</span><span class="pill rejected">Out ${money(e)}</span>`;
+  $('txSum').innerHTML=`<span class="pill">${list.length} transaction${list.length===1?'':'s'}</span><span class="pill received">In ${money(i)}</span><span class="pill rejected">Out ${money(e)}</span>`;
   $('txList').innerHTML=txList(list,true);
 }
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-txp]');if(!p)return;
+  txPill=p.dataset.txp;
+  document.querySelectorAll('#txPills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.txp===txPill)));
+  renderTx();
+});
+if($('txQuickIn'))$('txQuickIn').onclick=()=>{resetForm();setType('income');$('txForm').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fAmt').focus({preventScroll:true}),250)};
+if($('txQuickOut'))$('txQuickOut').onclick=()=>{resetForm();setType('expense');$('txForm').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fAmt').focus({preventScroll:true}),250)};
+if($('qPer'))$('qPer').addEventListener('change',renderTx);
 function fillCats(){
   const opts=type=>S.cats.filter(c=>c.type===type).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   const cur=$('fCat').value;$('fCat').innerHTML=opts(fType)||'<option value="">Add a category in Setup</option>';if([...$('fCat').options].some(o=>o.value===cur))$('fCat').value=cur;
@@ -1430,41 +1524,71 @@ let ezNext=null;
 function ezGo(h,fn){if(location.hash===h||(h==='#overview'&&!location.hash)){fn();return}ezNext=fn;location.hash=h}
 function ezFocus(el){if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ez]');if(!b)return;const k=b.dataset.ez;
-  if(k==='pay')ezGo('#fund',()=>{ezFocus($('payForm'));setTimeout(()=>$('pMem').focus({preventScroll:true}),400)});
-  else if(k==='exp'||k==='inc')ezGo('#transactions',()=>{resetForm();setType(k==='exp'?'expense':'income');ezFocus($('txForm'));setTimeout(()=>$('fAmt').focus({preventScroll:true}),400)});
-  else if(k==='note')ezFocus($('ovNotice')),setTimeout(()=>$('nText')&&$('nText').focus({preventScroll:true}),400);
+  if(k==='pay')ezGo('#fund',()=>{setFundTab('pay');setTimeout(()=>$('pMem').focus({preventScroll:true}),250)});
+  else if(k==='exp'||k==='inc')ezGo('#transactions',()=>{resetForm();setType(k==='exp'?'expense':'income');ezFocus($('txForm'));setTimeout(()=>$('fAmt').focus({preventScroll:true}),300)});
+  else if(k==='note')ezFocus($('ovNotice')),setTimeout(()=>$('nText')&&$('nText').focus({preventScroll:true}),300);
   else if(k==='who')ezFocus($('ovWho'));
-  else if(k==='members')ezGo('#fund',()=>ezFocus($('memList').closest('.card')))});
+  else if(k==='members')ezGo('#fund',()=>setFundTab('grid'))});
 let undoFn=null,tt;
 function toast(msg,undo,btn){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('tUndo').textContent=btn||'Undo';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
 $('tUndo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f)f()};
 
-/* monthly fund */
+/* monthly fund (Jan 2027+ cycle + sleek sub-tabs) */
+let fundTab='grid';
+function setFundTab(t){
+  fundTab=t;
+  document.querySelectorAll('#fSubtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===t)));
+  ['grid','pay','members'].forEach(k=>{const el=$('fp-'+k);if(el)el.hidden=(k!==t)});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(b)setFundTab(b.dataset.ftab)});
+if($('fgSrch'))$('fgSrch').addEventListener('input',renderFund);
+if($('fgTier'))$('fgTier').addEventListener('change',renderFund);
+if($('memSrch'))$('memSrch').addEventListener('input',renderFund);
 function renderFund(){
-  const ft=fundTx().filter(t=>t.month.startsWith(per.y+'-')&&(!per.m||+t.month.slice(5)===+per.m));
+  const fundYr=Math.max(per.y,2027);
+  const fKey=m=>fundYr+'-'+pad(m);
+  const ft=fundTx().filter(t=>t.month.startsWith(fundYr+'-')&&(!per.m||+t.month.slice(5)===+per.m));
   const got=ft.reduce((a,t)=>a+ +t.amt,0);
   let owedN=0,owedAmt=0;const owers=new Set();
-  for(const m of S.members)for(const k of dueKeys(m,true))if(!paidFor(m.id,k)){owedN++;owedAmt+=memberFee(m);owers.add(m.id)}
-  const cm=defaultFundYM(),dueNow=S.members.filter(m=>effFrom(m.from)<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
-  const exp=fundExpected(false),rate=exp?Math.round(got/exp*100):0;
+  const cm=defaultFundYM();
+  for(const m of S.members){
+    const ef=effFrom(m.from);
+    for(const mo of perMonths()){const k=fKey(mo);if(k>=ef&&k<=cm&&!paidFor(m.id,k)){owedN++;owedAmt+=memberFee(m);owers.add(m.id)}}
+  }
+  const dueNow=S.members.filter(m=>effFrom(m.from)<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
+  const exp=dueNow.reduce((a,m)=>a+memberFee(m),0);
+  const gotCur=dueNow.filter(m=>paidFor(m.id,cm)).reduce((a,m)=>a+(+paidFor(m.id,cm).amt||0),0);
+  const rate=exp?Math.round(gotCur/exp*100):0;
   $('fKpis').innerHTML=`
-   <div class="hero" style="min-height:170px"><span>Fund collected for ${esc(label())}</span><b class="num">${money(got)}</b><span class="chg">${S.members.length} member${S.members.length===1?'':'s'} · default ${money(S.fee)}/mo</span>
+   <div class="hero" style="min-height:150px"><span>Fund collected for ${fundYr}</span><b class="num">${money(got)}</b><span class="chg">${S.members.length} member${S.members.length===1?'':'s'} · starts Jan 2027</span>
      <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C80 50 160 90 240 66 S360 50 400 62 V100 H0Z" fill="rgb(46 196 182/.22)"/><path d="M0 88 C100 76 180 100 280 88 S370 80 400 86 V100 H0Z" fill="rgb(255 255 255/.1)"/></svg></div>
-   <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('clock')}</i>Still owed</span><b class="num" style="color:var(--exp)">${money(owedAmt)}</b><span class="muted">${owedN} month${owedN===1?'':'s'} · ${owers.size} member${owers.size===1?'':'s'}</span></div>
-   <div class="card kp"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>Paid for ${M[+cm.slice(5)-1]}</span><b>${paidNow} <span style="font-size:.6em;color:var(--mut)">of ${dueNow.length}</span></b><span class="mtr"><i style="width:${dueNow.length?paidNow/dueNow.length*100:0}%"></i></span></div>
+   <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('clock')}</i>Due for ${esc(ymLabel(cm))}</span><b class="num" style="color:var(--exp)">${money(owedAmt)}</b><span class="muted">${owers.size} member${owers.size===1?'':'s'} unpaid</span></div>
+   <div class="card kp"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>Paid · ${esc(ymLabel(cm))}</span><b>${paidNow} <span style="font-size:.6em;color:var(--mut)">of ${dueNow.length}</span></b><span class="mtr"><i style="width:${dueNow.length?paidNow/dueNow.length*100:0}%"></i></span></div>
    <div class="card kp wide"><span class="t"><i style="background:light-dark(#dcf5ee,#0f3a31);color:var(--inc)">${ic('check')}</i>Collection rate</span><b>${exp?rate+'%':'—'}</b><span class="mtr"><i style="width:${Math.min(100,rate)}%;background:var(--inc)"></i></span></div>`;
   // collectors
   const by={};for(const t of ft)by[t.to||'']=(by[t.to||'']||0)+ +t.amt;
   const ids=[...new Set([...S.members.filter(m=>m.collector).map(m=>m.id),...Object.keys(by)])];
-  $('heldSub').textContent='Fund payments for '+label()+', by who received the transfer.';
+  $('heldSub').textContent='Fund payments for '+fundYr+', by who received the transfer.';
   $('held').innerHTML=ids.length?ids.sort((a,b)=>(by[b]||0)-(by[a]||0)).map(id=>{const v=by[id]||0,n=toName(id);
-    return `<div class="who">${id?av(n):`<span class="av" style="background:var(--sea2)">${ic('home')}</span>`}<div class="grow"><b>${esc(n)}</b><div class="trk" style="margin-top:6px"><i style="width:${got?(v/got*100).toFixed(1):0}%"></i></div><span class="muted">${(n=>n+' payment'+(n===1?'':'s'))(ft.filter(t=>(t.to||'')===id).length)}</span></div><b class="num">${money(v)}</b></div>`}).join(''):'<div class="empty">No collectors yet. Tick “Collector” next to a member below.</div>';
-  // grid
-  $('gridTitle').textContent='Who has paid · '+label();
-  if(!S.members.length)$('fGrid').innerHTML='<div class="empty">Add your members below to start tracking the monthly fund.</div>';
+    return `<div class="who">${id?av(n):`<span class="av" style="background:var(--sea2)">${ic('home')}</span>`}<div class="grow"><b>${esc(n)}</b><div class="trk" style="margin-top:6px"><i style="width:${got?(v/got*100).toFixed(1):0}%"></i></div><span class="muted">${(n=>n+' payment'+(n===1?'':'s'))(ft.filter(t=>(t.to||'')===id).length)}</span></div><b class="num">${money(v)}</b></div>`}).join(''):'<div class="empty">No collectors yet. Tick “Collector” in Fee Categories &amp; Members.</div>';
+  // grid filters
+  if($('fgTier')){
+    const curT=$('fgTier').value;
+    $('fgTier').innerHTML='<option value="">All fee categories</option>'+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${curT===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)})</option>`).join('')+`<option value="__def"${curT==='__def'?' selected':''}>Default (${money(S.fee)})</option>`;
+  }
+  const fgQ=($('fgSrch')?$('fgSrch').value:'').trim().toLowerCase(),fgT=$('fgTier')?$('fgTier').value:'';
+  const gridMems=S.members.filter(m=>{
+    if(fgQ&&!String(m.name||'').toLowerCase().includes(fgQ)&&!String(m.id||'').toLowerCase().includes(fgQ))return false;
+    if(fgT==='__def'&&tierOf(m))return false;
+    if(fgT&&fgT!=='__def'&&m.tier!==fgT)return false;
+    return true;
+  });
+  $('gridTitle').textContent='Payment grid · '+fundYr+(per.m?' ('+M[per.m-1]+')':'');
+  if(!S.members.length)$('fGrid').innerHTML='<div class="empty">Add your members under Fee Categories &amp; Members to start tracking.</div>';
+  else if(!gridMems.length)$('fGrid').innerHTML='<div class="empty">No members match this filter.</div>';
   else{const ms=perMonths();
-    $('fGrid').innerHTML=`<table><thead><tr><th>Member</th>${ms.map(m=>`<th>${M[m-1]}</th>`).join('')}<th>Owed</th></tr></thead><tbody>${S.members.map(mem=>{let owe=0;
-      const cells=ms.map(m=>{const k=keyOf(m),p=paidFor(mem.id,k);
+    $('fGrid').innerHTML=`<table><thead><tr><th>Member</th>${ms.map(m=>`<th>${M[m-1]}</th>`).join('')}<th>Owed</th></tr></thead><tbody>${gridMems.map(mem=>{let owe=0;
+      const cells=ms.map(m=>{const k=fKey(m),p=paidFor(mem.id,k);
         if(p)return `<td><button class="cell paid" data-paid="${esc(p.id)}" data-pay="${esc(mem.id)}|${k}" aria-label="${esc(mem.name)} paid ${M[m-1]}">${ic('check')}</button></td>`;
         if(slipFor(mem.id,k))return `<td><a class="cell sent" href="#slips" aria-label="${esc(mem.name)} sent a slip for ${M[m-1]}">${ic('clock')}</a></td>`;
         if(k<effFrom(mem.from))return `<td><span class="cell na" aria-label="Not a member yet">·</span></td>`;
@@ -1475,8 +1599,11 @@ function renderFund(){
   renderTiers();
   // members
   $('sFee').value=S.fee;
+  const mq=($('memSrch')?$('memSrch').value:'').trim().toLowerCase();
+  const dirMems=S.members.filter(m=>!mq||String(m.name||'').toLowerCase().includes(mq)||String(m.id||'').toLowerCase().includes(mq));
   const tierOpts=cur=>`<option value="">Default (${money(S.fee)}/mo)</option>`+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)}/mo)</option>`).join('');
-  $('memList').innerHTML=S.members.map(m=>{const tr=tierOf(m);return `<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',tr?esc(tr.name)+' ('+money(tr.amt)+'/mo)':(+m.fee>0?money(m.fee)+'/mo':''),m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Fee category<select data-f="tier">${tierOpts(m.tier||'')}</select></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`}).join('')||'<div class="empty">No members yet.</div>';
+  $('memList').innerHTML=dirMems.map(m=>{const tr=tierOf(m);return `<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',tr?esc(tr.name)+' ('+money(tr.amt)+'/mo)':(+m.fee>0?money(m.fee)+'/mo':''),m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Fee category<select data-f="tier">${tierOpts(m.tier||'')}</select></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`}).join('')||'<div class="empty">No matching members.</div>';
+  setFundTab(fundTab);
   // pay form
   const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
   $('pMem').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Add members first</option>';
