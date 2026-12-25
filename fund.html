@@ -389,16 +389,34 @@ input,select,textarea{font-weight:400}
 .mem-f label:first-child{grid-column:1/-1}
 .mem-f input{min-width:0;width:100%;min-height:40px;padding:8px 10px}
 .mem-x{grid-column:1/-1;justify-self:start;color:var(--exp)}
-.mf-for{grid-column:1/-1;margin-bottom:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}.mf-for>span{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
-.mf-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px}.mf-seg button{font:inherit;font-size:13.5px;border:0;border-radius:9px;padding:8px;background:none;color:var(--mut);cursor:pointer}
-.mf-seg button[aria-pressed=true]{background:var(--sea2);color:#fff;font-weight:500}
-.mf-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mf-o label{font-size:12.5px;min-width:0}.mf-o input{width:100%;min-width:0}
 .hdel{width:28px;height:28px;flex:none;border:0;border-radius:50%;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;margin-right:-4px}.hdel .ic{width:14px;height:14px}.hdel:active{background:var(--soft)}
 .hfor{font-style:normal;font-size:12px;color:var(--sea2);white-space:nowrap}
-.me-from{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
-.me-from .mf-av{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:600;background:var(--aqua);color:#06323a}
-.me-from b{display:block;font-size:16px}.me-from small{color:var(--mut);font-size:13px}
-.me-from p{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--mut)}
+.me-from{display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.mf-for{margin:0;padding:0;border:0}.mf-for>span{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.mf-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.mf-seg button{font:inherit;font-size:13.5px;font-weight:600;border:0;border-radius:9px;padding:9px 8px;background:none;color:var(--mut);cursor:pointer;transition:background .15s,color .15s}
+.mf-seg button[aria-pressed=true]{background:var(--sea2);color:#fff;box-shadow:0 2px 6px rgb(11 70 80/.22)}
+.mf-id-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mf-id-pill.ok{border-color:color-mix(in srgb,var(--inc) 45%,var(--line));background:color-mix(in srgb,var(--inc) 6%,var(--card))}
+.mf-id-pill .mf-av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--aqua);color:#06323a;flex:none}
+.mf-id-pill>div{flex:1;min-width:0}
+.mf-id-pill b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-id-pill small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-o{display:grid;gap:8px;margin-top:8px}
+.mf-o label{font-size:12.5px;min-width:0}
+.mf-o input{width:100%;min-width:0;background:var(--card)}
+.mf-bank-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mf-bank-mini>div{min-width:0}
+.mf-bank-mini b{display:block;font-size:14.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-bank-mini small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.s-quick-grid button{min-height:36px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font:600 12.5px/1 inherit;cursor:pointer;white-space:nowrap}
+.s-quick-grid button[aria-pressed=true]{background:var(--sea2);border-color:var(--sea2);color:#fff}
+@media(max-width:480px){
+  #slipForm{grid-template-columns:1fr!important;gap:10px!important}
+  #slipForm .w4{grid-column:1/-1}
+  .s-quick-grid button{font-size:12px;padding:0 4px}
+}
 #slipForm label{min-width:0}#slipForm input{min-width:0;max-width:100%}
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
 input::-webkit-date-and-time-value{text-align:left}
@@ -783,15 +801,15 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
         <label class="pick-who">I am<select id="sMem" required></select></label>
         <label class="pick-who">I transferred to<select id="sTo"></select></label>
         <label class="w4" id="sForL" hidden>What is this for?<select id="sFor"></select></label>
-        <div class="w4 mo-f" style="display:grid;gap:6px"><small style="color:var(--mut);font-weight:600">How many months are you paying?</small><div class="tx-pills" id="sQuick" style="margin:0" role="group" aria-label="Slip duration"><button type="button" data-sn="1" aria-pressed="true">1 Month</button><button type="button" data-sn="3" aria-pressed="false">3 Months</button><button type="button" data-sn="6" aria-pressed="false">6 Months</button><button type="button" data-sn="12" aria-pressed="false">Full Year (12m)</button></div></div>
-        <label class="mo-f">First month paid for<input type="month" id="sFrom" min="2027-01" required></label>
-        <label class="mo-f">Number of months<input type="number" id="sN" min="1" max="24" value="1" inputmode="numeric" required></label>
-        <div class="w4 mo-f" id="sCov" style="font-size:13px;font-weight:600;color:var(--sea2);background:var(--soft);padding:8px 12px;border-radius:10px"></div>
-        <label>Total amount sent<input type="number" id="sAmt" min="0" step="0.01" inputmode="decimal" required></label>
+        <div class="w4 mo-f" style="display:grid;gap:6px"><small style="color:var(--mut);font-weight:600">Duration</small><div class="s-quick-grid" id="sQuick" role="group" aria-label="Slip duration"><button type="button" data-sn="1" aria-pressed="true">1 Month</button><button type="button" data-sn="3" aria-pressed="false">3 Months</button><button type="button" data-sn="6" aria-pressed="false">6 Months</button><button type="button" data-sn="12" aria-pressed="false">Full Year</button></div></div>
+        <label class="mo-f">Starting month<input type="month" id="sFrom" min="2027-01" required></label>
+        <label class="mo-f">Months<input type="number" id="sN" min="1" max="24" value="1" inputmode="numeric" required></label>
+        <div class="w4 mo-f" id="sCov" style="font-size:13px;font-weight:600;color:var(--sea2);background:var(--soft);padding:9px 12px;border-radius:10px"></div>
+        <label>Amount sent (MVR)<input type="number" id="sAmt" min="0" step="0.01" inputmode="decimal" required></label>
         <label>Transfer date<input type="date" id="sDate" required></label>
-        <label class="drop"><input type="file" id="sImg" accept="image/*"><span class="pv" id="sPv"><svg class="ic"><use href="#i-upload"/></svg></span><span><b id="sImgName">Add slip photo or screenshot</b>JPG or PNG from your bank app · OCR auto-scans amount</span></label>
-        <label class="w4">Note (optional)<input id="sNote" placeholder="e.g. Paid for my brother too"></label>
-        <div class="acts"><button class="btn pri" type="submit" style="flex:1"><svg class="ic"><use href="#i-upload"/></svg>Send slip</button></div>
+        <label class="drop"><input type="file" id="sImg" accept="image/*"><span class="pv" id="sPv"><svg class="ic"><use href="#i-upload"/></svg></span><span><b id="sImgName">Tap to attach transfer slip</b>JPG or PNG · OCR verifies amount automatically</span></label>
+        <label class="w4">Note (optional)<input id="sNote" placeholder="e.g. Paid via BML transfer"></label>
+        <div class="acts"><button class="btn pri" type="submit" style="flex:1"><svg class="ic"><use href="#i-upload"/></svg>Send transfer slip</button></div>
         <p class="muted" id="slipMsg" role="status" style="grid-column:1/-1;margin:0"></p>
       </form>
       <div class="card"><h3><svg class="ic"><use href="#i-bell"/></svg>My slip history</h3>
@@ -1002,16 +1020,70 @@ async function askStaff(){if(!db||staffAsk)return;staffAsk=true;
   const old=S.members.filter(m=>m.collector&&staffOf[m.id]===false);if(old.length&&canSetCol()&&ROLE!=='member'){old.forEach(m=>m.collector=false);save()}
   renderFund();if(typeof render==='function')render()}
 const colOk=m=>m.collector&&(!CLOUD||ROLE==='member'||staffOf[m.id]!==false);
-let forOther=false,oId='',oName='';
-document.addEventListener('click',e=>{const b=e.target.closest('#sMeFrom [data-for]');if(!b)return;forOther=b.dataset.for==='other';meFrom();if(forOther)setTimeout(()=>$('oId')&&$('oId').focus(),30)});
-document.addEventListener('input',e=>{if(e.target.id==='oId'){oId=e.target.value.trim();const m=S.members.find(x=>x.id.toLowerCase()===oId.toLowerCase());if(m){oId=m.id;oName=m.name;$('oName').value=m.name}}else if(e.target.id==='oName')oName=e.target.value});
+let forOther=false,oId='',oName='',oHit=null;
+function allDirMembers(){
+  const map=new Map();
+  (S&&S.memberDir||[]).forEach(x=>{if(x&&x.id)map.set(String(x.id).toLowerCase(),{id:String(x.id),name:x.name||String(x.id),fee:+x.fee||0})});
+  (S&&S.members||[]).forEach(m=>{if(m&&m.id)map.set(String(m.id).toLowerCase(),{id:String(m.id),name:m.name||String(m.id),fee:memberFee(m)})});
+  return [...map.values()];
+}
+function findMemberById(raw){
+  const q=String(raw||'').trim().toLowerCase();
+  if(!q)return null;
+  const list=allDirMembers();
+  return list.find(m=>m.id.toLowerCase()===q)||null;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#sMeFrom [data-for]');if(!b)return;
+  forOther=b.dataset.for==='other';
+  if(!forOther){oHit=null}else{oHit=findMemberById(oId);if(oHit){oId=oHit.id;oName=oHit.name}}
+  meFrom();slipTotal();
+  if(forOther)setTimeout(()=>$('oId')&&$('oId').focus(),30);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='oId'){
+    oId=e.target.value.trim();
+    oHit=findMemberById(oId);
+    if(oHit){oId=oHit.id;oName=oHit.name}
+    const det=$('oDetected'),man=$('oManualWrap');
+    if(det){
+      if(oHit){
+        det.hidden=false;
+        det.innerHTML=`<div class="mf-av">${esc(initials(oHit.name))}</div><div><b>${esc(oHit.name)}</b><small>Service No. ${esc(oHit.id)} · ${money(oHit.fee||S.fee)}/month</small></div><span class="pill received" style="font-size:11.5px">Verified</span>`;
+      }else{det.hidden=true;det.innerHTML=''}
+    }
+    if(man){man.hidden=!!oHit||!oId;if($('oName')&&oHit)$('oName').value=oHit.name}
+    slipTotal();
+  }else if(e.target.id==='oName'){oName=e.target.value}
+});
 function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';$('sMem').required=false;
-  const team=S.members.filter(m=>colOk(m)&&m.id!==ME.id).map(m=>m.name).join(', ');
-  const ol=S.members.filter(m=>m.id!==ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
-  $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-for"><span>Paying for</span><div class="mf-seg" role="group"><button type="button" data-for="me" aria-pressed="${!forOther}">Me</button><button type="button" data-for="other" aria-pressed="${forOther}">Another member</button></div>
-   <div class="mf-o"${forOther?'':' hidden'}><label>Their Member ID<input id="oId" list="oList" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="e.g. F1001"></label><label>Their name<input id="oName" autocomplete="off" value="${esc(oName)}" placeholder="Full name"></label><datalist id="oList">${ol}</datalist></div></div>
-   <div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(forOther?'Sent by '+ME.name:ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
+  const dir=allDirMembers().filter(m=>m.id.toLowerCase()!==ME.id.toLowerCase());
+  const ol=dir.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  oHit=forOther?findMemberById(oId):null;
+  if(oHit){oId=oHit.id;oName=oHit.name}
+  const myFee=feeOf(ME.id);
+  const accs=payAccounts();
+  const bankStrip=accs.length?`<div class="mf-bank-mini"><div><small>Transfer to · ${esc(accs[0].accName)}${accs[0].sub?' ('+esc(accs[0].sub)+')':''}</small><b class="num">${esc(accs[0].acc)}</b></div><button type="button" class="btn sm" data-copy="${esc(accs[0].acc)}" style="min-height:34px;padding:0 12px">Copy</button></div>`:'';
+  $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`
+    <div class="mf-for">
+      <span>Paying for</span>
+      <div class="mf-seg" role="group">
+        <button type="button" data-for="me" aria-pressed="${!forOther}">For Me</button>
+        <button type="button" data-for="other" aria-pressed="${forOther}">Another Member</button>
+      </div>
+    </div>
+    ${!forOther
+      ? `<div class="mf-id-pill ok"><div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>ID ${esc(ME.id)} · ${money(myFee)}/month</small></div><span class="pill received" style="font-size:11.5px">You</span></div>`
+      : `<div class="mf-o">
+          <label>Enter their Service Number<input id="oId" list="oList" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="Type service number (e.g. 3668)"></label>
+          <datalist id="oList">${ol}</datalist>
+          <div class="mf-id-pill ok" id="oDetected"${oHit?'':' hidden'}>${oHit?`<div class="mf-av">${esc(initials(oHit.name))}</div><div><b>${esc(oHit.name)}</b><small>Service No. ${esc(oHit.id)} · ${money(oHit.fee||S.fee)}/month</small></div><span class="pill received" style="font-size:11.5px">Verified</span>`:''}</div>
+          <label id="oManualWrap"${(!oHit&&oId)?'':' hidden'}>Member not found — enter full name<input id="oName" autocomplete="off" value="${esc(oName)}" placeholder="Full name"></label>
+          <small style="color:var(--mut);font-size:12px">Submitted by ${esc(ME.name)} (ID ${esc(ME.id)})</small>
+        </div>`}
+    ${bankStrip}`;
+}
 function payAccounts(){
   const out=[];
   if(S&&S.bankAcc&&String(S.bankAcc).trim()){
@@ -1052,7 +1124,12 @@ const paidFor=(mid,key)=>S.tx.find(t=>t.cat==='fund'&&t.member===mid&&t.month===
 const dueKeys=(mem,uptoNow)=>perMonths().map(keyOf).filter(k=>k>=effFrom(mem.from)&&(!uptoNow||k<=curYM()));
 const tierOf=m=>(m&&m.tier)?(S.feeTiers||[]).find(t=>t.id===m.tier)||null:null;
 const memberFee=m=>{const tr=tierOf(m);if(tr&&+tr.amt>0)return +tr.amt;return (m&&+m.fee>0)?+m.fee:(+S.fee||0)};
-const feeOf=mid=>memberFee(S.members.find(x=>x.id===mid));
+const feeOf=mid=>{
+  const m=S.members.find(x=>x.id===mid);
+  if(m)return memberFee(m);
+  const d=(S.memberDir||[]).find(x=>x&&String(x.id).toLowerCase()===String(mid||'').toLowerCase());
+  return (d&&+d.fee>0)?+d.fee:(+S.fee||0);
+};
 function fundExpected(whole){return S.members.reduce((a,m)=>a+dueKeys(m,!whole).length*memberFee(m),0)}
 function addMonths(key,n){let [y,m]=key.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+pad(m)}
 const slipMonths=s=>Array.from({length:s.n},(_,i)=>addMonths(s.from,i));
@@ -2208,7 +2285,7 @@ function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)
 function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
-  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
+  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:memberFee(m),tier:m.tier||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
 function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
@@ -2243,7 +2320,7 @@ function followMember(){
   let pub,mine,my;
   const build=()=>{if(pub===undefined||mine===undefined||my===undefined)return;
     ME.onList=!!mine;
-    S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,bankAcc:pub.bankAcc||'',bankName:pub.bankName||'',bankBank:pub.bankBank||'',sample:false,msgs:[],
+    S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,bankAcc:pub.bankAcc||'',bankName:pub.bankName||'',bankBank:pub.bankBank||'',memberDir:pub.memberDir||[],sample:false,msgs:[],
       members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',fee:(mine&&+mine.fee>0)?+mine.fee:0,collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,acc:c.acc||'',accName:c.accName||'',collector:true,from:'9999-99'}))),
       cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0}],
       tx:((mine&&mine.months)||[]).map(x=>({id:'p'+x.k,date:x.d||x.k+'-01',type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(x.k),amt:+x.a,member:ME.id,month:x.k,to:x.to||''})),
