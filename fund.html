@@ -724,8 +724,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .hrow{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.hrow:first-child{border-top:0}.hrow.new{background:color-mix(in srgb,var(--inc) 7%,transparent)}
 .hi{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}.hi .ic{width:15px;height:15px}
 .h-pending .hi{background:var(--sand);color:#6b4500}.h-received .hi{background:var(--inc);color:#fff}.h-rejected .hi{background:var(--exp);color:#fff}
-.hx{min-width:0;flex:1}.h1{display:flex;align-items:baseline;gap:8px}.h1 b{font-weight:600;font-size:14px}.h1 .num{font-size:13.5px;color:var(--ink)}
-.hp{margin-left:auto;font-size:11.5px;font-weight:500}.h-pending .hp{color:light-dark(#8a5d00,#ffd27a)}.h-received .hp{color:var(--inc)}.h-rejected .hp{color:var(--exp)}
+.hx{min-width:0;flex:1}.h1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.h1 b{font-weight:600;font-size:14px;flex:1 1 140px;min-width:0;line-height:1.28}.h1 .num{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;flex:none}
+.hp{font-size:11px;font-weight:600;white-space:nowrap;flex:none;padding:2px 8px;border-radius:999px;background:var(--soft)}.h-pending .hp{color:light-dark(#8a5d00,#ffd27a);background:color-mix(in srgb,var(--sand) 28%,transparent)}.h-received .hp{color:var(--inc);background:color-mix(in srgb,var(--inc) 14%,transparent)}.h-rejected .hp{color:var(--exp);background:color-mix(in srgb,var(--exp) 14%,transparent)}
 .hx small{display:block;font-size:12px;color:var(--mut);line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
 .msg{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft);margin-bottom:8px}
 .msg .mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--mut)}
@@ -865,8 +865,16 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 <section class="view" id="v-setup">
-  <div class="vh"><div><h2>Settings</h2><p>Categories, approval rules and data export.</p></div></div>
+  <div class="vh"><div><h2>Settings</h2><p>Club bank account, categories, approval rules and data export.</p></div></div>
   <div class="g">
+    <div class="card s12"><h3><svg class="ic"><use href="#i-home"/></svg>Club bank account</h3>
+      <p class="muted" style="margin-top:-6px">Shown to all members under "Pay your fund to" so they can copy and transfer their monthly dues.</p>
+      <div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <label>Account number<input id="sBankAcc" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label>
+        <label>Account name<input id="sBankName" placeholder="e.g. Noonu Police Recreation Club"></label>
+        <label>Bank name (optional)<input id="sBankBank" placeholder="e.g. Bank of Maldives (BML)"></label>
+      </div>
+    </div>
     <div class="card s12"><h3><svg class="ic"><use href="#i-check"/></svg>Expense approval</h3>
       <p class="muted" style="margin-top:-6px">Expenses at or above this amount need a second organizer to approve them before they count. Set 0 to turn off.</p>
       <div class="two"><label>Needs approval from (MVR)<input type="number" id="apLim" min="0" step="1" inputmode="numeric"></label></div></div>
@@ -1004,17 +1012,28 @@ function meFrom(){if(!CLOUD||!ME)return;
   $('sMeFrom').hidden=false;$('sMeFrom').innerHTML=`<div class="mf-for"><span>Paying for</span><div class="mf-seg" role="group"><button type="button" data-for="me" aria-pressed="${!forOther}">Me</button><button type="button" data-for="other" aria-pressed="${forOther}">Another member</button></div>
    <div class="mf-o"${forOther?'':' hidden'}><label>Their Member ID<input id="oId" list="oList" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="e.g. F1001"></label><label>Their name<input id="oName" autocomplete="off" value="${esc(oName)}" placeholder="Full name"></label><datalist id="oList">${ol}</datalist></div></div>
    <div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(forOther?'Sent by '+ME.name:ME.name)}</b><small>Member ID ${esc(ME.id)}</small></div><p>Your slip goes to the club's fund team${team?' ('+esc(team)+')':''}. They confirm it when the money arrives.</p>${payTo()}`}
-function payBox(org){const c=S.members.filter(colOk);
-  const rows=c.filter(m=>m.acc).map(m=>`<div class="pb-r"><span class="pb-av">${esc(initials(m.accName||m.name))}</span><div class="pb-t"><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(m.acc)}" aria-label="Copy account number"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>`).join('');
-  const shareTxt=c.filter(m=>m.acc).map(m=>`${m.accName||m.name}: ${m.acc}`).join('\n');
+function payAccounts(){
+  const out=[];
+  if(S&&S.bankAcc&&String(S.bankAcc).trim()){
+    out.push({acc:String(S.bankAcc).trim(),accName:String(S.bankName||S.club||'Club account').trim(),sub:String(S.bankBank||'Club bank account').trim(),isClub:true});
+  }
+  S.members.filter(m=>colOk(m)&&m.acc).forEach(m=>{
+    const sub=m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?m.name:'Collector';
+    out.push({acc:String(m.acc).trim(),accName:String(m.accName||m.name).trim(),sub,isClub:false});
+  });
+  return out;
+}
+function payBox(org){const accs=payAccounts();
+  const rows=accs.map(a=>`<div class="pb-r"><span class="pb-av">${a.isClub?ic('home'):esc(initials(a.accName))}</span><div class="pb-t"><b class="num">${esc(a.acc)}</b><small>${esc(a.accName)}${a.sub?' · '+esc(a.sub):''}</small></div><button type="button" class="pb-btn" data-copy="${esc(a.acc)}" aria-label="Copy account number"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>`).join('');
+  const shareTxt=accs.map(a=>`${a.accName}${a.sub?' ('+a.sub+')':''}: ${a.acc}`).join('\n');
   const feeSub=(S.feeTiers&&S.feeTiers.length)?'Monthly club fund · bank transfer or cash':`${money(S.fee)} a month · bank transfer or cash`;
   return `<div class="pb"><div class="pb-h"><span class="pb-hi">${ic('home')}</span><div><b>Pay your fund to</b><small>${feeSub}</small></div>${rows?`<button type="button" class="pb-share" data-share="${esc(S.club+' club fund\n'+shareTxt)}">${ic('upload')}Share</button>`:''}</div>
-  ${rows||`<p class="pb-empty">${org?'No account number yet. Tick a member as Collector on the Fund page and add their account number.':'The fund team has not added an account number yet.'}</p>`}
-  ${org?`<a class="pb-edit" href="#fund">${ME&&!ME.admin?'Edit my account number':'Edit receivers'}</a>`:''}</div>`}
+  ${rows||`<p class="pb-empty">${org?'No account number yet. Add the Club Bank Account under Settings, or set a Collector under Members.':'The fund team has not added an account number yet.'}</p>`}
+  ${org?`<a class="pb-edit" href="#setup">Edit club bank account</a>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const t=b.dataset.share;
   if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Account numbers copied'),()=>{})});
-function payTo(){const c=S.members.filter(m=>colOk(m)&&m.acc);if(!c.length)return '';
-  return `<div class="payto"><span class="pt-h">Transfer to</span>${c.map(m=>`<div class="pt"><div><b class="num">${esc(m.acc)}</b><small>${esc(m.accName||m.name)}${m.accName&&m.accName.toLowerCase().trim()!==String(m.name).toLowerCase().trim()?' · '+esc(m.name):''}</small></div><button type="button" class="btn sm" data-copy="${esc(m.acc)}">Copy</button></div>`).join('')}</div>`}
+function payTo(){const accs=payAccounts();if(!accs.length)return '';
+  return `<div class="payto"><span class="pt-h">Transfer to</span>${accs.map(a=>`<div class="pt"><div><b class="num">${esc(a.acc)}</b><small>${esc(a.accName)}${a.sub?' · '+esc(a.sub):''}</small></div><button type="button" class="btn sm" data-copy="${esc(a.acc)}">Copy</button></div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const v=b.dataset.copy;
   const sp=b.querySelector('span')||b,done=()=>{sp.textContent='Copied';b.classList.add('ok');setTimeout(()=>{sp.textContent='Copy';b.classList.remove('ok')},1500)};if(b.classList.contains('pb-btn'))setTimeout(goSlip,600);
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{});else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}});
@@ -1798,31 +1817,53 @@ function renderTiers(){
 function openTierMembersModal(tid){
   const t=(S.feeTiers||[]).find(x=>x.id===tid);if(!t)return;
   let sh=$('tmSheet');if(!sh){sh=document.createElement('div');sh.id='tmSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');document.body.appendChild(sh)}
-  const renderRows=(q)=>{
-    const s=(q||'').trim().toLowerCase();
-    const list=S.members.filter(m=>!s||String(m.name||'').toLowerCase().includes(s)||String(m.id||'').toLowerCase().includes(s));
-    return list.map(m=>{
-      const inThis=m.tier===tid, other=!inThis&&tierOf(m);
-      return `<label style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid var(--line);cursor:pointer;font-weight:500;color:var(--ink)">
-        <input type="checkbox" data-tmid="${esc(m.id)}"${inThis?' checked':''} style="width:18px;height:18px;min-height:0;accent-color:var(--sea2)">
-        <span style="flex:1;min-width:0">${esc(m.name)} <small style="color:var(--mut)">${esc(m.id)}${other?' · currently in '+esc(other.name):''}</small></span>
-        <span class="pill" style="font-size:12px">${inThis?money(t.amt)+'/mo':other?money(other.amt)+'/mo':money(S.fee)+'/mo'}</span>
-      </label>`;
-    }).join('')||'<div class="empty" style="padding:16px">No matching members.</div>';
+  let tmTab='unassigned',tmQ='';
+  const draw=()=>{
+    const s=tmQ.trim().toLowerCase();
+    const match=m=>!s||String(m.name||'').toLowerCase().includes(s)||String(m.id||'').toLowerCase().includes(s);
+    const assigned=S.members.filter(m=>m.tier===tid).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    const unassigned=S.members.filter(m=>!tierOf(m)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    const others=S.members.filter(m=>m.tier&&m.tier!==tid&&tierOf(m)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    if(tmTab==='unassigned'&&!unassigned.length&&assigned.length)tmTab='assigned';
+    const list=(tmTab==='assigned'?assigned:tmTab==='others'?others:unassigned).filter(match);
+    const rowsHtml=list.map(m=>{
+      const tr=tierOf(m);
+      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)">
+        ${av(m.name,1)}
+        <div style="flex:1;min-width:0">
+          <b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.name)}</b>
+          <small style="color:var(--mut);font-size:12px">ID ${esc(m.id)}${tmTab==='others'&&tr?' · in '+esc(tr.name)+' ('+money(tr.amt)+'/mo)':''}</small>
+        </div>
+        ${tmTab==='assigned'
+          ? `<button type="button" class="btn sm" data-tmact="rm|${esc(m.id)}" style="color:var(--exp);min-height:34px;padding:0 11px">Remove</button>`
+          : `<button type="button" class="btn pri sm" data-tmact="add|${esc(m.id)}" style="min-height:34px;padding:0 12px">${tmTab==='others'?'Move here':'+ Add'}</button>`}
+      </div>`;
+    }).join('')||`<div class="empty" style="padding:20px">${tmTab==='assigned'?'No members assigned to this category yet.':tmTab==='unassigned'?'All members are already assigned to a category.':'No members in other categories.'}</div>`;
+
+    sh.innerHTML=`<div class="wsh-b" style="max-width:600px"><div class="wsh-h"><div><b>${esc(t.name)} · ${money(t.amt)}/mo</b><small>${assigned.length} assigned · ${unassigned.length} unassigned</small></div><button type="button" class="wsh-x" data-tmx aria-label="Close">${ic('x')}</button></div>
+      <div class="rp-mode" style="grid-template-columns:repeat(3,1fr);margin:12px 0 10px" role="tablist">
+        <button type="button" data-tmtab="unassigned" aria-pressed="${tmTab==='unassigned'}">Unassigned (${unassigned.length})</button>
+        <button type="button" data-tmtab="assigned" aria-pressed="${tmTab==='assigned'}">Assigned (${assigned.length})</button>
+        <button type="button" data-tmtab="others" aria-pressed="${tmTab==='others'}">Other (${others.length})</button>
+      </div>
+      <input id="tmSrch" type="search" value="${esc(tmQ)}" placeholder="Search member by name or ID…" style="margin:0 0 10px;min-height:40px">
+      <div id="tmRows" style="max-height:48vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)">${rowsHtml}</div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <small class="muted">${tmTab==='unassigned'?'Tap + Add to move a member into '+esc(t.name):tmTab==='assigned'?'Members paying '+money(t.amt)+'/mo':'Move members from another fee category'}</small>
+        <button type="button" class="btn pri sm" data-tmx>Done</button>
+      </div></div>`;
+    sh.querySelectorAll('[data-tmtab]').forEach(b=>b.onclick=()=>{tmTab=b.dataset.tmtab;draw()});
+    const sr=sh.querySelector('#tmSrch');
+    if(sr)sr.oninput=e=>{tmQ=e.target.value;const pos=e.target.selectionStart;draw();const s2=$('tmSrch');if(s2){s2.focus();try{s2.setSelectionRange(pos,pos)}catch(x){}}};
+    sh.querySelectorAll('[data-tmact]').forEach(b=>b.onclick=()=>{
+      const [act,mid]=b.dataset.tmact.split('|');
+      const m=S.members.find(x=>x.id===mid);if(!m)return;
+      if(act==='add'){m.tier=tid;delete m.fee}else if(m.tier===tid){delete m.tier}
+      save();render();draw();
+    });
   };
-  sh.innerHTML=`<div class="wsh-b"><div class="wsh-h"><div><b>${esc(t.name)} · ${money(t.amt)}/mo</b><small>Tick members to assign them to this monthly fee category</small></div><button type="button" class="wsh-x" data-tmx aria-label="Close">${ic('x')}</button></div>
-    <input id="tmSrch" type="search" placeholder="Search member by name or ID…" style="margin:12px 0 10px;min-height:40px">
-    <div id="tmRows" style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:14px">${renderRows('')}</div>
-    <div style="margin-top:12px;display:flex;justify-content:flex-end"><button type="button" class="btn pri sm" data-tmx>Done</button></div></div>`;
+  draw();
   sh.classList.add('on');document.body.style.overflow='hidden';
-  sh.querySelector('#tmSrch').oninput=e=>{sh.querySelector('#tmRows').innerHTML=renderRows(e.target.value)};
-  sh.querySelector('#tmRows').onchange=e=>{
-    const cb=e.target.closest('input[data-tmid]');if(!cb)return;
-    const m=S.members.find(x=>x.id===cb.dataset.tmid);if(!m)return;
-    if(cb.checked){m.tier=tid;delete m.fee}else if(m.tier===tid){delete m.tier}
-    save();render();
-    sh.querySelector('#tmRows').innerHTML=renderRows(sh.querySelector('#tmSrch').value);
-  };
 }
 document.addEventListener('click',e=>{
   const sh=$('tmSheet');
@@ -2033,9 +2074,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.re
 
 /* setup */
 function renderSetup(){
+  if($('sBankAcc')&&document.activeElement!==$('sBankAcc'))$('sBankAcc').value=S.bankAcc||'';
+  if($('sBankName')&&document.activeElement!==$('sBankName'))$('sBankName').value=S.bankName||'';
+  if($('sBankBank')&&document.activeElement!==$('sBankBank'))$('sBankBank').value=S.bankBank||'';
   if($('apLim')&&document.activeElement!==$('apLim'))$('apLim').value=+S.apprLimit||0;
   $('catRows').innerHTML=S.cats.map(c=>c.id==='fund'?`<div class="row" data-id="fund"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<input value="Income" disabled></label><label>Yearly target<input value="${esc(money(fundExpected(true)))}" disabled></label><span class="muted" style="min-height:46px;align-content:center">From Fee Tiers</span></div>`:`<div class="row" data-id="${esc(c.id)}"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<select data-f="type"><option value="expense"${c.type==='expense'?' selected':''}>Expense</option><option value="income"${c.type==='income'?' selected':''}>Income</option></select></label><label>Yearly ${c.type==='income'?'target':'budget'}<input data-f="budget" type="number" min="0" step="1" inputmode="decimal" value="${esc(c.budget)}"></label><button class="btn icn" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${ic('trash')}</button></div>`).join('');
 }
+[['sBankAcc','bankAcc'],['sBankName','bankName'],['sBankBank','bankBank']].forEach(([id,key])=>{
+  const el=$(id);if(!el)return;
+  el.addEventListener('change',()=>{S[key]=el.value.trim();save();render();toast('Club bank account updated')});
+});
 $('catRows').addEventListener('change',e=>{const r=e.target.closest('.row'),f=e.target.dataset.f;if(!r||!f)return;const c=S.cats.find(x=>x.id===r.dataset.id);if(!c)return;
   c[f]=f==='budget'?Math.max(0,+e.target.value||0):e.target.value;save();if(f==='type')renderSetup();fillCats()});
 $('catRows').onclick=e=>{const b=e.target.closest('button');const id=b?.dataset.rm;if(!id)return;const n=S.tx.filter(t=>t.cat===id).length;
@@ -2160,7 +2208,7 @@ function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)
 function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
-  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
+  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''}))});
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:memberFee(m),tier:m.tier||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
 function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
@@ -2195,7 +2243,7 @@ function followMember(){
   let pub,mine,my;
   const build=()=>{if(pub===undefined||mine===undefined||my===undefined)return;
     ME.onList=!!mine;
-    S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,sample:false,msgs:[],
+    S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,bankAcc:pub.bankAcc||'',bankName:pub.bankName||'',bankBank:pub.bankBank||'',sample:false,msgs:[],
       members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',fee:(mine&&+mine.fee>0)?+mine.fee:0,collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,acc:c.acc||'',accName:c.accName||'',collector:true,from:'9999-99'}))),
       cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0}],
       tx:((mine&&mine.months)||[]).map(x=>({id:'p'+x.k,date:x.d||x.k+'-01',type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(x.k),amt:+x.a,member:ME.id,month:x.k,to:x.to||''})),
