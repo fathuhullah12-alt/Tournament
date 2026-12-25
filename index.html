@@ -4261,7 +4261,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .d-ref-bar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; background: var(--teal) !important; color: #ffffff !important; border: 1.5px solid var(--teal) !important; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .d-ref-bar:hover { filter: brightness(1.08); }
 #d-ep-panel.d-ref-bar { background: var(--bg-raised) !important; color: var(--fg) !important; border: 1.5px solid var(--teal) !important; }
-@media (max-width: 600px) { .d-admin-row .d-ref-bar { flex: 1 1 calc(50% - 4px); min-width: 140px; } }
+@media (max-width: 600px) { .d-admin-row .d-ref-bar { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 8px 10px; white-space: normal; text-align: center; line-height: 1.15; font-size: 14px; } }
 .file-pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 14px; border: 1.5px dashed var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); color: var(--fg); font: 700 14px/1.2 var(--font-body); cursor: pointer; text-align: center; transition: background .15s, border-color .15s; }
 .file-pick:hover { background: color-mix(in srgb, var(--teal) 18%, var(--bg-raised)); }
 .file-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -4482,7 +4482,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="btn btn-ghost btn-sm remind-btn d-remind d-invite" type="button" id="d-invite" hidden><svg class="i"><use href="#ic-whatsapp"/></svg>Invite friends on WhatsApp</button>
       <div class="d-admin-row" id="d-admin-row">
         <a class="btn btn-sm d-ref-bar" id="d-ref-panel" href="https://referee.noonuprc.com/" target="_blank" rel="noopener noreferrer" hidden>⚖️ Open Referee Panel</a>
-        <button class="btn btn-sm btn-ghost d-ref-bar" id="d-ep-panel" type="button" hidden>📋 Event Planner &amp; Budget</button>
+        <button class="btn btn-sm btn-ghost d-ref-bar" id="d-ep-panel" type="button" hidden>📋 Planner &amp; budget</button>
       </div>
       <p class="lock-note" id="d-lock" hidden><svg class="i"><use href="#ic-lock"/></svg>This tournament is finished, so it's locked. Only the owner or an admin can change it.</p>
 
@@ -5070,7 +5070,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.25</span>
+    <span class="site-ver">Version 2.9.26</span>
   </div>
 </footer>
 
@@ -9736,7 +9736,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       refBar.hidden = !canRef;
       if (canRef) {
         refBar.href = 'https://referee.noonuprc.com/?t=' + encodeURIComponent(t.id);
-        refBar.textContent = type.photo ? '⚖️ Open Judge Panel' : type.sadaqat ? '⚖️ Open Sadaqat Panel' : type.run ? '⚖️ Open Strava Referee Panel' : type.chess ? '♟️ Open Chess Referee Panel' : type.digu ? '⚖️ Open Digu Referee Panel' : '⚖️ Open Referee Panel';
+        refBar.textContent = type.photo ? '⚖️ Judge panel' : type.sadaqat ? '⚖️ Sadaqat panel' : type.run ? '⚖️ Strava referee' : type.chess ? '♟️ Chess referee' : type.digu ? '⚖️ Digu referee' : '⚖️ Referee panel';
       }
     }
     var epBar = document.getElementById('d-ep-panel');
