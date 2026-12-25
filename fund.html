@@ -1034,6 +1034,14 @@ function findMemberById(raw){
   return list.find(m=>m.id.toLowerCase()===q)||null;
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('#oLookupBtn')){
+    const raw=($('oId')?.value||'').trim();
+    if(!raw){toast('Enter a Service Number first');$('oId')?.focus();return}
+    oId=raw;oHit=findMemberById(oId);
+    if(oHit){oId=oHit.id;oName=oHit.name;showOtherMatch(oHit,oId);toast('Found: '+oHit.name)}
+    else{showOtherMatch(null,oId);lookupMemberCloud(oId)}
+    return;
+  }
   const b=e.target.closest('#sMeFrom [data-for]');if(!b)return;
   forOther=b.dataset.for==='other';
   if(!forOther){oHit=null}else{oHit=findMemberById(oId);if(oHit){oId=oHit.id;oName=oHit.name}}
@@ -1084,8 +1092,6 @@ document.addEventListener('input',e=>{
 });
 function meFrom(){if(!CLOUD||!ME)return;
   document.querySelectorAll('#slipForm .pick-who').forEach(l=>l.hidden=true);$('sTo').value='';$('sMem').required=false;
-  const dir=allDirMembers().filter(m=>m.id.toLowerCase()!==ME.id.toLowerCase());
-  const ol=dir.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   oHit=forOther?findMemberById(oId):null;
   if(oHit){oId=oHit.id;oName=oHit.name}
   const myFee=feeOf(ME.id);
@@ -1102,8 +1108,12 @@ function meFrom(){if(!CLOUD||!ME)return;
     ${!forOther
       ? `<div class="mf-id-pill ok"><div class="mf-av">${esc(initials(ME.name))}</div><div><b>${esc(ME.name)}</b><small>ID ${esc(ME.id)} · ${money(myFee)}/month</small></div><span class="pill received" style="font-size:11.5px">You</span></div>`
       : `<div class="mf-o">
-          <label>Enter their Service Number<input id="oId" list="oList" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="Type service number (e.g. 3668)"></label>
-          <datalist id="oList">${ol}</datalist>
+          <label>Enter their Service Number
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="oId" autocomplete="off" autocapitalize="characters" value="${esc(oId)}" placeholder="e.g. 3668" style="flex:1">
+              <button type="button" class="btn pri sm" id="oLookupBtn" style="min-height:46px;padding:0 14px;flex:none">${ic('search')}Look up</button>
+            </div>
+          </label>
           <div class="mf-id-pill ok" id="oDetected"${oHit?'':' hidden'}>${oHit?`<div class="mf-av">${esc(initials(oHit.name))}</div><div><b>${esc(oHit.name)}</b><small>Service No. ${esc(oHit.id)} · ${money(oHit.fee||S.fee)}/month</small></div><span class="pill received" style="font-size:11.5px">Verified</span>`:''}</div>
           <label id="oManualWrap"${(!oHit&&oId)?'':' hidden'}>Member not found — enter full name<input id="oName" autocomplete="off" value="${esc(oName)}" placeholder="Full name"></label>
           <small style="color:var(--mut);font-size:12px">Submitted by ${esc(ME.name)} (ID ${esc(ME.id)})</small>
