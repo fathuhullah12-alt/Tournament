@@ -2726,6 +2726,23 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .ev-note:hover { border-color: var(--line-hover); }
 .ev-note-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .ev-note-top small { color: var(--fg-muted); flex: none; }
+.evn-att-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
+.evn-att-head span { font-weight: 700; font-size: 14px; color: var(--fg-muted); }
+.evn-att-head small { color: var(--fg-muted); font-size: 13px; }
+.evn-att { display: grid; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.evn-att li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.evn-att .ev-av { width: 34px; height: 34px; font-size: 15px; }
+.evn-att .nm { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.evn-att .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evn-att .nm small { color: var(--fg-muted); font-size: 12.5px; }
+.evn-att .pick { flex: none; display: flex; gap: 4px; }
+.evn-att .pick button { min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted); font: 700 13.5px var(--font-body); cursor: pointer; }
+.evn-att .pick button.y[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.evn-att .pick button.n[aria-pressed="true"] { background: #c0392b; border-color: #c0392b; color: #fff; }
+.evn-att-none { margin: 0 0 14px; color: var(--fg-muted); font-size: 14px; }
+.ev-note-att { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 700; }
+.ev-note-att span { padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
+.ev-note-att span.away { background: color-mix(in srgb, #c0392b 14%, transparent); color: #c0392b; }
 .ev-note-text { color: var(--fg-muted); font-size: 15px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ev-stage { display: grid; gap: 2px; justify-items: start; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ev-stage small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); }
@@ -5070,7 +5087,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.27</span>
+    <span class="site-ver">Version 2.9.28</span>
   </div>
 </footer>
 
@@ -5384,7 +5401,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <label class="field"><span>Date</span><input id="evn-date" type="date"></label>
         <label class="field"><span>Title</span><input id="evn-title" type="text" maxlength="80" placeholder="e.g. First meeting"></label>
       </div>
-      <label class="field"><span>Notes</span><textarea id="evn-text" maxlength="5000" rows="8" placeholder="Who came, what was agreed, and who will do what"></textarea></label>
+      <div class="evn-att-head"><span>Committee attendance</span><small id="evn-att-sum"></small></div>
+      <ul class="evn-att" id="evn-att"></ul>
+      <label class="field"><span>Notes</span><textarea id="evn-text" maxlength="5000" rows="8" placeholder="What was agreed, and who will do what"></textarea></label>
       <em class="err" id="evn-err" hidden></em>
       <button class="btn btn-ghost danger-text" type="button" id="evn-delete" hidden>Delete note</button>
     </div>
@@ -9893,7 +9912,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!canEdit() && !shownAwards) document.getElementById('d-awards').hidden = true;
 
     Array.prototype.forEach.call(dTabs.children, function (b) {
-      b.setAttribute('aria-selected', b.textContent === detail.tab ? 'true' : 'false');
+      b.setAttribute('aria-selected', (b.dataset.origTab || b.textContent) === detail.tab ? 'true' : 'false');
     });
     var dpb = document.getElementById('d-pred');
     dpb.setAttribute('aria-pressed', detail.tab === 'Predictions' ? 'true' : 'false');
@@ -16006,13 +16025,44 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var c = el('button', 'ev-note'); c.type = 'button';
       var top = el('span', 'ev-note-top'); top.appendChild(el('b', null, x.title || 'Meeting')); top.appendChild(el('small', null, evDate(x.date)));
       c.appendChild(top);
+      var at = x.att || {}, ay = Object.keys(at).filter(function (k) { return at[k] === 'y'; }), an = Object.keys(at).filter(function (k) { return at[k] === 'n'; });
+      if (ay.length || an.length) {
+        var ar = el('span', 'ev-note-att');
+        if (ay.length) ar.appendChild(el('span', null, '✓ ' + ay.length + ' there'));
+        if (an.length) ar.appendChild(el('span', 'away', '✗ ' + an.length + ' away: ' + an.join(', ')));
+        c.appendChild(ar);
+      }
       if (x.text) c.appendChild(el('span', 'ev-note-text', x.text));
       c.addEventListener('click', function () { openEvNote(e, x, c); });
       np.appendChild(c);
     });
     n.appendChild(np); body.appendChild(n);
   }
-  var evnModal = document.getElementById('ev-note-modal'), evn = { e: null, x: null };
+  var evnModal = document.getElementById('ev-note-modal'), evn = { e: null, x: null, att: {} };
+  // Meeting attendance: each committee member is marked There or Away (tap again to clear)
+  function evnAttDraw() {
+    var ul = document.getElementById('evn-att'), sum = document.getElementById('evn-att-sum'); ul.textContent = '';
+    var team = (evn.e.team || []).slice().sort(function (a, b) { return evRoleOrder(a.role) - evRoleOrder(b.role) || a.name.localeCompare(b.name); });
+    var names = team.map(function (p) { return p.name; });
+    Object.keys(evn.att).forEach(function (k) { if (names.indexOf(k) === -1) team.push({ name: k, role: 'No longer on the committee' }); });
+    var old = ul.parentNode.querySelector('.evn-att-none'); if (old) old.remove();
+    if (!team.length) { sum.textContent = ''; ul.hidden = true; var p0 = el('p', 'evn-att-none', 'Add the committee in the Team tab to take attendance here.'); ul.after(p0); return; }
+    ul.hidden = false;
+    team.forEach(function (p) {
+      var li = el('li'); li.appendChild(el('span', 'ev-av', (p.name || '?').trim().charAt(0).toUpperCase()));
+      var nm = el('span', 'nm'); nm.appendChild(el('b', null, p.name)); nm.appendChild(el('small', null, p.role || 'Member')); li.appendChild(nm);
+      var pk = el('span', 'pick'); pk.setAttribute('role', 'group'); pk.setAttribute('aria-label', p.name);
+      [['y', 'There'], ['n', 'Away']].forEach(function (o) {
+        var b = el('button', o[0], o[1]); b.type = 'button'; b.setAttribute('aria-pressed', evn.att[p.name] === o[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { if (evn.att[p.name] === o[0]) delete evn.att[p.name]; else evn.att[p.name] = o[0]; evnAttDraw(); });
+        pk.appendChild(b);
+      });
+      li.appendChild(pk); ul.appendChild(li);
+    });
+    var y = 0, n = 0; Object.keys(evn.att).forEach(function (k) { if (evn.att[k] === 'y') y++; else if (evn.att[k] === 'n') n++; });
+    var left = team.length - y - n;
+    sum.textContent = y + ' there · ' + n + ' away' + (left ? ' · ' + left + ' not marked' : '');
+  }
   function openEvNote(e, x, trigger) {
     evn.e = e; evn.x = x || null;
     evnModal.returnFocus = trigger || null;
@@ -16021,6 +16071,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('evn-title').value = x ? x.title || '' : '';
     document.getElementById('evn-text').value = x ? x.text || '' : '';
     document.getElementById('evn-err').hidden = true;
+    evn.att = x && x.att ? JSON.parse(JSON.stringify(x.att)) : {};
+    evnAttDraw();
     var del = document.getElementById('evn-delete'); del.hidden = !x; del.textContent = 'Delete note'; del.dataset.armed = '';
     evnModal.hidden = false;
     setTimeout(function () { document.getElementById(x ? 'evn-text' : 'evn-title').focus(); }, 0);
@@ -16028,8 +16080,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('evn').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var title = document.getElementById('evn-title').value.trim(), text = document.getElementById('evn-text').value.trim();
-    if (!title && !text) { var er = document.getElementById('evn-err'); er.textContent = 'Write a title or some notes.'; er.hidden = false; return; }
-    var data = { date: document.getElementById('evn-date').value, title: title, text: text, by: auth.account ? auth.account.name : '' };
+    if (!title && !text && !Object.keys(evn.att).length) { var er = document.getElementById('evn-err'); er.textContent = 'Write a title or some notes.'; er.hidden = false; return; }
+    var data = { date: document.getElementById('evn-date').value, title: title, text: text, att: evn.att, by: auth.account ? auth.account.name : '' };
     if (evn.x) Object.assign(evn.x, data);
     else { data.id = uid(); evn.e.notes = (evn.e.notes || []).concat(data); }
     evn.e.updated = new Date().toISOString();
