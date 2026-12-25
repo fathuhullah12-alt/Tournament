@@ -5099,7 +5099,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.32</span>
+    <span class="site-ver">Version 2.9.33</span>
   </div>
 </footer>
 
@@ -17184,7 +17184,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=10';
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=11';
       if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
@@ -18598,7 +18598,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=10'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=11'; }, 1800);
     }, function () { todoFund = null; });
   }
   function todoItems() {

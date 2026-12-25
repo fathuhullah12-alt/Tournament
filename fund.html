@@ -1763,6 +1763,12 @@ function drawReceipt(x){const W=900,H=1260,c=document.createElement('canvas');c.
   g.fillStyle='#fff';const rr=(X,Y,w2,h,r0)=>{g.beginPath();g.moveTo(X+r0,Y);g.arcTo(X+w2,Y,X+w2,Y+h,r0);g.arcTo(X+w2,Y+h,X,Y+h,r0);g.arcTo(X,Y+h,X,Y,r0);g.arcTo(X,Y,X+w2,Y,r0);g.closePath()};
   rr(40,330,W-80,860,36);g.fill();
   g.fillStyle='#0c8a70';g.beginPath();g.arc(W/2,430,52,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=10;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(W/2-22,432);g.lineTo(W/2-4,450);g.lineTo(W/2+26,414);g.stroke();
+  // Security watermark: fine guilloche wave lines behind the amount, shaped by the receipt number so each receipt's pattern is different
+  {const ref=String(x.ref||'')+String(x.amt||''),sd=[...ref].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7),ph=(sd%628)/100,fq=1.6+(sd%7)/10;
+   g.save();rr(70,486,W-140,156,22);g.clip();g.fillStyle='rgba(12,138,112,.045)';g.fillRect(70,486,W-140,156);g.lineWidth=1.1;
+   for(let k=0;k<18;k++){g.strokeStyle=k%3?'rgba(12,138,112,.16)':'rgba(11,63,72,.14)';g.beginPath();
+     for(let X=70;X<=W-70;X+=4){const t=(X-70)/(W-140)*Math.PI*2,Y=564+Math.sin(t*fq+ph+k*.35)*(30+k*1.6)+Math.sin(t*fq*3.1-k*.5+ph)*9;X===70?g.moveTo(X,Y):g.lineTo(X,Y)}g.stroke()}
+   g.fillStyle='rgba(11,63,72,.22)';g.font='500 11px '+F;g.textAlign='left';const mt=(' NPRC • '+money(x.amt)+' • '+String(x.ref||'').slice(-8).toUpperCase()+' •').repeat(12);g.fillText(mt,74,500);g.fillText(mt,60,636);g.restore()}
   g.textAlign='center';g.fillStyle='#0d1f24';g.font='600 64px '+F;g.fillText(money(x.amt),W/2,570);g.fillStyle='#0c8a70';g.font='500 30px '+F;g.fillText('Received with thanks',W/2,620);
   g.textAlign='left';const rows=[['Member',x.name],['Member ID',x.id],['For',x.what],['Paid on',fmtWhen(x.date)],['Method',x.method],['Confirmed by',x.by||'The club fund team']].concat(x.done?[['Confirmed on',fmtWhen(x.done)]]:[]).concat([['Receipt no.',String(x.ref).slice(-8).toUpperCase()]]);
   rows.forEach(([k,v],i)=>{const Y=700+i*58;g.fillStyle='#5b6f75';g.font='400 28px '+F;g.fillText(k,90,Y);g.fillStyle='#0d1f24';g.font='500 28px '+F;g.textAlign='right';let s2=String(v||'');while(g.measureText(s2).width>480&&s2.length>4)s2=s2.slice(0,-2);g.fillText(s2,W-90,Y);g.textAlign='left';if(i<rows.length-1){g.fillStyle='#e1e9eb';g.fillRect(90,Y+22,W-180,2)}});
