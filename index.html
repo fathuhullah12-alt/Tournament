@@ -22369,6 +22369,41 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 </script>
 <style>
   .ui-ic { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  input[type="date"], input[type="month"], input[type="datetime-local"], input[type="time"] {
+    color-scheme: dark;
+    color: var(--fg);
+    background-color: var(--bg-raised);
+    border-color: var(--line);
+    cursor: pointer;
+  }
+  :root[data-theme="light"] input[type="date"],
+  :root[data-theme="light"] input[type="month"],
+  :root[data-theme="light"] input[type="datetime-local"],
+  :root[data-theme="light"] input[type="time"] {
+    color-scheme: light;
+    background-color: var(--bg-raised);
+    color: var(--fg);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="month"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .75;
+    border-radius: 6px;
+    padding: 3px;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="month"]::-webkit-calendar-picker-indicator:hover,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--teal) 18%, transparent);
+  }
+  :root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator,
+  :root:not([data-theme="light"]) input[type="month"]::-webkit-calendar-picker-indicator,
+  :root:not([data-theme="light"]) input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(.85) hue-rotate(140deg) saturate(1.2);
+  }
   .ui-ic-gold { color: #eab308; }
   .ui-ic-silver { color: #94a3b8; }
   .ui-ic-bronze { color: #cd7f32; }

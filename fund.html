@@ -174,6 +174,14 @@ select option{background:var(--card);color:var(--ink)}
 .per select option{background:#ffffff;color:#0d1f24}
 :root[data-theme=dark] .per select option{background:#102429;color:#ebf4f5}
 input:focus,select:focus,textarea:focus{background-color:var(--card);border-color:var(--aqua);outline:none;box-shadow:0 0 0 3px rgb(46 196 182/.25)}
+input[type=date],input[type=month],input[type=datetime-local],input[type=time]{color-scheme:light;color:var(--ink);background-color:var(--soft);border:1px solid var(--line);border-radius:12px;font-family:inherit;cursor:pointer}
+:root[data-theme=dark] input[type=date],:root[data-theme=dark] input[type=month],:root[data-theme=dark] input[type=datetime-local],:root[data-theme=dark] input[type=time]{color-scheme:dark}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator,input[type=datetime-local]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.72;padding:3px;border-radius:6px;transition:opacity .15s,background .15s}
+input[type=date]::-webkit-calendar-picker-indicator:hover,input[type=month]::-webkit-calendar-picker-indicator:hover,input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;background:color-mix(in srgb,var(--aqua) 18%,transparent)}
+:root[data-theme=dark] input[type=date]::-webkit-calendar-picker-indicator,:root[data-theme=dark] input[type=month]::-webkit-calendar-picker-indicator,:root[data-theme=dark] input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(.88) hue-rotate(140deg) saturate(1.2)}
+.od-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-radius:16px;margin-top:10px;background:color-mix(in srgb,var(--exp) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--exp) 42%,transparent);color:var(--ink)}
+.od-banner b{display:block;font-size:14.5px;color:var(--exp)}
+.od-banner small{display:block;font-size:12.5px;color:var(--mut)}
 label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .empty{padding:28px;text-align:center;color:var(--mut);background:var(--soft);border-radius:16px}
 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:#fff;flex:none}
@@ -969,8 +977,67 @@ const save=()=>{if(CLOUD){if(!LIVE){toast('Still connecting. Try that again in a
 const money=v=>{const n=Number(v)||0;return S.cur+' '+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})};
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',type:'expense',budget:0};
 
-/* period & 2027 fund cycle start */
+/* period & 2027 fund cycle start (due on 10th of each month) */
 const FUND_START_YM='2027-01';
+const DUE_DAY=10;
+const isPastDueMonth=k=>k>=FUND_START_YM&&today()>(k+'-'+pad(DUE_DAY));
+function overdueData(){
+  const cm=defaultFundYM(),td=today();
+  const months=[];
+  if(td>=FUND_START_YM+'-'+pad(DUE_DAY)){
+    let k=FUND_START_YM;
+    while(k<=curYM()){if(td>=k+'-'+pad(DUE_DAY))months.push(k);k=addMonths(k,1)}
+  }
+  const byMem=[];
+  S.members.forEach(m=>{
+    const ef=effFrom(m.from);
+    const missed=months.filter(k=>k>=ef&&!paidFor(m.id,k));
+    if(missed.length)byMem.push({m,missed,amt:missed.length*memberFee(m)});
+  });
+  byMem.sort((a,b)=>b.missed.length-a.missed.length||String(a.m.name).localeCompare(String(b.m.name)));
+  return {months,byMem,totalAmt:byMem.reduce((s,x)=>s+x.amt,0),curOverdue:td>=cm+'-'+pad(DUE_DAY)};
+}
+function openOverdueModal(){
+  const od=overdueData();
+  if(!od.byMem.length){toast('Everyone is paid up past the 10th due date');return}
+  let sh=$('odSheet');if(!sh){sh=document.createElement('div');sh.id='odSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');document.body.appendChild(sh)}
+  const latestM=od.months[od.months.length-1]||defaultFundYM();
+  sh.innerHTML=`<div class="wsh-b" style="max-width:620px">
+    <div class="wsh-h"><div><b style="color:var(--exp)">Overdue Payments (Past 10th Due Date)</b><small>${od.byMem.length} member${od.byMem.length===1?'':'s'} haven't paid · Total ${money(od.totalAmt)} overdue</small></div><button type="button" class="wsh-x" data-odx aria-label="Close">${ic('x')}</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+      ${CLOUD&&ME&&ME.admin?`<button type="button" class="btn pri sm" data-push="${latestM}">${ic('bell')}Send Push Reminder</button>`:''}
+      <button type="button" class="btn sm" data-remind="${latestM}">${ic('send')}Share Unpaid List</button>
+      <button type="button" class="btn sm" id="odGoList" data-odx>${ic('users')}Open Who Paid</button>
+    </div>
+    <div style="max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)">
+      ${od.byMem.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)">
+        ${av(x.m.name,1)}
+        <div style="flex:1;min-width:0">
+          <b style="display:block;font-size:14px">${esc(x.m.name)}</b>
+          <small style="color:var(--mut);font-size:12px">${x.missed.map(ymLabel).join(', ')} · <b style="color:var(--exp)">${money(x.amt)}</b></small>
+        </div>
+        <button type="button" class="btn sm" data-rem1="${esc(x.m.id)}" style="min-height:34px;padding:0 10px">${ic('send')}Remind</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+  sh.classList.add('on');document.body.style.overflow='hidden';
+  const gl=sh.querySelector('#odGoList');
+  if(gl)gl.onclick=()=>{whoM=latestM;whoTab='no';ezGo('#overview',()=>{whoPaid();ezFocus($('ovWho'))})};
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-open-od]')){openOverdueModal();return}
+  const sh=$('odSheet');if(sh&&sh.classList.contains('on')&&(e.target===sh||e.target.closest('[data-odx]'))){sh.classList.remove('on');document.body.style.overflow=''}
+});
+let odPrompted=false;
+function maybePromptOverdue(){
+  if(odPrompted||ROLE==='member'||!S||!S.members.length)return;
+  const od=overdueData();
+  if(!od.byMem.length)return;
+  const key='fund.od.seen.'+today();
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+  odPrompted=true;
+  setTimeout(openOverdueModal,500);
+}
 const effFrom=f=>(!f||f<FUND_START_YM)?FUND_START_YM:f;
 const defaultFundYM=()=>curYM()<FUND_START_YM?FUND_START_YM:curYM();
 const EMBED=/[?&]embed=1\b/.test(location.search);
@@ -1220,7 +1287,10 @@ function hub(){
   if(apN)todo.push(`<a class="ez-t" href="#transactions"><span class="ez-d y">${apN}</span><span><b>Expense${apN===1?'':'s'} to approve</b><small>Needs a second organizer</small></span>${chev}</a>`);
   if(notN>0)todo.push(`<button type="button" class="ez-t" data-ez="who"><span class="ez-d r">${notN}</span><span><b>Not paid for ${esc(ymLabel(cm))}</b><small>See who, and send a reminder</small></span>${chev}</button>`);
   openC.slice(0,2).forEach(x=>todo.push(`<a class="ez-t" href="#collect"><span class="ez-d p">${x.n}</span><span><b>Not paid: ${esc(x.c.name)}</b><small>${money(x.c.amt)} each</small></span>${chev}</a>`));
-  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${esc(ymLabel(cm))} · ${per.y}: In ${money(inc)} · Out ${money(spent)}</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></button>
+  const od=overdueData();
+  const odBanner=od.byMem.length?`<div class="od-banner"><div><b>Past 10th Due Date · ${od.byMem.length} member${od.byMem.length===1?'':'s'} unpaid (${money(od.totalAmt)})</b><small>Monthly club fund is due on the 10th of each month. Review or send a reminder now.</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri sm" data-open-od>${ic('bell')}Review &amp; Remind</button></div></div>`:'';
+  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${esc(ymLabel(cm))} (Due 10th) · ${per.y}: In ${money(inc)} · Out ${money(spent)}</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></button>
+   ${odBanner}
    <div class="ez-q"><button type="button" data-ez="pay">${ic('check')}<span>Record dues</span></button><button type="button" data-ez="inc">${ic('up')}<span>Add income</span></button><button type="button" data-ez="exp">${ic('down')}<span>Add expense</span></button><button type="button" data-report>${ic('doc')}<span>Monthly report</span></button></div>
    ${todo.length?`<div class="card ez-todo"><h3>${ic('clock')}Needs attention</h3>${todo.join('')}</div>`:''}`;
   $('hub').innerHTML=
@@ -2228,7 +2298,7 @@ function render(){
   kpis();hub();whoPaid();renderNotice();renderAppr();renderColls();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income vs Expenses · '+per.y;
   $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
   $('recent').innerHTML=txList(sorted(S.tx).slice(0,8),false);
-  fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();
+  fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();maybePromptOverdue();
 }
 let booted=false,GATED=false;
 function start(){GATED=false;if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
@@ -2260,13 +2330,13 @@ function renderMe(){
     else{owe++;c=`<button type="button" class="cell due" data-mepick="${k}" title="Upload slip for ${M[m-1]} ${y}" aria-label="Due ${M[m-1]} ${y}">Due</button>`}
     cells+=`<div class="mc${k===refM?' now':''}">${c}<span>${M[m-1]}</span></div>`}
   $('meGridT').textContent='My '+y+' months';$('meGrid').innerHTML=cells;
-  const stTxt=pdNow?'Paid':slNow?'Slip waiting':(refM>cm?'Starts Jan 2027':onList?'Due':'—');
+  const stTxt=pdNow?'Paid':slNow?'Slip waiting':isPastDueMonth(refM)?'Overdue (10th)':(refM>cm?'Starts Jan 2027':onList?'Due 10th':'—');
   if($('meHero')){
     $('meHero').innerHTML=`
       <div>
-        <small>Member ID ${esc(ME.id)} · ${money(myFee)}/month · Starts Jan 2027</small>
+        <small>Member ID ${esc(ME.id)} · ${money(myFee)}/month · Due 10th of each month</small>
         <h2>Hello, ${esc(ME.name.split(' ')[0])}</h2>
-        <small>${owe?owe+' month'+(owe===1?'':'s')+' due ('+money(owe*myFee)+')':'All caught up · No overdue dues'}</small>
+        <small>${owe?owe+' month'+(owe===1?'':'s')+' due ('+money(owe*myFee)+')'+(isPastDueMonth(refM)?' · Past 10th due date':''):'All caught up · No overdue dues'}</small>
       </div>
       <div class="me-hero-stats">
         <div class="me-stat"><small>Paid in ${y}</small><b class="num">${money(paid)}</b></div>
