@@ -5210,10 +5210,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <input id="f-sq-step" type="number" min="100" step="100" value="5000" inputmode="numeric" placeholder="e.g. 5000">
           </label>
         </div>
-        <label class="field">
-          <span>Bank / Account details (optional)</span>
-          <input id="f-sq-bank" type="text" maxlength="120" placeholder="e.g. BML MVR 7730000... · NPRC">
-        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Account number (optional)</span>
+            <input id="f-sq-bank" type="text" maxlength="80" placeholder="e.g. 7730000411034">
+          </label>
+          <label class="field">
+            <span>Account name (optional)</span>
+            <input id="f-sq-bank-name" type="text" maxlength="80" placeholder="e.g. AHMED SHIFAU · BML">
+          </label>
+        </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer;">
           <input id="f-sq-auto" type="checkbox" checked>
           <span>Auto-confirm member donation slips (Admins can edit/change anytime)</span>
@@ -7606,6 +7612,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         document.getElementById('f-sq-target').value = t.sadaqat.target || 5000;
         document.getElementById('f-sq-step').value = t.sadaqat.step || 5000;
         document.getElementById('f-sq-bank').value = t.sadaqat.bank || '';
+        var bni = document.getElementById('f-sq-bank-name'); if (bni) bni.value = t.sadaqat.bankName || '';
         document.getElementById('f-sq-auto').checked = t.sadaqat.autoConfirm !== false;
       }
       if (typeOf(t.category).chess) { f.format.value = 'league'; document.getElementById('f-cfmt').value = t.format === 'rr' || t.format === 'ko' ? t.format : 'swiss'; document.getElementById('f-crounds').value = t.rounds || 5; }
@@ -8000,6 +8007,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       target: Math.max(100, parseInt(document.getElementById('f-sq-target').value, 10) || 5000),
       step: Math.max(100, parseInt(document.getElementById('f-sq-step').value, 10) || 5000),
       bank: document.getElementById('f-sq-bank').value.trim(),
+      bankName: (document.getElementById('f-sq-bank-name') ? document.getElementById('f-sq-bank-name').value.trim() : ''),
       autoConfirm: !!document.getElementById('f-sq-auto').checked,
       cur: 'MVR',
       manual: (editing && editing.sadaqat && Array.isArray(editing.sadaqat.manual)) ? editing.sadaqat.manual : []
@@ -8774,15 +8782,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var bar = el('div', 'sq-bar'), fill = el('i'); fill.style.width = Math.max(2, st.pct) + '%'; bar.appendChild(fill);
     hero.appendChild(bar);
 
-    if (cfg.bank) {
+    if (cfg.bank || cfg.bankName) {
       var bk = el('div', 'sq-bank');
-      var btx = el('div'); btx.appendChild(el('small', null, 'Transfer Account')); btx.appendChild(el('b', null, cfg.bank));
+      var btx = el('div');
+      btx.appendChild(el('small', null, 'Transfer Account'));
+      if (cfg.bank) btx.appendChild(el('b', null, cfg.bank));
+      if (cfg.bankName) btx.appendChild(el('small', null, cfg.bankName));
       bk.appendChild(btx);
-      var cp = el('button', 'btn btn-ghost btn-xs', 'Copy'); cp.type = 'button';
-      cp.addEventListener('click', function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(cfg.bank).then(function () { toast('Account copied'); });
-      });
-      bk.appendChild(cp);
+      if (cfg.bank) {
+        var cp = el('button', 'btn btn-ghost btn-xs', 'Copy'); cp.type = 'button';
+        cp.addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(cfg.bank).then(function () { toast('Account number copied'); });
+        });
+        bk.appendChild(cp);
+      }
       hero.appendChild(bk);
     }
 
@@ -8897,7 +8910,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var sh = el('form', 'sheet');
       sh.innerHTML = '<div class="sheet-head"><h3>🤲 Upload Sadaqat Slip</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
-        + (cfg.bank ? '<div class="sq-bank"><div><small>Transfer Account</small><b>' + cfg.bank.replace(/</g, '&lt;') + '</b></div></div>' : '')
+        + ((cfg.bank || cfg.bankName) ? '<div class="sq-bank"><div><small>Transfer Account</small>' + (cfg.bank ? '<b>' + cfg.bank.replace(/</g, '&lt;') + '</b>' : '') + (cfg.bankName ? '<small style="display:block;margin-top:2px;">' + cfg.bankName.replace(/</g, '&lt;') + '</small>' : '') + '</div></div>' : '')
         + '<label class="field"><span>Transfer Slip Photo (auto-scans amount with OCR)</span><label class="file-pick" for="sqm-file"><span id="sqm-file-lbl">📤 Choose Transfer Slip Photo</span><input id="sqm-file" type="file" accept="image/*" required></label></label>'
         + '<div id="sqm-ocr" style="font-size:12.5px;font-weight:700;color:var(--teal);" hidden></div>'
         + '<img id="sqm-prev" hidden style="max-height:170px;border-radius:10px;object-fit:contain;background:var(--bg);">'
@@ -17184,7 +17197,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=11';
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=12';
       if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
@@ -18598,7 +18611,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=11'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=12'; }, 1800);
     }, function () { todoFund = null; });
   }
   function todoItems() {
