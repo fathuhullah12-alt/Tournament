@@ -1040,20 +1040,46 @@ document.addEventListener('click',e=>{
   meFrom();slipTotal();
   if(forOther)setTimeout(()=>$('oId')&&$('oId').focus(),30);
 });
+let oLookupT=null;
+function showOtherMatch(hit,typed){
+  const det=$('oDetected'),man=$('oManualWrap');
+  if(det){
+    if(hit){
+      det.hidden=false;
+      det.innerHTML=`<div class="mf-av">${esc(initials(hit.name))}</div><div><b>${esc(hit.name)}</b><small>Service No. ${esc(hit.id)} · ${money(hit.fee||S.fee)}/month</small></div><span class="pill received" style="font-size:11.5px">Verified</span>`;
+    }else{det.hidden=true;det.innerHTML=''}
+  }
+  if(man){man.hidden=!!hit||!typed;if($('oName')&&hit)$('oName').value=hit.name}
+  slipTotal();
+}
+async function lookupMemberCloud(raw){
+  if(!CLOUD||!db)return;
+  const q=String(raw||'').trim();if(!q)return;
+  const tries=[...new Set([q,q.toUpperCase()])];
+  for(const id of tries){
+    try{
+      const [md,fp]=await Promise.all([db.collection('members').doc(id).get().catch(()=>null),db.collection('fundpaid').doc(id).get().catch(()=>null)]);
+      const mData=md&&md.exists?md.data():null,fData=fp&&fp.exists?fp.data():null;
+      if(mData||fData){
+        const hit={id:(mData&&mData.id)||id,name:(mData&&mData.name)||(fData&&fData.name)||id,fee:(fData&&+fData.fee>0)?+fData.fee:(+S.fee||0)};
+        if(!Array.isArray(S.memberDir))S.memberDir=[];
+        if(!S.memberDir.some(x=>String(x.id).toLowerCase()===hit.id.toLowerCase()))S.memberDir.push(hit);
+        if(String(oId||'').trim().toLowerCase()===q.toLowerCase()){
+          oHit=hit;oId=hit.id;oName=hit.name;showOtherMatch(hit,oId);
+        }
+        return;
+      }
+    }catch(e){}
+  }
+}
 document.addEventListener('input',e=>{
   if(e.target.id==='oId'){
     oId=e.target.value.trim();
     oHit=findMemberById(oId);
     if(oHit){oId=oHit.id;oName=oHit.name}
-    const det=$('oDetected'),man=$('oManualWrap');
-    if(det){
-      if(oHit){
-        det.hidden=false;
-        det.innerHTML=`<div class="mf-av">${esc(initials(oHit.name))}</div><div><b>${esc(oHit.name)}</b><small>Service No. ${esc(oHit.id)} · ${money(oHit.fee||S.fee)}/month</small></div><span class="pill received" style="font-size:11.5px">Verified</span>`;
-      }else{det.hidden=true;det.innerHTML=''}
-    }
-    if(man){man.hidden=!!oHit||!oId;if($('oName')&&oHit)$('oName').value=oHit.name}
-    slipTotal();
+    showOtherMatch(oHit,oId);
+    clearTimeout(oLookupT);
+    if(!oHit&&oId.length>=2){oLookupT=setTimeout(()=>lookupMemberCloud(oId),240)}
   }else if(e.target.id==='oName'){oName=e.target.value}
 });
 function meFrom(){if(!CLOUD||!ME)return;
@@ -2313,6 +2339,7 @@ function followFull(){
     const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
     try{localStorage.setItem('fund.state.cache',j)}catch(e){}
     S=v;S.slips=slipCache;S.msgs=[];S.sample=false;LIVE=true;normalise();start();
+    writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
     if(!d.exists&&!d.metadata.fromCache)save();
   },()=>{dropBoot();gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')}));
 }
