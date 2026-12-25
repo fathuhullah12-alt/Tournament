@@ -752,6 +752,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .sb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;background:var(--card);padding:0}
 .sb .ic{width:17px;height:17px}
 .sb.ok{background:var(--inc);border-color:var(--inc);color:#fff}.sb.no{color:var(--exp)}
+.sr-r{display:flex;gap:6px;align-items:center}.sr-r:has(input){grid-column:1/-1}.sr-r:has(input) .sb.del{display:none}.sb.del{color:var(--exp)}.sb.del .ic{width:16px;height:16px}
+.pill.pdel{border:1px solid var(--exp);color:var(--exp);background:transparent;cursor:pointer;font:inherit}
 .srow.st-received,.srow.st-rejected{opacity:.85}
 .slip{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .slip .im{width:92px;height:118px;border-radius:12px;background:var(--soft) center/cover;border:1px solid var(--line);padding:0;font-size:12.5px;color:var(--mut);font-weight:500;cursor:zoom-in;display:grid;place-items:center}
@@ -2305,13 +2307,14 @@ function renderSlips(){
   const list=S.slips.filter(s=>(who==='*'||s.to===who)&&(!stf||s.status===stf)&&(!mf||(!s.coll&&slipMonths(s).includes(mf)))&&(!sq||memName(s.member).toLowerCase().includes(sq)||String(s.member||'').toLowerCase().includes(sq))).slice().reverse();
   if($('slipSum')){
     const sTot=list.reduce((a,s)=>a+(+s.amt||0),0),sWait=list.filter(s=>s.status==='pending').length,sOk=list.filter(s=>s.status==='received').length;
-    $('slipSum').innerHTML=`<span class="pill">${list.length} slip${list.length===1?'':'s'}${mf?' · '+esc(ymLabel(mf)):''}</span><span class="pill received">${sOk} confirmed</span>${sWait?`<span class="pill pending">${sWait} waiting</span>`:''}<span class="pill">${money(sTot)}</span>`;
+    $('slipSum').innerHTML=`<span class="pill">${list.length} slip${list.length===1?'':'s'}${mf?' · '+esc(ymLabel(mf)):''}</span><span class="pill received">${sOk} confirmed</span>${sWait?`<span class="pill pending">${sWait} waiting</span>`:''}<span class="pill">${money(sTot)}</span>${isOrg()&&list.length?`<button type="button" class="pill pdel" id="slipDelAll">Delete ${list.length===1?'this slip':'these '+list.length}</button>`:''}`;
+    window.__shownSlips=list.map(x=>x.id);
   }
   $('slipList').innerHTML=list.map(s=>`<div class="srow st-${esc(s.status)}">
     <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
       <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.ocrMatch===true&&s.ocrAccMatch===true?' · OCR Verified (Amt + Acc)':s.ocrMatch===true&&s.ocrAccMatch===false?' · Account mismatch':s.ocrMatch===false&&s.ocrAmt?' · OCR '+money(s.ocrAmt):s.ocrMatch===true?' · OCR Amt OK':''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
-    ${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'&&!canOk(s)?`<div class="acts own">${esc(toName(s.to))} confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}
+    <div class="sr-r">${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'&&!canOk(s)?`<div class="acts own">${esc(toName(s.to))} confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}${isOrg()?`<button class="sb del" data-sdel="${esc(s.id)}" aria-label="Delete slip" title="Delete slip">${ic('trash')}</button>`:''}</div>
     </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips for this filter.</div>';
 }
 ['rWho','rSt','rMonth','mWho'].forEach(id=>$(id)&&$(id).addEventListener('change',renderSlips));
@@ -2322,7 +2325,16 @@ let msgAll=false;
 $('msgs').onclick=e=>{const hd=e.target.closest('[data-hdel]');if(hd){const id=hd.dataset.hdel;hideIds([id]);renderSlips();toast('Removed from your history',()=>{const h=hideSet();delete h[id];try{localStorage.setItem('fundHide',JSON.stringify(h))}catch(x){}renderSlips()});return}
   if(e.target.closest('#mClr')){const mid=$('mWho').value,ids=S.slips.filter(x=>(x.member===mid||x.paidBy===mid)&&x.status!=='pending').map(x=>x.id);const before=hideSet();hideIds(ids);renderSlips();toast('History cleared',()=>{try{localStorage.setItem('fundHide',JSON.stringify(before))}catch(x){}renderSlips()});return}
 if(e.target.closest('#mAll')){msgAll=true;renderSlips();return}if(!e.target.closest('#mRead'))return;const r0=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r0[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r0))}catch(e){}if(CLOUD){const r=seenSet();S.slips.forEach(x=>{if(x.member===$('mWho').value&&x.status!=='pending')r[x.id]=1});try{localStorage.setItem('fundSeen',JSON.stringify(r))}catch(e){}}else{S.msgs.forEach(m=>{if(m.to===$('mWho').value)m.read=true});save()}renderSlips()};
+// Delete slips (e.g. test ones) and the fund payments they added, so the money figures stay right
+function delSlips(ids){if(!ids.length||!isOrg())return;if(CLOUD&&!LIVE){toast('Still connecting. Try that again in a second.');return}
+  const set=new Set(ids),txN=S.tx.filter(t=>set.has(t.slip)).length;
+  if(!confirm(`Delete ${ids.length===1?'this slip':ids.length+' slips'}${txN?` and the ${txN} payment${txN>1?'s':''} it added to the fund`:''}? This can't be undone.`))return;
+  S.tx=S.tx.filter(t=>!set.has(t.slip));S.slips=S.slips.filter(x=>!set.has(x.id));
+  if(CLOUD&&db){slipCache=slipCache.filter(x=>!set.has(x.id));let bad=0;Promise.all(ids.map(id=>db.collection('fundslips').doc(id).delete().catch(()=>{bad++}))).then(()=>{if(bad)toast(`${bad} slip${bad>1?'s':''} could not be deleted. Check your internet.`)})}
+  save();fillPeriod();render();toast(ids.length===1?'Slip deleted':ids.length+' slips deleted')}
+$('slipSum')&&$('slipSum').addEventListener('click',e=>{if(e.target.closest('#slipDelAll'))delSlips((window.__shownSlips||[]).slice())});
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sdel){delSlips([b.dataset.sdel]);return}
   if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&!canOk(s0))return}
   if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
   if(b.dataset.ok){const s=S.slips.find(x=>x.id===b.dataset.ok);if(!s)return;
