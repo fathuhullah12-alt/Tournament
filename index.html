@@ -5087,7 +5087,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.28</span>
+    <span class="site-ver">Version 2.9.29</span>
   </div>
 </footer>
 
@@ -16043,10 +16043,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function evnAttDraw() {
     var ul = document.getElementById('evn-att'), sum = document.getElementById('evn-att-sum'); ul.textContent = '';
     var team = (evn.e.team || []).slice().sort(function (a, b) { return evRoleOrder(a.role) - evRoleOrder(b.role) || a.name.localeCompare(b.name); });
+    // No event committee yet: use the club committee (members with a position)
+    var club = !team.length;
+    if (club) { var cl = committee.length ? committee : (members || []).filter(function (m) { return m && m.title && m.role !== 'referee'; }).map(function (m) { return { name: m.name || m.id, title: m.title }; }); team = cl.filter(function (c) { return c && c.name; }).sort(function (a, b) { return posRank(a.title) - posRank(b.title) || a.name.localeCompare(b.name); }).map(function (c) { return { name: c.name, role: c.title || 'Committee' }; }); }
+    document.querySelector('.evn-att-head span').textContent = club && team.length ? 'Club committee attendance' : 'Committee attendance';
     var names = team.map(function (p) { return p.name; });
     Object.keys(evn.att).forEach(function (k) { if (names.indexOf(k) === -1) team.push({ name: k, role: 'No longer on the committee' }); });
     var old = ul.parentNode.querySelector('.evn-att-none'); if (old) old.remove();
-    if (!team.length) { sum.textContent = ''; ul.hidden = true; var p0 = el('p', 'evn-att-none', 'Add the committee in the Team tab to take attendance here.'); ul.after(p0); return; }
+    if (!team.length) { sum.textContent = ''; ul.hidden = true; var p0 = el('div', 'evn-att-none'); p0.appendChild(el('p', null, 'No committee yet. Add the people for this event, then take attendance here.'));
+      var go = el('button', 'btn btn-sm', 'Add the committee'); go.type = 'button';
+      go.addEventListener('click', function () { var ev0 = evn.e; evnModal.hidden = true; evView.tab = 'team'; renderEvent(); setTimeout(function () { openEvPerson(ev0, null, null); }, 60); });
+      p0.appendChild(go); ul.after(p0); return; }
     ul.hidden = false;
     team.forEach(function (p) {
       var li = el('li'); li.appendChild(el('span', 'ev-av', (p.name || '?').trim().charAt(0).toUpperCase()));
