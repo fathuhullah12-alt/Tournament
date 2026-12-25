@@ -583,6 +583,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .f-subtabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--soft);border-radius:14px;margin:16px 0 14px;border:1px solid var(--line)}
 .f-subtabs button{flex:1 1 auto;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 13.5px/1 inherit;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .f-subtabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgb(0 0 0/.08)}
+/* Phones only (wide screens unchanged): equal tabs, icon above a label that may wrap, so labels never run into each other */
+@media(max-width:560px){.f-subtabs{overflow:visible}.f-subtabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:4px;padding:8px 6px;min-height:56px;white-space:normal;text-align:center;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2}.f-subtabs button .ic{flex:none}}
 .f-pane[hidden]{display:none!important}
 .f-2col{display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
 @media(min-width:960px){.f-2col{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
@@ -634,12 +636,10 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 </section>
 
 <style>
-.fg{overflow:auto;max-height:min(68vh,620px);margin:0 -4px;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+.fg{overflow-x:auto;margin:0 -4px}
 .fg table{border-collapse:separate;border-spacing:4px;min-width:100%}
 .fg th{font-size:12.5px;color:var(--mut);font-weight:500;text-align:center;padding:2px}
-.fg thead th{position:sticky;top:0;background:var(--card);z-index:3;padding:8px 4px;border-bottom:1px solid var(--line)}
-.fg th:first-child,.fg td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:2;padding-right:10px}
-.fg thead th:first-child{z-index:4}
+.fg th:first-child,.fg td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;padding-right:10px}
 .fg .nm{display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:500;font-size:15px}
 .fg .nm small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
 .fg td:last-child,.fg th:last-child{text-align:right;padding-left:10px;white-space:nowrap;font-weight:500}
@@ -2521,39 +2521,15 @@ function addById(){
   }
   $('newMid').focus();
 }
-let clubMembersCache=null;
-function syncClubMembers(){
-  if(!S||!Array.isArray(clubMembersCache)||!clubMembersCache.length||ROLE!=='full')return false;
-  let changed=false;
-  clubMembersCache.forEach(m=>{
-    if(!m||!m.id||m.role==='referee')return;
-    const mid=String(m.id).trim();
-    if(!mid)return;
-    const hit=S.members.find(x=>String(x.id).toLowerCase()===mid.toLowerCase());
-    if(!hit){
-      S.members.push({id:mid,name:m.name||mid,phone:m.phone||'',from:defaultFundYM(),collector:false});
-      changed=true;
-    }else if(m.name&&hit.name!==m.name){
-      hit.name=m.name;changed=true;
-    }
-  });
-  if(changed){
-    normalise();
-    save();
-    writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
-  }
-  return changed;
-}
 function followFull(){
   let rt=null;const qRender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(booted)render()},60)};
   try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
-  unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:x.phone||'',role:x.role||''}});if(S&&syncClubMembers())qRender()},()=>{}));
   unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;syncAutoConfirmedSlips();qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
     if(d.metadata.hasPendingWrites)return;
     const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
     try{localStorage.setItem('fund.state.cache',j)}catch(e){}
-    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;LIVE=true;normalise();syncClubMembers();syncAutoConfirmedSlips();start();
+    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;LIVE=true;normalise();syncAutoConfirmedSlips();start();
     writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
     if(!d.exists&&!d.metadata.fromCache)save();
   },()=>{dropBoot();gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')}));
