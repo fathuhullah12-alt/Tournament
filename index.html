@@ -8704,8 +8704,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function sadaqatCardLine(t) {
     var st = sqStats(t), box = el('div', 'sq-cardline');
     var top = el('div', 'sq-cl-top');
-    top.appendChild(el('b', null, '🤲 ' + sqFmt(st.cur, st.raised)));
-    top.appendChild(el('small', null, 'Target: ' + sqFmt(st.cur, st.target) + (st.level > 1 ? ' · Tier ' + st.level : '') + ' (' + st.pct + '%)'));
+    top.appendChild(el('b', null, sqFmt(st.cur, st.raised)));
+    top.appendChild(el('small', null, 'Target: ' + sqFmt(st.cur, st.target) + (isAdmin() && st.level > 1 ? ' · Tier ' + st.level : '') + ' (' + st.pct + '%)'));
     box.appendChild(top);
     var bar = el('div', 'sq-bar'), fill = el('i'); fill.style.width = Math.max(2, st.pct) + '%'; bar.appendChild(fill);
     box.appendChild(bar);
@@ -8723,7 +8723,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     leftN.appendChild(el('div', 'sq-raised', sqFmt(st.cur, st.raised)));
     leftN.appendChild(el('div', 'sq-target', 'Raised of ' + sqFmt(st.cur, st.target) + ' target · ' + st.pct + '% · ' + st.donors + (st.donors === 1 ? ' donation' : ' donations')));
     nums.appendChild(leftN);
-    if (st.level > 1) nums.appendChild(el('span', 'sq-lvl', '🎯 Target Tier ' + st.level + ' (auto-stepped!)'));
+    if (mgr && st.level > 1) nums.appendChild(el('span', 'sq-lvl', 'Target Tier ' + st.level + ' (auto-stepped)'));
     hero.appendChild(nums);
     var bar = el('div', 'sq-bar'), fill = el('i'); fill.style.width = Math.max(2, st.pct) + '%'; bar.appendChild(fill);
     hero.appendChild(bar);
@@ -8765,7 +8765,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       acts.appendChild(autoBtn);
     }
     hero.appendChild(acts);
-    hero.appendChild(el('small', null, 'Target automatically increases by +' + sqFmt(st.cur, st.step) + ' whenever fundraising reaches 85% of the current goal.' + (cfg.autoConfirm !== false ? ' Member slips confirm automatically (Admins can verify/adjust anytime).' : ' Member slips wait for Admin confirmation.')));
+    hero.appendChild(el('small', null, mgr
+      ? ('Target automatically increases by +' + sqFmt(st.cur, st.step) + ' whenever fundraising reaches 85% of the current goal.' + (cfg.autoConfirm !== false ? ' Member slips confirm automatically (Admins can verify/adjust anytime).' : ' Member slips wait for Admin confirmation.'))
+      : (open ? 'Every contribution makes a difference — thank you for your generosity. Upload your transfer slip above to donate with your name or anonymously.' : 'Thank you to everyone who contributed to this cause.')));
     wrap.appendChild(hero);
 
     var listBox = el('div', 'rn-box');
@@ -8779,7 +8781,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var tx = el('div', 'sq-rtx');
       var who = r.anon ? (mgr ? (r.name || r.member) + ' (Anonymous)' : 'Anonymous Donor') : (r.name || r.member || 'Member');
       tx.appendChild(el('b', null, who));
-      var ocrBadge = r.ocrMatch === true ? ' · ✓ OCR Verified' : r.ocrMatch === false && r.ocrAmt ? (' · ⚠️ Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : '';
+      var ocrBadge = mgr ? (r.ocrMatch === true ? ' · OCR Verified' : r.ocrMatch === false && r.ocrAmt ? (' · Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : '') : '';
       tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval') + ocrBadge));
       row.appendChild(tx);
       row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, amt)));
