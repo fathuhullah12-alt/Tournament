@@ -3602,6 +3602,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-soon b { font: 800 28px/1 var(--font-display); text-transform: uppercase; }
 .club-soon p { margin: 0; max-width: 32ch; color: var(--fg-muted); }
 .club-grid { display: grid; gap: 16px; }
+/* Wide screens: Home in two columns (alerts and today's matches beside the tournaments), Club sections side by side */
+.home-side, .home-main { min-width: 0; }
+@media (min-width: 1100px) {
+  .wrap.home-cols { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .wrap.home-cols:not(:has(> .home-side > :not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+  .wrap.home-cols:not(:has(> .home-side > :not([hidden]))) > .home-side { display: none; }
+  .home-side > * { max-width: 100%; }
+  .home-main > .sec-head:first-child, .home-main > #fbar:first-child { margin-top: 0; }
+  .club-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .club-grid > #club-hero, .club-grid > #club-quick { grid-column: 1 / -1; }
+  .club-grid.cg-one { grid-template-columns: minmax(0, 1fr); }
+}
 .club-hero { display: grid; gap: 10px; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg-raised); text-align: center; justify-items: center; }
 .club-hero .logo-mark { width: 68px; height: 68px; border-radius: 50%; }
 .club-hero .logo-mark img { border-radius: 50%; }
@@ -5087,7 +5099,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.29</span>
+    <span class="site-ver">Version 2.9.30</span>
   </div>
 </footer>
 
@@ -19033,7 +19045,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   (function () {
     var grid = document.querySelector('#club .club-grid'); if (!grid || !window.MutationObserver) return;
-    var t = null, mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(renderClubQuick, 60); });
+    function cgCount() { var n = 0; Array.prototype.forEach.call(grid.children, function (c) { if (c.id !== 'club-hero' && c.id !== 'club-quick' && !c.hidden && getComputedStyle(c).display !== 'none') n++; }); grid.classList.toggle('cg-one', n < 2); }
+    var t = null, mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { renderClubQuick(); cgCount(); }, 60); });
+    setTimeout(cgCount, 0);
     Array.prototype.forEach.call(grid.children, function (c) { if (c.id !== 'club-quick') mo.observe(c, { attributes: true, attributeFilter: ['hidden'], childList: true }); });
     // Activity and the club song open from their quick buttons, so they live in pop-ups instead of on the page
     var cal = document.getElementById('club-cal'), song = document.getElementById('club-player');
@@ -22463,6 +22477,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     audio.addEventListener('ended', syncUI);
     window.addEventListener('hashchange', syncUI);
     syncUI();
+  })();
+  // Wide screens: split Home into a side column (alerts, today's matches) and the tournaments (same order on phones)
+  (function () {
+    var w = document.querySelector('#tournaments > .wrap'), f = document.getElementById('fbar');
+    if (!w || !f || f.parentNode !== w) return;
+    var kids = Array.prototype.slice.call(w.children), at = kids.indexOf(f);
+    var side = document.createElement('div'), main = document.createElement('div');
+    side.className = 'home-side'; main.className = 'home-main';
+    kids.forEach(function (k, j) { if (k.id === 'tsong-float') return; (j < at ? side : main).appendChild(k); });
+    w.insertBefore(side, w.firstChild); w.insertBefore(main, side.nextSibling); w.classList.add('home-cols');
   })();
   requestAnimationFrame(function () { document.documentElement.classList.remove('booting'); });
 })();
