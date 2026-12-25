@@ -174,8 +174,27 @@ select option{background:var(--card);color:var(--ink)}
 .per select option{background:#ffffff;color:#0d1f24}
 :root[data-theme=dark] .per select option{background:#102429;color:#ebf4f5}
 input:focus,select:focus,textarea:focus{background-color:var(--card);border-color:var(--aqua);outline:none;box-shadow:0 0 0 3px rgb(46 196 182/.25)}
-input[type=date],input[type=month],input[type=datetime-local],input[type=time]{color-scheme:light;color:var(--ink);background-color:var(--soft);border:1px solid var(--line);border-radius:12px;font-family:inherit;cursor:pointer}
+input[type=date],input[type=month],input[type=datetime-local],input[type=time]{color-scheme:light dark;color:var(--ink);background-color:var(--soft);border:1px solid var(--line);border-radius:12px;font-family:inherit;cursor:pointer}
+:root[data-theme=light] input[type=date],:root[data-theme=light] input[type=month],:root[data-theme=light] input[type=datetime-local],:root[data-theme=light] input[type=time]{color-scheme:light}
 :root[data-theme=dark] input[type=date],:root[data-theme=dark] input[type=month],:root[data-theme=dark] input[type=datetime-local],:root[data-theme=dark] input[type=time]{color-scheme:dark}
+.dp-ov{position:fixed;inset:0;z-index:80;background:rgb(4 18 22/.52);backdrop-filter:blur(3px);display:none;place-items:center;padding:16px}
+.dp-ov.on{display:grid}
+.dp-box{width:min(340px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px rgb(0 0 0/.38);display:grid;gap:12px;animation:rise .16s ease-out}
+.dp-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dp-hdr b{font-size:16px;font-weight:600}
+.dp-nav{display:flex;gap:6px}
+.dp-nav button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-weight:700}
+.dp-nav button:hover{border-color:var(--aqua)}
+.dp-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11.5px;font-weight:600;color:var(--mut)}
+.dp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dp-days button,.dp-months button{height:38px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font:500 13.5px/1 inherit;cursor:pointer;display:grid;place-items:center;transition:background .12s,border-color .12s}
+.dp-days button:hover,.dp-months button:hover{background:var(--soft);border-color:var(--line)}
+.dp-days button.is-sel,.dp-months button.is-sel{background:var(--sea2);color:#fff;font-weight:600}
+.dp-days button.is-tod{border-color:var(--aqua)}
+.dp-days button:disabled,.dp-months button:disabled{opacity:.3;cursor:not-allowed}
+.dp-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dp-months button{height:44px;background:var(--soft)}
+.dp-ft{display:flex;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line)}
 input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator,input[type=datetime-local]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.72;padding:3px;border-radius:6px;transition:opacity .15s,background .15s}
 input[type=date]::-webkit-calendar-picker-indicator:hover,input[type=month]::-webkit-calendar-picker-indicator:hover,input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;background:color-mix(in srgb,var(--aqua) 18%,transparent)}
 :root[data-theme=dark] input[type=date]::-webkit-calendar-picker-indicator,:root[data-theme=dark] input[type=month]::-webkit-calendar-picker-indicator,:root[data-theme=dark] input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(.88) hue-rotate(140deg) saturate(1.2)}
@@ -2465,6 +2484,67 @@ async function cloudBoot(){
   });
 }
 if(CLOUD)cloudBoot();else start();
+
+/* Custom App-Themed Date & Month Picker (replaces OS browser calendar popup) */
+(function(){
+  const ov=document.createElement('div');ov.className='dp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.appendChild(ov);
+  let target=null,mode='date',vy=2027,vm=0;
+  const WK=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  function close(){ov.classList.remove('on');target=null}
+  function commit(val){
+    if(!target)return;
+    target.value=val;
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+    target.dispatchEvent(new Event('change',{bubbles:true}));
+    close();
+  }
+  function draw(){
+    if(!target)return;
+    const min=target.getAttribute('min')||'',max=target.getAttribute('max')||'',cur=target.value||'',td=today();
+    if(mode==='month'){
+      const cells=M.map((mn,i)=>{
+        const ym=vy+'-'+pad(i+1),dis=(min&&ym<min.slice(0,7))||(max&&ym>max.slice(0,7));
+        return `<button type="button" class="${cur===ym?'is-sel':''}" data-dpv="${ym}"${dis?' disabled':''}>${mn}</button>`;
+      }).join('');
+      ov.innerHTML=`<div class="dp-box">
+        <div class="dp-hdr"><b>${vy}</b><div class="dp-nav"><button type="button" data-dpy="-1" aria-label="Previous year">‹</button><button type="button" data-dpy="1" aria-label="Next year">›</button></div></div>
+        <div class="dp-months">${cells}</div>
+        <div class="dp-ft"><button type="button" class="btn sm" data-dpv="${min&&defaultFundYM()<min?min:defaultFundYM()}">Jan 2027 / Current</button><button type="button" class="btn sm" data-dpx>Close</button></div>
+      </div>`;
+    }else{
+      const first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate();
+      let cells='';
+      for(let i=0;i<first;i++)cells+='<span></span>';
+      for(let d=1;d<=days;d++){
+        const iso=vy+'-'+pad(vm+1)+'-'+pad(d),dis=(min&&iso<min)||(max&&iso>max);
+        cells+=`<button type="button" class="${cur===iso?'is-sel':''}${iso===td?' is-tod':''}" data-dpv="${iso}"${dis?' disabled':''}>${d}</button>`;
+      }
+      ov.innerHTML=`<div class="dp-box">
+        <div class="dp-hdr"><b>${M[vm]} ${vy}</b><div class="dp-nav"><button type="button" data-dpm="-1" aria-label="Previous month">‹</button><button type="button" data-dpm="1" aria-label="Next month">›</button></div></div>
+        <div class="dp-wk">${WK.map(w=>`<span>${w}</span>`).join('')}</div>
+        <div class="dp-days">${cells}</div>
+        <div class="dp-ft"><button type="button" class="btn sm" data-dpv="${td}">Today</button><button type="button" class="btn sm" data-dpx>Close</button></div>
+      </div>`;
+    }
+  }
+  ov.addEventListener('click',e=>{
+    if(e.target===ov||e.target.closest('[data-dpx]')){close();return}
+    const v=e.target.closest('[data-dpv]');if(v&&!v.disabled){commit(v.dataset.dpv);return}
+    const dy=e.target.closest('[data-dpy]');if(dy){vy+=+dy.dataset.dpy;draw();return}
+    const dm=e.target.closest('[data-dpm]');if(dm){vm+=+dm.dataset.dpm;if(vm<0){vm=11;vy--}else if(vm>11){vm=0;vy++}draw();return}
+  });
+  function openFor(inp){
+    target=inp;mode=inp.type==='month'?'month':'date';
+    const v=inp.value||(mode==='month'?defaultFundYM():today());
+    const p=v.split('-');vy=+p[0]||2027;vm=Math.max(0,Math.min(11,(+p[1]||1)-1));
+    draw();ov.classList.add('on');
+  }
+  document.addEventListener('click',e=>{
+    const inp=e.target.closest('input[type=date],input[type=month]');
+    if(!inp||inp.disabled||inp.readOnly)return;
+    e.preventDefault();inp.blur();openFor(inp);
+  });
+})();
 }
 </script>
 </body>
