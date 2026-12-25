@@ -8222,7 +8222,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (anon) note = note.replace(/^\[ANON\]\s*/, '');
       var st = s.status === 'received' ? 'a' : s.status === 'rejected' ? 'r' : 'p';
       if (s.img) sqImgCache[s.id] = s.img;
-      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch };
+      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch, ocrAccMatch: s.ocrAccMatch };
     }
     if (s.coll.indexOf('photo:') === 0) {
       var ptid = s.coll.slice(6), meta = {};
@@ -8517,6 +8517,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     return out;
   }
+  function extractAccDigits(str) {
+    var clean = String(str || '').replace(/(\d)[\s.-]+(?=\d)/g, '$1');
+    var m = clean.match(/\d{6,}/g) || [];
+    return m.filter(function (v, i, a) { return a.indexOf(v) === i; });
+  }
+  function matchSlipAccount(ocrText, adminBankStr) {
+    var expected = extractAccDigits(adminBankStr);
+    if (!expected.length) return { configured: false, match: false };
+    var norm = String(ocrText || '')
+      .replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, '0')
+      .replace(/[Il|](?=\d)|(?<=\d)[Il|]/g, '1')
+      .replace(/(\d)[\s.-]+(?=\d)/g, '$1');
+    var digitsOnly = norm.replace(/\D+/g, '');
+    var hit = expected.some(function (acc) { return norm.indexOf(acc) !== -1 || digitsOnly.indexOf(acc) !== -1; });
+    return { configured: true, match: hit, expected: expected };
+  }
   function scanSlipAmount(imgUrl) {
     return loadOcrLib().then(function (T) {
       if (!T || !T.recognize) return { amounts: [], text: '' };
@@ -8669,8 +8685,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return out;
   }
   function sqIsConfirmed(t, r) {
-    var auto = sqOf(t).autoConfirm !== false;
-    return r.st === 'a' || (auto && r.st !== 'r');
+    return r.st === 'a';
   }
   function sqFmt(cur, n) {
     var v = Math.round((+n || 0) * 100) / 100;
@@ -8766,7 +8781,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     hero.appendChild(acts);
     hero.appendChild(el('small', null, mgr
-      ? ('Target automatically increases by +' + sqFmt(st.cur, st.step) + ' whenever fundraising reaches 85% of the current goal.' + (cfg.autoConfirm !== false ? ' Member slips confirm automatically (Admins can verify/adjust anytime).' : ' Member slips wait for Admin confirmation.'))
+      ? ('Target automatically increases by +' + sqFmt(st.cur, st.step) + ' whenever fundraising reaches 85% of the current goal.' + (cfg.autoConfirm !== false ? ' Member slips auto-confirm only when OCR matches both amount and transfer account (otherwise wait for Admin approval).' : ' Member slips wait for Admin confirmation.'))
       : (open ? 'Every contribution makes a difference — thank you for your generosity. Upload your transfer slip above to donate with your name or anonymously.' : 'Thank you to everyone who contributed to this cause.')));
     wrap.appendChild(hero);
 
@@ -8781,7 +8796,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var tx = el('div', 'sq-rtx');
       var who = r.anon ? (mgr ? (r.name || r.member) + ' (Anonymous)' : 'Anonymous Donor') : (r.name || r.member || 'Member');
       tx.appendChild(el('b', null, who));
-      var ocrBadge = mgr ? (r.ocrMatch === true ? ' · OCR Verified' : r.ocrMatch === false && r.ocrAmt ? (' · Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : '') : '';
+      var ocrBadge = mgr ? (r.ocrMatch === true && r.ocrAccMatch === true ? ' · OCR Verified (Amt + Acc)' : r.ocrMatch === true && r.ocrAccMatch === false ? ' · Account mismatch' : r.ocrMatch === false && r.ocrAmt ? (' · Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : r.ocrMatch === true ? ' · OCR Amt OK' : '') : '';
       tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval') + ocrBadge));
       row.appendChild(tx);
       row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, amt)));
@@ -8845,7 +8860,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function openSadaqatSlipModal(t, btn) {
     needMember('Sign in to upload your donation slip.', function () {
-      var cfg = sqOf(t), slipData = null, ocrResult = { amounts: [], match: null, amt: null };
+      var cfg = sqOf(t), slipData = null, ocrResult = { amounts: [], text: '', match: null, amt: null, accMatch: null, accConfigured: false };
       var wrap = el('div', 'modal');
       var bd = el('div', 'modal-backdrop'); bd.addEventListener('click', function () { wrap.remove(); });
       var sh = el('form', 'sheet');
@@ -8865,7 +8880,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       sh.querySelector('[data-sqx]').addEventListener('click', function () { wrap.remove(); });
       var amtInp = sh.querySelector('#sqm-amt'), ocrEl = sh.querySelector('#sqm-ocr');
       function updateOcrMatch() {
-        if (!ocrResult.amounts.length) return;
+        var accCheck = matchSlipAccount(ocrResult.text, cfg.bank);
+        ocrResult.accConfigured = accCheck.configured;
+        ocrResult.accMatch = accCheck.configured ? accCheck.match : false;
+        if (!ocrResult.amounts.length) {
+          ocrEl.hidden = false;
+          ocrEl.style.color = '#d97706';
+          ocrEl.textContent = 'OCR could not read amount clearly — enter manually (Admin will verify).';
+          return;
+        }
         var entered = parseFloat(amtInp.value);
         if (!(entered > 0)) {
           amtInp.value = String(ocrResult.amounts[0]);
@@ -8875,10 +8898,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         ocrResult.match = hit;
         ocrResult.amt = hit ? entered : ocrResult.amounts[0];
         ocrEl.hidden = false;
-        ocrEl.style.color = hit ? '#10b981' : '#d97706';
-        ocrEl.textContent = hit
-          ? ('✓ OCR Verified: Receipt amount ' + sqFmt(cfg.cur, entered) + ' matched!')
-          : ('⚠️ OCR read ' + sqFmt(cfg.cur, ocrResult.amounts[0]) + ' on slip (entered ' + sqFmt(cfg.cur, entered) + ')');
+        if (hit && ocrResult.accMatch) {
+          ocrEl.style.color = '#10b981';
+          ocrEl.textContent = 'OCR Verified: Amount ' + sqFmt(cfg.cur, entered) + ' & transfer account matched' + (cfg.autoConfirm !== false ? ' — will auto-confirm' : '');
+        } else if (hit && !ocrResult.accConfigured) {
+          ocrEl.style.color = '#d97706';
+          ocrEl.textContent = 'Amount ' + sqFmt(cfg.cur, entered) + ' matched, but no admin account number is set — Admin will verify.';
+        } else if (hit && !ocrResult.accMatch) {
+          ocrEl.style.color = '#d97706';
+          ocrEl.textContent = 'Amount matched, but transfer account number did not match admin\'s account — Admin will verify.';
+        } else {
+          ocrEl.style.color = '#d97706';
+          ocrEl.textContent = 'OCR read ' + sqFmt(cfg.cur, ocrResult.amounts[0]) + ' on slip (entered ' + sqFmt(cfg.cur, entered) + ') — Admin will verify.';
+        }
       }
       amtInp.addEventListener('input', updateOcrMatch);
       sh.querySelector('#sqm-file').addEventListener('change', function (e) {
@@ -8886,11 +8918,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var slbl = sh.querySelector('#sqm-file-lbl'); if (slbl) slbl.textContent = '✓ ' + f1.name;
         rnShrink(f1).then(function (u) {
           slipData = u; var pv = sh.querySelector('#sqm-prev'); pv.src = u; pv.hidden = false;
-          ocrEl.hidden = false; ocrEl.style.color = 'var(--fg-muted)'; ocrEl.textContent = '🔍 Scanning receipt amount with OCR…';
+          ocrEl.hidden = false; ocrEl.style.color = 'var(--fg-muted)'; ocrEl.textContent = 'Scanning receipt amount & account with OCR…';
           scanSlipAmount(u).then(function (res) {
             ocrResult.amounts = res.amounts || [];
-            if (ocrResult.amounts.length) updateOcrMatch();
-            else { ocrEl.textContent = 'ℹ️ OCR could not read amount clearly — enter amount manually.'; }
+            ocrResult.text = res.text || '';
+            updateOcrMatch();
           });
         }, function () { var er = sh.querySelector('#sqm-err'); er.textContent = 'Could not read image.'; er.hidden = false; });
       });
@@ -8903,16 +8935,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var mid = auth.account.id, id = 'sq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
         var amtVal = Math.round(amt * 100) / 100;
         var noteRaw = sh.querySelector('#sqm-note').value.trim().slice(0, 100);
+        var autoOk = (cfg.autoConfirm !== false) && ocrResult.match === true && ocrResult.accMatch === true;
         var slipDoc = {
           id: id, member: mid, name: String(auth.account.name || mid).slice(0, 80),
           to: '', from: ymNow(), n: 1, amt: amtVal, date: todayISO(),
           img: slipData, note: (sh.querySelector('#sqm-anon').checked ? '[ANON] ' : '') + noteRaw,
-          status: cfg.autoConfirm !== false ? 'received' : 'pending',
+          status: autoOk ? 'received' : 'pending',
           at: todayISO() + ' ' + new Date().toTimeString().slice(0, 5),
           coll: 'sadaqat:' + t.id, collName: String(t.name || 'Sadaqat').slice(0, 80)
         };
         if (ocrResult.amt != null) slipDoc.ocrAmt = ocrResult.amt;
         if (ocrResult.match != null) slipDoc.ocrMatch = ocrResult.match;
+        if (ocrResult.accMatch != null) slipDoc.ocrAccMatch = ocrResult.accMatch;
+        if (autoOk) slipDoc.autoConfirmed = true;
         if (slipDoc.img && slipDoc.img.length > 880000) {
           go.disabled = false; go.textContent = 'Submit Slip';
           er.textContent = 'Slip image is too large — try a screenshot instead.'; er.hidden = false; return;
@@ -8921,7 +8956,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           sqImgCache[id] = slipData;
           if (!jrStore()) followRuns();
           wrap.remove();
-          toast(cfg.autoConfirm !== false ? 'JazakAllah Khair! Donation confirmed ✓' : 'Slip uploaded — awaiting confirmation');
+          toast(autoOk ? 'JazakAllah Khair! Amount & account verified — donation confirmed' : 'Slip uploaded — awaiting Admin verification');
         }, function (err) {
           go.disabled = false; go.textContent = 'Submit Slip';
           er.textContent = 'Could not upload' + (err && err.code ? ' (' + err.code + ')' : '') + '. Check your internet or sign in again.'; er.hidden = false;
@@ -17078,7 +17113,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=7';
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=8';
       if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
@@ -18492,7 +18527,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=7'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=8'; }, 1800);
     }, function () { todoFund = null; });
   }
   function todoItems() {
