@@ -1,7 +1,7 @@
 // Unified Service Worker: OneSignal Web Push + PWA offline fallback.
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 
-var CACHE = 'nprc-v4';
+var CACHE = 'nprc-v5';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['/', '/icons/icon-192.png?v=2']); }).then(function () { return self.skipWaiting(); }));
 });

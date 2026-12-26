@@ -21726,18 +21726,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function loadPdfJs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-      s.onload = function () {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          resolve(window.pdfjsLib);
-        } else reject(new Error('pdfjs missing'));
-      };
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
+    function trySrc(urls) {
+      if (!urls.length) return Promise.reject(new Error('pdfjs load failed'));
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = urls[0];
+        s.onload = function () {
+          if (window.pdfjsLib) resolve(window.pdfjsLib);
+          else reject(new Error('pdfjs missing'));
+        };
+        s.onerror = reject;
+        document.head.appendChild(s);
+      }).catch(function () { return trySrc(urls.slice(1)); });
+    }
+    return trySrc([
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+    ]);
   }
   function openPdfViewerModal(pdfUrl, title, trigger) {
     var ov = document.createElement('div');
@@ -21807,15 +21812,25 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ov.querySelector('#pdfv-zm').addEventListener('click', function () { zoom = Math.max(0.7, +(zoom - 0.2).toFixed(2)); renderAllPages(); });
     ov.querySelector('#pdfv-zp').addEventListener('click', function () { zoom = Math.min(2.2, +(zoom + 0.2).toFixed(2)); renderAllPages(); });
 
-    loadPdfJs().then(function (lib) {
-      return lib.getDocument(pdfUrl).promise;
+    Promise.all([
+      loadPdfJs(),
+      fetch(pdfUrl + '?v=2').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    ]).then(function (res) {
+      var lib = res[0], buf = new Uint8Array(res[1]);
+      // Disable cross-origin web worker so PDF renders reliably inside PWAs & mobile browsers without SecurityError
+      return lib.getDocument({ data: buf, disableWorker: true }).promise;
     }).then(function (doc) {
       pdfDoc = doc;
       meta.textContent = doc.numPages + ' pages · Official Signed Copy';
       renderAllPages();
     }).catch(function () {
-      meta.textContent = 'Embedded viewer fallback';
-      body.innerHTML = '<iframe src="' + esc(pdfUrl) + '#view=FitH" title="' + esc(title || 'PDF') + '" style="width:100%;max-width:900px;height:100%;min-height:75vh;border:0;border-radius:10px;background:#fff;"></iframe>';
+      meta.textContent = 'Could not render inline';
+      body.innerHTML = '<div style="margin-top:40px;text-align:center;display:grid;gap:12px;max-width:340px;">'
+        + '<p style="color:var(--fg-muted);font-size:13.5px;">Could not load the inline PDF viewer right now. You can open or download the official signed PDF directly:</p>'
+        + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">'
+        + '<a class="btn btn-sm" href="' + esc(pdfUrl) + '" target="_blank" rel="noopener">Open PDF</a>'
+        + '<a class="btn btn-ghost btn-sm" href="' + esc(pdfUrl) + '" download>Download PDF</a>'
+        + '</div></div>';
     });
   }
   var lawsBtn = document.getElementById('p-laws-btn');
