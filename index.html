@@ -4693,11 +4693,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
       <div class="pf-badges" id="pf-badges" hidden></div>
 
-      <div class="pref-group pf-com" id="pf-com" hidden>
-        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-crown"/></svg></span>Club committee</h2>
-        <ul class="com-list" id="com-list"></ul>
-      </div>
-
       <h2 class="pf-sub t-phone">Settings</h2>
 
       <div class="pref-group">
@@ -4719,6 +4714,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <button class="btn btn-sm push-cta" type="button" id="p-push-btn">Enable</button>
         </div>
         <div id="p-alerts"></div>
+      </div>
+
+      <div class="pref-group">
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Legal &amp; Policies</h2>
+        <div class="pref-row">
+          <div><strong>Terms of Use</strong><small>Guidelines for using the NPRC member portal and events.</small></div>
+          <button class="btn btn-ghost btn-sm" type="button" id="p-terms-btn">View</button>
+        </div>
+        <div class="pref-row">
+          <div><strong>Privacy Policy</strong><small>How your member info, slips, and photos are protected.</small></div>
+          <button class="btn btn-ghost btn-sm" type="button" id="p-privacy-btn">View</button>
+        </div>
       </div>
 
       <div class="pref-group" data-site>
@@ -7538,9 +7545,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('row-crounds').hidden = !chess || document.getElementById('f-cfmt').value !== 'swiss';
     document.getElementById('f-teams-l').textContent = (chess || digu) ? 'Maximum players' : 'Maximum teams';
     document.getElementById('f-cfmt').disabled = !!(chess && editing && editing.chess && (editing.chess.rounds || []).length);
+    var grpOpt = f.format.querySelector('option[value="groups"]');
+    if (grpOpt) { grpOpt.hidden = digu; grpOpt.disabled = digu; }
+    if (digu && f.format.value === 'groups') f.format.value = 'knockout';
     document.getElementById('row-teams').hidden = !!special || single;
     document.getElementById('row-format').hidden = !!special || chess || !!(editing && editing.format === 'single');
-    document.getElementById('row-groups').hidden = !!special || chess || f.format.value !== 'groups';
+    document.getElementById('row-groups').hidden = !!special || chess || digu || f.format.value !== 'groups';
     document.getElementById('row-single').hidden = !single;
     document.getElementById('row-time').hidden = !single;
     document.getElementById('form-title').textContent = (editing ? 'Edit ' : 'New ') + (single ? 'match' : run ? 'challenge' : photo ? 'photo competition' : sadaqat ? 'Sadaqat fundraiser' : 'tournament');
@@ -9784,11 +9794,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     );
     // Single match: Fixtures, Stats, Players, Teams only; Digu (Gin Rummy): hide football Stats/Goals & relabel Teams -> Players
     if (isSingle && (detail.tab === 'Standings' || detail.tab === 'Groups')) detail.tab = 'Fixtures';
-    if (type.digu && (detail.tab === 'Stats' || detail.tab === 'Players')) detail.tab = 'Fixtures';
+    if (type.digu && (detail.tab === 'Stats' || detail.tab === 'Players' || detail.tab === 'Groups')) detail.tab = 'Fixtures';
     if ((t.predOff || type.digu || type.photo || type.sadaqat) && detail.tab === 'Predictions') detail.tab = isSingle ? 'Fixtures' : 'Standings';
     Array.prototype.forEach.call(dTabs.children, function (b) {
       var orig = b.dataset.origTab || (b.dataset.origTab = b.textContent.trim());
-      b.hidden = (isSingle && (orig === 'Standings' || orig === 'Groups')) || (type.digu && (orig === 'Stats' || orig === 'Players'));
+      b.hidden = (isSingle && (orig === 'Standings' || orig === 'Groups')) || (type.digu && (orig === 'Stats' || orig === 'Players' || orig === 'Groups'));
       b.textContent = type.digu ? (orig === 'Fixtures' ? 'Matches' : orig === 'Teams' ? 'Players' : orig) : orig;
     });
     var addTmBtn = document.getElementById('d-add-team');
@@ -14626,7 +14636,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return tournaments.filter(function (t) { return visibleTo(t) && !typeOf(t.category).quiz && ((t.predictions || []).length || (t.bonus || []).length); })
       .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
   }
-  var lbPick = '';
+  var lbPick = null;
+  function defaultLbPick(list) {
+    if (!list.length) return '';
+    var live = list.filter(function (t) { return statusOf(t) === 'live'; });
+    if (live.length) return live[0].id;
+    var done = list.filter(function (t) { return statusOf(t) === 'completed'; });
+    if (done.length) return done[0].id;
+    return list[0].id;
+  }
   // Points from award picks (champion, top scorer, King, Best 5)
   function awTxt(rw) { return rw && rw.bonus ? ' · +' + rw.bonus + ' awards' : ''; }
   function allTimePredictors(only) {
@@ -14672,7 +14690,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function renderLeaderboard() {
     var list = lbTournaments();
-    if (lbPick && !list.some(function (t) { return t.id === lbPick; })) lbPick = '';
+    if (lbPick === null || (lbPick && !list.some(function (t) { return t.id === lbPick; }))) {
+      lbPick = defaultLbPick(list);
+    }
     var pickT = lbPick ? list.filter(function (t) { return t.id === lbPick; })[0] : null;
     var root = document.getElementById('lb-body'), rows = allTimePredictors(lbPick);
     var me = myKey();
@@ -21576,6 +21596,104 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }, trigger);
   }
   document.getElementById('fb-open').addEventListener('click', function (e) { openFeedback(e.currentTarget); });
+
+  // ===== Legal Modals (Terms of Use & Privacy Policy) =====
+  function openLegalModal(kind, trigger) {
+    var isTerms = kind === 'terms';
+    var wrap = el('div', 'modal');
+    var bd = el('div', 'modal-backdrop');
+    var sh = el('div', 'sheet');
+    sh.setAttribute('role', 'dialog');
+    sh.setAttribute('aria-modal', 'true');
+    var title = isTerms ? 'Terms of Use' : 'Privacy Policy';
+    var clubName = (prefs && prefs.name) ? prefs.name : 'Noonu Police Recreation Club (NPRC)';
+    var bodyHtml = isTerms
+      ? '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
+        + '<p>Welcome to the <strong>' + esc(clubName) + '</strong> member application. By signing in and using this app, you agree to the following terms:</p>'
+        + '<p><strong>1. Membership &amp; Access</strong><br>Accounts are issued to authorized club members using their Service Number / Member ID. You are responsible for keeping your password private and not sharing your account.</p>'
+        + '<p><strong>2. Competitions, Predictions &amp; Quizzes</strong><br>All match predictions, daily quizzes, photo entries, and tournament registrations must be submitted honestly. Photo competition entries must be your own original work. Admins and referees reserve the right to disqualify unfair or duplicate entries.</p>'
+        + '<p><strong>3. Club Fund &amp; Sadaqat Contributions</strong><br>Transfer slips uploaded for monthly club dues or Sadaqat fundraising must be genuine bank receipts. All slips remain subject to verification and adjustment by Club Fund administrators.</p>'
+        + '<p><strong>4. Respectful Conduct</strong><br>Feedback, polls, and event interactions must remain respectful and in line with club standards and bylaws.</p>'
+        + '<p style="color:var(--fg-muted);font-size:12px;">These terms may be updated by the Executive Committee as club features evolve.</p>'
+        + '</div>'
+      : '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
+        + '<p><strong>' + esc(clubName) + '</strong> respects your privacy. This policy explains how your information is handled inside the app:</p>'
+        + '<p><strong>1. Information We Store</strong><br>We store your Member ID / Service Number, name, committee role (if any), competition entries, prediction scores, poll votes, feedback messages, and uploaded transfer slips or competition photos.</p>'
+        + '<p><strong>2. How It Is Used</strong><br>Your data is used strictly to run club tournaments, leaderboards, event planning, monthly club fund tracking, Sadaqat fundraising transparency, and club push notifications.</p>'
+        + '<p><strong>3. Visibility &amp; Security</strong><br>Transfer slips and personal payment histories are visible only to you and authorized Club Fund administrators. Photo competition EXIF metadata is visible only to judges/admins for authenticity verification. Anonymous Sadaqat donations hide your name from other members.</p>'
+        + '<p><strong>4. Data Corrections &amp; Removal</strong><br>We never sell or share member data with third parties. To update your profile details or request removal of an upload, contact a club administrator.</p>'
+        + '</div>';
+    sh.innerHTML = '<div class="sheet-head"><h3>' + title + '</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
+      + '<div class="sheet-body" style="max-height:68vh;overflow:auto;">' + bodyHtml + '</div>'
+      + '<div class="sheet-actions"><button class="btn btn-sm" type="button" data-lg-ok>Close</button></div>';
+    function close() { wrap.remove(); if (trigger && trigger.focus) try { trigger.focus(); } catch (e) {} }
+    bd.addEventListener('click', close);
+    sh.querySelector('.sheet-close').addEventListener('click', close);
+    sh.querySelector('[data-lg-ok]').addEventListener('click', close);
+    wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
+  }
+  var termsBtn = document.getElementById('p-terms-btn');
+  if (termsBtn) termsBtn.addEventListener('click', function (e) { openLegalModal('terms', e.currentTarget); });
+  var privacyBtn = document.getElementById('p-privacy-btn');
+  if (privacyBtn) privacyBtn.addEventListener('click', function (e) { openLegalModal('privacy', e.currentTarget); });
+
+  // ===== Non-Intrusive Random Feedback Prompt =====
+  (function initRandomFeedbackPrompt() {
+    var KEY = 'nprc_fb_prompt_v1';
+    var shownThisSession = false;
+    function readState() {
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null') || { nextAt: 0, dismissed: 0 }; }
+      catch (e) { return { nextAt: 0, dismissed: 0 }; }
+    }
+    function saveBackoff(dismissed) {
+      var days = dismissed >= 2 ? (28 + Math.floor(Math.random() * 18)) : (14 + Math.floor(Math.random() * 15));
+      try { localStorage.setItem(KEY, JSON.stringify({ nextAt: Date.now() + days * 86400000, dismissed: dismissed })); } catch (e) {}
+    }
+    function maybeAsk() {
+      if (shownThisSession || !auth || !auth.account) return;
+      // Don't interrupt if any modal or sheet is open
+      if (document.querySelector('.modal:not([hidden]), .ov.on, #fb-modal:not([hidden])')) return;
+      var st = readState();
+      if (Date.now() < (st.nextAt || 0)) return;
+      // Random ~22% chance per eligible session so it feels natural and never nags
+      if (Math.random() > 0.22) {
+        // Defer a few random days even when skipped by chance
+        try { localStorage.setItem(KEY, JSON.stringify({ nextAt: Date.now() + (3 + Math.floor(Math.random() * 5)) * 86400000, dismissed: st.dismissed || 0 })); } catch (e) {}
+        return;
+      }
+      shownThisSession = true;
+      var card = document.createElement('div');
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', 'Quick feedback');
+      card.style.cssText = 'position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:920;max-width:340px;width:calc(100vw - 32px);background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.28);display:grid;gap:10px;animation:fadeUp .22s ease;';
+      card.innerHTML = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">'
+        + '<div><strong style="font-size:14.5px;display:block;">Got a quick suggestion?</strong>'
+        + '<small style="color:var(--fg-muted);font-size:12.5px;line-height:1.4;display:block;margin-top:2px;">Tell us how we can make the NPRC app even better for you.</small></div>'
+        + '<button type="button" data-fbp-no aria-label="Dismiss" style="background:none;border:0;color:var(--fg-muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;">×</button>'
+        + '</div>'
+        + '<div style="display:flex;gap:8px;justify-content:flex-end;">'
+        + '<button type="button" class="btn btn-ghost btn-xs" data-fbp-no>Maybe later</button>'
+        + '<button type="button" class="btn btn-xs" data-fbp-go>Send feedback</button>'
+        + '</div>';
+      var autoTimer = null;
+      function dismiss() {
+        clearTimeout(autoTimer);
+        if (card.parentNode) card.remove();
+        saveBackoff((st.dismissed || 0) + 1);
+      }
+      card.querySelectorAll('[data-fbp-no]').forEach(function (b) { b.addEventListener('click', dismiss); });
+      card.querySelector('[data-fbp-go]').addEventListener('click', function () {
+        clearTimeout(autoTimer);
+        if (card.parentNode) card.remove();
+        saveBackoff(st.dismissed || 0);
+        openFeedback();
+      });
+      document.body.appendChild(card);
+      // If ignored for 18s, quietly hide and back off
+      autoTimer = setTimeout(dismiss, 18000);
+    }
+    setTimeout(maybeAsk, 28000);
+  })();
   document.getElementById('fb-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var err = document.getElementById('fb-err'), text = document.getElementById('fb-text').value.trim().slice(0, 1000);
@@ -21583,7 +21701,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!text && !fbRating) return fail('Pick a star rating or write a message.');
     if (!auth.account) return fail('Sign in to send feedback.');
     var body = { member: auth.account.id, name: auth.account.name, text: text, rating: fbRating, at: new Date().toISOString(), read: false };
-    function done() { fbModal.hidden = true; renderMyFeedback(); toast('Thank you! Your feedback was sent. Replies show under Send feedback.'); }
+    function done() {
+      fbModal.hidden = true; renderMyFeedback();
+      try {
+        var cool = (60 + Math.floor(Math.random() * 31)) * 86400000;
+        localStorage.setItem('nprc_fb_prompt_v1', JSON.stringify({ nextAt: Date.now() + cool, dismissed: 0 }));
+      } catch (e) {}
+      toast('Thank you! Your feedback was sent. Replies show under Send feedback.');
+    }
     if (FB_MODE) {
       if (!fb.user) return fail('Sign in again to send feedback.');
       body.uid = fb.user.uid;
