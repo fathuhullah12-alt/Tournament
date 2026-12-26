@@ -302,21 +302,13 @@ service cloud.firestore {
              myId() in get(evPath).data.editors;
     }
 
-    // Verifies the user submitted the exact admin-issued 6-digit WhatsApp code
-    // within the 5-attempt limit via joinpass/{uid} against joincode/{memberId}.
-    function hasValidJoinCode(memberId) {
-      let jpPath = /databases/$(database)/documents/joinpass/$(request.auth.uid);
-      let jcPath = /databases/$(database)/documents/joincode/$(memberId);
-      return isAuthenticated() &&
-             exists(jpPath) &&
-             exists(jcPath) &&
-             get(jpPath).data.id == memberId &&
-             get(jpPath).data.code is string &&
-             get(jpPath).data.code == get(jcPath).data.code &&
-             get(jpPath).data.tries is int &&
-             get(jpPath).data.tries >= 1 &&
-             get(jpPath).data.tries <= 5 &&
-             (!('uid' in get(jcPath).data) || get(jcPath).data.uid == request.auth.uid);
+    // Verifies a pre-approved member ID exists and is eligible for first-time signup
+    // (joined != true) or an admin-authorized password reset (reset == true).
+    function isEligibleForJoinOrReset(memberId) {
+      let mPath = /databases/$(database)/documents/members/$(memberId);
+      return exists(mPath) &&
+             (get(mPath).data.joined != true ||
+              ('reset' in get(mPath).data && get(mPath).data.reset == true));
     }
 
     // ===============================================================
@@ -915,7 +907,7 @@ service cloud.firestore {
     }
 
     // ===============================================================
-    // 2. Auth, Membership & WhatsApp Verification Lifecycle
+    // 2. Auth & Pre-Approved Membership Lifecycle
     // ===============================================================
 
     match /uids/{uid} {
@@ -929,9 +921,9 @@ service cloud.firestore {
          !exists(/databases/$(database)/documents/site/owner) &&
          getAfter(/databases/$(database)/documents/site/owner).data.uid == request.auth.uid &&
          getAfter(/databases/$(database)/documents/site/owner).data.id == request.resource.data.id) ||
-        // WhatsApp verification code completion batch (finishJoin)
+        // Direct signup / admin-authorized password reset batch for pre-approved member ID
         (isOwner(uid) &&
-         hasValidJoinCode(request.resource.data.id) &&
+         isEligibleForJoinOrReset(request.resource.data.id) &&
          getAfter(/databases/$(database)/documents/members/$(request.resource.data.id)).data.uid == request.auth.uid)
       );
 
@@ -939,7 +931,7 @@ service cloud.firestore {
         isAdmin() ||
         (isOwner(uid) &&
          resource.data.id == request.resource.data.id &&
-         hasValidJoinCode(request.resource.data.id) &&
+         isEligibleForJoinOrReset(request.resource.data.id) &&
          getAfter(/databases/$(database)/documents/members/$(request.resource.data.id)).data.uid == request.auth.uid)
       );
 
@@ -979,10 +971,9 @@ service cloud.firestore {
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resetAsked']) &&
          request.resource.data.resetAsked == true) ||
 
-        // 4. WhatsApp-verified account join or admin-authorized password reset (finishJoin)
+        // 4. First-time signup or admin-authorized password reset on pre-approved member ID
         (isAuthenticated() &&
-         (resource.data.joined != true || resource.data.reset == true) &&
-         hasValidJoinCode(memberId) &&
+         (resource.data.joined != true || ('reset' in resource.data && resource.data.reset == true)) &&
          request.resource.data.uid == request.auth.uid &&
          request.resource.data.joined == true &&
          !('reset' in request.resource.data) &&
@@ -998,44 +989,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Legacy WhatsApp OTP collections — locked down to Admin read/delete only
     match /joinreq/{memberId} {
-      // Contains WhatsApp phone number PII — strictly Admin read-only
-      allow read: if isAdmin();
-
-      // Authenticated signup/reset applicant for an eligible unjoined or admin-reset member ID
-      allow create, update: if isAuthenticated() &&
-                               isValidJoinReq(request.resource.data, memberId) &&
-                               request.resource.data.uid == request.auth.uid &&
-                               exists(/databases/$(database)/documents/members/$(memberId)) &&
-                               (get(/databases/$(database)/documents/members/$(memberId)).data.joined != true ||
-                                get(/databases/$(database)/documents/members/$(memberId)).data.reset == true);
-
-      allow delete: if isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow read, delete: if isAdmin();
+      allow create, update: if false;
     }
 
     match /joincode/{memberId} {
-      // Secret 6-digit verification codes — strictly Admin only (verified server-side via rules)
-      allow read: if isAdmin();
-      allow create, update: if isAdmin() && isValidJoinCode(request.resource.data);
-      allow delete: if isAdmin();
+      allow read, delete: if isAdmin();
+      allow create, update: if false;
     }
 
     match /joinpass/{uid} {
-      allow get: if isOwner(uid) || isAdmin();
-      allow list: if isAdmin();
-
-      // Strictly monotonic 1..5 attempt counter prevents brute-forcing 6-digit codes
-      allow create: if isOwner(uid) &&
-                       isValidJoinPass(request.resource.data) &&
-                       request.resource.data.tries == 1;
-
-      allow update: if isOwner(uid) &&
-                       isValidJoinPass(request.resource.data) &&
-                       resource.data.tries < 5 &&
-                       request.resource.data.tries == resource.data.tries + 1;
-
-      // Non-admins cannot delete joinpass to reset their 5-try lock
-      allow delete: if isAdmin();
+      allow read, delete: if isAdmin();
+      allow create, update: if false;
     }
 
     // ===============================================================

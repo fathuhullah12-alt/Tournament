@@ -6283,7 +6283,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <label class="field"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
       <label class="field" id="au-pass2-row" hidden><span>Password again</span><input id="au-pass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Type the same password"></label>
       <label class="stay"><input id="au-stay" type="checkbox" checked><span class="stay-box"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Stay signed in</span></label>
-      <p class="auth-reset" id="au-reset-note" hidden>Your password was reset. Type your WhatsApp number and a new password. The admin sends you a code to finish.</p>
+      <p class="auth-reset" id="au-reset-note" hidden>Your password was reset. Type a new password to sign in.</p>
       <div class="jr-step" id="au-code-step" hidden>
         <span class="jr-ic"><svg class="i"><use href="#ic-whatsapp"/></svg></span>
         <p><b>Almost done</b>We asked the club admins to check it's you. They will send a 6-digit code to your WhatsApp <strong id="au-code-wa"></strong>. Type it here to finish.</p>
@@ -17975,6 +17975,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function wrongCodeMsg(n) { var left = JOIN_TRIES - n; return left > 0 ? 'That code is not right, or the admin has not sent it yet. ' + left + (left === 1 ? ' try' : ' tries') + ' left.' : JOIN_LOCKED; }
   function renderJoinReqs() {
     var box = document.getElementById('jr-group'); if (!box) return;
+    box.hidden = true;
+    return;
     var L = isSiteAdmin() ? openReqs() : [];
     box.hidden = !L.length;
     document.getElementById('jr-count').textContent = L.length;
@@ -18202,7 +18204,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     document.getElementById('au-name-row').hidden = !(ok && !m.name);
     var rm = authMode === 'signin' ? memberById(cleanId(document.getElementById('au-id').value)) : null;
-    document.getElementById('au-wa-row').hidden = !((up && !(m && m.joined)) || (rm && rm.joined && rm.reset));
+    document.getElementById('au-wa-row').hidden = true;
     document.getElementById('au-reset-note').hidden = !(rm && rm.joined && rm.reset);
     syncPass2();
   }
@@ -18218,8 +18220,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var pass = document.getElementById('au-pass').value;
     var id = cleanId(document.getElementById('au-id').value);
     if (!id) return fail('Enter your member ID.', 'au-id');
-    var waRow = document.getElementById('au-wa-row');
-    if (!waRow.hidden && waDigits(document.getElementById('au-wa').value).length < 7 && !joinPassed[id]) return fail('Add your WhatsApp number. The admin sends your code there.', 'au-wa');
     if (needPass2() && pass.length >= 6 && pass !== document.getElementById('au-pass2').value) return fail('The two passwords are not the same. Type them again.', 'au-pass2');
     if (FB_MODE) return fbSubmit(id, pass, fail);
     var m = memberById(id);
@@ -18229,12 +18229,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var name = m.name || document.getElementById('au-name').value.trim();
     if (!name) return fail('Add your name.', 'au-name');
     if (pass.length < 6) return fail('The password needs at least 6 characters.', 'au-pass');
-    if ((authMode === 'signup' || m.reset) && !joinPassed[id]) {
-      var rq = { id: m.id, name: name, phone: document.getElementById('au-wa').value.trim(), at: new Date().toISOString() };
-      if (m.reset) rq.reset = true;
-      jrSetDoc('joinreq/' + m.id, rq).then(function () { showCodeStep({ id: m.id, name: name, phone: rq.phone, pass: pass, reset: !!m.reset }); }, function () { fail('Could not send your request. Check your internet.'); });
-      return;
-    }
     if (authMode === 'signup') {
       delete joinPassed[id];
       m.name = name; m.joined = true; m.joinedAt = new Date().toISOString();
@@ -20943,7 +20937,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('ad-hi').textContent = (me ? 'Hi ' + me + '. ' : '') + 'Everything you look after, in one place.';
     var unread = feedback ? feedback.filter(function (f) { return !f.read; }).length : 0;
     var items = [
-      { n: openReqs().length, label: 'Join requests', ic: 'ic-user-plus', c: '#2a6fc9', go: function () { adGo('#members', 'jr-group'); } },
       { n: members.filter(function (m) { return m.resetAsked; }).length, label: 'Password resets', ic: 'ic-key', c: '#d0703f', go: function () { adGo('#members', 'm-box'); } },
       { n: unread, label: 'Unread feedback', ic: 'ic-chat', c: '#c43f6c', go: function () { adGo('#feedback'); } },
       { n: adFund, label: 'Fund slips waiting', ic: 'ic-doc', c: '#0f766e', href: 'fund.html' },
@@ -21164,7 +21157,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           m.reset = true; delete m.resetAsked;
           if (FB_MODE) m.v = (m.v || 0) + 1; // their next login is a new one; the old password stops working
           writeMember(m); renderMembers();
-          toast('Password reset for ' + (m.name || m.id) + '. When they pick a new password, a request shows here to send them a code.');
+          toast('Password reset for ' + (m.name || m.id) + '. They can now sign in with their ID and set a new password.');
         });
         ctrls.appendChild(key);
       } else if (FB_MODE) {
@@ -21445,16 +21438,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (!name) throw { msg: 'Add your name.', field: 'au-name' };
         var email = fbEmail(id, m.v || 0);
         if (m.joined && !m.reset) return fbLogin(email, pass, false).then(function () { return 'in'; });
-        if (!m.joined || m.reset) {
-          var phone = document.getElementById('au-wa').value.trim();
-          if (waDigits(phone).length < 7) throw { msg: 'Add your WhatsApp number. The admin sends your code there.', field: 'au-wa' };
-          return fbLogin(email, pass, true).then(function (cred) {
-            var rq = { id: id, uid: cred.user.uid, name: name, phone: phone, at: new Date().toISOString() };
-            if (m.reset) rq.reset = true;
-            return fb.db.collection('joinreq').doc(id).set(rq);
-          }).then(function () { throw { codeStep: { id: id, name: name, phone: phone, m: m } }; });
-        }
-        // A new account, or a new password after a reset: link a fresh login to this ID
+        // A new account, or a new password after a reset: link a fresh login directly to this pre-approved ID (no admin OTP)
         return fbLogin(email, pass, true).then(function (cred) {
           var del = firebase.firestore.FieldValue.delete(), b = fb.db.batch();
           var upd = { uid: cred.user.uid, joined: true, name: name };
@@ -21670,7 +21654,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function updateFbBadge() {
     var n = isSiteAdmin() && feedback ? feedback.filter(function (f) { return !f.read; }).length : 0;
     var rs = isSiteAdmin() ? members.filter(function (m) { return m.resetAsked; }).length : 0;
-    var jr = isSiteAdmin() ? openReqs().length : 0;
+    var jr = 0;
     if (jr > jrSeen && jrSeen >= 0) toast(jr === 1 ? 'New join request. Open Members to send the code.' : jr + ' join requests waiting. Open Members to send the codes.');
     if (membersLoaded || !FB_MODE) jrSeen = jr;
     var b = document.getElementById('fb-badge');
