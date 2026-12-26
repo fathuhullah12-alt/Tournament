@@ -17753,7 +17753,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!cloud || readOnly) return;
     clearTimeout(siteTimer);
     siteTimer = setTimeout(function () {
-      var body = { name: prefs.name || '', logo: prefs.logo || null, phone: prefs.phone || '', yt: prefs.yt || '', off: prefs.off || {}, accent: prefs.accent || '' };
+      var body = { name: prefs.name || '', logo: prefs.logo || null, phone: prefs.phone || '', vpPhone: prefs.vpPhone || '', mediaPhone: prefs.mediaPhone || '', yt: prefs.yt || '', off: prefs.off || {}, accent: prefs.accent || '' };
       var json = JSON.stringify(body);
       if (json === siteSynced) return;
       cloud.doc('site/settings').set(body).then(function () { siteSynced = json; }, cloudError);
@@ -17765,9 +17765,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return;
     }
     var d = snap.data();
-    siteSynced = JSON.stringify({ name: d.name || '', logo: d.logo || null, phone: d.phone || '', yt: d.yt || '', off: d.off || {}, accent: d.accent || '' });
+    siteSynced = JSON.stringify({ name: d.name || '', logo: d.logo || null, phone: d.phone || '', vpPhone: d.vpPhone || '', mediaPhone: d.mediaPhone || '', yt: d.yt || '', off: d.off || {}, accent: d.accent || '' });
     if (siteTimer && !snap.metadata.hasPendingWrites) return;
-    prefs.name = d.name || ''; prefs.logo = d.logo || null; prefs.phone = d.phone || ''; prefs.yt = d.yt || ''; prefs.off = d.off && typeof d.off === 'object' ? d.off : {}; prefs.accent = typeof d.accent === 'string' ? d.accent : '';
+    prefs.name = d.name || ''; prefs.logo = d.logo || null; prefs.phone = d.phone || ''; prefs.vpPhone = d.vpPhone || ''; prefs.mediaPhone = d.mediaPhone || ''; prefs.yt = d.yt || ''; prefs.off = d.off && typeof d.off === 'object' ? d.off : {}; prefs.accent = typeof d.accent === 'string' ? d.accent : '';
     if (!prefs.logo) delete prefs.logo;
     drawYt();
     try { localStorage.setItem('prefs', JSON.stringify(prefs)); } catch (e) {}

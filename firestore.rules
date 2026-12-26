@@ -26,7 +26,7 @@ rules_version = '2';
 //     - name: string (required, 0..80)
 //     - joined: bool (required)
 //     - uid: string (optional, 1..128)
-//     - v: int (optional, 0..1000, login version incremented on reset/decline)
+//     - v: int (optional, 0..10000000, login version seeded from epoch mod 1e6, incremented on reset/decline)
 //     - reset: bool (optional, admin-only)
 //     - resetAsked: bool (optional)
 //     - events: bool (optional, admin-only event manager flag)
@@ -373,7 +373,9 @@ service cloud.firestore {
       return id is string &&
              id.size() >= 1 &&
              id.size() <= 40 &&
-             id.matches('^[A-Za-z0-9_.:@+-]+$');
+             id != '.' &&
+             id != '..' &&
+             id.matches('^[A-Za-z0-9_.:@+~-]+$');
     }
 
     function isPositive(field) {
@@ -449,7 +451,7 @@ service cloud.firestore {
              (!('resetAsked' in data) || data.resetAsked is bool) &&
              (!('reset' in data) || data.reset is bool) &&
              (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128)) &&
-             (!('v' in data) || (data.v is int && data.v >= 0 && data.v <= 1000)) &&
+             (!('v' in data) || (data.v is int && data.v >= 0 && data.v <= 10000000)) &&
              (!('events' in data) || data.events is bool) &&
              (!('fund' in data) || data.fund is bool) &&
              (!('title' in data) || (data.title is string && data.title.size() <= 60)) &&
