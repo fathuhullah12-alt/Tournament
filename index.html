@@ -4621,7 +4621,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             <div><strong>NPRC Law &amp; Bylaws (ހިންގާ ގަވާއިދު)</strong><small>Official 19-article constitution covering membership, monthly dues, ExCo elections &amp; club finances.</small></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-ghost btn-sm" type="button" id="club-laws-view">Summary</button>
-              <a class="btn btn-sm" href="NPRC-Club-Regulations.pdf" target="_blank" rel="noopener">Official PDF</a>
+              <button class="btn btn-sm" type="button" id="club-laws-pdf">Official PDF</button>
             </div>
           </div>
         </article>
@@ -21629,7 +21629,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<p><strong>Article 6 · Monthly Club Fund (ޗަންދާ)</strong><br>• Commissioned Officers: <strong>MVR 150 / month</strong><br>• Non-Commissioned Officers: <strong>MVR 100 / month</strong><br>• Civil Staff: <strong>MVR 50 / month</strong><br>Dues must be paid to the Treasurer before the <strong>8th</strong> of each calendar month (notice issued after the 8th; unpaid names published after the <strong>10th</strong>). Detailed monthly reports are published before the 10th of the following month. Non-paying members may be excluded from club recreational events (excluding national/institutional representation).</p>'
         + '<p><strong>Articles 7–8 · Sponsorships, Spending &amp; Sadaqat</strong><br>Sponsorships must follow the Maldives Police Service Act and Sponsorship Board Order. Club funds may only be used for club objectives (never personal use). Cash prizes require external sponsorship. Community/welfare aid (Sadaqat) for Noonu Atoll residents is permitted with Executive Committee approval.</p>'
         + '<p><strong>Articles 9–17 · Executive Committee, Elections &amp; Amendments</strong><br>Led by a 9-member elected Executive Committee serving a 1-year term (1 Jan – 31 Dec): President, Vice President, General Secretary, Treasurer, Event Coordinator, Media Coordinator, 2 General Members, and 1 Female Member. Annual activity and financial statements are published at least 5 days before term end. Bylaw amendments require ExCo majority, Atoll Station In-Charges majority, and Atoll Commander approval.</p>'
-        + '<div style="margin-top:4px;"><a class="btn btn-sm" href="NPRC-Club-Regulations.pdf" target="_blank" rel="noopener">Open Official Signed PDF (12 Pages)</a></div>'
+        + '<div style="margin-top:4px;"><button class="btn btn-sm" type="button" data-lg-pdf>View Official Signed PDF (12 Pages)</button></div>'
         + '</div>';
     } else if (kind === 'terms') {
       bodyHtml = '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
@@ -21663,12 +21663,110 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     sh.querySelector('[data-lg-ok]').addEventListener('click', close);
     var lwBtn = sh.querySelector('[data-lg-laws]');
     if (lwBtn) lwBtn.addEventListener('click', function () { wrap.remove(); openLegalModal('laws', trigger); });
+    var pdfBtn = sh.querySelector('[data-lg-pdf]');
+    if (pdfBtn) pdfBtn.addEventListener('click', function () { wrap.remove(); openPdfViewerModal('NPRC-Club-Regulations.pdf', 'NPRC Governing Regulations', trigger); });
     wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
+  }
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else reject(new Error('pdfjs missing'));
+      };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function openPdfViewerModal(pdfUrl, title, trigger) {
+    var ov = document.createElement('div');
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', title || 'Document Viewer');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:980;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;';
+    ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex:none;">'
+      + '<div style="min-width:0;"><strong style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(title || 'Document') + '</strong><small id="pdfv-meta" style="color:var(--fg-muted);font-size:12px;">Loading document…</small></div>'
+      + '<div style="display:flex;align-items:center;gap:6px;flex:none;">'
+      + '<button type="button" class="btn btn-ghost btn-xs" id="pdfv-zm" aria-label="Zoom out">−</button>'
+      + '<button type="button" class="btn btn-ghost btn-xs" id="pdfv-zp" aria-label="Zoom in">+</button>'
+      + '<a class="btn btn-ghost btn-xs" href="' + esc(pdfUrl) + '" download>Download</a>'
+      + '<button type="button" class="btn btn-xs" id="pdfv-close">Close</button>'
+      + '</div></div>'
+      + '<div id="pdfv-body" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 12px 32px;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--bg-muted,var(--bg));">'
+      + '<p id="pdfv-msg" style="color:var(--fg-muted);font-size:13.5px;margin-top:40px;">Loading pages…</p>'
+      + '</div>';
+    function close() {
+      document.removeEventListener('keydown', onEsc);
+      ov.remove();
+      if (trigger && trigger.focus) try { trigger.focus(); } catch (e) {}
+    }
+    function onEsc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onEsc);
+    ov.querySelector('#pdfv-close').addEventListener('click', close);
+    document.body.appendChild(ov);
+
+    var body = ov.querySelector('#pdfv-body'), meta = ov.querySelector('#pdfv-meta');
+    var pdfDoc = null, zoom = 1.0, renderToken = 0;
+
+    function renderAllPages() {
+      if (!pdfDoc) return;
+      var tok = ++renderToken;
+      body.textContent = '';
+      var maxW = Math.min(860, Math.max(280, body.clientWidth - 24));
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var chain = Promise.resolve();
+      for (var p = 1; p <= pdfDoc.numPages; p++) {
+        (function (pageNum) {
+          chain = chain.then(function () {
+            if (tok !== renderToken) return;
+            return pdfDoc.getPage(pageNum).then(function (page) {
+              if (tok !== renderToken) return;
+              var vp0 = page.getViewport({ scale: 1 });
+              var cssScale = (maxW / vp0.width) * zoom;
+              var vp = page.getViewport({ scale: cssScale * dpr });
+              var wrap = document.createElement('div');
+              wrap.style.cssText = 'background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.18);position:relative;max-width:100%;';
+              var cv = document.createElement('canvas');
+              cv.width = Math.floor(vp.width);
+              cv.height = Math.floor(vp.height);
+              cv.style.cssText = 'display:block;width:' + Math.floor(vp0.width * cssScale) + 'px;height:auto;max-width:none;';
+              var pgTag = document.createElement('span');
+              pgTag.textContent = pageNum + ' / ' + pdfDoc.numPages;
+              pgTag.style.cssText = 'position:absolute;right:10px;bottom:8px;padding:2px 8px;border-radius:99px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;font-weight:700;';
+              wrap.appendChild(cv);
+              wrap.appendChild(pgTag);
+              body.appendChild(wrap);
+              return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+            });
+          });
+        })(p);
+      }
+    }
+
+    ov.querySelector('#pdfv-zm').addEventListener('click', function () { zoom = Math.max(0.7, +(zoom - 0.2).toFixed(2)); renderAllPages(); });
+    ov.querySelector('#pdfv-zp').addEventListener('click', function () { zoom = Math.min(2.2, +(zoom + 0.2).toFixed(2)); renderAllPages(); });
+
+    loadPdfJs().then(function (lib) {
+      return lib.getDocument(pdfUrl).promise;
+    }).then(function (doc) {
+      pdfDoc = doc;
+      meta.textContent = doc.numPages + ' pages · Official Signed Copy';
+      renderAllPages();
+    }).catch(function () {
+      meta.textContent = 'Embedded viewer fallback';
+      body.innerHTML = '<iframe src="' + esc(pdfUrl) + '#view=FitH" title="' + esc(title || 'PDF') + '" style="width:100%;max-width:900px;height:100%;min-height:75vh;border:0;border-radius:10px;background:#fff;"></iframe>';
+    });
   }
   var lawsBtn = document.getElementById('p-laws-btn');
   if (lawsBtn) lawsBtn.addEventListener('click', function (e) { openLegalModal('laws', e.currentTarget); });
   var clubLawsBtn = document.getElementById('club-laws-view');
   if (clubLawsBtn) clubLawsBtn.addEventListener('click', function (e) { openLegalModal('laws', e.currentTarget); });
+  var clubLawsPdfBtn = document.getElementById('club-laws-pdf');
+  if (clubLawsPdfBtn) clubLawsPdfBtn.addEventListener('click', function (e) { openPdfViewerModal('NPRC-Club-Regulations.pdf', 'NPRC Governing Regulations', e.currentTarget); });
   var termsBtn = document.getElementById('p-terms-btn');
   if (termsBtn) termsBtn.addEventListener('click', function (e) { openLegalModal('terms', e.currentTarget); });
   var privacyBtn = document.getElementById('p-privacy-btn');
