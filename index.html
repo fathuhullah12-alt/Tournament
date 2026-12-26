@@ -4616,13 +4616,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <article class="club-cal" id="club-cal" hidden></article>
         <article class="club-gal" id="club-gal" hidden></article>
         <article class="pref-group" id="club-laws" style="margin:0;">
-          <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Club Governing Regulations</h2>
+          <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Club Governing Regulations &amp; Contact</h2>
           <div class="pref-row">
             <div><strong>NPRC Law &amp; Bylaws (ހިންގާ ގަވާއިދު)</strong><small>Official 19-article constitution covering membership, monthly dues, ExCo elections &amp; club finances.</small></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-ghost btn-sm" type="button" id="club-laws-view">Summary</button>
               <button class="btn btn-sm" type="button" id="club-laws-pdf">Official PDF</button>
             </div>
+          </div>
+          <div class="pref-row" id="club-contact-row">
+            <div><strong>Official Club Contact</strong><small id="club-contact-txt">Primary: Acting President · If unreachable: Vice President · noonu.prc@gmail.com</small></div>
+            <div id="club-contact-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
         </article>
 
@@ -4769,8 +4773,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="pref-group" data-site>
         <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-gear"/></svg></span>Club</h2>
         <label class="pref-row field">
-          <div><strong>Admin number</strong><small>Members who forget their password are asked to call or message this number.</small></div>
+          <div><strong>Acting President number</strong><small>Primary club contact — always shown first to members.</small></div>
           <input id="p-phone" type="tel" maxlength="20" placeholder="e.g. 9912521" inputmode="tel">
+        </label>
+        <label class="pref-row field">
+          <div><strong>Vice President number</strong><small>Fallback contact if the Acting President is unable to be reached.</small></div>
+          <input id="p-vp-phone" type="tel" maxlength="20" placeholder="e.g. 7XXXXXX" inputmode="tel">
         </label>
         <label class="pref-row field">
           <div><strong>YouTube live link</strong><small>Shows a Watch live button on the home page. Leave empty to hide it.</small></div>
@@ -14508,6 +14516,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     document.getElementById('p-name').value = prefs.name || '';
     document.getElementById('p-phone').value = prefs.phone || '';
+    var vpEl = document.getElementById('p-vp-phone'); if (vpEl) vpEl.value = prefs.vpPhone || '';
     document.getElementById('p-yt').value = prefs.yt || '';
     document.getElementById('p-type').value = prefs.type || 'Futsal';
     document.getElementById('p-teams').value = prefs.teams || 8;
@@ -14548,7 +14557,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   });
   new MutationObserver(function () { if (!prefsSection.hidden) renderPrefs(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.getElementById('p-name').addEventListener('input', function (e) { prefs.name = e.target.value.trim(); savePrefs(); applyBrand(); });
-  document.getElementById('p-phone').addEventListener('input', function (e) { prefs.phone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); });
+  document.getElementById('p-phone').addEventListener('input', function (e) { prefs.phone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); renderClubContact(); });
+  var vpInp = document.getElementById('p-vp-phone');
+  if (vpInp) vpInp.addEventListener('input', function (e) { prefs.vpPhone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); renderClubContact(); });
   document.getElementById('p-yt').addEventListener('input', function (e) { prefs.yt = e.target.value.trim(); savePrefs(); drawYt(); });
   // Watch live button: only a real YouTube web link is shown
   function ytLink() {
@@ -17755,14 +17766,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     comFor = who;
     comUnsub = cloud.doc('site/committee').onSnapshot(function (d) {
       committee = posFix((d.exists && d.data() && d.data().list) || []);
-      renderCommittee(); renderProfile();
+      renderCommittee(); renderProfile(); renderClubContact();
     }, function () { comUnsub = null; comFor = null; });
   }
   function syncCommittee() {
     if (!cloud) return;
     var list = members.filter(function (m) { return m.title; }).map(function (m) { return { id: m.id, name: m.name || m.id, title: m.title }; })
       .sort(function (a, b) { return posRank(a.title) - posRank(b.title) || a.name.localeCompare(b.name); });
-    committee = list; renderCommittee(); renderProfile();
+    committee = list; renderCommittee(); renderProfile(); renderClubContact();
     cloud.doc('site/committee').set({ list: list }).catch(function () {});
   }
   var comExpanded = false;
@@ -18072,9 +18083,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (m.reset) { syncIdMatch(); ok.textContent = 'Your password is already reset. Type a new password and sign in.'; ok.hidden = false; return; }
     m.resetAsked = true;
     if (FB_MODE) fbAskReset(m); else writeMember(m);
-    ok.textContent = 'Request sent. Contact the admin to reset your password. Then come back, type your ID and a new password, and sign in.';
-    var ph = (prefs.phone || '').trim();
-    if (ph) {
+    ok.textContent = 'Request sent. Contact the Acting President (or Vice President if unable to reach) to reset your password. Then come back, type your ID and a new password, and sign in.';
+    var ph = (prefs.phone || '').trim(), vpPh = (prefs.vpPhone || '').trim();
+    if (ph || vpPh) {
+      var cb = el('span', 'au-call');
+      if (ph) {
+        var tel = el('a', 'btn btn-sm au-tel', ''); tel.href = 'tel:' + ph.replace(/[^0-9+]/g, ''); tel.appendChild(icon('ic-phone')); tel.appendChild(document.createTextNode('President ' + ph));
+        var wa = el('a', 'btn btn-sm btn-ghost', ''); wa.href = 'https://wa.me/' + (ph.replace(/[^0-9]/g, '').length <= 7 ? '960' : '') + ph.replace(/[^0-9]/g, ''); wa.target = '_blank'; wa.rel = 'noopener';
+        wa.appendChild(icon('ic-wa')); wa.appendChild(document.createTextNode('WhatsApp'));
+        cb.appendChild(tel); cb.appendChild(wa);
+      }
+      if (vpPh) {
+        var vtel = el('a', 'btn btn-sm btn-ghost', ''); vtel.href = 'tel:' + vpPh.replace(/[^0-9+]/g, ''); vtel.appendChild(icon('ic-phone')); vtel.appendChild(document.createTextNode('VP ' + vpPh));
+        cb.appendChild(vtel);
+      }
+      ok.appendChild(cb);
+    }
+    if (false) {
       var cb = el('span', 'au-call');
       var tel = el('a', 'btn btn-sm au-tel', ''); tel.href = 'tel:' + ph.replace(/[^0-9+]/g, ''); tel.appendChild(icon('ic-phone')); tel.appendChild(document.createTextNode('Call ' + ph));
       var wa = el('a', 'btn btn-sm btn-ghost', ''); wa.href = 'https://wa.me/' + (ph.replace(/[^0-9]/g, '').length <= 7 ? '960' : '') + ph.replace(/[^0-9]/g, ''); wa.target = '_blank'; wa.rel = 'noopener';
@@ -21611,6 +21636,34 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   document.getElementById('fb-open').addEventListener('click', function (e) { openFeedback(e.currentTarget); });
 
+  // ===== Official Club Contact Helper (Acting President primary, Vice President fallback) =====
+  function clubContactInfo() {
+    var src = (committee && committee.length) ? committee : (members || []);
+    var pres = src.filter(function (x) { return x && x.title === 'President'; })[0] || null;
+    var vp = src.filter(function (x) { return x && x.title === 'Vice President'; })[0] || null;
+    var pPhone = (prefs && prefs.phone) ? String(prefs.phone).trim() : '';
+    var vpPhone = (prefs && prefs.vpPhone) ? String(prefs.vpPhone).trim() : '';
+    var presLabel = 'Acting President' + (pres && pres.name ? ' (' + pres.name + ')' : '') + (pPhone ? ' · ' + pPhone : '');
+    var vpLabel = 'Vice President' + (vp && vp.name ? ' (' + vp.name + ')' : '') + (vpPhone ? ' · ' + vpPhone : '');
+    return { pres: pres, vp: vp, pPhone: pPhone, vpPhone: vpPhone, presLabel: presLabel, vpLabel: vpLabel };
+  }
+  function renderClubContact() {
+    var txt = document.getElementById('club-contact-txt'), btns = document.getElementById('club-contact-btns');
+    if (!txt || !btns) return;
+    var c = clubContactInfo();
+    txt.textContent = 'Primary: ' + c.presLabel + ' · If unreachable: ' + c.vpLabel + ' · noonu.prc@gmail.com';
+    btns.textContent = '';
+    if (c.pPhone) {
+      var a1 = el('a', 'btn btn-sm', 'Call President'); a1.href = 'tel:' + c.pPhone.replace(/[^0-9+]/g, '');
+      btns.appendChild(a1);
+    }
+    if (c.vpPhone) {
+      var a2 = el('a', 'btn btn-ghost btn-sm', 'Call VP'); a2.href = 'tel:' + c.vpPhone.replace(/[^0-9+]/g, '');
+      btns.appendChild(a2);
+    }
+  }
+  renderClubContact();
+
   // ===== Legal Modals (Terms of Use, Privacy Policy & Official NPRC Governing Regulations) =====
   function openLegalModal(kind, trigger) {
     var wrap = el('div', 'modal');
@@ -21640,7 +21693,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<p><strong>4. Transfer Slips, OCR Verification &amp; Sadaqat (Articles 6–8)</strong><br>All bank transfer slips uploaded for monthly dues, paying on behalf of another member, or Sadaqat fundraising must be genuine receipts. Slips auto-confirm only when OCR verifies both the amount and the official club account number; all entries remain subject to audit, verification, or adjustment by the Treasurer and Executive Committee.</p>'
         + '<p><strong>5. Competitions, Predictions, Quizzes &amp; Photo Entries</strong><br>Match predictions, daily quiz answers, Strava runs, chess/Digu results, and photo submissions must be honest and original. Photo competition entries must be your own unmanipulated work (original EXIF metadata is inspected by judges). Judges, referees, and admins may reject or disqualify unfair or duplicate entries.</p>'
         + '<p><strong>6. Official Branding &amp; Governance (Articles 9–17)</strong><br>The NPRC name, crest, slogan, and official app content are property of Noonu Police Recreation Club and may not be altered or misused. Terms may be updated by the Executive Committee in line with amended Club Regulations.</p>'
-        + '<p style="color:var(--fg-muted);font-size:12px;">Official Contact: Noonu Atoll Police Station (N. Manadhoo) · noonu.prc@gmail.com</p>'
+        + '<p style="color:var(--fg-muted);font-size:12px;"><strong>Official Club Contact:</strong> Primary — ' + esc(clubContactInfo().presLabel) + '. If unable to reach, contact ' + esc(clubContactInfo().vpLabel) + '. Headquarters: Noonu Atoll Police Station (N. Manadhoo) · noonu.prc@gmail.com</p>'
         + '</div>';
     } else {
       bodyHtml = '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
@@ -21649,7 +21702,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<p><strong>2. How Your Information Is Used</strong><br>Data is used exclusively for official NPRC operations: managing tournaments and events, verifying monthly dues and Sadaqat receipts, generating monthly/annual financial transparency reports (Articles 6 &amp; 16), and sending club/match push notifications.</p>'
         + '<p><strong>3. Transparency &amp; Visibility Rules</strong><br>• <em>Private Financial Slips:</em> Your transfer slip images and personal payment ledger are visible only to you and authorized Club Fund administrators/Treasurer.<br>• <em>Club Transparency Disclosures (Articles 6 &amp; 16):</em> Per NPRC Regulations, monthly collection summaries are shared with members before the 10th of each month, and unpaid dues notices after the 10th may be disclosed to members.<br>• <em>Anonymous Sadaqat:</em> Choosing "Show as Anonymous Donor" hides your identity from other members while keeping records auditable by admins.<br>• <em>Event Media (Article 10.6):</em> Photos and highlights captured at NPRC tournaments and events may be published by the Media Coordinator on club channels and social media.</p>'
         + '<p><strong>4. Data Storage, Security &amp; Third Parties</strong><br>Data is stored securely on Google Firebase (Firestore &amp; Authentication) with role-based access rules. Push alerts are delivered only when you opt in. NPRC never sells, rents, or discloses member personal data to external commercial third parties.</p>'
-        + '<p><strong>5. Your Rights &amp; Contact</strong><br>You may request corrections to your profile, update notification preferences in Profile, or request removal of uploaded media/slips (subject to club financial audit requirements under Article 10.1f &amp; Article 16) by contacting the General Secretary or Treasurer at <strong>noonu.prc@gmail.com</strong> or Noonu Atoll Police Station.</p>'
+        + '<p><strong>5. Your Rights &amp; Contact</strong><br>You may request corrections to your profile, update notification preferences in Profile, or request removal of uploaded media/slips (subject to club financial audit requirements under Article 10.1f &amp; Article 16). <strong>Primary Contact:</strong> ' + esc(clubContactInfo().presLabel) + '. <strong>If unreachable:</strong> ' + esc(clubContactInfo().vpLabel) + '. Email: <strong>noonu.prc@gmail.com</strong> · Noonu Atoll Police Station (N. Manadhoo).</p>'
         + '</div>';
     }
     sh.innerHTML = '<div class="sheet-head"><h3>' + title + '</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
