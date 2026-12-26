@@ -1,0 +1,1485 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Noonu Police Recreation Club (NPRC)
+// Shared Firebase Project: Tournament/index.html, Tournament/fund.html,
+// and Referee/index.html
+// ===============================================================
+//
+// Collection: site (singleton documents: owner, settings, committee)
+//   - site/owner: { uid: string (1..128, immutable), id: string (1..40, immutable) }
+//   - site/settings: { name: string (0..120), logo: string|null (<=250000),
+//                      phone: string (0..40), yt: string (0..300),
+//                      off: map (<=30), accent: string (0..20),
+//                      vpPhone?: string (0..40), mediaPhone?: string (0..40) }
+//   - site/committee: { list: list (<=50) }
+//
+// Collection: uids
+//   Document ID: Firebase Auth UID
+//   Fields: { id: string (1..40, linked member ID) }
+//
+// Collection: members
+//   Document ID: Member ID / Service Number (1..40)
+//   Fields:
+//     - id: string (required, 1..40, == docId, immutable for non-admins)
+//     - role: string (required, enum: 'admin'|'manager'|'referee'|'member', admin-only)
+//     - name: string (required, 0..80)
+//     - joined: bool (required)
+//     - uid: string (optional, 1..128)
+//     - v: int (optional, 0..1000, login version incremented on reset/decline)
+//     - reset: bool (optional, admin-only)
+//     - resetAsked: bool (optional)
+//     - events: bool (optional, admin-only event manager flag)
+//     - fund: bool (optional, admin-only fund staff flag)
+//     - title: string (optional, 0..60, admin-only ExCo title)
+//     - joinedAt: string (optional, 0..40, immutable once set)
+//     - lastSeen: string (optional, 0..40)
+//     - kick: number (optional, admin-only force sign-out epoch ms)
+//
+// Collection: joinreq (PII: WhatsApp phone — admin read-only)
+//   Document ID: Member ID
+//   Fields: { id: string (1..40), uid: string (1..128), name: string (1..80),
+//             phone: string (7..30), at: string (1..40), reset?: bool }
+//
+// Collection: joincode (Secret 6-digit WhatsApp code — admin read/write only)
+//   Document ID: Member ID
+//   Fields: { code: string (6 digits), at: string (1..40), by: string (0..80),
+//             uid?: string (1..128) }
+//
+// Collection: joinpass (Server-enforced 5-try brute-force gate)
+//   Document ID: Firebase Auth UID
+//   Fields: { id: string (1..40), code: string (6 digits), tries: int (1..5) }
+//
+// Collection: fund (singleton documents: state, public)
+//   - fund/state: Private club financial ledger (Fund Staff only)
+//   - fund/public: Public club fund summary for authenticated members (Fund Staff write)
+//
+// Collection: fundpaid
+//   Document ID: Member ID
+//   Fields: { name: string (0..80), from: string (0..10), fee: number (>=0),
+//             tier?: string (0..40), colls?: list (<=200), months: list (<=300) }
+//
+// Collection: fundslips
+//   Document ID: Slip ID
+//   Stores Club Fund transfer slips, Sadaqat slips (coll: 'sadaqat:<tid>'),
+//   and Photo Competition entries (coll: 'photo:<tid>').
+//   Fields:
+//     - id: string (required, 1..80, == slipId, immutable)
+//     - member: string (required, 1..40, immutable)
+//     - name: string (optional, 0..80)
+//     - paidBy: string (optional, 1..40, immutable)
+//     - paidByName: string (optional, 0..80)
+//     - to: string (required, 0..40)
+//     - from: string (required, 0..10)
+//     - n: int (required, 1..24)
+//     - amt: number (required, >0 && <=10000000)
+//     - date: string (required, 1..20)
+//     - img: string|null (optional, <=900000, data:image/...)
+//     - note: string (optional, 0..6000 — JSON EXIF metadata for photo entries)
+//     - status: string (required, enum: 'pending'|'received'|'rejected')
+//     - at: string (required, 1..40, immutable)
+//     - coll: string (optional, 0..100, immutable)
+//     - collName: string (optional, 0..100)
+//     - ocrAmt: number|null (optional)
+//     - ocrMatch: bool|null (optional)
+//     - ocrAccMatch: bool|null (optional)
+//     - ocrRef: string (optional, 0..40)
+//     - slipHash: string (optional, 0..64)
+//     - dupFlag: bool (optional)
+//     - ocrPreApproved: bool (optional)
+//     - autoConfirmed: bool (optional — forbidden on non-staff creates)
+//     - done: string (optional, 0..40 — staff only)
+//     - by: string (optional, 0..80 — staff only)
+//     - reason: string (optional, 0..200 — staff only)
+//
+// Collection: receipts (Event budget receipts)
+//   Document ID: Receipt ID
+//   Fields: { event: string (1..80, immutable), img: string (1..900000) }
+//
+// Collection: quizQ (Server-clock gated daily quiz questions)
+//   Document ID: {tournamentId}__{questionKey}
+//   Fields: { t: string (1..80), q: string (1..1000), options: list (2..10),
+//             showAt: timestamp|null, img?: string (<=700000) }
+//
+// Collection: quizA (Server-clock gated daily quiz answers)
+//   Document ID: {tournamentId}__{questionKey}
+//   Fields: { t: string (1..80), answer: int (0..20), revealAt: timestamp|null }
+//
+// Collection: tournaments
+//   Document ID: Tournament ID
+//   Public match/event metadata (member picks stripped into entries; quiz secrets
+//   stripped into quizQ/quizA). Completed tournaments locked to Admin only.
+//
+// Collection: entries
+//   Document ID: {tournamentId}__{memberId}
+//   Fields: { t: string (1..80, immutable), member: string (1..40, immutable),
+//             uid: string (1..128), name: string (0..80),
+//             predictions: list (<=200), bonus: list (<=10), answers: list (<=100),
+//             stamps?: map (<=350) }
+//
+// Collection: events
+//   Document ID: Event ID
+//   Fields: Event planner doc with viewers (list <=200), editors (list <=100),
+//           tasks (list <=300), budget (list <=300), etc.
+//
+// Collection: checkins
+//   Document ID: {eventId}__{memberId}
+//   Fields: { e: string (1..80), member: string (1..40), name: string (0..80),
+//             by: string (1..40), byName: string (0..80), at: string (1..40) }
+//
+// Collection: polls / pollvotes
+//   polls/{pollId}: { q: string (1..200), opts: list (2..6), by: string (1..40),
+//                     byName: string (0..80), at: number, closes: number,
+//                     closed: bool, closedAt?: number }
+//   pollvotes/{pollId}__{memberId}: { p: string (1..80), member: string (1..40),
+//                                     choice: int (0..5), at: string (1..40), uid?: string }
+//
+// Collection: signups / signupres
+//   signups/{signupId}: { title: string (1..100), date: string (YYYY-MM-DD),
+//                         time: string (0..10), place: string (0..80),
+//                         limit: int (0..500), by: string (1..40), byName: string (0..80),
+//                         at: number, closed: bool, teams?: list (<=10), marks?: map (<=200) }
+//   signupres/{signupId}__{memberId}: { s: string (1..80), member: string (1..40),
+//                                       name: string (0..80), at: number, uid?: string }
+//
+// Collection: chessjoin
+//   Document ID: {tournamentId}__{memberId}
+//   Fields: { t: string (1..80), member: string (1..40), name: string (0..80),
+//             at: number, uid?: string }
+//
+// Collection: motm
+//   Document ID: {tournamentId}__{matchId}__{memberId}
+//   Fields: { t: string (1..80), m: string (1..80), member: string (1..40),
+//             team: string (1..80), player: string (1..80), at: string (1..40), uid?: string }
+//
+// Collection: runlog / runimg
+//   runlog/{runId}: Strava run logs (st: 'p'|'a'|'r') & legacy event rows
+//   runimg/{runId}: { img: string (1..900000), member: string (1..40) }
+//
+// Collection: feedback
+//   Document ID: Auto ID
+//   Fields: { member: string (1..40), name: string (0..80), text: string (0..1000),
+//             rating: int (0..5), at: string (1..40), read: bool, uid?: string,
+//             reply?: string (0..1000), replyAt?: string (0..40),
+//             replyBy?: string (0..80), replySeen?: bool }
+//
+// Collection: gallery / galleryimg
+//   gallery/{id}: { thumb: string (1..200000), w: number, h: number, album: string (1..60),
+//                   cap: string (0..120), by: string (1..40), byName: string (0..80), at: number }
+//   galleryimg/{id}: { img: string (1..900000) }
+//
+// Collection: exco / excoimg
+//   exco/{id}: { title: string (1..80), date: string (YYYY-MM-DD), thumb: string (0..200000),
+//                members: list (1..40), by: string (1..40), byName: string (0..80), at: number }
+//   excoimg/{id}: { img: string (1..900000) }
+//
+// Collection: calendar
+//   Document ID: Auto ID
+//   Fields: { title: string (1..80), date: string (YYYY-MM-DD), time: string (0..10),
+//             place: string (0..80), note: string (0..200), by: string (1..40),
+//             byName: string (0..80), at: number }
+//
+// Collection: notices
+//   Document ID: Auto ID
+//   Fields: { text: string (1..300), tone: 'info'|'alert'|'good', pinned: bool,
+//             until: number, by: string (1..40), byName: string (0..80), at: number }
+//
+// Collection: birthdays
+//   Document ID: Member ID
+//   Fields: { md: string (MM-DD), name: string (0..80), at: number }
+//
+// Collection: photos
+//   Document ID: Member ID
+//   Fields: { img: string (1..150000, data:image/jpeg;base64,...) }
+//
+// Collection: devices (Admin audit only)
+//   Document ID: Device Code
+//   Fields: { ids: map (<=50, memberId -> server timestamp), ua: string (0..160), at: timestamp }
+//
+// Collection: adminlog (Append-only immutable audit trail)
+//   Document ID: Log ID
+//   Fields: { at: number, by: string (1..40), byName: string (0..80),
+//             act: string (1..160), where: string (0..80), uid?: string (1..128) }
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Core Auth, Identity & RBAC Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasUidLink() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/uids/$(request.auth.uid));
+    }
+
+    function myId() {
+      return get(/databases/$(database)/documents/uids/$(request.auth.uid)).data.id;
+    }
+
+    function hasMemberDoc() {
+      return hasUidLink() &&
+             exists(/databases/$(database)/documents/members/$(myId()));
+    }
+
+    function myMember() {
+      return get(/databases/$(database)/documents/members/$(myId())).data;
+    }
+
+    // Active linked member whose member record still points to this exact Auth UID.
+    // Revoked or password-reset sessions immediately fail this check.
+    function isLinkedMember() {
+      return hasMemberDoc() && myMember().uid == request.auth.uid;
+    }
+
+    function isAdmin() {
+      return isLinkedMember() && myMember().role == 'admin';
+    }
+
+    function isManager() {
+      return isLinkedMember() && myMember().role in ['admin', 'manager'];
+    }
+
+    function isReferee() {
+      return isLinkedMember() && myMember().role in ['admin', 'manager', 'referee'];
+    }
+
+    function isFundStaff() {
+      return isLinkedMember() && (
+        myMember().role == 'admin' ||
+        (myMember().fund == true && myMember().title is string && myMember().title.size() > 0)
+      );
+    }
+
+    function isEventManager() {
+      return isLinkedMember() && (
+        myMember().role == 'admin' ||
+        (myMember().role == 'manager' && myMember().events == true)
+      );
+    }
+
+    function isEventViewer(eventId) {
+      let evPath = /databases/$(database)/documents/events/$(eventId);
+      return isLinkedMember() &&
+             eventId is string &&
+             exists(evPath) &&
+             'viewers' in get(evPath).data &&
+             get(evPath).data.viewers is list &&
+             myId() in get(evPath).data.viewers;
+    }
+
+    function isEventEditor(eventId) {
+      let evPath = /databases/$(database)/documents/events/$(eventId);
+      return isLinkedMember() &&
+             eventId is string &&
+             exists(evPath) &&
+             'editors' in get(evPath).data &&
+             get(evPath).data.editors is list &&
+             myId() in get(evPath).data.editors;
+    }
+
+    // Verifies the user submitted the exact admin-issued 6-digit WhatsApp code
+    // within the 5-attempt limit via joinpass/{uid} against joincode/{memberId}.
+    function hasValidJoinCode(memberId) {
+      let jpPath = /databases/$(database)/documents/joinpass/$(request.auth.uid);
+      let jcPath = /databases/$(database)/documents/joincode/$(memberId);
+      return isAuthenticated() &&
+             exists(jpPath) &&
+             exists(jcPath) &&
+             get(jpPath).data.id == memberId &&
+             get(jpPath).data.code is string &&
+             get(jpPath).data.code == get(jcPath).data.code &&
+             get(jpPath).data.tries is int &&
+             get(jpPath).data.tries >= 1 &&
+             get(jpPath).data.tries <= 5 &&
+             (!('uid' in get(jcPath).data) || get(jcPath).data.uid == request.auth.uid);
+    }
+
+    // ===============================================================
+    // Generic Validation Helper Functions
+    // ===============================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 500 &&
+             (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 120 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function isValidYmd(str) {
+      return str is string && str.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMemberId(id) {
+      return id is string &&
+             id.size() >= 1 &&
+             id.size() <= 40 &&
+             id.matches('^[A-Za-z0-9_.:@+-]+$');
+    }
+
+    function isPositive(field) {
+      return request.resource.data[field] is number && request.resource.data[field] > 0;
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+             time > request.time - duration.value(5, 'm') &&
+             time <= request.time;
+    }
+
+    function isEventSlip(data) {
+      return 'coll' in data &&
+             data.coll is string &&
+             (data.coll.matches('^photo:.*') || data.coll.matches('^sadaqat:.*'));
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidSiteOwner(data) {
+      return data.keys().hasOnly(['uid', 'id']) &&
+             data.keys().hasAll(['uid', 'id']) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             isValidMemberId(data.id);
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasOnly(['name', 'logo', 'phone', 'yt', 'off', 'accent', 'vpPhone', 'mediaPhone']) &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 120)) &&
+             (!('logo' in data) || data.logo == null || (data.logo is string && data.logo.size() <= 250000)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+             (!('vpPhone' in data) || (data.vpPhone is string && data.vpPhone.size() <= 40)) &&
+             (!('mediaPhone' in data) || (data.mediaPhone is string && data.mediaPhone.size() <= 40)) &&
+             (!('yt' in data) || (data.yt is string && data.yt.size() <= 300)) &&
+             (!('off' in data) || (data.off is map && data.off.size() <= 30)) &&
+             (!('accent' in data) || (data.accent is string && data.accent.size() <= 20));
+    }
+
+    function isValidSiteCommittee(data) {
+      return data.keys().hasOnly(['list']) &&
+             data.keys().hasAll(['list']) &&
+             isValidList(data.list, 50);
+    }
+
+    function isValidUidLink(data) {
+      return data.keys().hasOnly(['id']) &&
+             data.keys().hasAll(['id']) &&
+             isValidMemberId(data.id);
+    }
+
+    function isValidMember(data, memberId) {
+      return data.keys().hasOnly([
+               'id', 'role', 'name', 'joined', 'resetAsked', 'reset',
+               'uid', 'v', 'events', 'fund', 'title', 'joinedAt', 'lastSeen', 'kick'
+             ]) &&
+             data.keys().hasAll(['id', 'role', 'name', 'joined']) &&
+             data.id == memberId &&
+             isValidMemberId(data.id) &&
+             data.role in ['admin', 'manager', 'referee', 'member'] &&
+             data.name is string && data.name.size() <= 80 &&
+             data.joined is bool &&
+             (!('resetAsked' in data) || data.resetAsked is bool) &&
+             (!('reset' in data) || data.reset is bool) &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128)) &&
+             (!('v' in data) || (data.v is int && data.v >= 0 && data.v <= 1000)) &&
+             (!('events' in data) || data.events is bool) &&
+             (!('fund' in data) || data.fund is bool) &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 60)) &&
+             (!('joinedAt' in data) || (data.joinedAt is string && data.joinedAt.size() <= 40)) &&
+             (!('lastSeen' in data) || (data.lastSeen is string && data.lastSeen.size() <= 40)) &&
+             (!('kick' in data) || (data.kick is number && data.kick >= 0));
+    }
+
+    function isValidJoinReq(data, memberId) {
+      return data.keys().hasOnly(['id', 'uid', 'name', 'phone', 'at', 'reset']) &&
+             data.keys().hasAll(['id', 'uid', 'name', 'phone', 'at']) &&
+             data.id == memberId &&
+             isValidMemberId(data.id) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40 &&
+             (!('reset' in data) || data.reset is bool);
+    }
+
+    function isValidJoinCode(data) {
+      return data.keys().hasOnly(['code', 'at', 'by', 'uid']) &&
+             data.keys().hasAll(['code', 'at', 'by']) &&
+             data.code is string && data.code.matches('^\\d{6}$') &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40 &&
+             data.by is string && data.by.size() <= 80 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128));
+    }
+
+    function isValidJoinPass(data) {
+      return data.keys().hasOnly(['id', 'code', 'tries']) &&
+             data.keys().hasAll(['id', 'code', 'tries']) &&
+             isValidMemberId(data.id) &&
+             data.code is string && data.code.matches('^\\d{6}$') &&
+             data.tries is int && data.tries >= 1 && data.tries <= 5;
+    }
+
+    function isValidFundState(data) {
+      return data is map &&
+             data.keys().size() <= 30 &&
+             (!('club' in data) || (data.club is string && data.club.size() <= 120)) &&
+             (!('cur' in data) || (data.cur is string && data.cur.size() <= 12)) &&
+             (!('fee' in data) || (data.fee is number && data.fee >= 0 && data.fee <= 1000000)) &&
+             (!('bankAcc' in data) || (data.bankAcc is string && data.bankAcc.size() <= 80)) &&
+             (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 120)) &&
+             (!('bankBank' in data) || (data.bankBank is string && data.bankBank.size() <= 120)) &&
+             (!('members' in data) || isValidList(data.members, 1000)) &&
+             (!('tx' in data) || isValidList(data.tx, 5000)) &&
+             (!('cats' in data) || isValidList(data.cats, 100)) &&
+             (!('colls' in data) || isValidList(data.colls, 200)) &&
+             (!('notices' in data) || isValidList(data.notices, 100)) &&
+             (!('pend' in data) || isValidList(data.pend, 500));
+    }
+
+    function isValidFundPublic(data) {
+      return data.keys().hasOnly([
+               'club', 'cur', 'fee', 'bankAcc', 'bankName', 'bankBank',
+               'notices', 'colls', 'collectors', 'memberDir'
+             ]) &&
+             (!('club' in data) || (data.club is string && data.club.size() <= 120)) &&
+             (!('cur' in data) || (data.cur is string && data.cur.size() <= 12)) &&
+             (!('fee' in data) || (data.fee is number && data.fee >= 0 && data.fee <= 1000000)) &&
+             (!('bankAcc' in data) || (data.bankAcc is string && data.bankAcc.size() <= 80)) &&
+             (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 120)) &&
+             (!('bankBank' in data) || (data.bankBank is string && data.bankBank.size() <= 120)) &&
+             (!('notices' in data) || isValidList(data.notices, 20)) &&
+             (!('colls' in data) || isValidList(data.colls, 200)) &&
+             (!('collectors' in data) || isValidList(data.collectors, 100)) &&
+             (!('memberDir' in data) || isValidList(data.memberDir, 1000));
+    }
+
+    function isValidFundPaid(data) {
+      return data.keys().hasOnly(['name', 'from', 'fee', 'tier', 'colls', 'months']) &&
+             data.keys().hasAll(['name', 'from', 'fee', 'months']) &&
+             data.name is string && data.name.size() <= 80 &&
+             data.from is string && data.from.size() <= 10 &&
+             data.fee is number && data.fee >= 0 && data.fee <= 1000000 &&
+             (!('tier' in data) || (data.tier is string && data.tier.size() <= 40)) &&
+             (!('colls' in data) || isValidList(data.colls, 200)) &&
+             isValidList(data.months, 300);
+    }
+
+    function isValidFundSlip(data, slipId) {
+      return data.keys().hasOnly([
+               'id', 'member', 'name', 'paidBy', 'paidByName',
+               'to', 'from', 'n', 'amt', 'date', 'img', 'note',
+               'status', 'at', 'coll', 'collName',
+               'ocrAmt', 'ocrMatch', 'ocrAccMatch',
+               'ocrRef', 'slipHash', 'dupFlag', 'ocrPreApproved',
+               'autoConfirmed', 'done', 'by', 'reason'
+             ]) &&
+             data.keys().hasAll(['id', 'member', 'to', 'from', 'n', 'amt', 'date', 'status', 'at']) &&
+             data.id == slipId &&
+             data.id is string && data.id.size() >= 1 && data.id.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 80)) &&
+             (!('paidBy' in data) || isValidMemberId(data.paidBy)) &&
+             (!('paidByName' in data) || (data.paidByName is string && data.paidByName.size() <= 80)) &&
+             data.to is string && data.to.size() <= 40 &&
+             data.from is string && data.from.size() <= 10 &&
+             data.n is int && data.n >= 1 && data.n <= 24 &&
+             data.amt is number && data.amt > 0 && data.amt <= 10000000 &&
+             data.date is string && data.date.size() >= 1 && data.date.size() <= 20 &&
+             (!('img' in data) || data.img == null || data.img == '' || (data.img is string && data.img.size() <= 900000 && data.img.matches('^data:image/.*'))) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 6000)) &&
+             data.status in ['pending', 'received', 'rejected'] &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40 &&
+             (!('coll' in data) || (data.coll is string && data.coll.size() <= 100)) &&
+             (!('collName' in data) || (data.collName is string && data.collName.size() <= 100)) &&
+             (!('ocrAmt' in data) || data.ocrAmt == null || (data.ocrAmt is number && data.ocrAmt >= 0 && data.ocrAmt <= 10000000)) &&
+             (!('ocrMatch' in data) || data.ocrMatch == null || data.ocrMatch is bool) &&
+             (!('ocrAccMatch' in data) || data.ocrAccMatch == null || data.ocrAccMatch is bool) &&
+             (!('ocrRef' in data) || (data.ocrRef is string && data.ocrRef.size() <= 40)) &&
+             (!('slipHash' in data) || (data.slipHash is string && data.slipHash.size() <= 64)) &&
+             (!('dupFlag' in data) || data.dupFlag is bool) &&
+             (!('ocrPreApproved' in data) || data.ocrPreApproved is bool) &&
+             (!('autoConfirmed' in data) || data.autoConfirmed is bool) &&
+             (!('done' in data) || (data.done is string && data.done.size() <= 40)) &&
+             (!('by' in data) || (data.by is string && data.by.size() <= 80)) &&
+             (!('reason' in data) || (data.reason is string && data.reason.size() <= 200));
+    }
+
+    function isValidReceipt(data) {
+      return data.keys().hasOnly(['event', 'img']) &&
+             data.keys().hasAll(['event', 'img']) &&
+             data.event is string && data.event.size() >= 1 && data.event.size() <= 80 &&
+             data.img is string && data.img.size() >= 1 && data.img.size() <= 900000 &&
+             data.img.matches('^data:image/.*');
+    }
+
+    function isValidQuizQ(data) {
+      return data.keys().hasOnly(['t', 'q', 'options', 'showAt', 'img']) &&
+             data.keys().hasAll(['t', 'q', 'options', 'showAt']) &&
+             data.t is string && data.t.size() >= 1 && data.t.size() <= 80 &&
+             data.q is string && data.q.size() >= 1 && data.q.size() <= 1000 &&
+             data.options is list && data.options.size() >= 2 && data.options.size() <= 10 &&
+             (data.showAt == null || data.showAt is timestamp) &&
+             (!('img' in data) || (data.img is string && data.img.size() <= 700000));
+    }
+
+    function isValidQuizA(data) {
+      return data.keys().hasOnly(['t', 'answer', 'revealAt']) &&
+             data.keys().hasAll(['t', 'answer', 'revealAt']) &&
+             data.t is string && data.t.size() >= 1 && data.t.size() <= 80 &&
+             data.answer is int && data.answer >= 0 && data.answer <= 20 &&
+             (data.revealAt == null || data.revealAt is timestamp);
+    }
+
+    function isValidTournament(data, tId) {
+      return data is map &&
+             data.keys().size() <= 50 &&
+             data.keys().hasAll(['id', 'name']) &&
+             data.id == tId &&
+             data.id is string && data.id.size() >= 1 && data.id.size() <= 80 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             !('predictions' in data) &&
+             !('bonus' in data) &&
+             !('answers' in data) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 60)) &&
+             (!('status' in data) || data.status in ['upcoming', 'live', 'completed']) &&
+             (!('date' in data) || (data.date is string && data.date.size() <= 40)) &&
+             (!('logo' in data) || data.logo == null || (data.logo is string && data.logo.size() <= 250000)) &&
+             (!('matches' in data) || isValidList(data.matches, 400)) &&
+             (!('squads' in data) || isValidList(data.squads, 64)) &&
+             (!('questions' in data) || isValidList(data.questions, 200)) &&
+             (!('sponsors' in data) || isValidList(data.sponsors, 40));
+    }
+
+    function isValidEntry(data, entryId) {
+      return data.keys().hasOnly(['t', 'member', 'uid', 'name', 'predictions', 'bonus', 'answers', 'stamps']) &&
+             data.keys().hasAll(['t', 'member', 'uid', 'name', 'predictions', 'bonus', 'answers']) &&
+             data.t is string && data.t.size() >= 1 && data.t.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             entryId == data.t + '__' + data.member &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.name is string && data.name.size() <= 80 &&
+             isValidList(data.predictions, 200) &&
+             isValidList(data.bonus, 10) &&
+             isValidList(data.answers, 100) &&
+             (!('stamps' in data) || (data.stamps is map && data.stamps.size() <= 350));
+    }
+
+    function isValidEvent(data, eventId) {
+      return data is map &&
+             data.keys().size() <= 40 &&
+             data.keys().hasAll(['id', 'name']) &&
+             data.id == eventId &&
+             data.id is string && data.id.size() >= 1 && data.id.size() <= 80 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             (!('viewers' in data) || isValidList(data.viewers, 200)) &&
+             (!('editors' in data) || isValidList(data.editors, 100)) &&
+             (!('tasks' in data) || isValidList(data.tasks, 300)) &&
+             (!('budget' in data) || isValidList(data.budget, 300)) &&
+             (!('subteams' in data) || isValidList(data.subteams, 50)) &&
+             (!('notes' in data) || isValidList(data.notes, 200));
+    }
+
+    function isValidCheckin(data, checkinId) {
+      return data.keys().hasOnly(['e', 'member', 'name', 'by', 'byName', 'at']) &&
+             data.keys().hasAll(['e', 'member', 'name', 'by', 'at']) &&
+             data.e is string && data.e.size() >= 1 && data.e.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             checkinId == data.e + '__' + data.member &&
+             data.name is string && data.name.size() <= 80 &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40;
+    }
+
+    function isValidPoll(data) {
+      return data.keys().hasOnly(['q', 'opts', 'by', 'byName', 'at', 'closes', 'closed', 'closedAt']) &&
+             data.keys().hasAll(['q', 'opts', 'by', 'at', 'closes', 'closed']) &&
+             data.q is string && data.q.size() >= 1 && data.q.size() <= 200 &&
+             data.opts is list && data.opts.size() >= 2 && data.opts.size() <= 6 &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is number && data.at > 0 &&
+             data.closes is number && data.closes >= 0 &&
+             data.closed is bool &&
+             (!('closedAt' in data) || (data.closedAt is number && data.closedAt > 0));
+    }
+
+    function isValidPollVote(data, voteId) {
+      return data.keys().hasOnly(['p', 'member', 'choice', 'at', 'uid']) &&
+             data.keys().hasAll(['p', 'member', 'choice', 'at']) &&
+             data.p is string && data.p.size() >= 1 && data.p.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             voteId == data.p + '__' + data.member &&
+             data.choice is int && data.choice >= 0 && data.choice <= 5 &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128));
+    }
+
+    function isValidSignup(data) {
+      return data.keys().hasOnly(['title', 'date', 'time', 'place', 'limit', 'by', 'byName', 'at', 'closed', 'teams', 'marks']) &&
+             data.keys().hasAll(['title', 'date', 'by', 'at', 'closed']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             isValidYmd(data.date) &&
+             (!('time' in data) || (data.time is string && data.time.size() <= 10)) &&
+             (!('place' in data) || (data.place is string && data.place.size() <= 80)) &&
+             (!('limit' in data) || (data.limit is int && data.limit >= 0 && data.limit <= 500)) &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is number && data.at > 0 &&
+             data.closed is bool &&
+             (!('teams' in data) || isValidList(data.teams, 10)) &&
+             (!('marks' in data) || (data.marks is map && data.marks.size() <= 200));
+    }
+
+    function isValidSignupRes(data, resId) {
+      return data.keys().hasOnly(['s', 'member', 'name', 'at', 'uid']) &&
+             data.keys().hasAll(['s', 'member', 'name', 'at']) &&
+             data.s is string && data.s.size() >= 1 && data.s.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             resId == data.s + '__' + data.member &&
+             data.name is string && data.name.size() <= 80 &&
+             data.at is number && data.at > 0 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128));
+    }
+
+    function isValidChessJoin(data, joinId) {
+      return data.keys().hasOnly(['t', 'member', 'name', 'at', 'uid']) &&
+             data.keys().hasAll(['t', 'member', 'name', 'at']) &&
+             data.t is string && data.t.size() >= 1 && data.t.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             joinId == data.t + '__' + data.member &&
+             data.name is string && data.name.size() <= 80 &&
+             data.at is number && data.at > 0 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128));
+    }
+
+    function isValidMotm(data, voteId) {
+      return data.keys().hasOnly(['t', 'm', 'member', 'team', 'player', 'at', 'uid']) &&
+             data.keys().hasAll(['t', 'm', 'member', 'team', 'player', 'at']) &&
+             data.t is string && data.t.size() >= 1 && data.t.size() <= 80 &&
+             data.m is string && data.m.size() >= 1 && data.m.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             voteId == data.t + '__' + data.m + '__' + data.member &&
+             data.team is string && data.team.size() >= 1 && data.team.size() <= 80 &&
+             data.player is string && data.player.size() >= 1 && data.player.size() <= 80 &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40 &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128));
+    }
+
+    function isValidRunLog(data) {
+      return data.keys().hasOnly([
+               't', 'member', 'name', 'km', 'day', 'at', 'st', 'uid', 'by',
+               'kind', 'amount', 'anon', 'note', 'title', 'caption', 'exif',
+               'round', 'score', 'rank'
+             ]) &&
+             data.keys().hasAll(['t', 'member', 'km', 'at', 'st']) &&
+             data.t is string && data.t.size() >= 1 && data.t.size() <= 80 &&
+             isValidMemberId(data.member) &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 80)) &&
+             data.km is number && data.km > 0 && data.km <= 5000000 &&
+             (!('day' in data) || (data.day is string && data.day.size() <= 20)) &&
+             data.at is number && data.at > 0 &&
+             data.st in ['p', 'a', 'r'] &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128)) &&
+             (!('by' in data) || (data.by is string && data.by.size() <= 40)) &&
+             (!('kind' in data) || data.kind in ['run', 'photo', 'sadaqat']) &&
+             (!('amount' in data) || (data.amount is number && data.amount >= 0 && data.amount <= 5000000)) &&
+             (!('anon' in data) || data.anon is bool) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 100)) &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() <= 200)) &&
+             (!('exif' in data) || data.exif == null || (data.exif is map && data.exif.size() <= 30)) &&
+             (!('round' in data) || (data.round is int && data.round >= 1 && data.round <= 20)) &&
+             (!('score' in data) || data.score == null || (data.score is number && data.score >= 0 && data.score <= 10)) &&
+             (!('rank' in data) || (data.rank is int && data.rank >= 0 && data.rank <= 10));
+    }
+
+    function isValidRunImg(data) {
+      return data.keys().hasOnly(['img', 'member']) &&
+             data.keys().hasAll(['img', 'member']) &&
+             data.img is string && data.img.size() >= 1 && data.img.size() <= 900000 &&
+             data.img.matches('^data:image/.*') &&
+             isValidMemberId(data.member);
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasOnly([
+               'member', 'name', 'text', 'rating', 'at', 'read', 'uid',
+               'reply', 'replyAt', 'replyBy', 'replySeen'
+             ]) &&
+             data.keys().hasAll(['member', 'name', 'text', 'rating', 'at', 'read']) &&
+             isValidMemberId(data.member) &&
+             data.name is string && data.name.size() <= 80 &&
+             data.text is string && data.text.size() <= 1000 &&
+             data.rating is int && data.rating >= 0 && data.rating <= 5 &&
+             (data.text.size() > 0 || data.rating > 0) &&
+             data.at is string && data.at.size() >= 1 && data.at.size() <= 40 &&
+             data.read is bool &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128)) &&
+             (!('reply' in data) || (data.reply is string && data.reply.size() <= 1000)) &&
+             (!('replyAt' in data) || (data.replyAt is string && data.replyAt.size() <= 40)) &&
+             (!('replyBy' in data) || (data.replyBy is string && data.replyBy.size() <= 80)) &&
+             (!('replySeen' in data) || data.replySeen is bool);
+    }
+
+    function isValidGallery(data) {
+      return data.keys().hasOnly(['thumb', 'w', 'h', 'album', 'cap', 'by', 'byName', 'at']) &&
+             data.keys().hasAll(['thumb', 'w', 'h', 'album', 'by', 'at']) &&
+             data.thumb is string && data.thumb.size() >= 1 && data.thumb.size() <= 200000 &&
+             data.w is number && data.w > 0 && data.w <= 10000 &&
+             data.h is number && data.h > 0 && data.h <= 10000 &&
+             data.album is string && data.album.size() >= 1 && data.album.size() <= 60 &&
+             (!('cap' in data) || (data.cap is string && data.cap.size() <= 120)) &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is number && data.at > 0;
+    }
+
+    function isValidImgDoc(data) {
+      return data.keys().hasOnly(['img']) &&
+             data.keys().hasAll(['img']) &&
+             data.img is string && data.img.size() >= 1 && data.img.size() <= 900000;
+    }
+
+    function isValidExco(data) {
+      return data.keys().hasOnly(['title', 'date', 'thumb', 'members', 'by', 'byName', 'at']) &&
+             data.keys().hasAll(['title', 'date', 'members', 'by', 'at']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             isValidYmd(data.date) &&
+             (!('thumb' in data) || (data.thumb is string && data.thumb.size() <= 200000)) &&
+             data.members is list && data.members.size() >= 1 && data.members.size() <= 40 &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is number && data.at > 0;
+    }
+
+    function isValidCalendar(data) {
+      return data.keys().hasOnly(['title', 'date', 'time', 'place', 'note', 'by', 'byName', 'at']) &&
+             data.keys().hasAll(['title', 'date', 'by', 'at']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             isValidYmd(data.date) &&
+             (!('time' in data) || (data.time is string && data.time.size() <= 10)) &&
+             (!('place' in data) || (data.place is string && data.place.size() <= 80)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is number && data.at > 0;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasOnly(['text', 'tone', 'pinned', 'until', 'by', 'byName', 'at']) &&
+             data.keys().hasAll(['text', 'tone', 'pinned', 'until', 'by', 'at']) &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+             data.tone in ['info', 'alert', 'good'] &&
+             data.pinned is bool &&
+             data.until is number && data.until >= 0 &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.at is number && data.at > 0;
+    }
+
+    function isValidBirthday(data) {
+      return data.keys().hasOnly(['md', 'name', 'at']) &&
+             data.keys().hasAll(['md', 'name', 'at']) &&
+             data.md is string && data.md.matches('^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+             data.name is string && data.name.size() <= 80 &&
+             data.at is number && data.at > 0;
+    }
+
+    function isValidProfilePhoto(data) {
+      return data.keys().hasOnly(['img']) &&
+             data.keys().hasAll(['img']) &&
+             data.img is string &&
+             data.img.size() >= 1 &&
+             data.img.size() <= 150000 &&
+             data.img.matches('^data:image/jpeg;base64,.*');
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasOnly(['ids', 'ua', 'at']) &&
+             data.keys().hasAll(['ids', 'ua', 'at']) &&
+             data.ids is map && data.ids.size() >= 1 && data.ids.size() <= 50 &&
+             data.ua is string && data.ua.size() <= 160 &&
+             data.at is timestamp;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasOnly(['at', 'by', 'byName', 'act', 'where', 'uid']) &&
+             data.keys().hasAll(['at', 'by', 'act']) &&
+             data.at is number && data.at > 0 &&
+             isValidMemberId(data.by) &&
+             (!('byName' in data) || (data.byName is string && data.byName.size() <= 80)) &&
+             data.act is string && data.act.size() >= 1 && data.act.size() <= 160 &&
+             (!('where' in data) || (data.where is string && data.where.size() <= 80)) &&
+             (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128));
+    }
+
+    // ===============================================================
+    // 1. Site Configuration & Owner Bootstrap
+    // ===============================================================
+
+    match /site/owner {
+      // Unauthenticated get needed on initial load to detect first-time setup
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAuthenticated() &&
+                       !exists(/databases/$(database)/documents/site/owner) &&
+                       isValidSiteOwner(request.resource.data) &&
+                       request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /site/settings {
+      // Public club branding, logo, theme accent, and feature switches
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidSiteSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /site/committee {
+      allow get: if isLinkedMember();
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidSiteCommittee(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // 2. Auth, Membership & WhatsApp Verification Lifecycle
+    // ===============================================================
+
+    match /uids/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidUidLink(request.resource.data) && (
+        isAdmin() ||
+        // First-time site owner bootstrap batch
+        (isOwner(uid) &&
+         !exists(/databases/$(database)/documents/site/owner) &&
+         getAfter(/databases/$(database)/documents/site/owner).data.uid == request.auth.uid &&
+         getAfter(/databases/$(database)/documents/site/owner).data.id == request.resource.data.id) ||
+        // WhatsApp verification code completion batch (finishJoin)
+        (isOwner(uid) &&
+         hasValidJoinCode(request.resource.data.id) &&
+         getAfter(/databases/$(database)/documents/members/$(request.resource.data.id)).data.uid == request.auth.uid)
+      );
+
+      allow update: if isValidUidLink(request.resource.data) && (
+        isAdmin() ||
+        (isOwner(uid) &&
+         resource.data.id == request.resource.data.id &&
+         hasValidJoinCode(request.resource.data.id) &&
+         getAfter(/databases/$(database)/documents/members/$(request.resource.data.id)).data.uid == request.auth.uid)
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    match /members/{memberId} {
+      // Single-doc get required before sign-in by fbLookup() and Referee login to resolve
+      // login version (v) and display name. Collection listing is strictly Admin + Fund Staff.
+      allow get: if true;
+      allow list: if isAdmin() || isFundStaff();
+
+      allow create: if isValidMember(request.resource.data, memberId) && (
+        isAdmin() ||
+        // First-time site owner bootstrap batch
+        (isAuthenticated() &&
+         !exists(/databases/$(database)/documents/site/owner) &&
+         getAfter(/databases/$(database)/documents/site/owner).data.uid == request.auth.uid &&
+         getAfter(/databases/$(database)/documents/site/owner).data.id == memberId &&
+         request.resource.data.uid == request.auth.uid &&
+         request.resource.data.role == 'admin' &&
+         request.resource.data.joined == true)
+      );
+
+      allow update: if isValidMember(request.resource.data, memberId) && (
+        // 1. Full admin management
+        isAdmin() ||
+
+        // 2. Signed-in member lastSeen heartbeat only
+        (isLinkedMember() &&
+         myId() == memberId &&
+         resource.data.uid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen'])) ||
+
+        // 3. Pre-login Forgot Password flag (only on joined accounts; cannot modify any other field)
+        (resource.data.joined == true &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resetAsked']) &&
+         request.resource.data.resetAsked == true) ||
+
+        // 4. WhatsApp-verified account join or admin-authorized password reset (finishJoin)
+        (isAuthenticated() &&
+         (resource.data.joined != true || resource.data.reset == true) &&
+         hasValidJoinCode(memberId) &&
+         request.resource.data.uid == request.auth.uid &&
+         request.resource.data.joined == true &&
+         !('reset' in request.resource.data) &&
+         !('resetAsked' in request.resource.data) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+           'uid', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked'
+         ]) &&
+         areImmutableFieldsUnchanged(['id', 'role', 'fund', 'title', 'events', 'v', 'kick']) &&
+         (!('joinedAt' in resource.data) || request.resource.data.joinedAt == resource.data.joinedAt) &&
+         getAfter(/databases/$(database)/documents/uids/$(request.auth.uid)).data.id == memberId)
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    match /joinreq/{memberId} {
+      // Contains WhatsApp phone number PII — strictly Admin read-only
+      allow read: if isAdmin();
+
+      // Authenticated signup/reset applicant for an eligible unjoined or admin-reset member ID
+      allow create, update: if isAuthenticated() &&
+                               isValidJoinReq(request.resource.data, memberId) &&
+                               request.resource.data.uid == request.auth.uid &&
+                               exists(/databases/$(database)/documents/members/$(memberId)) &&
+                               (get(/databases/$(database)/documents/members/$(memberId)).data.joined != true ||
+                                get(/databases/$(database)/documents/members/$(memberId)).data.reset == true);
+
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+    }
+
+    match /joincode/{memberId} {
+      // Secret 6-digit verification codes — strictly Admin only (verified server-side via rules)
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidJoinCode(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /joinpass/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      // Strictly monotonic 1..5 attempt counter prevents brute-forcing 6-digit codes
+      allow create: if isOwner(uid) &&
+                       isValidJoinPass(request.resource.data) &&
+                       request.resource.data.tries == 1;
+
+      allow update: if isOwner(uid) &&
+                       isValidJoinPass(request.resource.data) &&
+                       resource.data.tries < 5 &&
+                       request.resource.data.tries == resource.data.tries + 1;
+
+      // Non-admins cannot delete joinpass to reset their 5-try lock
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // 3. Financial Collections (Club Fund, Slips & Receipts)
+    // ===============================================================
+
+    match /fund/state {
+      allow read: if isFundStaff();
+      allow create, update: if isFundStaff() && isValidFundState(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /fund/public {
+      allow read: if isLinkedMember();
+      allow create, update: if isFundStaff() && isValidFundPublic(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /fundpaid/{memberId} {
+      allow read: if isFundStaff() || (isLinkedMember() && myId() == memberId);
+      allow create, update: if isFundStaff() && isValidFundPaid(request.resource.data);
+      allow delete: if isFundStaff();
+    }
+
+    match /fundslips/{slipId} {
+      // Fund Staff (incl. Admin) read all slips; members read only slips where member or paidBy == myId();
+      // Referees/Judges/Managers can read photo: and sadaqat: event slips only (never private club fund slips).
+      allow read: if isFundStaff() ||
+                     (isLinkedMember() && (resource.data.member == myId() || resource.data.paidBy == myId())) ||
+                     (isReferee() && isEventSlip(resource.data));
+
+      // Regular members MUST create with status == 'pending' and cannot spoof autoConfirmed/done/by/reason.
+      allow create: if isValidFundSlip(request.resource.data, slipId) && (
+        isFundStaff() ||
+        (isLinkedMember() &&
+         (request.resource.data.member == myId() ||
+          ('paidBy' in request.resource.data && request.resource.data.paidBy == myId())) &&
+         request.resource.data.status == 'pending' &&
+         !('autoConfirmed' in request.resource.data) &&
+         !('done' in request.resource.data) &&
+         !('by' in request.resource.data) &&
+         !('reason' in request.resource.data))
+      );
+
+      // Only Fund Staff/Admin can confirm/reject/edit regular fund slips or edit amounts.
+      // Referees/Judges can update only status and note on photo: / sadaqat: event slips.
+      allow update: if isValidFundSlip(request.resource.data, slipId) &&
+                       areImmutableFieldsUnchanged(['id', 'member', 'at', 'coll', 'paidBy']) && (
+        isFundStaff() ||
+        (isReferee() &&
+         isEventSlip(resource.data) &&
+         isEventSlip(request.resource.data) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note']))
+      );
+
+      allow delete: if isFundStaff() || (isManager() && isEventSlip(resource.data));
+    }
+
+    match /receipts/{receiptId} {
+      allow read: if isFundStaff() || isEventManager() || isEventViewer(resource.data.event);
+      allow create: if isValidReceipt(request.resource.data) &&
+                       (isFundStaff() || isEventManager() || isEventEditor(request.resource.data.event));
+      allow update: if isValidReceipt(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['event']) &&
+                       (isFundStaff() || isEventManager() || isEventEditor(resource.data.event));
+      allow delete: if isFundStaff() || isEventManager() || isEventEditor(resource.data.event);
+    }
+
+    // ===============================================================
+    // 4. Quiz Answer Protection (Server-Clock Gated)
+    // ===============================================================
+
+    match /quizQ/{qId} {
+      // Non-managers fetch via unauthenticated REST GET only once server clock >= showAt
+      allow get: if isManager() ||
+                    resource.data.showAt == null ||
+                    (resource.data.showAt is timestamp && request.time >= resource.data.showAt);
+      allow list: if isManager();
+      allow create, update: if isManager() && isValidQuizQ(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /quizA/{qId} {
+      // Answers stay strictly sealed until server clock >= revealAt
+      allow get: if isManager() ||
+                    (resource.data.revealAt is timestamp && request.time >= resource.data.revealAt);
+      allow list: if isManager();
+      allow create, update: if isManager() && isValidQuizA(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    // ===============================================================
+    // 5. Tournaments & Member Prediction / Quiz Entries
+    // ===============================================================
+
+    match /tournaments/{tId} {
+      // Public fixtures, standings, squads, and public Sadaqat summary (no PII or quiz secrets)
+      allow read: if true;
+
+      allow create: if isManager() && isValidTournament(request.resource.data, tId);
+
+      allow update: if isValidTournament(request.resource.data, tId) &&
+                       areImmutableFieldsUnchanged(['id']) && (
+        // Admins can edit any tournament including reopening completed ones
+        isAdmin() ||
+        // Managers can edit active/upcoming tournaments (completed tournaments are locked to Admin)
+        (isManager() && resource.data.status != 'completed') ||
+        // Referees/Judges can update only live match/hub state fields on non-completed tournaments
+        (isReferee() &&
+         resource.data.status != 'completed' &&
+         (!('status' in request.resource.data) || request.resource.data.status in ['upcoming', 'live']) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+           'matches', 'status', 'chess', 'photo', 'sadaqat'
+         ]))
+      );
+
+      allow delete: if isAdmin() || (isManager() && resource.data.status != 'completed');
+    }
+
+    match /entries/{entryId} {
+      // Public prediction leaderboard & Hall of Fame (display name + picks only, no PII)
+      allow read: if true;
+
+      allow create: if isLinkedMember() &&
+                       isValidEntry(request.resource.data, entryId) &&
+                       request.resource.data.member == myId() &&
+                       request.resource.data.uid == request.auth.uid;
+
+      allow update: if isLinkedMember() &&
+                       isValidEntry(request.resource.data, entryId) &&
+                       resource.data.member == myId() &&
+                       request.resource.data.member == myId() &&
+                       request.resource.data.uid == request.auth.uid &&
+                       areImmutableFieldsUnchanged(['t', 'member']) &&
+                       // Prevent erasing previously recorded pick timestamps
+                       (!('stamps' in resource.data) ||
+                        ('stamps' in request.resource.data &&
+                         request.resource.data.stamps.diff(resource.data.stamps).removedKeys().size() == 0));
+
+      allow delete: if isManager();
+    }
+
+    // ===============================================================
+    // 6. Event Planner & Door Check-Ins
+    // ===============================================================
+
+    match /events/{eventId} {
+      allow read: if isEventManager() ||
+                     isFundStaff() ||
+                     isReferee() ||
+                     (isLinkedMember() && myId() in resource.data.viewers);
+
+      allow create: if isEventManager() && isValidEvent(request.resource.data, eventId);
+
+      allow update: if isValidEvent(request.resource.data, eventId) &&
+                       areImmutableFieldsUnchanged(['id']) && (
+        isEventManager() ||
+        // Event editors cannot modify viewers/editors permission lists
+        (isLinkedMember() &&
+         'editors' in resource.data &&
+         resource.data.editors is list &&
+         myId() in resource.data.editors &&
+         areImmutableFieldsUnchanged(['viewers', 'editors'])) ||
+        // Referee Hub coordinators may only update event tasks
+        (isReferee() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tasks']))
+      );
+
+      allow delete: if isEventManager();
+    }
+
+    match /checkins/{checkinId} {
+      allow read: if isEventManager() || isEventViewer(resource.data.e);
+
+      allow create: if isValidCheckin(request.resource.data, checkinId) &&
+                       request.resource.data.by == myId() &&
+                       (isEventManager() || isEventEditor(request.resource.data.e));
+
+      allow update: if isValidCheckin(request.resource.data, checkinId) &&
+                       areImmutableFieldsUnchanged(['e', 'member']) &&
+                       request.resource.data.by == myId() &&
+                       (isEventManager() || isEventEditor(resource.data.e));
+
+      allow delete: if isEventManager() || isEventEditor(resource.data.e);
+    }
+
+    // ===============================================================
+    // 7. Polls, Sign-Ups, Chess Joins & Man of the Match
+    // ===============================================================
+
+    match /polls/{pollId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isManager() && isValidPoll(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /pollvotes/{voteId} {
+      allow read: if isLinkedMember();
+
+      allow create: if isLinkedMember() &&
+                       isValidPollVote(request.resource.data, voteId) &&
+                       request.resource.data.member == myId() &&
+                       uidUnchanged() &&
+                       exists(/databases/$(database)/documents/polls/$(request.resource.data.p)) &&
+                       get(/databases/$(database)/documents/polls/$(request.resource.data.p)).data.closed != true &&
+                       request.resource.data.choice < get(/databases/$(database)/documents/polls/$(request.resource.data.p)).data.opts.size();
+
+      allow update: if isLinkedMember() &&
+                       isValidPollVote(request.resource.data, voteId) &&
+                       resource.data.member == myId() &&
+                       areImmutableFieldsUnchanged(['p', 'member']) &&
+                       uidUnchanged() &&
+                       exists(/databases/$(database)/documents/polls/$(resource.data.p)) &&
+                       get(/databases/$(database)/documents/polls/$(resource.data.p)).data.closed != true &&
+                       request.resource.data.choice < get(/databases/$(database)/documents/polls/$(resource.data.p)).data.opts.size();
+
+      allow delete: if isManager();
+    }
+
+    match /signups/{signupId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isManager() && isValidSignup(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /signupres/{resId} {
+      allow read: if isLinkedMember();
+
+      allow create: if isLinkedMember() &&
+                       isValidSignupRes(request.resource.data, resId) &&
+                       request.resource.data.member == myId() &&
+                       uidUnchanged() &&
+                       exists(/databases/$(database)/documents/signups/$(request.resource.data.s)) &&
+                       get(/databases/$(database)/documents/signups/$(request.resource.data.s)).data.closed != true;
+
+      allow update: if isLinkedMember() &&
+                       isValidSignupRes(request.resource.data, resId) &&
+                       resource.data.member == myId() &&
+                       areImmutableFieldsUnchanged(['s', 'member']) &&
+                       uidUnchanged() &&
+                       exists(/databases/$(database)/documents/signups/$(resource.data.s)) &&
+                       get(/databases/$(database)/documents/signups/$(resource.data.s)).data.closed != true;
+
+      allow delete: if isManager() || (isLinkedMember() && resource.data.member == myId());
+    }
+
+    match /chessjoin/{joinId} {
+      allow read: if isLinkedMember();
+
+      allow create: if isLinkedMember() &&
+                       isValidChessJoin(request.resource.data, joinId) &&
+                       request.resource.data.member == myId() &&
+                       uidUnchanged();
+
+      allow update: if isLinkedMember() &&
+                       isValidChessJoin(request.resource.data, joinId) &&
+                       resource.data.member == myId() &&
+                       areImmutableFieldsUnchanged(['t', 'member']) &&
+                       uidUnchanged();
+
+      allow delete: if isManager() || (isLinkedMember() && resource.data.member == myId());
+    }
+
+    match /motm/{voteId} {
+      // Public tally shown on match cards before sign-in (player & match IDs only, no PII)
+      allow read: if true;
+
+      allow create: if isLinkedMember() &&
+                       isValidMotm(request.resource.data, voteId) &&
+                       request.resource.data.member == myId() &&
+                       uidUnchanged();
+
+      allow update: if isLinkedMember() &&
+                       isValidMotm(request.resource.data, voteId) &&
+                       resource.data.member == myId() &&
+                       areImmutableFieldsUnchanged(['t', 'm', 'member']) &&
+                       uidUnchanged();
+
+      allow delete: if isManager() || (isLinkedMember() && resource.data.member == myId());
+    }
+
+    // ===============================================================
+    // 8. Strava Run Logs & Screenshots
+    // ===============================================================
+
+    match /runlog/{runId} {
+      allow read: if isLinkedMember();
+
+      // Members can only create pending ('p') runs <= 300 km; cannot self-approve
+      allow create: if isLinkedMember() &&
+                       isValidRunLog(request.resource.data) &&
+                       request.resource.data.member == myId() &&
+                       request.resource.data.st == 'p' &&
+                       request.resource.data.km <= 300 &&
+                       !('by' in request.resource.data) &&
+                       uidUnchanged();
+
+      allow update: if isReferee() &&
+                       isValidRunLog(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['t', 'member']);
+
+      // Members may delete only their own unapproved/rejected runs; staff may delete any
+      allow delete: if isReferee() ||
+                       (isLinkedMember() && resource.data.member == myId() && resource.data.st != 'a');
+    }
+
+    match /runimg/{runId} {
+      allow read: if isLinkedMember();
+
+      allow create: if isLinkedMember() &&
+                       isValidRunImg(request.resource.data) &&
+                       request.resource.data.member == myId();
+
+      allow update: if isReferee() &&
+                       isValidRunImg(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['member']);
+
+      allow delete: if isReferee() || (isLinkedMember() && resource.data.member == myId());
+    }
+
+    // ===============================================================
+    // 9. Member Feedback
+    // ===============================================================
+
+    match /feedback/{fbId} {
+      allow read: if isAdmin() || (isLinkedMember() && resource.data.member == myId());
+
+      allow create: if isLinkedMember() &&
+                       isValidFeedback(request.resource.data) &&
+                       request.resource.data.member == myId() &&
+                       uidUnchanged() &&
+                       request.resource.data.read == false &&
+                       !('reply' in request.resource.data) &&
+                       !('replyAt' in request.resource.data) &&
+                       !('replyBy' in request.resource.data) &&
+                       !('replySeen' in request.resource.data);
+
+      allow update: if isValidFeedback(request.resource.data) && (
+        // Admins can mark read and reply, but cannot alter the member's original text or rating
+        (isAdmin() && areImmutableFieldsUnchanged(['member', 'name', 'uid', 'at', 'text', 'rating'])) ||
+        // Members can only mark an admin's reply as seen
+        (isLinkedMember() &&
+         resource.data.member == myId() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replySeen']) &&
+         request.resource.data.replySeen == true)
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // 10. Club Gallery, ExCo, Calendar, Notices, Birthdays & Avatars
+    // ===============================================================
+
+    match /gallery/{photoId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isManager() && isValidGallery(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /galleryimg/{photoId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isManager() && isValidImgDoc(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /exco/{excoId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isAdmin() && isValidExco(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /excoimg/{excoId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isAdmin() && isValidImgDoc(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /calendar/{calId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isManager() && isValidCalendar(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /notices/{noticeId} {
+      // Club announcements banner shown on the public Home page
+      allow read: if true;
+      allow create, update: if isManager() && isValidNotice(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /birthdays/{memberId} {
+      allow read: if isLinkedMember();
+      allow create, update: if isValidBirthday(request.resource.data) &&
+                               ((isLinkedMember() && myId() == memberId) || isAdmin());
+      allow delete: if (isLinkedMember() && myId() == memberId) || isAdmin();
+    }
+
+    match /photos/{memberId} {
+      // Single-doc get supports avatars on public leaderboards & signup confirmation
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isValidProfilePhoto(request.resource.data) &&
+                               ((isLinkedMember() && myId() == memberId) || isAdmin());
+      allow delete: if (isLinkedMember() && myId() == memberId) || isAdmin();
+    }
+
+    // ===============================================================
+    // 11. Audit Logs & Device Telemetry
+    // ===============================================================
+
+    match /devices/{deviceId} {
+      allow read: if isAdmin();
+
+      // Members may only stamp their own member ID with the server clock
+      allow create: if isLinkedMember() &&
+                       isValidDevice(request.resource.data) &&
+                       request.resource.data.at == request.time &&
+                       request.resource.data.ids.keys().hasOnly([myId()]) &&
+                       request.resource.data.ids[myId()] == request.time;
+
+      allow update: if isLinkedMember() &&
+                       isValidDevice(request.resource.data) &&
+                       request.resource.data.at == request.time &&
+                       request.resource.data.ids.diff(resource.data.ids).affectedKeys().hasOnly([myId()]) &&
+                       request.resource.data.ids[myId()] == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /adminlog/{logId} {
+      allow read: if isAdmin();
+      // Strictly append-only immutable audit log
+      allow create: if isManager() &&
+                       isValidAdminLog(request.resource.data) &&
+                       request.resource.data.by == myId() &&
+                       uidUnchanged();
+      allow update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1015,8 +1015,8 @@ function overdueData(){
   const cm=defaultFundYM(),td=today();
   const months=[];
   if(td>=FUND_START_YM+'-'+pad(DUE_DAY)){
-    let k=FUND_START_YM;
-    while(k<=curYM()){if(td>=k+'-'+pad(DUE_DAY))months.push(k);k=addMonths(k,1)}
+    let k=FUND_START_YM,guard=0;
+    while(k<=curYM()&&guard++<120){if(td>=k+'-'+pad(DUE_DAY))months.push(k);k=addMonths(k,1)}
   }
   const byMem=[];
   S.members.forEach(m=>{
@@ -1070,12 +1070,20 @@ function maybePromptOverdue(){
 }
 const effFrom=f=>(!f||f<FUND_START_YM)?FUND_START_YM:f;
 const defaultFundYM=()=>curYM()<FUND_START_YM?FUND_START_YM:curYM();
+const safeImgUrl=u=>{const s=String(u||'').trim();if(!s||/["'()\\<>\r\n]/.test(s))return '';return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)||/^https:\/\/[^\s"'<>()\\]+$/i.test(s)?s:''};
 const EMBED=/[?&]embed=1\b/.test(location.search);
 if(EMBED){
   document.documentElement.classList.add('is-embed');
+  let lastSyncMsg=0;
   window.addEventListener('message',ev=>{
-    if(ev.data&&ev.data.type==='nprc-theme'&&ev.data.theme){document.documentElement.setAttribute('data-theme',ev.data.theme)}
-    if(ev.data&&ev.data.type==='nprc-fund-sync'){
+    if(location.origin&&location.origin!=='null'&&ev.origin!==location.origin)return;
+    if(!ev.data||typeof ev.data!=='object')return;
+    if(ev.data.type==='nprc-theme'&&typeof ev.data.theme==='string'){
+      const th=ev.data.theme;
+      if(th==='light'||th==='dark'||th==='')document.documentElement.setAttribute('data-theme',th);
+    }
+    if(ev.data.type==='nprc-fund-sync'){
+      const now=Date.now();if(now-lastSyncMsg<2000)return;lastSyncMsg=now;
       if(CLOUD&&db){db.doc('fund/state').get().then(d=>{if(d.exists){Object.assign(S,d.data());normalise();fillPeriod();render()}}).catch(()=>{})}
       else{try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);normalise();fillPeriod();render()}}catch(e){}}
     }
@@ -1109,10 +1117,11 @@ const staffOf={};let staffAsk=false;
 function ownAcc(id){return !CLOUD||!ME||ME.admin||ME.id===id}
 function canSetCol(){return !CLOUD||!ME||ME.admin}
 function canCollect(id){if(!CLOUD)return true;if(!(id in staffOf)&&!staffAsk)askStaff();return staffOf[id]===true}
-async function askStaff(){if(!db||staffAsk)return;staffAsk=true;
-  const ids=S.members.map(m=>m.id).filter(id=>!(id in staffOf));
+async function askStaff(pass=0){if(!db||staffAsk||pass>2)return;staffAsk=true;
+  const ids=S.members.map(m=>m&&m.id).filter(id=>id&&!(id in staffOf));
+  if(!ids.length){staffAsk=false;return}
   await Promise.all(ids.map(id=>db.collection('members').doc(id).get().then(d=>{const x=d.exists?d.data():{};staffOf[id]=x.role==='admin'||(x.fund===true&&!!x.title)},()=>{staffOf[id]=null})));
-  staffAsk=false;if(S.members.some(m=>!(m.id in staffOf)))return askStaff();
+  staffAsk=false;if(pass<2&&S.members.some(m=>m&&m.id&&!(m.id in staffOf)))return askStaff(pass+1);
   // Someone who is no longer an organizer stops being a collector, so members don't pay them
   const old=S.members.filter(m=>m.collector&&staffOf[m.id]===false);if(old.length&&canSetCol()&&ROLE!=='member'){old.forEach(m=>m.collector=false);save()}
   renderFund();if(typeof render==='function')render()}
@@ -2203,6 +2212,25 @@ $('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0];slipOcr
     if(small){const res=await scanFundSlip(small);slipOcr.amounts=res.amounts||[];slipOcr.text=res.text||'';checkFundOcr()}}
   else{$('sImgName').textContent='Add slip photo or screenshot';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload')}});
 function resetSlip(){slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false};const tid=CLOUD&&ME?ME.id:($('sMem')?$('sMem').value:'');$('sFrom').value=tid?nextUnpaidYM(tid):defaultFundYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
+function extractSlipRef(text){
+  const m=String(text||'').match(/(?:ref(?:erence)?|txn|transaction\s*id|receipt\s*no\.?)\s*[:#-]?\s*([A-Z0-9]{6,24})\b/i);
+  if(m&&m[1])return m[1].toUpperCase();
+  const m2=String(text||'').match(/\b(BLAZ[A-Z0-9]{6,18}|MIB[A-Z0-9]{6,18})\b/i);
+  return m2&&m2[1]?m2[1].toUpperCase():'';
+}
+async function slipImgHash(str){
+  const s=String(str||'');if(!s)return '';
+  try{
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
+    }
+  }catch(e){}
+  let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16);
+}
+function isDupSlip(ref,hash,ignoreId){
+  return (S.slips||[]).some(x=>x&&x.id!==ignoreId&&x.status!=='rejected'&&((ref&&x.ocrRef&&x.ocrRef===ref)||(hash&&x.slipHash&&x.slipHash===hash)));
+}
 $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(CLOUD&&ME&&forOther&&(!oId||!oName.trim())){$('slipMsg').textContent='Type the Member ID and name of the person you are paying for.';($('oId').value?$('oName'):$('oId')).focus();return}
   const other=CLOUD&&ME&&forOther&&oId.toLowerCase()!==ME.id.toLowerCase();
@@ -2212,22 +2240,32 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   const amtVal=Math.round(+$('sAmt').value*100)/100;
   const expectedDue=cf?(+cf.amt||0):Math.round(nVal*feeOf(mem.id)*100)/100;
   const dueOk=cf?(expectedDue>0?Math.abs(amtVal-expectedDue)<0.02:amtVal>0):(expectedDue>0&&Math.abs(amtVal-expectedDue)<0.02);
-  const autoOk=slipOcr.match===true&&slipOcr.accMatch===true&&dueOk;
-  const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:nVal,amt:amtVal,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:autoOk?'received':'pending',at:stamp()};
-  if(autoOk){s.done=stamp();s.by='Auto-OCR';s.autoConfirmed=true}
-  if(slipOcr.amt!=null)s.ocrAmt=slipOcr.amt;
-  if(slipOcr.match!=null)s.ocrMatch=slipOcr.match;
-  if(slipOcr.accMatch!=null)s.ocrAccMatch=slipOcr.accMatch;
+  const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:nVal,amt:amtVal,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:'pending',at:stamp()};
   if(cf){s.coll=cf.id;s.collName=cf.name;s.from=curYM();s.n=1}
   if(!s.from||!s.date||!(s.amt>0)){$('slipMsg').textContent='Fill in the month, date and amount.';return}
   const f=$('sImg').files[0];
   if(!f){$('slipMsg').textContent='Add the slip photo or screenshot first.';$('sImg').closest('.drop').classList.add('need');setTimeout(()=>$('sImg').closest('.drop').classList.remove('need'),1600);return}
   if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
+  const ocrRef=extractSlipRef(slipOcr.text),imgHash=await slipImgHash(s.img);
+  const dup=isDupSlip(ocrRef,imgHash,s.id);
+  let autoOk=!dup&&slipOcr.match===true&&slipOcr.accMatch===true&&dueOk;
+  if(autoOk){s.status='received';s.done=stamp();s.by='Auto-OCR';s.autoConfirmed=true}
+  if(slipOcr.amt!=null)s.ocrAmt=slipOcr.amt;
+  if(slipOcr.match!=null)s.ocrMatch=slipOcr.match;
+  if(slipOcr.accMatch!=null)s.ocrAccMatch=slipOcr.accMatch;
+  if(ocrRef)s.ocrRef=ocrRef;
+  if(imgHash)s.slipHash=imgHash;
+  if(dup)s.dupFlag=true;
   if(CLOUD){
     s.name=mem.name;if(other){s.paidBy=ME.id;s.paidByName=ME.name}
     if(s.img&&s.img.length>900000){$('slipMsg').textContent='That photo is too big. Try a screenshot instead.';return}
     $('slipMsg').textContent='Sending…';
-    try{await db.collection('fundslips').doc(s.id).set(s)}catch(err){$('slipMsg').textContent='Could not send the slip. Check your internet and try again.';return}
+    try{await db.collection('fundslips').doc(s.id).set(s)}catch(err){
+      if(err&&err.code==='permission-denied'&&s.status==='received'){
+        s.status='pending';delete s.done;delete s.by;delete s.autoConfirmed;s.ocrPreApproved=true;autoOk=false;
+        try{await db.collection('fundslips').doc(s.id).set(s)}catch(e2){$('slipMsg').textContent='Could not send the slip. Check your internet and try again.';return}
+      }else{$('slipMsg').textContent='Could not send the slip. Check your internet and try again.';return}
+    }
     if(!S.slips.some(x=>x.id===s.id))S.slips.push(s);
     if(autoOk){
       if(ROLE==='full')applyConfirmedSlipToTx(s,true);
@@ -2241,8 +2279,8 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(autoOk)applyConfirmedSlipToTx(s,false);
   if(!save()){S.slips.pop();$('slipMsg').textContent='Storage is full. Download a backup, then remove old slips to make room.';return}
   }
-  $('slipMsg').textContent=autoOk?`Amount & account verified — payment confirmed automatically!`:`Slip sent to ${toName(s.to)}. Awaiting Admin confirmation.`;
-  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();toast(autoOk?(other?'Payment for '+mem.name+' auto-confirmed':'Payment auto-confirmed (OCR matched)'):(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to)))};
+  $('slipMsg').textContent=autoOk?`Amount & account verified — payment confirmed automatically!`:dup?`Duplicate receipt detected — sent for Admin review.`:`Slip sent to ${toName(s.to)}. Awaiting Admin confirmation.`;
+  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();toast(autoOk?(other?'Payment for '+mem.name+' auto-confirmed':'Payment auto-confirmed (OCR matched)'):dup?'Duplicate slip flagged for Admin review':(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to)))};
 function applyConfirmedSlipToTx(s,doSave){
   if(!s||S.tx.some(t=>t.slip===s.id))return false;
   if(s.coll){
@@ -2261,7 +2299,18 @@ function applyConfirmedSlipToTx(s,doSave){
 function syncAutoConfirmedSlips(){
   if(!S||!Array.isArray(S.slips)||ROLE!=='full')return;
   let changed=false;
+  const seenRefs=new Set(),seenHashes=new Set();
+  S.slips.filter(x=>x&&x.status==='received'&&S.tx.some(t=>t.slip===x.id)).forEach(x=>{if(x.ocrRef)seenRefs.add(x.ocrRef);if(x.slipHash)seenHashes.add(x.slipHash)});
   S.slips.filter(s=>s&&s.status==='received'&&s.autoConfirmed===true&&!S.tx.some(t=>t.slip===s.id)).forEach(s=>{
+    const nVal=+s.n||0,amtVal=+s.amt||0;
+    const expected=s.coll?amtVal:Math.round(nVal*feeOf(s.member)*100)/100;
+    const dup=(s.ocrRef&&seenRefs.has(s.ocrRef))||(s.slipHash&&seenHashes.has(s.slipHash));
+    const valid=!dup&&s.ocrMatch===true&&s.ocrAccMatch===true&&nVal>=1&&nVal<=24&&amtVal>0&&amtVal<=50000&&(s.coll||(expected>0&&Math.abs(amtVal-expected)<0.02));
+    if(!valid){
+      s.status='pending';s.autoConfirmed=false;s.reason=dup?'Duplicate receipt — needs Admin check':'Needs Admin verification';
+      slipPut(s);changed=true;return;
+    }
+    if(s.ocrRef)seenRefs.add(s.ocrRef);if(s.slipHash)seenHashes.add(s.slipHash);
     if(applyConfirmedSlipToTx(s,false))changed=true;
   });
   if(changed){save();fillPeriod()}
@@ -2320,12 +2369,12 @@ function renderSlips(){
     $('slipSum').innerHTML=`<span class="pill">${list.length} slip${list.length===1?'':'s'}${mf?' · '+esc(ymLabel(mf)):''}</span><span class="pill received">${sOk} confirmed</span>${sWait?`<span class="pill pending">${sWait} waiting</span>`:''}<span class="pill">${money(sTot)}</span>${isOrg()&&list.length?`<button type="button" class="pill pdel" id="slipDelAll">Delete ${list.length===1?'this slip':'these '+list.length}</button>`:''}`;
     window.__shownSlips=list.map(x=>x.id);
   }
-  $('slipList').innerHTML=list.map(s=>`<div class="srow st-${esc(s.status)}">
-    <button class="im" ${s.img?`data-img="${esc(s.id)}" style="background-image:url('${esc(s.img)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${s.img?'':ic('slip')}</button>
+  $('slipList').innerHTML=list.map(s=>{const im=safeImgUrl(s.img);return `<div class="srow st-${esc(s.status)}">
+    <button class="im" ${im?`data-img="${esc(s.id)}" style="background-image:url('${esc(im)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${im?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
-      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.ocrMatch===true&&s.ocrAccMatch===true?' · OCR Verified (Amt + Acc)':s.ocrMatch===true&&s.ocrAccMatch===false?' · Account mismatch':s.ocrMatch===false&&s.ocrAmt?' · OCR '+money(s.ocrAmt):s.ocrMatch===true?' · OCR Amt OK':''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
+      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.dupFlag?' · Duplicate receipt':s.ocrMatch===true&&s.ocrAccMatch===true?' · OCR Verified (Amt + Acc)':s.ocrMatch===true&&s.ocrAccMatch===false?' · Account mismatch':s.ocrMatch===false&&s.ocrAmt?' · OCR '+money(s.ocrAmt):s.ocrMatch===true?' · OCR Amt OK':''}${s.ocrRef?' · Ref '+esc(s.ocrRef):''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
     <div class="sr-r">${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'&&!canOk(s)?`<div class="acts own">${esc(toName(s.to))} confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}${isOrg()?`<button class="sb del" data-sdel="${esc(s.id)}" aria-label="Delete slip" title="Delete slip">${ic('trash')}</button>`:''}</div>
-    </div>`).join('')||'<div class="empty" style="grid-column:1/-1">No slips for this filter.</div>';
+    </div>`}).join('')||'<div class="empty" style="grid-column:1/-1">No slips for this filter.</div>';
 }
 ['rWho','rSt','rMonth','mWho'].forEach(id=>$(id)&&$(id).addEventListener('change',renderSlips));
 if($('rSrch'))$('rSrch').addEventListener('input',renderSlips);
@@ -2346,7 +2395,7 @@ $('slipSum')&&$('slipSum').addEventListener('click',e=>{if(e.target.closest('#sl
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sdel){delSlips([b.dataset.sdel]);return}
   if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&!canOk(s0))return}
-  if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);if(s){$('ovImg').src=s.img;$('ov').classList.add('on');$('ovX').focus()}}
+  if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);const im=s&&safeImgUrl(s.img);if(im){$('ovImg').src=im;$('ov').classList.add('on');$('ovX').focus()}}
   if(b.dataset.ok){const s=S.slips.find(x=>x.id===b.dataset.ok);if(!s)return;
     if(s.coll){if(!collTx(s.coll,s.member))S.tx.push({id:uid(),date:s.date,type:'income',cat:'coll',coll:s.coll,desc:(s.collName||'Collection')+' – '+(s.name||memName(s.member)),amt:s.amt,who:s.name||memName(s.member),method:'Bank transfer',ref:'Slip',member:s.member,to:s.to,slip:s.id});
       s.status='received';s.done=stamp();s.by=ME?ME.name:'';save();slipPut(s);render();toast(`Received. ${s.name||memName(s.member)} has been told.`);return}

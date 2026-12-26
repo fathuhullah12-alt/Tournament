@@ -8297,7 +8297,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (anon) note = note.replace(/^\[ANON\]\s*/, '');
       var st = s.status === 'received' ? 'a' : s.status === 'rejected' ? 'r' : 'p';
       if (s.img) sqImgCache[s.id] = s.img;
-      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch, ocrAccMatch: s.ocrAccMatch };
+      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch, ocrAccMatch: s.ocrAccMatch, ocrRef: s.ocrRef || '', slipHash: s.slipHash || '', dupFlag: !!s.dupFlag };
     }
     if (s.coll.indexOf('photo:') === 0) {
       var ptid = s.coll.slice(6), meta = {};
@@ -8359,11 +8359,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       rnBaseRows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && x.t && x.member; });
       mergeRunAndSlipRows();
     }, function () { rnOn = false; rnUnsub = null; });
-    var qSlips = isAdmin() ? st.collection('fundslips') : st.collection('fundslips').where('member', '==', auth.account.id);
-    evSlipUnsub = qSlips.onSnapshot(function (snap) {
-      evSlipRows = snap.docs.map(function (d) { return slipToEventRow(Object.assign({ id: d.id }, d.data())); }).filter(Boolean);
-      mergeRunAndSlipRows();
-    }, function () {});
+    if (isAdmin()) {
+      var evPhoto = [], evSq = [];
+      function mergeEvSlips() { evSlipRows = evPhoto.concat(evSq); mergeRunAndSlipRows(); }
+      var uPh = st.collection('fundslips').where('coll', '>=', 'photo:').where('coll', '<', 'photo;').onSnapshot(function (snap) {
+        evPhoto = snap.docs.map(function (d) { return slipToEventRow(Object.assign({ id: d.id }, d.data())); }).filter(Boolean);
+        mergeEvSlips();
+      }, function () {});
+      var uSq = st.collection('fundslips').where('coll', '>=', 'sadaqat:').where('coll', '<', 'sadaqat;').onSnapshot(function (snap) {
+        evSq = snap.docs.map(function (d) { return slipToEventRow(Object.assign({ id: d.id }, d.data())); }).filter(Boolean);
+        mergeEvSlips();
+      }, function () {});
+      evSlipUnsub = function () { if (uPh) uPh(); if (uSq) uSq(); };
+    } else {
+      evSlipUnsub = st.collection('fundslips').where('member', '==', auth.account.id).onSnapshot(function (snap) {
+        evSlipRows = snap.docs.map(function (d) { return slipToEventRow(Object.assign({ id: d.id }, d.data())); }).filter(Boolean);
+        mergeRunAndSlipRows();
+      }, function () {});
+    }
   }
   function rnRefresh() {
     if (tournaments.some(function (x) { var ty = typeOf(x.category); return ty.run || ty.photo || ty.sadaqat; })) render();
@@ -8592,6 +8605,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     return out;
   }
+  function isSafeImgUrl(u) {
+    var s = String(u || '').trim();
+    if (!s || /["'()\\<>\r\n]/.test(s)) return false;
+    return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s) || /^https:\/\/[^\s"'<>()\\]+$/i.test(s);
+  }
+  function extractSlipRef(text) {
+    var m = String(text || '').match(/(?:ref(?:erence)?|txn|transaction\s*id|receipt\s*no\.?)\s*[:#-]?\s*([A-Z0-9]{6,24})\b/i);
+    if (m && m[1]) return m[1].toUpperCase();
+    var m2 = String(text || '').match(/\b(BLAZ[A-Z0-9]{6,18}|MIB[A-Z0-9]{6,18})\b/i);
+    return m2 && m2[1] ? m2[1].toUpperCase() : '';
+  }
+  function slipImgHash(str) {
+    var s = String(str || '');
+    if (!s) return Promise.resolve('');
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 32);
+      }).catch(function () { return ''; });
+    }
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return Promise.resolve((h >>> 0).toString(16));
+  }
   function extractAccDigits(str) {
     var clean = String(str || '').replace(/(\d)[\s.-]+(?=\d)/g, '$1');
     var m = clean.match(/\d{6,}/g) || [];
@@ -8639,19 +8675,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           try {
             var v = new DataView(fr.result);
             if (v.byteLength < 12 || v.getUint16(0, false) !== 0xFFD8) return ok();
-            var off = 2;
-            while (off + 4 < v.byteLength) {
+            var off = 2, iter = 0;
+            while (off + 4 < v.byteLength && iter++ < 200) {
               var marker = v.getUint16(off, false); off += 2;
               if (marker === 0xFFE1) {
                 var len = v.getUint16(off, false); off += 2;
+                if (len < 8 || off + 6 > v.byteLength) break;
                 if (v.getUint32(off, false) !== 0x45786966) break;
-                var tiff = off + 6, le = v.getUint16(tiff, false) === 0x4949;
-                var u16 = function (o) { return v.getUint16(o, le); };
-                var u32 = function (o) { return v.getUint32(o, le); };
-                var str = function (o, n) { var s = ''; for (var i = 0; i < n && o + i < v.byteLength; i++) { var c = v.getUint8(o + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); };
+                var tiff = off + 6;
+                if (tiff + 8 > v.byteLength) break;
+                var le = v.getUint16(tiff, false) === 0x4949;
+                var u16 = function (o) { return (o >= 0 && o + 2 <= v.byteLength) ? v.getUint16(o, le) : 0; };
+                var u32 = function (o) { return (o >= 0 && o + 4 <= v.byteLength) ? v.getUint32(o, le) : 0; };
+                var str = function (o, n) { if (o < 0 || o >= v.byteLength) return ''; var s = '', lim = Math.min(n, 256); for (var i = 0; i < lim && o + i < v.byteLength; i++) { var c = v.getUint8(o + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); };
                 var rat = function (o) { var a = u32(o), b = u32(o + 4); return b ? a / b : 0; };
                 var readIfd = function (dirOff) {
-                  var out = {}, cnt = u16(dirOff);
+                  var out = {};
+                  if (dirOff < 0 || dirOff + 2 > v.byteLength) return out;
+                  var cnt = Math.min(u16(dirOff), 100);
                   for (var i = 0; i < cnt; i++) {
                     var e = dirOff + 2 + i * 12;
                     if (e + 12 > v.byteLength) break;
@@ -8692,8 +8733,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
                   }
                 }
                 break;
+              } else if (marker === 0xFF01 || (marker >= 0xFFD0 && marker <= 0xFFD9)) {
+                continue;
               } else if ((marker & 0xFF00) !== 0xFF00) break;
-              else off += v.getUint16(off, false);
+              else {
+                var segLen = v.getUint16(off, false);
+                if (segLen < 2) break;
+                off += segLen;
+              }
             }
           } catch (e) {}
           ok();
@@ -8946,7 +8993,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var sh = el('form', 'sheet');
       sh.innerHTML = '<div class="sheet-head"><h3>🤲 Upload Sadaqat Slip</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
         + '<div class="sheet-body" style="display:grid;gap:10px;">'
-        + ((cfg.bank || cfg.bankName) ? '<div class="sq-bank"><div><small>Transfer Account</small>' + (cfg.bank ? '<b>' + cfg.bank.replace(/</g, '&lt;') + '</b>' : '') + (cfg.bankName ? '<small style="display:block;margin-top:2px;">' + cfg.bankName.replace(/</g, '&lt;') + '</small>' : '') + '</div></div>' : '')
+        + ((cfg.bank || cfg.bankName) ? '<div class="sq-bank"><div><small>Transfer Account</small>' + (cfg.bank ? '<b>' + esc(cfg.bank) + '</b>' : '') + (cfg.bankName ? '<small style="display:block;margin-top:2px;">' + esc(cfg.bankName) + '</small>' : '') + '</div></div>' : '')
         + '<label class="field"><span>Transfer Slip Photo (auto-scans amount with OCR)</span><label class="file-pick" for="sqm-file"><span id="sqm-file-lbl">📤 Choose Transfer Slip Photo</span><input id="sqm-file" type="file" accept="image/*" required></label></label>'
         + '<div id="sqm-ocr" style="font-size:12.5px;font-weight:700;color:var(--teal);" hidden></div>'
         + '<img id="sqm-prev" hidden style="max-height:170px;border-radius:10px;object-fit:contain;background:var(--bg);">'
@@ -9015,31 +9062,48 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var mid = auth.account.id, id = 'sq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
         var amtVal = Math.round(amt * 100) / 100;
         var noteRaw = sh.querySelector('#sqm-note').value.trim().slice(0, 100);
-        var autoOk = (cfg.autoConfirm !== false) && ocrResult.match === true && ocrResult.accMatch === true;
-        var slipDoc = {
-          id: id, member: mid, name: String(auth.account.name || mid).slice(0, 80),
-          to: '', from: ymNow(), n: 1, amt: amtVal, date: todayISO(),
-          img: slipData, note: (sh.querySelector('#sqm-anon').checked ? '[ANON] ' : '') + noteRaw,
-          status: autoOk ? 'received' : 'pending',
-          at: todayISO() + ' ' + new Date().toTimeString().slice(0, 5),
-          coll: 'sadaqat:' + t.id, collName: String(t.name || 'Sadaqat').slice(0, 80)
-        };
-        if (ocrResult.amt != null) slipDoc.ocrAmt = ocrResult.amt;
-        if (ocrResult.match != null) slipDoc.ocrMatch = ocrResult.match;
-        if (ocrResult.accMatch != null) slipDoc.ocrAccMatch = ocrResult.accMatch;
-        if (autoOk) slipDoc.autoConfirmed = true;
-        if (slipDoc.img && slipDoc.img.length > 880000) {
-          go.disabled = false; go.textContent = 'Submit Slip';
-          er.textContent = 'Slip image is too large — try a screenshot instead.'; er.hidden = false; return;
-        }
-        jrSetDoc('fundslips/' + id, slipDoc).then(function () {
-          sqImgCache[id] = slipData;
-          if (!jrStore()) followRuns();
-          wrap.remove();
-          toast(autoOk ? 'JazakAllah Khair! Amount & account verified — donation confirmed' : 'Slip uploaded — awaiting Admin verification');
-        }, function (err) {
-          go.disabled = false; go.textContent = 'Submit Slip';
-          er.textContent = 'Could not upload' + (err && err.code ? ' (' + err.code + ')' : '') + '. Check your internet or sign in again.'; er.hidden = false;
+        var ocrRef = extractSlipRef(ocrResult.text);
+        slipImgHash(slipData).then(function (imgHash) {
+          var existingSq = sqLogs(t).filter(function (x) { return x && x.st !== 'r'; });
+          var isDup = (ocrRef && existingSq.some(function (x) { return x.ocrRef && x.ocrRef === ocrRef; }))
+            || (imgHash && existingSq.some(function (x) { return x.slipHash && x.slipHash === imgHash; }));
+          var autoOk = !isDup && (cfg.autoConfirm !== false) && ocrResult.match === true && ocrResult.accMatch === true;
+          var slipDoc = {
+            id: id, member: mid, name: String(auth.account.name || mid).slice(0, 80),
+            to: '', from: ymNow(), n: 1, amt: amtVal, date: todayISO(),
+            img: slipData, note: (sh.querySelector('#sqm-anon').checked ? '[ANON] ' : '') + noteRaw,
+            status: autoOk ? 'received' : 'pending',
+            at: todayISO() + ' ' + new Date().toTimeString().slice(0, 5),
+            coll: 'sadaqat:' + t.id, collName: String(t.name || 'Sadaqat').slice(0, 80)
+          };
+          if (ocrResult.amt != null) slipDoc.ocrAmt = ocrResult.amt;
+          if (ocrResult.match != null) slipDoc.ocrMatch = ocrResult.match;
+          if (ocrResult.accMatch != null) slipDoc.ocrAccMatch = ocrResult.accMatch;
+          if (ocrRef) slipDoc.ocrRef = ocrRef;
+          if (imgHash) slipDoc.slipHash = imgHash;
+          if (isDup) slipDoc.dupFlag = true;
+          if (autoOk) slipDoc.autoConfirmed = true;
+          if (slipDoc.img && slipDoc.img.length > 880000) {
+            go.disabled = false; go.textContent = 'Submit Slip';
+            er.textContent = 'Slip image is too large — try a screenshot instead.'; er.hidden = false; return;
+          }
+          function saveSq(doc, retried) {
+            return jrSetDoc('fundslips/' + id, doc).then(function () {
+              sqImgCache[id] = slipData;
+              if (!jrStore()) followRuns();
+              wrap.remove();
+              toast(doc.status === 'received' ? 'JazakAllah Khair! Amount & account verified — donation confirmed' : isDup ? 'Slip uploaded — duplicate receipt flagged for Admin verification' : 'Slip uploaded — awaiting Admin verification');
+            }, function (err) {
+              if (!retried && err && err.code === 'permission-denied' && doc.status === 'received') {
+                var pDoc = Object.assign({}, doc, { status: 'pending', ocrPreApproved: true });
+                delete pDoc.autoConfirmed;
+                return saveSq(pDoc, true);
+              }
+              go.disabled = false; go.textContent = 'Submit Slip';
+              er.textContent = 'Could not upload' + (err && err.code ? ' (' + err.code + ')' : '') + '. Check your internet or sign in again.'; er.hidden = false;
+            });
+          }
+          saveSq(slipDoc, false);
         });
       });
     }, btn);
@@ -15672,7 +15736,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           saveEvents();
           renderEvent();
           var ff = document.getElementById('fund-frame');
-          if (ff && ff.contentWindow) { try { ff.contentWindow.postMessage({ type: 'nprc-fund-sync' }, '*'); } catch (err) {} }
+          if (ff && ff.contentWindow) { try { ff.contentWindow.postMessage({ type: 'nprc-fund-sync' }, location.origin !== 'null' ? location.origin : '*'); } catch (err) {} }
           toast(clubDraw > 0 ? (money(clubDraw) + ' deducted from Club Fund under ' + (e.name || 'Event') + ' ✓') : (net !== 0 ? ('Club Fund synced to ' + money(net) + ' ✓') : 'Event fund settled ✓'));
         }
 
@@ -17249,8 +17313,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=13';
-      if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, '*'); } catch (e) {}
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=14';
+      if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, location.origin !== 'null' ? location.origin : '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -17939,7 +18003,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var club = prefs.name || 'our club';
     var text = 'Hello ' + (x.name || '').split(' ')[0] + ', this is ' + club + '. Your ' + (x.reset ? 'password reset' : 'sign-up') + ' code is ' + code + '. Type it on the site to finish (ID ' + x.id + '). Do not share this code.';
     // Open WhatsApp straight from the tap so the phone does not block it
-    window.open('https://wa.me/' + waDigits(x.phone) + '?text=' + encodeURIComponent(text), '_blank');
+    window.open('https://wa.me/' + waDigits(x.phone) + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
     var jc = { code: code, at: new Date().toISOString(), by: me }; if (x.uid) jc.uid = x.uid; // the code only works for the login that asked
     jrSetDoc('joincode/' + x.id, jc).then(function () {
       toast('Code saved for ' + (x.name || x.id) + '. Send the WhatsApp message.');
@@ -18190,8 +18254,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function savePhotos() { try { localStorage.setItem('photos.v1', JSON.stringify(photos)); } catch (e) {} }
   function paintPhoto(node, id) {
     var img = photos[id];
-    node.classList.toggle('has-photo', !!img);
-    node.style.backgroundImage = img ? 'url("' + img + '")' : '';
+    var safe = isSafeImgUrl(img);
+    node.classList.toggle('has-photo', safe);
+    node.style.backgroundImage = safe ? 'url("' + img + '")' : '';
   }
   // Show a member's photo on an avatar circle; the initial stays underneath when there is none
   function memberPhoto(node, id) {
@@ -18674,7 +18739,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=13'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=14'; }, 1800);
     }, function () { todoFund = null; });
   }
   function todoItems() {
@@ -21201,6 +21266,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!xlsxLoading) xlsxLoading = new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
       sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      sc.crossOrigin = 'anonymous';
       sc.onload = function () { resolve(window.XLSX); };
       sc.onerror = function () { xlsxLoading = null; reject(); };
       document.head.appendChild(sc);
@@ -21232,6 +21298,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     e.target.value = '';
     if (!file) return;
     var err = document.getElementById('m-err');
+    if (file.size > 5 * 1024 * 1024) { err.textContent = 'File too large (max 5 MB).'; err.hidden = false; return; }
     var excel = /\.(xlsx|xls|ods)$/i.test(file.name);
     var reader = new FileReader();
     reader.onerror = function () { err.textContent = 'That file could not be read.'; err.hidden = false; };
@@ -21731,6 +21798,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return new Promise(function (resolve, reject) {
         var s = document.createElement('script');
         s.src = urls[0];
+        s.crossOrigin = 'anonymous';
         s.onload = function () {
           if (window.pdfjsLib) resolve(window.pdfjsLib);
           else reject(new Error('pdfjs missing'));
@@ -22978,11 +23046,30 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
     }
   }
-  var pending = false;
-  function flush() { pending = false; walk(document.body); }
-  function schedule() { if (!pending) { pending = true; requestAnimationFrame(flush); } }
+  var pending = false, queue = new Set(), mo = null;
+  function flush() {
+    pending = false;
+    if (mo) mo.disconnect();
+    try {
+      var roots = queue.size ? Array.from(queue) : [document.body];
+      queue.clear();
+      roots.forEach(function (n) { if (n && document.body && document.body.contains(n)) walk(n); });
+    } finally {
+      if (mo) mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    }
+  }
+  function schedule(muts) {
+    if (Array.isArray(muts)) {
+      muts.forEach(function (m) {
+        if (m.type === 'childList') m.addedNodes.forEach(function (n) { queue.add(n); });
+        else if (m.target) queue.add(m.target);
+      });
+    }
+    if (!pending) { pending = true; requestAnimationFrame(flush); }
+  }
   if (document.body) walk(document.body);
-  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  mo = new MutationObserver(schedule);
+  mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </html>
