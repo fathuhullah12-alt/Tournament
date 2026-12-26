@@ -4615,6 +4615,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <article class="club-polls" id="club-polls" hidden></article>
         <article class="club-cal" id="club-cal" hidden></article>
         <article class="club-gal" id="club-gal" hidden></article>
+        <article class="pref-group" id="club-laws" style="margin:0;">
+          <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Club Governing Regulations</h2>
+          <div class="pref-row">
+            <div><strong>NPRC Law &amp; Bylaws (ހިންގާ ގަވާއިދު)</strong><small>Official 19-article constitution covering membership, monthly dues, ExCo elections &amp; club finances.</small></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" type="button" id="club-laws-view">Summary</button>
+              <a class="btn btn-sm" href="NPRC-Club-Regulations.pdf" target="_blank" rel="noopener">Official PDF</a>
+            </div>
+          </div>
+        </article>
 
 
         <article class="club-player" id="club-player" aria-label="NPRC Official Song Player">
@@ -4717,13 +4727,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group">
-        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Legal &amp; Policies</h2>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Legal &amp; Club Policies</h2>
         <div class="pref-row">
-          <div><strong>Terms of Use</strong><small>Guidelines for using the NPRC member portal and events.</small></div>
+          <div><strong>Club Governing Regulations</strong><small>Official NPRC constitution &amp; bylaws (Articles 1–19 + signed PDF).</small></div>
+          <button class="btn btn-ghost btn-sm" type="button" id="p-laws-btn">View</button>
+        </div>
+        <div class="pref-row">
+          <div><strong>Terms of Use</strong><small>Member rules aligned with NPRC Governing Regulations &amp; MPS Code of Conduct.</small></div>
           <button class="btn btn-ghost btn-sm" type="button" id="p-terms-btn">View</button>
         </div>
         <div class="pref-row">
-          <div><strong>Privacy Policy</strong><small>How your member info, slips, and photos are protected.</small></div>
+          <div><strong>Privacy Policy</strong><small>How member data, slips, reports, and event media are protected.</small></div>
           <button class="btn btn-ghost btn-sm" type="button" id="p-privacy-btn">View</button>
         </div>
       </div>
@@ -21597,41 +21611,64 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   document.getElementById('fb-open').addEventListener('click', function (e) { openFeedback(e.currentTarget); });
 
-  // ===== Legal Modals (Terms of Use & Privacy Policy) =====
+  // ===== Legal Modals (Terms of Use, Privacy Policy & Official NPRC Governing Regulations) =====
   function openLegalModal(kind, trigger) {
-    var isTerms = kind === 'terms';
     var wrap = el('div', 'modal');
     var bd = el('div', 'modal-backdrop');
     var sh = el('div', 'sheet');
     sh.setAttribute('role', 'dialog');
     sh.setAttribute('aria-modal', 'true');
-    var title = isTerms ? 'Terms of Use' : 'Privacy Policy';
-    var clubName = (prefs && prefs.name) ? prefs.name : 'Noonu Police Recreation Club (NPRC)';
-    var bodyHtml = isTerms
-      ? '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
-        + '<p>Welcome to the <strong>' + esc(clubName) + '</strong> member application. By signing in and using this app, you agree to the following terms:</p>'
-        + '<p><strong>1. Membership &amp; Access</strong><br>Accounts are issued to authorized club members using their Service Number / Member ID. You are responsible for keeping your password private and not sharing your account.</p>'
-        + '<p><strong>2. Competitions, Predictions &amp; Quizzes</strong><br>All match predictions, daily quizzes, photo entries, and tournament registrations must be submitted honestly. Photo competition entries must be your own original work. Admins and referees reserve the right to disqualify unfair or duplicate entries.</p>'
-        + '<p><strong>3. Club Fund &amp; Sadaqat Contributions</strong><br>Transfer slips uploaded for monthly club dues or Sadaqat fundraising must be genuine bank receipts. All slips remain subject to verification and adjustment by Club Fund administrators.</p>'
-        + '<p><strong>4. Respectful Conduct</strong><br>Feedback, polls, and event interactions must remain respectful and in line with club standards and bylaws.</p>'
-        + '<p style="color:var(--fg-muted);font-size:12px;">These terms may be updated by the Executive Committee as club features evolve.</p>'
-        + '</div>'
-      : '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
-        + '<p><strong>' + esc(clubName) + '</strong> respects your privacy. This policy explains how your information is handled inside the app:</p>'
-        + '<p><strong>1. Information We Store</strong><br>We store your Member ID / Service Number, name, committee role (if any), competition entries, prediction scores, poll votes, feedback messages, and uploaded transfer slips or competition photos.</p>'
-        + '<p><strong>2. How It Is Used</strong><br>Your data is used strictly to run club tournaments, leaderboards, event planning, monthly club fund tracking, Sadaqat fundraising transparency, and club push notifications.</p>'
-        + '<p><strong>3. Visibility &amp; Security</strong><br>Transfer slips and personal payment histories are visible only to you and authorized Club Fund administrators. Photo competition EXIF metadata is visible only to judges/admins for authenticity verification. Anonymous Sadaqat donations hide your name from other members.</p>'
-        + '<p><strong>4. Data Corrections &amp; Removal</strong><br>We never sell or share member data with third parties. To update your profile details or request removal of an upload, contact a club administrator.</p>'
+    var clubName = 'Noonu Police Recreation Club (NPRC)';
+    var title = kind === 'terms' ? 'Terms of Use' : kind === 'privacy' ? 'Privacy Policy' : 'NPRC Governing Regulations';
+    var bodyHtml = '';
+    if (kind === 'laws') {
+      bodyHtml = '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
+        + '<p><strong>Noonu Police Recreation Club — Governing Regulations (ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގާ ގަވާއިދު)</strong><br><span style="color:var(--fg-muted);font-size:12.5px;">Headquarters: Noonu Atoll Police Station (N. Manadhoo) · Email: noonu.prc@gmail.com</span></p>'
+        + '<p><strong>Articles 1–3 · Identity &amp; Objectives</strong><br>Operates across all Maldives Police Service stations in Noonu Atoll to foster camaraderie, teamwork, physical &amp; mental wellness, and sportsmanship in accordance with Islamic principles and the Maldives Police Service Code of Conduct.</p>'
+        + '<p><strong>Articles 4–5 · Membership</strong><br>All Maldives Police Service personnel registered at or actively serving in Noonu Atoll stations are members (including staff temporarily away on courses/training). Membership ends upon resignation, dismissal, suspension, or permanent transfer out of Noonu Atoll.</p>'
+        + '<p><strong>Article 6 · Monthly Club Fund (ޗަންދާ)</strong><br>• Commissioned Officers: <strong>MVR 150 / month</strong><br>• Non-Commissioned Officers: <strong>MVR 100 / month</strong><br>• Civil Staff: <strong>MVR 50 / month</strong><br>Dues must be paid to the Treasurer before the <strong>8th</strong> of each calendar month (notice issued after the 8th; unpaid names published after the <strong>10th</strong>). Detailed monthly reports are published before the 10th of the following month. Non-paying members may be excluded from club recreational events (excluding national/institutional representation).</p>'
+        + '<p><strong>Articles 7–8 · Sponsorships, Spending &amp; Sadaqat</strong><br>Sponsorships must follow the Maldives Police Service Act and Sponsorship Board Order. Club funds may only be used for club objectives (never personal use). Cash prizes require external sponsorship. Community/welfare aid (Sadaqat) for Noonu Atoll residents is permitted with Executive Committee approval.</p>'
+        + '<p><strong>Articles 9–17 · Executive Committee, Elections &amp; Amendments</strong><br>Led by a 9-member elected Executive Committee serving a 1-year term (1 Jan – 31 Dec): President, Vice President, General Secretary, Treasurer, Event Coordinator, Media Coordinator, 2 General Members, and 1 Female Member. Annual activity and financial statements are published at least 5 days before term end. Bylaw amendments require ExCo majority, Atoll Station In-Charges majority, and Atoll Commander approval.</p>'
+        + '<div style="margin-top:4px;"><a class="btn btn-sm" href="NPRC-Club-Regulations.pdf" target="_blank" rel="noopener">Open Official Signed PDF (12 Pages)</a></div>'
         + '</div>';
+    } else if (kind === 'terms') {
+      bodyHtml = '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
+        + '<p>These Terms of Use govern your access to the official <strong>' + clubName + '</strong> portal (<code>noonuprc.com</code>) and are aligned with the <em>NPRC Governing Regulations (Articles 1–19)</em>. By signing in, you agree to the following:</p>'
+        + '<p><strong>1. Membership &amp; Account Eligibility (Articles 4–5)</strong><br>Access is restricted to active Maldives Police Service personnel stationed in or registered with Noonu Atoll (including staff temporarily on training/courses). Your account is tied to your official Service Number / Member ID. You must keep your password confidential and not share account access. Accounts are deactivated upon resignation, suspension, dismissal, or permanent transfer out of Noonu Atoll.</p>'
+        + '<p><strong>2. Standards of Conduct (Article 3)</strong><br>All interactions inside the app—including polls, feedback, event sign-ups, and competitions—must uphold Islamic principles, mutual respect, discipline, and the Maldives Police Service Code of Conduct.</p>'
+        + '<p><strong>3. Monthly Club Fund &amp; Due Dates (Article 6)</strong><br>Monthly dues follow rank tiers set by NPRC Regulations (Commissioned Officers: MVR 150, Non-Commissioned Officers: MVR 100, Civil Staff: MVR 50). Payments are due before the <strong>8th</strong> of each month; reminder notices apply after the 8th and overdue lists are issued after the <strong>10th</strong>. Regular non-payment may restrict eligibility for club tournaments and recreational events (except national/institutional representation) as decided by the Executive Committee.</p>'
+        + '<p><strong>4. Transfer Slips, OCR Verification &amp; Sadaqat (Articles 6–8)</strong><br>All bank transfer slips uploaded for monthly dues, paying on behalf of another member, or Sadaqat fundraising must be genuine receipts. Slips auto-confirm only when OCR verifies both the amount and the official club account number; all entries remain subject to audit, verification, or adjustment by the Treasurer and Executive Committee.</p>'
+        + '<p><strong>5. Competitions, Predictions, Quizzes &amp; Photo Entries</strong><br>Match predictions, daily quiz answers, Strava runs, chess/Digu results, and photo submissions must be honest and original. Photo competition entries must be your own unmanipulated work (original EXIF metadata is inspected by judges). Judges, referees, and admins may reject or disqualify unfair or duplicate entries.</p>'
+        + '<p><strong>6. Official Branding &amp; Governance (Articles 9–17)</strong><br>The NPRC name, crest, slogan, and official app content are property of Noonu Police Recreation Club and may not be altered or misused. Terms may be updated by the Executive Committee in line with amended Club Regulations.</p>'
+        + '<p style="color:var(--fg-muted);font-size:12px;">Official Contact: Noonu Atoll Police Station (N. Manadhoo) · noonu.prc@gmail.com</p>'
+        + '</div>';
+    } else {
+      bodyHtml = '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
+        + '<p><strong>' + clubName + '</strong> is committed to safeguarding member information. This Privacy Policy explains how data is collected, used, and protected across <code>noonuprc.com</code> in line with NPRC Governing Regulations:</p>'
+        + '<p><strong>1. Information We Collect</strong><br>• <em>Profile &amp; Membership:</em> Service Number / Member ID, full name, rank-based monthly fee category, and Executive Committee / event roles.<br>• <em>Financial Records:</em> Monthly club fund payment dates, multi-month receipts, transfer slip images, OCR verification results, and Sadaqat donations.<br>• <em>Club Activity:</em> Tournament registrations, match predictions, leaderboard scores, daily quiz answers, poll votes, Strava logs, feedback messages, and photo competition uploads (including original EXIF camera metadata for authenticity checks).</p>'
+        + '<p><strong>2. How Your Information Is Used</strong><br>Data is used exclusively for official NPRC operations: managing tournaments and events, verifying monthly dues and Sadaqat receipts, generating monthly/annual financial transparency reports (Articles 6 &amp; 16), and sending club/match push notifications.</p>'
+        + '<p><strong>3. Transparency &amp; Visibility Rules</strong><br>• <em>Private Financial Slips:</em> Your transfer slip images and personal payment ledger are visible only to you and authorized Club Fund administrators/Treasurer.<br>• <em>Club Transparency Disclosures (Articles 6 &amp; 16):</em> Per NPRC Regulations, monthly collection summaries are shared with members before the 10th of each month, and unpaid dues notices after the 10th may be disclosed to members.<br>• <em>Anonymous Sadaqat:</em> Choosing "Show as Anonymous Donor" hides your identity from other members while keeping records auditable by admins.<br>• <em>Event Media (Article 10.6):</em> Photos and highlights captured at NPRC tournaments and events may be published by the Media Coordinator on club channels and social media.</p>'
+        + '<p><strong>4. Data Storage, Security &amp; Third Parties</strong><br>Data is stored securely on Google Firebase (Firestore &amp; Authentication) with role-based access rules. Push alerts are delivered only when you opt in. NPRC never sells, rents, or discloses member personal data to external commercial third parties.</p>'
+        + '<p><strong>5. Your Rights &amp; Contact</strong><br>You may request corrections to your profile, update notification preferences in Profile, or request removal of uploaded media/slips (subject to club financial audit requirements under Article 10.1f &amp; Article 16) by contacting the General Secretary or Treasurer at <strong>noonu.prc@gmail.com</strong> or Noonu Atoll Police Station.</p>'
+        + '</div>';
+    }
     sh.innerHTML = '<div class="sheet-head"><h3>' + title + '</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
-      + '<div class="sheet-body" style="max-height:68vh;overflow:auto;">' + bodyHtml + '</div>'
-      + '<div class="sheet-actions"><button class="btn btn-sm" type="button" data-lg-ok>Close</button></div>';
+      + '<div class="sheet-body" style="max-height:70vh;overflow:auto;">' + bodyHtml + '</div>'
+      + '<div class="sheet-actions">'
+      + (kind !== 'laws' ? '<button class="btn btn-ghost btn-sm" type="button" data-lg-laws>Club Regulations</button>' : '')
+      + '<button class="btn btn-sm" type="button" data-lg-ok>Close</button></div>';
     function close() { wrap.remove(); if (trigger && trigger.focus) try { trigger.focus(); } catch (e) {} }
     bd.addEventListener('click', close);
     sh.querySelector('.sheet-close').addEventListener('click', close);
     sh.querySelector('[data-lg-ok]').addEventListener('click', close);
+    var lwBtn = sh.querySelector('[data-lg-laws]');
+    if (lwBtn) lwBtn.addEventListener('click', function () { wrap.remove(); openLegalModal('laws', trigger); });
     wrap.appendChild(bd); wrap.appendChild(sh); document.body.appendChild(wrap);
   }
+  var lawsBtn = document.getElementById('p-laws-btn');
+  if (lawsBtn) lawsBtn.addEventListener('click', function (e) { openLegalModal('laws', e.currentTarget); });
+  var clubLawsBtn = document.getElementById('club-laws-view');
+  if (clubLawsBtn) clubLawsBtn.addEventListener('click', function (e) { openLegalModal('laws', e.currentTarget); });
   var termsBtn = document.getElementById('p-terms-btn');
   if (termsBtn) termsBtn.addEventListener('click', function (e) { openLegalModal('terms', e.currentTarget); });
   var privacyBtn = document.getElementById('p-privacy-btn');
