@@ -4781,6 +4781,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <input id="p-vp-phone" type="tel" maxlength="20" placeholder="e.g. 7XXXXXX" inputmode="tel">
         </label>
         <label class="pref-row field">
+          <div><strong>Media Coordinator number</strong><small>Members who forget their password are guided to call or WhatsApp the Media Coordinator.</small></div>
+          <input id="p-media-phone" type="tel" maxlength="20" placeholder="e.g. 7XXXXXX" inputmode="tel">
+        </label>
+        <label class="pref-row field">
           <div><strong>YouTube live link</strong><small>Shows a Watch live button on the home page. Leave empty to hide it.</small></div>
           <input id="p-yt" type="url" maxlength="200" placeholder="https://youtube.com/live/..." inputmode="url">
         </label>
@@ -14517,6 +14521,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('p-name').value = prefs.name || '';
     document.getElementById('p-phone').value = prefs.phone || '';
     var vpEl = document.getElementById('p-vp-phone'); if (vpEl) vpEl.value = prefs.vpPhone || '';
+    var mcEl = document.getElementById('p-media-phone'); if (mcEl) mcEl.value = prefs.mediaPhone || '';
     document.getElementById('p-yt').value = prefs.yt || '';
     document.getElementById('p-type').value = prefs.type || 'Futsal';
     document.getElementById('p-teams').value = prefs.teams || 8;
@@ -14560,6 +14565,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('p-phone').addEventListener('input', function (e) { prefs.phone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); renderClubContact(); });
   var vpInp = document.getElementById('p-vp-phone');
   if (vpInp) vpInp.addEventListener('input', function (e) { prefs.vpPhone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); renderClubContact(); });
+  var mcInp = document.getElementById('p-media-phone');
+  if (mcInp) mcInp.addEventListener('input', function (e) { prefs.mediaPhone = e.target.value.replace(/[^0-9+ -]/g, '').trim(); savePrefs(); });
   document.getElementById('p-yt').addEventListener('input', function (e) { prefs.yt = e.target.value.trim(); savePrefs(); drawYt(); });
   // Watch live button: only a real YouTube web link is shown
   function ytLink() {
@@ -18083,20 +18090,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (m.reset) { syncIdMatch(); ok.textContent = 'Your password is already reset. Type a new password and sign in.'; ok.hidden = false; return; }
     m.resetAsked = true;
     if (FB_MODE) fbAskReset(m); else writeMember(m);
-    ok.textContent = 'Request sent. Contact the Acting President (or Vice President if unable to reach) to reset your password. Then come back, type your ID and a new password, and sign in.';
-    var ph = (prefs.phone || '').trim(), vpPh = (prefs.vpPhone || '').trim();
-    if (ph || vpPh) {
+    var mcSrc = (committee && committee.length) ? committee : (members || []);
+    var mc = mcSrc.filter(function (x) { return x && x.title === 'Media Coordinator'; })[0] || null;
+    var mcLabel = 'Media Coordinator' + (mc && mc.name ? ' (' + mc.name + ')' : '');
+    ok.textContent = 'Request sent. Contact the ' + mcLabel + ' to reset your password. Then come back, type your ID and a new password, and sign in.';
+    var ph = (prefs.mediaPhone || prefs.phone || '').trim();
+    if (ph) {
       var cb = el('span', 'au-call');
-      if (ph) {
-        var tel = el('a', 'btn btn-sm au-tel', ''); tel.href = 'tel:' + ph.replace(/[^0-9+]/g, ''); tel.appendChild(icon('ic-phone')); tel.appendChild(document.createTextNode('President ' + ph));
-        var wa = el('a', 'btn btn-sm btn-ghost', ''); wa.href = 'https://wa.me/' + (ph.replace(/[^0-9]/g, '').length <= 7 ? '960' : '') + ph.replace(/[^0-9]/g, ''); wa.target = '_blank'; wa.rel = 'noopener';
-        wa.appendChild(icon('ic-wa')); wa.appendChild(document.createTextNode('WhatsApp'));
-        cb.appendChild(tel); cb.appendChild(wa);
-      }
-      if (vpPh) {
-        var vtel = el('a', 'btn btn-sm btn-ghost', ''); vtel.href = 'tel:' + vpPh.replace(/[^0-9+]/g, ''); vtel.appendChild(icon('ic-phone')); vtel.appendChild(document.createTextNode('VP ' + vpPh));
-        cb.appendChild(vtel);
-      }
+      var tel = el('a', 'btn btn-sm au-tel', ''); tel.href = 'tel:' + ph.replace(/[^0-9+]/g, ''); tel.appendChild(icon('ic-phone')); tel.appendChild(document.createTextNode('Call ' + ph));
+      var wa = el('a', 'btn btn-sm btn-ghost', ''); wa.href = 'https://wa.me/' + (ph.replace(/[^0-9]/g, '').length <= 7 ? '960' : '') + ph.replace(/[^0-9]/g, ''); wa.target = '_blank'; wa.rel = 'noopener';
+      wa.appendChild(icon('ic-wa')); wa.appendChild(document.createTextNode('WhatsApp Media Coordinator'));
+      cb.appendChild(tel); cb.appendChild(wa);
       ok.appendChild(cb);
     }
     if (false) {
