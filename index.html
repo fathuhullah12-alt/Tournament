@@ -255,7 +255,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
   padding: 11px 18px; border-radius: 11px; transition: background .15s;
 }
 .btn:hover { background: var(--teal-hover); }
-.btn-ghost { background: transparent; border: 1px solid var(--line); }
+.btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
 .btn-ghost:hover { background: var(--card); }
 .theme-btn { background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 10px; padding: 8px; cursor: pointer; display: inline-flex; }
 .theme-btn:hover { background: var(--card); }
@@ -1531,7 +1531,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .brand-hi b { font-weight: 700; color: var(--fg); }
 .awards { display: grid; gap: 12px; justify-items: start; margin-top: 18px; padding: 16px 18px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--fg-muted); }
 .awards p { margin: 0; }
-.btn-sm { font-size: 15px; padding: 9px 14px; background: var(--bg-raised); }
+.btn-sm { font-size: 15px; padding: 9px 14px; }
+.btn-sm.btn-ghost { background: var(--bg-raised); color: var(--fg); }
 .detail-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 5px; margin-top: 26px; border-radius: 16px; background: var(--chip); }
 .detail-tabs button { background: none; border: 0; cursor: pointer; border-radius: 11px; padding: 11px 6px; font: 600 16px var(--font-body); color: var(--fg-muted); }
 .detail-tabs button:hover { color: var(--fg); }
@@ -18711,9 +18712,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.querySelector('#alog-group > h2').addEventListener('click', function () { setTimeout(function () { if (!document.getElementById('alog-group').classList.contains('pg-closed')) followAlog(); }, 0); });
   // ---- Reminders: things a signed-in member still has to do (Man of the Match vote, polls, club fund) ----
   var todoFund = null, todoFundAt = 0, todoFundFor = null, fundMine = null;
-  // Club fund tile on Profile: only for members on the fund list, collectors and admins
+  // Club fund tile on Profile: always visible for every signed-in member (feature switch .off-fund hides it if disabled)
   function fundVis() {
-    var a = auth.account, m = accountMember() || {}, ok = !!a && ((fundMine === (a && a.id)) || canAdmin() || canManage() || !!m.fund);
+    var ok = !!(auth && auth.account);
     document.querySelectorAll('.pref-fund').forEach(function (x) { x.hidden = !ok; });
   }
   function todoHidden() { var o = jrLocal('todo.hide'), now = Date.now(), out = {}; Object.keys(o).forEach(function (k) { if (o[k] > now) out[k] = o[k]; }); return out; }
@@ -18723,7 +18724,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function ymName(k) { return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+k.slice(5, 7) - 1] || k; }
   // Club fund: which months up to this one are not paid yet (only for members on the fund list)
   function followFundTodo(force) {
-    if (!FB_MODE || !auth.account || !fb.db) { todoFund = null; return; }
+    fundVis();
+    if (!FB_MODE || !auth.account || !fb.db || !fb.auth || !fb.auth.currentUser) { todoFund = null; return; }
     var id = auth.account.id;
     if (!force && todoFundFor === id && Date.now() - todoFundAt < 10 * 60e3) return;
     todoFundFor = id; todoFundAt = Date.now();
@@ -18745,7 +18747,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
       setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=15'; }, 1800);
-    }, function () { todoFund = null; });
+    }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
   }
   function todoItems() {
     var acc = auth.account, out = []; if (!acc) return out;
@@ -21822,15 +21824,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', title || 'Document Viewer');
     ov.style.cssText = 'position:fixed;inset:0;z-index:1200;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;';
-    ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--bg-raised);border-bottom:1px solid var(--line);flex:none;">'
-      + '<div style="min-width:0;"><strong style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(title || 'Document') + '</strong><small id="pdfv-meta" style="color:var(--fg-muted);font-size:12px;">Loading document…</small></div>'
+    ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;background:var(--bg-raised);border-bottom:1px solid var(--line);flex:none;">'
+      + '<div style="min-width:0;flex:1 1 180px;"><strong style="display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);">' + esc(title || 'Document') + '</strong><small id="pdfv-meta" style="color:var(--fg-muted);font-size:12px;">Loading document…</small></div>'
       + '<div style="display:flex;align-items:center;gap:6px;flex:none;">'
-      + '<button type="button" class="btn btn-ghost btn-xs" id="pdfv-zm" aria-label="Zoom out">−</button>'
-      + '<button type="button" class="btn btn-ghost btn-xs" id="pdfv-zp" aria-label="Zoom in">+</button>'
-      + '<a class="btn btn-ghost btn-xs" href="' + esc(pdfUrl) + '" download>Download</a>'
-      + '<button type="button" class="btn btn-xs" id="pdfv-close">Close</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="pdfv-zm" aria-label="Zoom out" style="padding:7px 12px;color:var(--fg);">−</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="pdfv-zp" aria-label="Zoom in" style="padding:7px 12px;color:var(--fg);">+</button>'
+      + '<a class="btn btn-ghost btn-sm" href="' + esc(pdfUrl) + '" download style="padding:7px 12px;color:var(--fg);">Download</a>'
+      + '<button type="button" class="btn btn-sm" id="pdfv-close" style="padding:7px 14px;">Close</button>'
       + '</div></div>'
-      + '<div id="pdfv-body" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 12px 32px;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--bg-muted,var(--bg));">'
+      + '<div id="pdfv-body" style="flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 12px calc(32px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:16px;background:var(--bg);">'
       + '<p id="pdfv-msg" style="color:var(--fg-muted);font-size:13.5px;margin-top:40px;">Loading pages…</p>'
       + '</div>';
     function close() {
@@ -21861,16 +21863,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
               if (tok !== renderToken) return;
               var vp0 = page.getViewport({ scale: 1 });
               var cssScale = (maxW / vp0.width) * zoom;
+              var cssW = Math.floor(vp0.width * cssScale);
+              var cssH = Math.floor(vp0.height * cssScale);
               var vp = page.getViewport({ scale: cssScale * dpr });
               var wrap = document.createElement('div');
-              wrap.style.cssText = 'background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.18);position:relative;max-width:100%;';
+              wrap.style.cssText = 'flex:none;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.16);border:1px solid var(--line);position:relative;width:' + cssW + 'px;height:' + cssH + 'px;';
               var cv = document.createElement('canvas');
               cv.width = Math.floor(vp.width);
               cv.height = Math.floor(vp.height);
-              cv.style.cssText = 'display:block;width:' + Math.floor(vp0.width * cssScale) + 'px;height:auto;max-width:none;';
+              cv.style.cssText = 'display:block;width:' + cssW + 'px;height:' + cssH + 'px;';
               var pgTag = document.createElement('span');
               pgTag.textContent = pageNum + ' / ' + pdfDoc.numPages;
-              pgTag.style.cssText = 'position:absolute;right:10px;bottom:8px;padding:2px 8px;border-radius:99px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;font-weight:700;';
+              pgTag.style.cssText = 'position:absolute;right:10px;bottom:8px;padding:2px 8px;border-radius:99px;background:rgba(15,23,42,.78);color:#fff;font-size:11px;font-weight:700;';
               wrap.appendChild(cv);
               wrap.appendChild(pgTag);
               body.appendChild(wrap);
