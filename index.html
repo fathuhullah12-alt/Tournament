@@ -4627,7 +4627,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             </div>
           </div>
           <div class="pref-row" id="club-contact-row">
-            <div><strong>Official Club Contact</strong><small id="club-contact-txt">Primary: Acting President · If unreachable: Vice President · noonu.prc@gmail.com</small></div>
+            <div><strong>Official Club Contact</strong><small id="club-contact-txt">Primary: President · If unreachable: Vice President · <a href="mailto:noonu.prc@gmail.com" style="color:var(--teal);text-decoration:underline;">noonu.prc@gmail.com</a></small></div>
             <div id="club-contact-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
         </article>
@@ -4775,11 +4775,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="pref-group" data-site>
         <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-gear"/></svg></span>Club</h2>
         <label class="pref-row field">
-          <div><strong>Acting President number</strong><small>Primary club contact — always shown first to members.</small></div>
-          <input id="p-phone" type="tel" maxlength="20" placeholder="e.g. 9912521" inputmode="tel">
+          <div><strong>President number</strong><small>Primary club contact — always shown first to members.</small></div>
+          <input id="p-phone" type="tel" maxlength="20" placeholder="e.g. 7XXXXXX" inputmode="tel">
         </label>
         <label class="pref-row field">
-          <div><strong>Vice President number</strong><small>Fallback contact if the Acting President is unable to be reached.</small></div>
+          <div><strong>Vice President number</strong><small>Fallback contact if the President is unable to be reached.</small></div>
           <input id="p-vp-phone" type="tel" maxlength="20" placeholder="e.g. 7XXXXXX" inputmode="tel">
         </label>
         <label class="pref-row field">
@@ -6787,6 +6787,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function formatDate(iso) {
     var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
     return DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -17772,6 +17777,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     drawYt();
     try { localStorage.setItem('prefs', JSON.stringify(prefs)); } catch (e) {}
     applyBrand();
+    if (typeof renderClubContact === 'function') renderClubContact();
     var nameInput = document.getElementById('p-name');
     if (!prefsSection.hidden && document.activeElement !== nameInput) renderPrefs();
   }
@@ -21696,22 +21702,31 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   document.getElementById('fb-open').addEventListener('click', function (e) { openFeedback(e.currentTarget); });
 
-  // ===== Official Club Contact Helper (Acting President primary, Vice President fallback) =====
+  // ===== Official Club Contact Helper (President primary, Vice President fallback) =====
+  function phoneLinkHtml(num) {
+    var clean = String(num || '').trim();
+    if (!clean) return '';
+    var tel = clean.replace(/[^0-9+]/g, '');
+    if (!tel) return esc(clean);
+    return '<a href="tel:' + esc(tel) + '" style="color:var(--teal);font-weight:700;text-decoration:underline;white-space:nowrap;">' + esc(clean) + '</a>';
+  }
   function clubContactInfo() {
     var src = (committee && committee.length) ? committee : (members || []);
     var pres = src.filter(function (x) { return x && x.title === 'President'; })[0] || null;
     var vp = src.filter(function (x) { return x && x.title === 'Vice President'; })[0] || null;
     var pPhone = (prefs && prefs.phone) ? String(prefs.phone).trim() : '';
     var vpPhone = (prefs && prefs.vpPhone) ? String(prefs.vpPhone).trim() : '';
-    var presLabel = 'Acting President' + (pres && pres.name ? ' (' + pres.name + ')' : '') + (pPhone ? ' · ' + pPhone : '');
+    var presLabel = 'President' + (pres && pres.name ? ' (' + pres.name + ')' : '') + (pPhone ? ' · ' + pPhone : '');
     var vpLabel = 'Vice President' + (vp && vp.name ? ' (' + vp.name + ')' : '') + (vpPhone ? ' · ' + vpPhone : '');
-    return { pres: pres, vp: vp, pPhone: pPhone, vpPhone: vpPhone, presLabel: presLabel, vpLabel: vpLabel };
+    var presHtml = 'President' + (pres && pres.name ? ' (' + esc(pres.name) + ')' : '') + (pPhone ? ' · ' + phoneLinkHtml(pPhone) : '');
+    var vpHtml = 'Vice President' + (vp && vp.name ? ' (' + esc(vp.name) + ')' : '') + (vpPhone ? ' · ' + phoneLinkHtml(vpPhone) : '');
+    return { pres: pres, vp: vp, pPhone: pPhone, vpPhone: vpPhone, presLabel: presLabel, vpLabel: vpLabel, presHtml: presHtml, vpHtml: vpHtml };
   }
   function renderClubContact() {
     var txt = document.getElementById('club-contact-txt'), btns = document.getElementById('club-contact-btns');
     if (!txt || !btns) return;
     var c = clubContactInfo();
-    txt.textContent = 'Primary: ' + c.presLabel + ' · If unreachable: ' + c.vpLabel + ' · noonu.prc@gmail.com';
+    txt.innerHTML = 'Primary: ' + c.presHtml + ' · If unreachable: ' + c.vpHtml + ' · <a href="mailto:noonu.prc@gmail.com" style="color:var(--teal);text-decoration:underline;">noonu.prc@gmail.com</a>';
     btns.textContent = '';
     if (c.pPhone) {
       var a1 = el('a', 'btn btn-sm', 'Call President'); a1.href = 'tel:' + c.pPhone.replace(/[^0-9+]/g, '');
@@ -21753,7 +21768,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<p><strong>4. Transfer Slips, OCR Verification &amp; Sadaqat (Articles 6–8)</strong><br>All bank transfer slips uploaded for monthly dues, paying on behalf of another member, or Sadaqat fundraising must be genuine receipts. Slips auto-confirm only when OCR verifies both the amount and the official club account number; all entries remain subject to audit, verification, or adjustment by the Treasurer and Executive Committee.</p>'
         + '<p><strong>5. Competitions, Predictions, Quizzes &amp; Photo Entries</strong><br>Match predictions, daily quiz answers, Strava runs, chess/Digu results, and photo submissions must be honest and original. Photo competition entries must be your own unmanipulated work (original EXIF metadata is inspected by judges). Judges, referees, and admins may reject or disqualify unfair or duplicate entries.</p>'
         + '<p><strong>6. Official Branding &amp; Governance (Articles 9–17)</strong><br>The NPRC name, crest, slogan, and official app content are property of Noonu Police Recreation Club and may not be altered or misused. Terms may be updated by the Executive Committee in line with amended Club Regulations.</p>'
-        + '<p style="color:var(--fg-muted);font-size:12px;"><strong>Official Club Contact:</strong> Primary — ' + esc(clubContactInfo().presLabel) + '. If unable to reach, contact ' + esc(clubContactInfo().vpLabel) + '. Headquarters: Noonu Atoll Police Station (N. Manadhoo) · noonu.prc@gmail.com</p>'
+        + '<p style="color:var(--fg-muted);font-size:12px;"><strong>Official Club Contact:</strong> Primary — ' + clubContactInfo().presHtml + '. If unable to reach, contact ' + clubContactInfo().vpHtml + '. Headquarters: Noonu Atoll Police Station (N. Manadhoo) · <a href="mailto:noonu.prc@gmail.com" style="color:var(--teal);text-decoration:underline;">noonu.prc@gmail.com</a></p>'
         + '</div>';
     } else {
       bodyHtml = '<div style="display:grid;gap:12px;font-size:13.5px;line-height:1.6;color:var(--fg);">'
@@ -21762,7 +21777,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         + '<p><strong>2. How Your Information Is Used</strong><br>Data is used exclusively for official NPRC operations: managing tournaments and events, verifying monthly dues and Sadaqat receipts, generating monthly/annual financial transparency reports (Articles 6 &amp; 16), and sending club/match push notifications.</p>'
         + '<p><strong>3. Transparency &amp; Visibility Rules</strong><br>• <em>Private Financial Slips:</em> Your transfer slip images and personal payment ledger are visible only to you and authorized Club Fund administrators/Treasurer.<br>• <em>Club Transparency Disclosures (Articles 6 &amp; 16):</em> Per NPRC Regulations, monthly collection summaries are shared with members before the 10th of each month, and unpaid dues notices after the 10th may be disclosed to members.<br>• <em>Anonymous Sadaqat:</em> Choosing "Show as Anonymous Donor" hides your identity from other members while keeping records auditable by admins.<br>• <em>Event Media (Article 10.6):</em> Photos and highlights captured at NPRC tournaments and events may be published by the Media Coordinator on club channels and social media.</p>'
         + '<p><strong>4. Data Storage, Security &amp; Third Parties</strong><br>Data is stored securely on Google Firebase (Firestore &amp; Authentication) with role-based access rules. Push alerts are delivered only when you opt in. NPRC never sells, rents, or discloses member personal data to external commercial third parties.</p>'
-        + '<p><strong>5. Your Rights &amp; Contact</strong><br>You may request corrections to your profile, update notification preferences in Profile, or request removal of uploaded media/slips (subject to club financial audit requirements under Article 10.1f &amp; Article 16). <strong>Primary Contact:</strong> ' + esc(clubContactInfo().presLabel) + '. <strong>If unreachable:</strong> ' + esc(clubContactInfo().vpLabel) + '. Email: <strong>noonu.prc@gmail.com</strong> · Noonu Atoll Police Station (N. Manadhoo).</p>'
+        + '<p><strong>5. Your Rights &amp; Contact</strong><br>You may request corrections to your profile, update notification preferences in Profile, or request removal of uploaded media/slips (subject to club financial audit requirements under Article 10.1f &amp; Article 16). <strong>Primary Contact:</strong> ' + clubContactInfo().presHtml + '. <strong>If unreachable:</strong> ' + clubContactInfo().vpHtml + '. Email: <a href="mailto:noonu.prc@gmail.com" style="color:var(--teal);font-weight:700;text-decoration:underline;">noonu.prc@gmail.com</a> · Noonu Atoll Police Station (N. Manadhoo).</p>'
         + '</div>';
     }
     sh.innerHTML = '<div class="sheet-head"><h3>' + title + '</h3><button class="sheet-close" type="button" aria-label="Close">×</button></div>'
@@ -21806,8 +21821,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', title || 'Document Viewer');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:980;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;';
-    ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex:none;">'
+    ov.style.cssText = 'position:fixed;inset:0;z-index:1200;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;';
+    ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--bg-raised);border-bottom:1px solid var(--line);flex:none;">'
       + '<div style="min-width:0;"><strong style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(title || 'Document') + '</strong><small id="pdfv-meta" style="color:var(--fg-muted);font-size:12px;">Loading document…</small></div>'
       + '<div style="display:flex;align-items:center;gap:6px;flex:none;">'
       + '<button type="button" class="btn btn-ghost btn-xs" id="pdfv-zm" aria-label="Zoom out">−</button>'
