@@ -5135,7 +5135,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.40</span>
+    <span class="site-ver">Version 2.9.41</span>
   </div>
 </footer>
 
@@ -20953,7 +20953,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       { n: unread, label: 'Unread feedback', ic: 'ic-chat', c: '#c43f6c', go: function () { adGo('#feedback'); } },
       { n: adFund, label: 'Fund slips waiting', ic: 'ic-doc', c: '#0f766e', href: 'fund.html' },
       { n: Object.keys(adOther.sadaqat).reduce(function (a, k) { return a + adOther.sadaqat[k]; }, 0) || null, label: 'Sadaqat slips waiting', ic: 'ic-doc', c: '#b7791f', href: adHref('sadaqat') },
-      { n: Object.keys(adOther.photo).reduce(function (a, k) { return a + adOther.photo[k]; }, 0) || null, label: 'Photo entries waiting', ic: 'ic-doc', c: '#2b6cb0', href: adHref('photo') },
+      // Photo competition entries are judged, not approved, so they never count as waiting
       { n: sharedDevices().length, label: 'Shared phones', ic: 'ic-phone', c: '#7a4cc4', go: function () { adGo('#members', 'dv-group'); } }
     ];
     // Opens the tournament with the most waiting slips of that kind
