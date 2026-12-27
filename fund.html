@@ -2592,10 +2592,9 @@ function syncClubMembers(){
     const mid=String(m.id).trim();
     if(!mid)return;
     const hit=S.members.find(x=>String(x.id).toLowerCase()===mid.toLowerCase());
-    if(!hit){
-      S.members.push({id:mid,name:m.name||mid,phone:m.phone||'',from:defaultFundYM(),collector:false});
-      changed=true;
-    }else if(m.name&&hit.name!==m.name){
+    // The fund list is kept by the organizers: club members are not added to it by themselves (only names are kept up to date)
+    if(!hit)return;
+    if(m.name&&hit.name!==m.name){
       hit.name=m.name;changed=true;
     }
   });
