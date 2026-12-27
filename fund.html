@@ -474,7 +474,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 :root[data-theme=dark] .lnk{color:var(--aqua)}
 </style>
 <section class="view" id="v-gate">
-  <div class="card gate"><span class="gi"><svg class="ic"><use href="#i-lock"/></svg></span><h2 id="gateT">Loading the club fund…</h2><p class="muted" id="gateP"></p><a class="btn pri" id="gateA" href="./#preferences" hidden>Open the club site to sign in</a></div>
+  <div class="card gate"><span class="gi"><svg class="ic"><use href="#i-lock"/></svg></span><h2 id="gateT">Loading the club fund…</h2><p class="muted" id="gateP"></p><div class="greq" id="gateReq" hidden><textarea id="greqMsg" rows="3" maxlength="500" placeholder="Message to the fund organizers (optional)"></textarea><button type="button" class="btn pri" id="greqGo"><svg class="ic"><use href="#i-send"/></svg>Ask to be added</button><p class="greq-st" id="greqSt" hidden></p></div><a class="btn pri" id="gateA" href="./#preferences" hidden>Open the club site to sign in</a></div>
 </section>
 <section class="view" id="v-me">
   <div class="me-hero" id="meHero"></div>
@@ -501,6 +501,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .gate{max-width:460px;margin:40px auto;text-align:center;display:grid;gap:12px;justify-items:center;padding:32px 24px}
 .gate .gi{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--sea2)}
 .gate h2{font-size:22px}
+.greq{width:100%;display:grid;gap:10px;margin-top:4px}.greq textarea{width:100%;resize:vertical;min-height:84px;font:inherit;font-size:15px}.greq .btn{justify-content:center}.greq-st{font-size:14px;color:var(--sea2);font-weight:600}
+.frq{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:var(--card)}.frq h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}.frq-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.frq-r b{display:block}.frq-r small{color:var(--mut)}.frq-r q{display:block;margin-top:4px;font-size:14px;color:var(--ink);quotes:none}.frq-a{display:flex;gap:6px}
 .mg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:520px){.mg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mg .mc{display:grid;gap:4px;justify-items:center;font-size:13px;font-weight:500;color:var(--mut)}
@@ -1323,6 +1325,7 @@ function hub(){
   const openC=(S.colls||[]).filter(c=>!c.closed).map(c=>({c,n:S.members.filter(m=>!collTx(c.id,m.id)).length})).filter(x=>x.n);
   const todo=[];
   if(pend)todo.push(`<a class="ez-t" href="#slips"><span class="ez-d o">${pend}</span><span><b>Slip${pend===1?'':'s'} to confirm</b><small>Check the money arrived, then tap ✓</small></span>${chev}</a>`);
+  if(fundReqs.length)todo.push(`<a class="ez-t" href="#fund"><span class="ez-d o">${fundReqs.length}</span><span><b>Asked to join the fund</b><small>Add them or dismiss in Members &amp; Dues</small></span>${chev}</a>`);
   if(apN)todo.push(`<a class="ez-t" href="#transactions"><span class="ez-d y">${apN}</span><span><b>Expense${apN===1?'':'s'} to approve</b><small>Needs a second organizer</small></span>${chev}</a>`);
   if(notN>0)todo.push(`<button type="button" class="ez-t" data-ez="who"><span class="ez-d r">${notN}</span><span><b>Not paid for ${esc(ymLabel(cm))}</b><small>See who, and send a reminder</small></span>${chev}</button>`);
   openC.slice(0,2).forEach(x=>todo.push(`<a class="ez-t" href="#collect"><span class="ez-d p">${x.n}</span><span><b>Not paid: ${esc(x.c.name)}</b><small>${money(x.c.amt)} each</small></span>${chev}</a>`));
@@ -2457,7 +2460,7 @@ function render(){
   if(prefs().name)S.club=prefs().name;$('sampleNote').hidden=!S.sample;
   if(ROLE==='member'){renderSlips();renderMe();meFrom();collPick();$('mePay').innerHTML=payBox(false);renderNotice();renderMeColl();return}
   if(CLOUD&&$('saveNote'))$('saveNote').textContent='Saved online. Everyone with Fund access sees the same data on any device. Members see only their own months and slips.';
-  kpis();hub();whoPaid();renderNotice();renderAppr();renderColls();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income vs Expenses · '+per.y;
+  kpis();hub();whoPaid();renderFundReqs();renderNotice();renderAppr();renderColls();$('ovPay').innerHTML=payBox(true);$('chartTitle').textContent='Income vs Expenses · '+per.y;
   $('ovBars').innerHTML=barsHTML('expense');$('bExp').innerHTML=barsHTML('expense');$('bInc').innerHTML=barsHTML('income');
   $('recent').innerHTML=txList(sorted(S.tx).slice(0,8),false);
   fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();maybePromptOverdue();
@@ -2532,7 +2535,7 @@ document.addEventListener('click',e=>{
 const FBC={apiKey:'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA',authDomain:'tournament-app-bb436.firebaseapp.com',projectId:'tournament-app-bb436',storageBucket:'tournament-app-bb436.firebasestorage.app',messagingSenderId:'511407905467',appId:'1:511407905467:web:08ccc8fe934ff7c2c3e79e'};
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 function loadJS(src){return new Promise((ok,bad)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=bad;document.head.appendChild(x)})}
-function gate(t,p,signin){GATED=true;$('gateT').textContent=t;$('gateP').textContent=p||'';$('gateA').hidden=!signin;
+function gate(t,p,signin){GATED=true;if($('gateReq'))$('gateReq').hidden=true;$('gateT').textContent=t;$('gateP').textContent=p||'';$('gateA').hidden=!signin;
   route()}
 let unsub=[],slipCache=[],lastState='',saveT=null,LIVE=false;const sent={};
 // Fast open: show the figures saved on this phone straight away, then swap in the live ones once signed in
@@ -2607,6 +2610,7 @@ function syncClubMembers(){
 }
 function followFull(){
   let rt=null;const qRender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(booted)render()},60)};
+  unsub.push(db.collection('fundreq').onSnapshot(q=>{fundReqs=q.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));renderFundReqs();if(booted)qRender()},()=>{}));
   try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
   unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:x.phone||'',role:x.role||''}});if(S&&syncClubMembers())qRender()},()=>{}));
   unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;syncAutoConfirmedSlips();qRender()}},()=>{}));
@@ -2624,7 +2628,7 @@ function followMember(){
   const build=()=>{if(pub===undefined||mine===undefined||my===undefined)return;
     ME.onList=!!mine;
     // Only members on the club fund list may use the fund page
-    if(!mine){dropBoot();LIVE=false;gate('Not on the club fund list',"Only members on the club fund list can use this page. Ask a fund organizer to add you.");return}
+    if(!mine){dropBoot();LIVE=false;gate('Not on the club fund list',"Only members on the club fund list can use this page. Ask a fund organizer to add you.");showJoinAsk();return}
     S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,bankAcc:pub.bankAcc||'',bankName:pub.bankName||'',bankBank:pub.bankBank||'',memberDir:pub.memberDir||[],sample:false,msgs:[],
       members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',fee:(mine&&+mine.fee>0)?+mine.fee:0,collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,acc:c.acc||'',accName:c.accName||'',collector:true,from:'9999-99'}))),
       cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0}],
@@ -2644,6 +2648,22 @@ function followMember(){
   unsub.push(db.collection('fundslips').where('member','==',ME.id).onSnapshot(q=>{my1=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));mergeMy()},fail));
   unsub.push(db.collection('fundslips').where('paidBy','==',ME.id).onSnapshot(q=>{my2=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));mergeMy()},()=>{}));
 }
+// Not on the fund list: the member can ask the fund organizers to add them
+function showJoinAsk(){const box=$('gateReq');if(!box||!db||!ME)return;box.hidden=false;const st=$('greqSt'),go=$('greqGo');
+  const said=x=>{st.hidden=false;st.textContent='Request sent'+(x&&x.at?' '+fmtWhen(x.at):'')+'. A fund organizer will add you soon.';go.lastChild.textContent='Send again'};
+  db.doc('fundreq/'+ME.id).get().then(d=>{if(d.exists)said(d.data())}).catch(()=>{});
+  go.onclick=()=>{go.disabled=true;const x={id:ME.id,name:ME.name||ME.id,msg:($('greqMsg').value||'').trim().slice(0,500),at:stamp()};
+    db.doc('fundreq/'+ME.id).set(x).then(()=>{said(x);$('greqMsg').value='';toast('Sent to the fund organizers')}).catch(()=>toast('Could not send. Check your internet.')).then(()=>{go.disabled=false})}}
+let fundReqs=[];
+function renderFundReqs(){let box=$('fundReqBox');if(!box){const v=$('fSubtabs');if(!v)return;box=document.createElement('div');box.id='fundReqBox';v.before(box)}
+  if(ROLE!=='full'||!fundReqs.length){box.innerHTML='';return}
+  box.innerHTML=`<div class="frq"><h3>${ic('users')}Asked to join the fund · ${fundReqs.length}</h3>${fundReqs.map(x=>`<div class="frq-r"><div><b>${esc(x.name||x.id)}</b><small>ID ${esc(x.id)}${x.at?' · '+esc(fmtWhen(x.at)):''}</small>${x.msg?`<q>“${esc(x.msg)}”</q>`:''}</div><div class="frq-a"><button type="button" class="btn pri sm" data-fradd="${esc(x.id)}">${ic('plus')}Add</button><button type="button" class="btn sm" data-frno="${esc(x.id)}" aria-label="Dismiss">${ic('x')}</button></div></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-fradd],[data-frno]');if(!a||ROLE!=='full'||!db)return;
+  const id=a.dataset.fradd||a.dataset.frno,x=fundReqs.find(y=>y.id===id);if(!x)return;
+  if(a.dataset.fradd){if(CLOUD&&!LIVE){toast('Still connecting. Try that again in a second.');return}
+    if(!S.members.some(m=>String(m.id).toLowerCase()===String(id).toLowerCase()))S.members.push({id:x.id,name:x.name||x.id,phone:'',from:defaultFundYM(),collector:false});
+    save();render();toast((x.name||id)+' added to the fund list')}
+  db.doc('fundreq/'+id).delete().catch(()=>{});fundReqs=fundReqs.filter(y=>y.id!==id);renderFundReqs()});
 async function cloudBoot(){
   if(!fastBoot())gate('Loading the club fund…','');
   try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}

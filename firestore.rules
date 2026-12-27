@@ -1027,6 +1027,18 @@ service cloud.firestore {
       allow delete: if isFundStaff();
     }
 
+    // Members not on the fund list ask the fund organizers to add them (one request per member)
+    match /fundreq/{memberId} {
+      allow read: if isFundStaff() || (isLinkedMember() && myId() == memberId);
+      allow create, update: if isLinkedMember() && myId() == memberId
+        && request.resource.data.keys().hasOnly(['id', 'name', 'msg', 'at'])
+        && request.resource.data.id == memberId
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 500
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40;
+      allow delete: if isFundStaff() || (isLinkedMember() && myId() == memberId);
+    }
+
     match /fundslips/{slipId} {
       // Fund Staff (incl. Admin) read all slips; members read only slips where member or paidBy == myId();
       // Referees/Judges/Managers can read photo: and sadaqat: event slips only (never private club fund slips).
