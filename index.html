@@ -5135,7 +5135,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.39</span>
+    <span class="site-ver">Version 2.9.40</span>
   </div>
 </footer>
 
@@ -20921,7 +20921,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + ((h % 12) || 12) + ':' + mm + (h < 12 ? ' am' : ' pm');
   }
   // ---- Admin portal: what needs doing, a few numbers, and every admin tool ----
-  var adminSection = document.getElementById('admin-page'), adFund = null, adFundAt = 0;
+  var adminSection = document.getElementById('admin-page'), adFund = null, adFundAt = 0, adOther = { sadaqat: {}, photo: {} };
   function adGo(hash, target, open) {
     if (location.hash !== hash) location.hash = hash; else route();
     setTimeout(function () {
@@ -20934,7 +20934,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function adFollowFund() {
     if (!FB_MODE || !fb.db || Date.now() - adFundAt < 60000) return;
     adFundAt = Date.now();
-    fb.db.collection('fundslips').where('status', '==', 'pending').get().then(function (q) { adFund = q.size; if (!adminSection.hidden) renderAdmin(); }, function () {});
+    fb.db.collection('fundslips').where('status', '==', 'pending').get().then(function (q) {
+      // Club fund slips only (as on the fund page); Sadaqat slips and photo entries are counted per tournament
+      adFund = 0; adOther = { sadaqat: {}, photo: {} };
+      q.docs.forEach(function (d) { var c = (d.data() || {}).coll, k = typeof c === 'string' && c.match(/^(sadaqat|photo):(.+)$/);
+        if (k) adOther[k[1]][k[2]] = (adOther[k[1]][k[2]] || 0) + 1; else adFund++; }); if (!adminSection.hidden) renderAdmin(); }, function () {});
   }
   function renderAdmin() {
     if (!isSiteAdmin()) return;
@@ -20948,8 +20952,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       { n: members.filter(function (m) { return m.resetAsked; }).length, label: 'Password resets', ic: 'ic-key', c: '#d0703f', go: function () { adGo('#members', 'm-box'); } },
       { n: unread, label: 'Unread feedback', ic: 'ic-chat', c: '#c43f6c', go: function () { adGo('#feedback'); } },
       { n: adFund, label: 'Fund slips waiting', ic: 'ic-doc', c: '#0f766e', href: 'fund.html' },
+      { n: Object.keys(adOther.sadaqat).reduce(function (a, k) { return a + adOther.sadaqat[k]; }, 0) || null, label: 'Sadaqat slips waiting', ic: 'ic-doc', c: '#b7791f', href: adHref('sadaqat') },
+      { n: Object.keys(adOther.photo).reduce(function (a, k) { return a + adOther.photo[k]; }, 0) || null, label: 'Photo entries waiting', ic: 'ic-doc', c: '#2b6cb0', href: adHref('photo') },
       { n: sharedDevices().length, label: 'Shared phones', ic: 'ic-phone', c: '#7a4cc4', go: function () { adGo('#members', 'dv-group'); } }
     ];
+    // Opens the tournament with the most waiting slips of that kind
+    function adHref(kind) { var o = adOther[kind], best = ''; Object.keys(o).forEach(function (k) { if (!best || o[k] > o[best]) best = k; }); return best ? '#t-' + best : '#top'; }
     var att = document.getElementById('ad-att'); att.textContent = '';
     var hot = 0;
     items.forEach(function (x) {
