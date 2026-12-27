@@ -8602,10 +8602,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function parseReceiptAmounts(txt) {
     var out = [], s = String(txt || '').replace(/,/g, '');
-    var re = /(?:MVR|RF|USD|AMOUNT|TOTAL|PAID|TRANSFER)\s*[:.]?\s*(\d{1,7}(?:\.\d{1,2})?)|(\d{2,7}\.\d{2})\b/gi, m;
+    var re = /(?:MVR|RF)\s*[:.]?\s*(\d{1,7}(?:\.\d{1,2})?)|(\d{1,7}(?:\.\d{1,2})?)\s*[\r\n]+\s*(?:MVR|RF)\b|(?:AMOUNT|TOTAL|PAID|TRANSFER)\s*[:.]?\s*(?:MVR|RF)?\s*(\d{1,7}(?:\.\d{1,2})?)|\b(\d{1,7}\.\d{2})\b/gi, m;
     while ((m = re.exec(s))) {
-      var v = parseFloat(m[1] || m[2]);
-      if (v >= 1 && v <= 5000000 && out.indexOf(v) === -1) out.push(v);
+      var v = parseFloat(m[1] || m[2] || m[3] || m[4]);
+      if (v >= 0.5 && v <= 5000000 && out.indexOf(v) === -1) out.push(Math.round(v * 100) / 100);
     }
     if (!out.length) {
       var re2 = /\b(\d{2,6}(?:\.\d{1,2})?)\b/g;
@@ -8622,7 +8622,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s) || /^https:\/\/[^\s"'<>()\\]+$/i.test(s);
   }
   function extractSlipRef(text) {
-    var m = String(text || '').match(/(?:ref(?:erence)?|txn|transaction\s*id|receipt\s*no\.?)\s*[:#-]?\s*([A-Z0-9]{6,24})\b/i);
+    var m = String(text || '').match(/(?:ref(?:erence)?|txn|transaction\s*(?:id|#)|receipt\s*no\.?)\s*[:#-]?\s*([A-Z0-9]{6,24})\b/i);
     if (m && m[1]) return m[1].toUpperCase();
     var m2 = String(text || '').match(/\b(BLAZ[A-Z0-9]{6,18}|MIB[A-Z0-9]{6,18})\b/i);
     return m2 && m2[1] ? m2[1].toUpperCase() : '';
@@ -8644,15 +8644,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var m = clean.match(/\d{6,}/g) || [];
     return m.filter(function (v, i, a) { return a.indexOf(v) === i; });
   }
+  function extractToSection(rawText) {
+    var m = String(rawText || '').match(/\bTo\b([\s\S]{0,260}?)(?:\b(?:Amount|Bank|Transaction\s*Type|Transaction\s*Date|Processed\s*Date|Remarks|Reference|Status)\b|$)/i);
+    return m && m[1] ? m[1] : '';
+  }
   function matchSlipAccount(ocrText, adminBankStr) {
     var expected = extractAccDigits(adminBankStr);
     if (!expected.length) return { configured: false, match: false };
-    var norm = String(ocrText || '')
-      .replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, '0')
-      .replace(/[Il|](?=\d)|(?<=\d)[Il|]/g, '1')
-      .replace(/(\d)[\s.-]+(?=\d)/g, '$1');
-    var digitsOnly = norm.replace(/\D+/g, '');
-    var hit = expected.some(function (acc) { return norm.indexOf(acc) !== -1 || digitsOnly.indexOf(acc) !== -1; });
+    function checkTxt(txt) {
+      var norm = String(txt || '')
+        .replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, '0')
+        .replace(/[Il|](?=\d)|(?<=\d)[Il|]/g, '1')
+        .replace(/[Ss](?=\d{3})|(?<=\d{3})[Ss]/g, '5')
+        .replace(/(\d)[\s.-]+(?=\d)/g, '$1');
+      var digitsOnly = norm.replace(/\D+/g, '');
+      return expected.some(function (acc) { return norm.indexOf(acc) !== -1 || digitsOnly.indexOf(acc) !== -1; });
+    }
+    var toSec = extractToSection(ocrText);
+    var hit = (toSec && checkTxt(toSec)) || checkTxt(ocrText);
     return { configured: true, match: hit, expected: expected };
   }
   function scanSlipAmount(imgUrl) {

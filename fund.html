@@ -1486,7 +1486,7 @@ function whoPaid(){const box=$('ovWho');if(!box)return;const cm=defaultFundYM(),
   box.innerHTML=`<div class="wp-h"><div class="wp-ring" style="--p:${pct}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg"${pct?'':' style="opacity:0"'} stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b></div>
    <div class="wp-t"><small>Who paid</small><b>${M[mm-1]} ${yy}</b><span>${paid.length} paid · ${not.length} not paid</span></div>
    <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month"${k<=FUND_START_YM?' disabled':''}>${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=maxM?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
-   <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download all</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}</div>
+   <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download Excel</button><button type="button" class="wp-dl" data-wpdf="${k}">${ic('doc')}Download PDF</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}</div>
    <div class="wp-tabs" role="tablist"><button type="button" role="tab" data-wt="no" aria-selected="${whoTab==='no'}">Not paid <em>${not.length}</em></button><button type="button" role="tab" data-wt="yes" aria-selected="${whoTab==='yes'}">Paid <em>${paid.length}</em></button></div>
    <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<button type="button" class="wp-r" data-wid="${esc(m.id)}">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</button>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
 function payRows(id){const out=[];
@@ -1520,9 +1520,105 @@ function memSheet(id){const m=S.members.find(x=>x.id===id)||{id,name:memName(id)
    ${owe?`<button type="button" class="btn wsh-dl" data-rem1="${esc(m.id)}" style="margin-bottom:8px">${ic('send')}${m.phone?'Remind on WhatsApp':'Share a reminder'}</button>`:''}
    <button type="button" class="btn pri wsh-dl" data-wdl="${esc(m.id)}">${ic('down')}Download ${esc(m.name)}'s payments</button></div>`;
   sh.classList.add('on');document.body.style.overflow='hidden'}
+async function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF)return window.jspdf.jsPDF;
+  const urls=['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+  for(const u of urls){
+    try{await loadJS(u);if(window.jspdf&&window.jspdf.jsPDF)return window.jspdf.jsPDF}catch(e){}
+  }
+  return null;
+}
+async function downloadWhoPaidPdf(k){
+  const ym=k||whoM||defaultFundYM();
+  const due=S.members.filter(m=>effFrom(m.from)<=ym);
+  const paid=due.filter(m=>paidFor(m.id,ym)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const not=due.filter(m=>!paidFor(m.id,ym)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const wait=new Set((S.slips||[]).filter(s=>s.status==='pending'&&!s.coll&&slipMonths(s).includes(ym)).map(s=>s.member));
+  const paidAmt=paid.reduce((a,m)=>{const tx=paidFor(m.id,ym);return a+(tx?+tx.amt:memberFee(m))},0);
+  const notAmt=not.reduce((a,m)=>a+memberFee(m),0);
+  const pct=due.length?Math.round(paid.length/due.length*100):0;
+  const mLabel=ymLabel(ym);
+  toast('Preparing PDF…');
+  const JsPDF=await loadJsPdf();
+  if(!JsPDF){toast('Could not load PDF library. Check your internet and try again.');return}
+  try{
+    const doc=new JsPDF({unit:'pt',format:'a4',orientation:'portrait'});
+    const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M1=36;
+    let y=34;
+    // Header banner
+    doc.setFillColor(11,70,80);doc.roundedRect(M1,y,W-M1*2,62,8,8,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');doc.setFontSize(15);
+    doc.text((S.club||'Noonu Police Recreation Club')+' — Club Fund',M1+14,y+24);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);
+    doc.text('Paid & Not Paid Members List · '+mLabel+' · Generated '+today(),M1+14,y+44);
+    y+=76;
+    // Summary cards
+    const cw=(W-M1*2-24)/4;
+    const stats=[
+      ['TOTAL MEMBERS',String(due.length),[15,23,42]],
+      ['PAID ('+pct+'%)',paid.length+' · '+money(paidAmt),[5,150,105]],
+      ['NOT PAID',not.length+' · '+money(notAmt),[220,38,38]],
+      ['MONTH',mLabel,[13,148,136]]
+    ];
+    stats.forEach((st,idx)=>{
+      const x=M1+idx*(cw+8);
+      doc.setFillColor(244,247,249);doc.setDrawColor(218,226,232);doc.roundedRect(x,y,cw,42,6,6,'FD');
+      doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(100,116,139);doc.text(st[0],x+8,y+15);
+      doc.setFontSize(10.5);doc.setTextColor(st[2][0],st[2][1],st[2][2]);doc.text(String(st[1]).slice(0,22),x+8,y+32);
+    });
+    y+=56;
+    const drawSection=(title,color,cols,rows,emptyMsg)=>{
+      const drawHead=()=>{
+        doc.setFillColor(color[0],color[1],color[2]);doc.rect(M1,y,W-M1*2,20,'F');
+        doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9);
+        cols.forEach(c=>doc.text(c.label,M1+c.x,y+13.5));
+        y+=20;
+      };
+      if(y>H-90){doc.addPage();y=38}
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(color[0],color[1],color[2]);
+      doc.text(title,M1,y+12);y+=20;
+      drawHead();
+      if(!rows.length){
+        doc.setFont('helvetica','italic');doc.setFontSize(9.5);doc.setTextColor(100,116,139);
+        doc.text(emptyMsg,M1+8,y+16);y+=28;return;
+      }
+      rows.forEach((r,i)=>{
+        if(y>H-48){doc.addPage();y=38;drawHead()}
+        if(i%2===1){doc.setFillColor(248,250,252);doc.rect(M1,y,W-M1*2,18,'F')}
+        doc.setDrawColor(232,238,242);doc.line(M1,y+18,W-M1,y+18);
+        doc.setFont('helvetica','normal');doc.setFontSize(8.8);doc.setTextColor(20,26,25);
+        cols.forEach((c,ci)=>{
+          const txt=String(r[ci]??'').slice(0,c.max||32);
+          if(ci===cols.length-1&&c.bold)doc.setFont('helvetica','bold');
+          doc.text(txt,M1+c.x,y+12.5);
+          if(ci===cols.length-1&&c.bold)doc.setFont('helvetica','normal');
+        });
+        y+=18;
+      });
+      y+=16;
+    };
+    const pCols=[{label:'#',x:6,max:4},{label:'ID',x:32,max:10},{label:'Member Name',x:92,max:28},{label:'Category',x:268,max:18},{label:'Amount',x:380,max:14,bold:true},{label:'Paid Date',x:454,max:12}];
+    const pRows=paid.map((m,i)=>{const tx=paidFor(m.id,ym);const tr=tierOf(m);return [i+1,m.id,m.name,tr?tr.name:'Default',money(tx?tx.amt:memberFee(m)),tx?tx.date:'']});
+    drawSection('1. Paid Members ('+paid.length+')',[5,150,105],pCols,pRows,'No members have paid for '+mLabel+' yet.');
+    const nCols=[{label:'#',x:6,max:4},{label:'ID',x:32,max:10},{label:'Member Name',x:92,max:28},{label:'Category',x:268,max:18},{label:'Monthly Due',x:380,max:14},{label:'Status',x:454,max:14,bold:true}];
+    const nRows=not.map((m,i)=>{const tr=tierOf(m);return [i+1,m.id,m.name,tr?tr.name:'Default',money(memberFee(m)),wait.has(m.id)?'Slip waiting':'Not paid']});
+    drawSection('2. Not Paid Members ('+not.length+')',[208,69,58],nCols,nRows,'Everyone has paid for '+mLabel+'!');
+    const totalP=doc.getNumberOfPages();
+    for(let p=1;p<=totalP;p++){
+      doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,130,140);
+      doc.text((S.club||'NPRC')+' · noonuprc.com · '+mLabel+' Paid & Not Paid List',M1,H-18);
+      doc.text('Page '+p+' of '+totalP,W-M1-50,H-18);
+    }
+    const fname=((S.club||'NPRC')+' Club Fund '+mLabel+' Paid Unpaid').replace(/[^\w .-]+/g,'').replace(/\s+/g,'-')+'.pdf';
+    doc.save(fname);
+    toast('PDF downloaded ('+paid.length+' paid, '+not.length+' not paid)');
+  }catch(err){toast('Could not generate PDF. Please try again.')}
+}
 document.addEventListener('click',e=>{const sh=$('wpSheet');
   if(sh&&sh.classList.contains('on')&&(e.target===sh||e.target.closest('[data-wx]'))){sh.classList.remove('on');document.body.style.overflow='';return}
   const im=e.target.closest('[data-img2]');if(im){const x=S.slips.find(y=>y.id===im.dataset.img2);if(x&&x.img){$('ovImg').src=x.img;$('ov').classList.add('on')}return}
+  const wp=e.target.closest('[data-wpdf]');if(wp){downloadWhoPaidPdf(wp.dataset.wpdf);return}
   const d=e.target.closest('[data-wdl]');if(d){const id=d.dataset.wdl;id==='all'?payCsv(payRows(null),(S.club||'Club')+' fund payments'):payCsv(payRows(id),memName(id)+' fund payments');return}
   const w=e.target.closest('#ovWho [data-wid]');if(w){memSheet(w.dataset.wid);return}});
 document.addEventListener('click',e=>{const b=e.target.closest('#ovWho [data-wm],#ovWho [data-wt]');if(!b)return;
@@ -2157,39 +2253,75 @@ function slipTotal(){
   document.querySelectorAll('#sQuick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sn===n)));
 }
 ['sN','sFrom'].forEach(id=>$(id)&&$(id).addEventListener('input',slipTotal));
-let slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false};
+let slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false,bank:'',failed:false};
 function extractAccDigits(str){
   const clean=String(str||'').replace(/(\d)[\s.-]+(?=\d)/g,'$1');
   return [...new Set(clean.match(/\d{6,}/g)||[])];
 }
+function normOcrDigits(str){
+  return String(str||'')
+    .replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,'0')
+    .replace(/[Il|](?=\d)|(?<=\d)[Il|]/g,'1')
+    .replace(/[Ss](?=\d{3})|(?<=\d{3})[Ss]/g,'5')
+    .replace(/(\d)[\s.-]+(?=\d)/g,'$1');
+}
+function extractToSection(rawText){
+  // Both Bank of Maldives (To -> Amount) and Maldives Islamic Bank (To -> Bank / Transaction Type) place recipient account under "To"
+  const m=String(rawText||'').match(/\bTo\b([\s\S]{0,260}?)(?:\b(?:Amount|Bank|Transaction\s*Type|Transaction\s*Date|Processed\s*Date|Remarks|Reference|Status)\b|$)/i);
+  return m&&m[1]?m[1]:'';
+}
 function matchClubAccount(ocrText){
   const accs=payAccounts().flatMap(a=>extractAccDigits(a.acc));
   if(!accs.length)return {configured:false,match:false};
-  const norm=String(ocrText||'')
-    .replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,'0')
-    .replace(/[Il|](?=\d)|(?<=\d)[Il|]/g,'1')
-    .replace(/(\d)[\s.-]+(?=\d)/g,'$1');
-  const digitsOnly=norm.replace(/\D+/g,'');
-  return {configured:true,match:accs.some(acc=>norm.includes(acc)||digitsOnly.includes(acc))};
+  const toSec=extractToSection(ocrText);
+  const checkStr=txt=>{
+    const norm=normOcrDigits(txt);
+    const digitsOnly=norm.replace(/\D+/g,'');
+    return accs.some(acc=>norm.includes(acc)||digitsOnly.includes(acc));
+  };
+  if(toSec&&checkStr(toSec))return {configured:true,match:true};
+  return {configured:true,match:checkStr(ocrText)};
+}
+function parseBankSlip(rawText){
+  const raw=String(rawText||'');
+  const s=raw.replace(/,/g,'');
+  const bank=/maldives\s+islamic\s+bank|transaction\s*#|quick\s+transfer/i.test(raw)?'MIB':(/bank\s+of\s+maldives|\bBLAZ[A-Z0-9]{6,}/i.test(raw)?'BML':'');
+  const failed=/\b(?:FAILED|UNSUCCESSFUL|DECLINED|REJECTED|CANCELLED)\b/i.test(raw);
+  const out=[],add=v=>{if(isFinite(v)&&v>=0.5&&v<=5000000&&!out.some(x=>Math.abs(x-v)<0.005))out.push(Math.round(v*100)/100)};
+  let m;
+  // 1. MIB hero & BML Amount row: "MVR 2.00", "MVR 200.00"
+  const re1=/(?:MVR|RF)\s*[:.]?\s*(\d{1,7}(?:\.\d{1,2})?)/gi;
+  while((m=re1.exec(s)))add(parseFloat(m[1]));
+  // 2. BML top hero: "200.00\nMVR"
+  const re2=/(\d{1,7}(?:\.\d{1,2})?)\s*[\r\n]+\s*(?:MVR|RF)\b/gi;
+  while((m=re2.exec(s)))add(parseFloat(m[1]));
+  // 3. Labelled Amount / Total or standard 2-decimal currency figures
+  const re3=/(?:AMOUNT|TOTAL|PAID|TRANSFER)\s*[:.]?\s*(?:MVR|RF)?\s*(\d{1,7}(?:\.\d{1,2})?)|\b(\d{1,7}\.\d{2})\b/gi;
+  while((m=re3.exec(s)))add(parseFloat(m[1]||m[2]));
+  if(!out.length){
+    const re4=/\b(\d{1,6}(?:\.\d{1,2})?)\b/g;
+    while((m=re4.exec(s))){const v=parseFloat(m[1]);if(v>=1&&v<=1000000&&(v<2020||v>2035))add(v)}
+  }
+  return {amounts:out,text:raw,bank,failed};
 }
 async function scanFundSlip(imgUrl){
   try{
     if(!window.Tesseract)await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-    if(!window.Tesseract||!window.Tesseract.recognize)return {amounts:[],text:''};
+    if(!window.Tesseract||!window.Tesseract.recognize)return {amounts:[],text:'',bank:'',failed:false};
     const res=await window.Tesseract.recognize(imgUrl,'eng');
     const raw=String((res&&res.data&&res.data.text)||'');
-    const s=raw.replace(/,/g,'');
-    const out=[];let m;
-    const re=/(?:MVR|RF|USD|AMOUNT|TOTAL|PAID|TRANSFER)\s*[:.]?\s*(\d{1,7}(?:\.\d{1,2})?)|(\d{2,7}\.\d{2})\b/gi;
-    while((m=re.exec(s))){const v=parseFloat(m[1]||m[2]);if(v>=1&&v<=5000000&&!out.includes(v))out.push(v)}
-    if(!out.length){const re2=/\b(\d{2,6}(?:\.\d{1,2})?)\b/g;while((m=re2.exec(s))){const v=parseFloat(m[1]);if(v>=10&&v<=1000000&&(v<2020||v>2035)&&!out.includes(v))out.push(v)}}
-    return {amounts:out,text:raw};
-  }catch(e){return {amounts:[],text:''}}
+    return parseBankSlip(raw);
+  }catch(e){return {amounts:[],text:'',bank:'',failed:false}}
 }
 function checkFundOcr(){
   const accRes=matchClubAccount(slipOcr.text);
   slipOcr.accConfigured=accRes.configured;
   slipOcr.accMatch=accRes.configured?accRes.match:false;
+  if(slipOcr.failed){
+    slipOcr.match=false;
+    $('slipMsg').textContent='Receipt shows failed/unsuccessful transfer — cannot auto-confirm.';
+    return;
+  }
   if(!slipOcr.amounts.length){
     if(slipOcr.text)$('slipMsg').textContent='Could not read receipt amount automatically — Admin will verify.';
     return;
@@ -2197,26 +2329,27 @@ function checkFundOcr(){
   const entered=parseFloat($('sAmt').value);
   const hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
   slipOcr.match=hit;slipOcr.amt=hit?entered:slipOcr.amounts[0];
+  const bk=slipOcr.bank?slipOcr.bank+' ':'';
   if(hit&&slipOcr.accMatch){
-    $('slipMsg').textContent=`OCR Verified: Amount ${money(entered)} & club account matched — will auto-confirm`;
+    $('slipMsg').textContent=`${bk}OCR Verified: Amount ${money(entered)} & club account matched — will auto-confirm`;
   }else if(hit&&!slipOcr.accConfigured){
-    $('slipMsg').textContent=`Amount ${money(entered)} matched, but no club bank account is set — Admin will verify`;
+    $('slipMsg').textContent=`${bk}Amount ${money(entered)} matched, but no club bank account is set — Admin will verify`;
   }else if(hit&&!slipOcr.accMatch){
-    $('slipMsg').textContent=`Amount matched, but transfer account number did not match club account — Admin will verify`;
+    $('slipMsg').textContent=`${bk}Amount matched, but recipient account number did not match club account — Admin will verify`;
   }else{
-    $('slipMsg').textContent=`OCR mismatch: read ${money(slipOcr.amounts[0])} on receipt (entered ${money(entered||0)}) — Admin will verify`;
+    $('slipMsg').textContent=`${bk}OCR mismatch: read ${money(slipOcr.amounts[0])} on receipt (entered ${money(entered||0)}) — Admin will verify`;
   }
 }
 $('sAmt').addEventListener('input',checkFundOcr);
-$('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0];slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false};
+$('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0];slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false,bank:'',failed:false};
   if(f){$('sImgName').textContent=f.name;const u=URL.createObjectURL(f);$('sPv').style.backgroundImage=`url("${u}")`;$('sPv').innerHTML='';
-    $('slipMsg').textContent='Scanning receipt amount & account with OCR…';
+    $('slipMsg').textContent='Scanning BML / MIB receipt amount & account with OCR…';
     const small=await shrink(f).catch(()=>null);
-    if(small){const res=await scanFundSlip(small);slipOcr.amounts=res.amounts||[];slipOcr.text=res.text||'';checkFundOcr()}}
+    if(small){const res=await scanFundSlip(small);slipOcr.amounts=res.amounts||[];slipOcr.text=res.text||'';slipOcr.bank=res.bank||'';slipOcr.failed=!!res.failed;checkFundOcr()}}
   else{$('sImgName').textContent='Add slip photo or screenshot';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload')}});
-function resetSlip(){slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false};const tid=CLOUD&&ME?ME.id:($('sMem')?$('sMem').value:'');$('sFrom').value=tid?nextUnpaidYM(tid):defaultFundYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
+function resetSlip(){slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false,bank:'',failed:false};const tid=CLOUD&&ME?ME.id:($('sMem')?$('sMem').value:'');$('sFrom').value=tid?nextUnpaidYM(tid):defaultFundYM();$('sN').value=1;slipTotal();$('sDate').value=today();$('sImg').value='';$('sNote').value='';$('sImg').dispatchEvent(new Event('change'))}
 function extractSlipRef(text){
-  const m=String(text||'').match(/(?:ref(?:erence)?|txn|transaction\s*id|receipt\s*no\.?)\s*[:#-]?\s*([A-Z0-9]{6,24})\b/i);
+  const m=String(text||'').match(/(?:ref(?:erence)?|txn|transaction\s*(?:id|#)|receipt\s*no\.?)\s*[:#-]?\s*([A-Z0-9]{6,24})\b/i);
   if(m&&m[1])return m[1].toUpperCase();
   const m2=String(text||'').match(/\b(BLAZ[A-Z0-9]{6,18}|MIB[A-Z0-9]{6,18})\b/i);
   return m2&&m2[1]?m2[1].toUpperCase():'';
@@ -2251,7 +2384,7 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
   const ocrRef=extractSlipRef(slipOcr.text),imgHash=await slipImgHash(s.img);
   const dup=isDupSlip(ocrRef,imgHash,s.id);
-  let autoOk=!dup&&slipOcr.match===true&&slipOcr.accMatch===true&&dueOk;
+  let autoOk=!dup&&!slipOcr.failed&&slipOcr.match===true&&slipOcr.accMatch===true&&dueOk;
   if(autoOk){s.status='received';s.done=stamp();s.by='Auto-OCR';s.autoConfirmed=true}
   if(slipOcr.amt!=null)s.ocrAmt=slipOcr.amt;
   if(slipOcr.match!=null)s.ocrMatch=slipOcr.match;
@@ -2304,16 +2437,20 @@ function syncAutoConfirmedSlips(){
   let changed=false;
   const seenRefs=new Set(),seenHashes=new Set();
   S.slips.filter(x=>x&&x.status==='received'&&S.tx.some(t=>t.slip===x.id)).forEach(x=>{if(x.ocrRef)seenRefs.add(x.ocrRef);if(x.slipHash)seenHashes.add(x.slipHash)});
-  S.slips.filter(s=>s&&s.status==='received'&&s.autoConfirmed===true&&!S.tx.some(t=>t.slip===s.id)).forEach(s=>{
+  S.slips.filter(s=>s&&!S.tx.some(t=>t.slip===s.id)&&((s.status==='received'&&s.autoConfirmed===true)||(s.status==='pending'&&s.ocrPreApproved===true))).forEach(s=>{
     const nVal=+s.n||0,amtVal=+s.amt||0;
     const expected=s.coll?amtVal:Math.round(nVal*feeOf(s.member)*100)/100;
     const dup=(s.ocrRef&&seenRefs.has(s.ocrRef))||(s.slipHash&&seenHashes.has(s.slipHash));
     const valid=!dup&&s.ocrMatch===true&&s.ocrAccMatch===true&&nVal>=1&&nVal<=24&&amtVal>0&&amtVal<=50000&&(s.coll||(expected>0&&Math.abs(amtVal-expected)<0.02));
     if(!valid){
-      s.status='pending';s.autoConfirmed=false;s.reason=dup?'Duplicate receipt — needs Admin check':'Needs Admin verification';
-      slipPut(s);changed=true;return;
+      if(s.status==='received'||s.ocrPreApproved){
+        s.status='pending';s.autoConfirmed=false;delete s.ocrPreApproved;s.reason=dup?'Duplicate receipt — needs Admin check':'Needs Admin verification';
+        slipPut(s);changed=true;
+      }
+      return;
     }
     if(s.ocrRef)seenRefs.add(s.ocrRef);if(s.slipHash)seenHashes.add(s.slipHash);
+    if(s.status!=='received'){s.status='received';s.autoConfirmed=true;s.by='Auto-OCR';s.done=stamp();delete s.ocrPreApproved;slipPut(s)}
     if(applyConfirmedSlipToTx(s,false))changed=true;
   });
   if(changed){save();fillPeriod()}
@@ -2553,13 +2690,31 @@ function fastBoot(){try{
   $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
   normalise();start();return true}catch(e){S=null;return false}}
 function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;db.doc(path).set(JSON.parse(j)).catch(()=>{delete sent[path]})}
-function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
+let cloudSaveDirty=false;
+function flushCloudSave(){
+  if(!cloudSaveDirty||!CLOUD||!db||!LIVE||ROLE!=='full'||!S)return;
+  cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
-  db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
+  const stJson=JSON.stringify(st);
+  try{localStorage.setItem('fund.state.cache',stJson)}catch(e){}
+  lastState=stJson;
+  db.doc('fund/state').set(JSON.parse(stJson)).catch(err=>{
+    cloudSaveDirty=true;
+    const code=err&&err.code?` (${err.code})`:'';
+    toast('Could not save Club Fund to database'+code+'. Check your internet.');
+  });
   writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
   prunePaid();
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:memberFee(m),tier:m.tier||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
-},400)}
+}
+function cloudSave(){
+  cloudSaveDirty=true;
+  try{const st={...S};delete st.slips;delete st.msgs;delete st.sample;localStorage.setItem('fund.state.cache',JSON.stringify(st))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(flushCloudSave,350);
+}
+window.addEventListener('pagehide',flushCloudSave);
+window.addEventListener('beforeunload',flushCloudSave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloudSave()});
 // Someone taken off the fund list loses their fund record, and with it their access to the fund page
 let paidIds=null;
 function prunePaid(){if(!db||!LIVE||ROLE!=='full'||!S||!Array.isArray(S.members)||!S.members.length)return;
