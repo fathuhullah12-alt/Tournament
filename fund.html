@@ -2554,8 +2554,19 @@ function cloudSave(){clearTimeout(saveT);saveT=setTimeout(()=>{
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   db.doc('fund/state').set(JSON.parse(JSON.stringify(st))).catch(()=>toast('Could not save. Check your internet.'));
   writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
+  prunePaid();
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:memberFee(m),tier:m.tier||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 },400)}
+// Someone taken off the fund list loses their fund record, and with it their access to the fund page
+let paidIds=null;
+function prunePaid(){if(!db||!LIVE||ROLE!=='full'||!S||!Array.isArray(S.members)||!S.members.length)return;
+  if(paidIds===null){paidIds='loading';db.collection('fundpaid').get().then(q=>{paidIds=new Set(q.docs.map(d=>d.id));prunePaid()}).catch(()=>{paidIds=null});return}
+  if(paidIds==='loading')return;
+  const cur=new Set(S.members.map(m=>m.id));S.members.forEach(m=>paidIds.add(m.id));
+  const gone=[...paidIds].filter(id=>!cur.has(id));
+  // Safety: never clear a big part of the list in one go (e.g. if the member list failed to load)
+  if(gone.length>5&&gone.length>paidIds.size*0.3)return;
+  gone.forEach(id=>{paidIds.delete(id);delete sent['fundpaid/'+id];db.doc('fundpaid/'+id).delete().catch(()=>{})})}
 function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
 function addById(){
   const box=$('memList').parentNode;let f=box.querySelector('.addm');
@@ -2613,6 +2624,8 @@ function followMember(){
   let pub,mine,my;
   const build=()=>{if(pub===undefined||mine===undefined||my===undefined)return;
     ME.onList=!!mine;
+    // Only members on the club fund list may use the fund page
+    if(!mine){dropBoot();LIVE=false;gate('Not on the club fund list',"Only members on the club fund list can use this page. Ask a fund organizer to add you.");return}
     S={club:pub.club||prefs().name||'Club',cur:pub.cur||'MVR',fee:+pub.fee||0,bankAcc:pub.bankAcc||'',bankName:pub.bankName||'',bankBank:pub.bankBank||'',memberDir:pub.memberDir||[],sample:false,msgs:[],
       members:[{id:ME.id,name:ME.name,phone:'',from:(mine&&mine.from)||'',fee:(mine&&+mine.fee>0)?+mine.fee:0,collector:false}].concat((pub.collectors||[]).filter(c=>c.id!==ME.id).map(c=>({id:c.id,name:c.name,acc:c.acc||'',accName:c.accName||'',collector:true,from:'9999-99'}))),
       cats:[{id:'fund',name:'Monthly member fund',type:'income',budget:0}],
