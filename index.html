@@ -1676,6 +1676,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .ad-card.hot { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); background: color-mix(in srgb, var(--c) 9%, var(--bg-raised)); }
 .ad-card.hot .ad-ic { background: var(--c); color: #fff; }
 .ad-card.hot strong { color: var(--c); }
+.fm-att { margin: 0 0 14px; }
+.fm-att[hidden] { display: none; }
 .ad-card.hot::after { content: ""; position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c); animation: adPulse 1.8s infinite; }
 @keyframes adPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .ad-card.hot::after { animation: none; } }
@@ -5280,7 +5282,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.45</span>
+    <span class="site-ver">Version 2.9.46</span>
   </div>
 </footer>
 
@@ -22519,6 +22521,45 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     fb.ready.catch(function () { toast('Could not connect to the database. Check your internet and reload.'); });
   }
+  // ---- Treasurer / fund staff (not admins, who have the Admin page): waiting fund and Sadaqat slips on Home ----
+  (function () {
+    var unsub = null, unsubR = null, forId = '', box = null, nFund = 0, nSq = {}, nReq = 0;
+    function isFundMgr() {
+      var m = auth.account && memberById(auth.account.id);
+      return !!(m && m.role !== 'admin' && m.fund && m.title);
+    }
+    function show() {
+      var fund = nFund, sq = nSq;
+      var host = document.getElementById('push-banner'); host = host && host.parentNode; if (!host) return;
+      if (!box) { box = el('div', 'ad-att fm-att'); box.setAttribute('aria-label', 'Slips waiting for you'); host.insertBefore(box, host.firstChild); }
+      box.textContent = '';
+      var nSqT = Object.keys(sq).reduce(function (a, k) { return a + sq[k]; }, 0), best = '';
+      Object.keys(sq).forEach(function (k) { if (!best || sq[k] > sq[best]) best = k; });
+      box.hidden = !(fund || nSqT || nReq);
+      [{ n: fund, label: 'Fund slips waiting', c: '#0f766e', href: '#fund' }, { n: nReq, label: 'Asked to join the fund', c: '#2f6fc4', href: '#fund' }, { n: nSqT, label: 'Sadaqat slips waiting', c: '#b7791f', href: best ? '#t-' + best : '#top' }].forEach(function (x) {
+        if (!x.n) return;
+        var a = el('a', 'ad-card hot'); a.href = x.href; a.style.setProperty('--c', x.c);
+        var ic = el('span', 'ad-ic'); ic.appendChild(icon('ic-doc')); a.appendChild(ic);
+        a.appendChild(el('strong', null, String(x.n))); a.appendChild(el('small', null, x.label));
+        box.appendChild(a);
+      });
+    }
+    function follow() {
+      var id = FB_MODE && fb.db && fb.auth && fb.auth.currentUser && isFundMgr() ? auth.account.id : '';
+      if (id === forId) return;
+      forId = id; [unsub, unsubR].forEach(function (u) { if (u) { try { u(); } catch (e) {} } }); unsub = unsubR = null;
+      nFund = 0; nSq = {}; nReq = 0; show();
+      if (!id) return;
+      unsubR = fb.db.collection('fundreq').onSnapshot(function (q) { nReq = q.docs.filter(function (d) { return d.data() && d.data().id; }).length; show(); }, function () {});
+      unsub = fb.db.collection('fundslips').where('status', '==', 'pending').onSnapshot(function (q) {
+        var fund = 0, sq = {};
+        q.docs.forEach(function (d) { var c = (d.data() || {}).coll, k = typeof c === 'string' && c.match(/^(sadaqat|photo):(.+)$/);
+          if (!k) fund++; else if (k[1] === 'sadaqat') sq[k[2]] = (sq[k[2]] || 0) + 1; }); // photo entries are judged, never waiting
+        nFund = fund; nSq = sq; show();
+      }, function () {});
+    }
+    setInterval(follow, 3000); setTimeout(follow, 900);
+  })();
   // ---- Slip not received: tell the member on the site the moment their fund slip is rejected ----
   (function () {
     var unsub = null, forId = '', box = null, MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
