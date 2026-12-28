@@ -789,6 +789,8 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .s1 b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s1 .num{font-size:14px;font-weight:600;white-space:nowrap}
 .s2{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-bad{color:#dc2626;font-weight:700;font-size:12px;margin-top:2px}
+.srow.acc-row{background:rgba(220,38,38,.07);box-shadow:inset 3px 0 0 #dc2626}
 .sp.received{color:var(--inc);font-weight:500}.sp.rejected{color:var(--exp);font-weight:500}
 .srow .acts{display:flex;gap:6px;margin:0}
 .srow .acts:has(input){grid-column:1/-1;flex-wrap:wrap}
@@ -2521,10 +2523,25 @@ function syncAutoConfirmedSlips(){
       return;
     }
     if(s.ocrRef)seenRefs.add(s.ocrRef);if(s.slipHash)seenHashes.add(s.slipHash);
-    if(s.status!=='received'){s.status='received';s.autoConfirmed=true;s.by='Auto-OCR';s.done=stamp();delete s.ocrPreApproved;slipPut(s)}
+    // A member's phone sets the OCR flags, so they can be faked. Read the receipt again here on the staff device before confirming.
+    if(s.status!=='received'){recheckSlipOcr(s,amtVal);return}
     if(applyConfirmedSlipToTx(s,false))changed=true;
   });
   if(changed){save();fillPeriod()}
+}
+const ocrRechk=new Set();
+async function recheckSlipOcr(s,amtVal){
+  if(ocrRechk.has(s.id))return;ocrRechk.add(s.id);
+  let ok=false;
+  try{
+    const im=safeImgUrl(s.img);
+    if(im){const r=await scanFundSlip(im);const acc=matchClubAccount(r.text||'');
+      ok=!r.failed&&acc.configured&&acc.match&&(r.amounts||[]).some(v=>Math.abs(v-amtVal)<0.02)}
+  }catch(e){ok=false}
+  const cur=(S.slips||[]).find(x=>x&&x.id===s.id);
+  if(!cur||cur.status!=='pending'||!cur.ocrPreApproved||S.tx.some(t=>t.slip===cur.id))return;
+  if(ok){cur.status='received';cur.autoConfirmed=true;cur.by='Auto-OCR';cur.done=stamp();delete cur.ocrPreApproved;slipPut(cur);if(applyConfirmedSlipToTx(cur,false)){save();fillPeriod()}}
+  else{cur.autoConfirmed=false;delete cur.ocrPreApproved;cur.reason='Needs Admin verification';slipPut(cur)}
 }
 let slipTab='review',slipStPill='';
 function setSlipTab(t){
@@ -2580,10 +2597,10 @@ function renderSlips(){
     $('slipSum').innerHTML=`<span class="pill">${list.length} slip${list.length===1?'':'s'}${mf?' · '+esc(ymLabel(mf)):''}</span><span class="pill received">${sOk} confirmed</span>${sWait?`<span class="pill pending">${sWait} waiting</span>`:''}<span class="pill">${money(sTot)}</span>${isOrg()&&list.length?`<button type="button" class="pill pdel" id="slipDelAll">Delete ${list.length===1?'this slip':'these '+list.length}</button>`:''}`;
     window.__shownSlips=list.map(x=>x.id);
   }
-  $('slipList').innerHTML=list.map(s=>{const im=safeImgUrl(s.img);return `<div class="srow st-${esc(s.status)}">
+  $('slipList').innerHTML=list.map(s=>{const im=safeImgUrl(s.img),accBad=!s.dupFlag&&s.ocrMatch===true&&s.ocrAccMatch===false;return `<div class="srow st-${esc(s.status)}${accBad?' acc-row':''}">
     <button class="im" ${im?`data-img="${esc(s.id)}" style="background-image:url('${esc(im)}')" aria-label="View slip"`:'disabled aria-label="No photo"'}>${im?'':ic('slip')}</button>
     <div class="sx"><div class="s1"><b>${esc(memName(s.member))}</b><span class="num">${money(s.amt)}</span></div>
-      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.dupFlag?' · Duplicate receipt':s.ocrMatch===true&&s.ocrAccMatch===true?' · OCR Verified (Amt + Acc)':s.ocrMatch===true&&s.ocrAccMatch===false?' · Account mismatch':s.ocrMatch===false&&s.ocrAmt?' · OCR '+money(s.ocrAmt):s.ocrMatch===true?' · OCR Amt OK':''}${s.ocrRef?' · Ref '+esc(s.ocrRef):''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div></div>
+      <div class="s2">${s.paidBy&&s.paidBy!==s.member?'paid by '+esc(s.paidByName||s.paidBy)+' · ':''}${esc(slipLabel(s))} · ${esc(s.date.slice(8,10)+'/'+s.date.slice(5,7))}${s.status!=='pending'?` · <span class="sp ${esc(s.status)}">${lab[s.status]||''}</span>`:''}${s.dupFlag?' · Duplicate receipt':s.ocrMatch===true&&s.ocrAccMatch===true?' · OCR Verified (Amt + Acc)':accBad?'':s.ocrMatch===false&&s.ocrAmt?' · OCR '+money(s.ocrAmt):s.ocrMatch===true?' · OCR Amt OK':''}${s.ocrRef?' · Ref '+esc(s.ocrRef):''}${s.note?' · “'+esc(s.note)+'”':''}${s.reason?' · '+esc(s.reason):''}</div>${accBad?'<div class="acc-bad">Account mismatch: not the club account</div>':''}</div>
     <div class="sr-r">${s.status==='pending'&&mySlip(s)?`<div class="acts own">Another organizer confirms</div>`:s.status==='pending'&&!canOk(s)?`<div class="acts own">${esc(toName(s.to))} confirms</div>`:s.status==='pending'?`<div class="acts"><button class="sb ok" data-ok="${esc(s.id)}" aria-label="Received" title="Received">${ic('check')}</button><button class="sb no" data-no="${esc(s.id)}" aria-label="Not received" title="Not received">${ic('x')}</button></div>`:''}${isOrg()?`<button class="sb del" data-sdel="${esc(s.id)}" aria-label="Delete slip" title="Delete slip">${ic('trash')}</button>`:''}</div>
     </div>`}).join('')||'<div class="empty" style="grid-column:1/-1">No slips for this filter.</div>';
 }

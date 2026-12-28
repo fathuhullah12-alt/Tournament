@@ -4346,7 +4346,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .sq-row.sq-rej { background: color-mix(in srgb, #e5484d 10%, var(--bg)); border-color: color-mix(in srgb, #e5484d 45%, transparent); }
 .sq-row.sq-rej .sq-rtx small:not(.sq-sent), .sq-row.sq-rej .sq-amt { color: #d93036; }
 .sq-row.sq-rej .sq-amt { text-decoration: line-through; }
-.sq-rtx small.sq-sent { opacity: .8; }
+.sq-rtx small.sq-sent { opacity: .8; } .acc-bad { color: #dc2626; font-weight: 700; }
 .sq-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-soft); flex-wrap: wrap; }
 .sq-rtx { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .sq-rtx b { font-size: 14.5px; }
@@ -5282,7 +5282,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.47</span>
+    <span class="site-ver">Version 2.9.48</span>
   </div>
 </footer>
 
@@ -9102,7 +9102,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var who = r.anon ? (mgr ? (r.name || r.member) + ' (Anonymous)' : 'Anonymous Donor') : (r.name || r.member || 'Member');
       tx.appendChild(el('b', null, who));
       var ocrBadge = mgr ? (r.ocrMatch === true && r.ocrAccMatch === true ? ' · OCR Verified (Amt + Acc)' : r.ocrMatch === true && r.ocrAccMatch === false ? ' · Account mismatch' : r.ocrMatch === false && r.ocrAmt ? (' · Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : r.ocrMatch === true ? ' · OCR Amt OK' : '') : '';
-      tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval') + ocrBadge));
+      var accBad = mgr && r.ocrMatch === true && r.ocrAccMatch === false;
+      var sqSm = el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval') + (accBad ? ' · ' : ocrBadge));
+      if (accBad) sqSm.appendChild(el('b', 'acc-bad', 'Account mismatch'));
+      tx.appendChild(sqSm);
       if (r.sentAt) tx.appendChild(el('small', 'sq-sent', 'Sent ' + new Date(r.sentAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: new Date(r.sentAt).getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })));
       row.appendChild(tx);
       row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, amt)));
@@ -17517,7 +17520,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=17';
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=18';
       if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, location.origin !== 'null' ? location.origin : '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
@@ -18940,7 +18943,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=17'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=18'; }, 1800);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
   }
   function todoItems() {
