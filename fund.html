@@ -1061,7 +1061,7 @@ function overdueData(){
     while(k<=curYM()&&guard++<120){if(td>=k+'-'+pad(DUE_DAY))months.push(k);k=addMonths(k,1)}
   }
   const byMem=[];
-  S.members.forEach(m=>{
+  eligibleMembers().forEach(m=>{
     const ef=effFrom(m.from);
     const missed=months.filter(k=>k>=ef&&!paidFor(m.id,k));
     if(missed.length)byMem.push({m,missed,amt:missed.length*memberFee(m)});
@@ -1307,6 +1307,8 @@ const keyOf=m=>per.y+'-'+pad(m);
 const paidFor=(mid,key)=>S.tx.find(t=>t.cat==='fund'&&t.member===mid&&t.month===key);
 const dueKeys=(mem,uptoNow)=>perMonths().map(keyOf).filter(k=>k>=effFrom(mem.from)&&(!uptoNow||k<=curYM()));
 const tierOf=m=>(m&&m.tier)?(S.feeTiers||[]).find(t=>t.id===m.tier)||null:null;
+const isFeeEligible=m=>!!m&&((S.feeTiers||[]).length>0?!!tierOf(m):true);
+const eligibleMembers=()=>S.members.filter(isFeeEligible);
 const memberFee=m=>{const tr=tierOf(m);if(tr&&+tr.amt>0)return +tr.amt;return (m&&+m.fee>0)?+m.fee:(+S.fee||0)};
 const feeOf=mid=>{
   const m=S.members.find(x=>x.id===mid);
@@ -1314,7 +1316,7 @@ const feeOf=mid=>{
   const d=(S.memberDir||[]).find(x=>x&&String(x.id).toLowerCase()===String(mid||'').toLowerCase());
   return (d&&+d.fee>0)?+d.fee:(+S.fee||0);
 };
-function fundExpected(whole){return S.members.reduce((a,m)=>a+dueKeys(m,!whole).length*memberFee(m),0)}
+function fundExpected(whole){return eligibleMembers().reduce((a,m)=>a+dueKeys(m,!whole).length*memberFee(m),0)}
 function addMonths(key,n){let [y,m]=key.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+pad(m)}
 const slipMonths=s=>Array.from({length:s.n},(_,i)=>addMonths(s.from,i));
 const ymLabel=k=>M[+k.slice(5)-1]+' '+k.slice(0,4);
@@ -1356,7 +1358,7 @@ function hubExtra(){const cl=(S.colls||[]).filter(c=>!c.closed),pa=(S.pend||[]).
   (pa?`<a class="hb t8 hb-wide2" href="#transactions"><span class="hb-i">${ic('check')}</span><span class="hb-b">${pa}</span><b>Approvals</b><small>${pa} expense${pa===1?'':'s'} waiting for OK</small></a>`:'')}
 function hub(){
   const pend=S.slips.filter(x=>x.status==='pending'&&canOk(x)).length,bud=S.cats.filter(c=>+c.budget>0),cm=defaultFundYM();
-  const due=S.members.filter(m=>effFrom(m.from)<=cm),paidN=due.filter(m=>paidFor(m.id,cm)).length;
+  const due=eligibleMembers().filter(m=>effFrom(m.from)<=cm),paidN=due.filter(m=>paidFor(m.id,cm)).length;
   const spent=S.tx.filter(t=>t.type==='expense'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0),budT=bud.filter(c=>c.type==='expense').reduce((a,c)=>a+ +c.budget,0);
   const inc=S.tx.filter(t=>t.type==='income'&&inPer(t)).reduce((a,t)=>a+ +t.amt,0);
   const pct=due.length?Math.round(paidN/due.length*100):0,bp=budT?Math.min(100,Math.round(spent/budT*100)):0;
@@ -1524,7 +1526,7 @@ function whoPaidRowsHtml(k,due,paid,not,wait){
   return list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<div class="wp-r" data-wid="${esc(m.id)}" role="button" tabindex="0">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?`<button type="button" class="wa-btn" data-rem1="${esc(m.id)}" data-remm="${esc(k)}" title="Message on WhatsApp">${ic('wa')}WhatsApp</button>`+(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</div>`}).join('')||`<div class="empty">${q?'No matching members found.':(whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.')}</div>`;
 }
 function whoPaid(){const box=$('ovWho');if(!box)return;const cm=defaultFundYM(),maxM=curYM()<FUND_START_YM?'2027-12':curYM();if(!whoM||whoM<FUND_START_YM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
-  const due=S.members.filter(m=>effFrom(m.from)<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
+  const due=eligibleMembers().filter(m=>effFrom(m.from)<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
   const wait=new Set(S.slips.filter(x=>x.status==='pending'&&!x.coll&&slipMonths(x).includes(k)).map(x=>x.member));
   const pct=due.length?Math.round(paid.length/due.length*100):0,C=2*Math.PI*26;
   const arr='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
@@ -1591,7 +1593,7 @@ async function loadJsPdf(){
 }
 async function downloadWhoPaidPdf(k){
   const ym=k||whoM||defaultFundYM();
-  const due=S.members.filter(m=>effFrom(m.from)<=ym);
+  const due=eligibleMembers().filter(m=>effFrom(m.from)<=ym);
   const paid=due.filter(m=>paidFor(m.id,ym)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const not=due.filter(m=>!paidFor(m.id,ym)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const wait=new Set((S.slips||[]).filter(s=>s.status==='pending'&&!s.coll&&slipMonths(s).includes(ym)).map(s=>s.member));
@@ -1749,7 +1751,7 @@ function drawMemChart(){
   if(W){
     const pcts=M.map((_,i)=>{
       const k=yr+'-'+pad(i+1);
-      const due=S.members.filter(m=>effFrom(m.from)<=k);
+      const due=eligibleMembers().filter(m=>effFrom(m.from)<=k);
       if(!due.length)return {p:0,got:0,exp:0,paid:0,tot:0};
       const paid=due.filter(m=>paidFor(m.id,k));
       const got=paid.reduce((a,m)=>a+(+paidFor(m.id,k).amt||0),0);
@@ -1773,8 +1775,7 @@ function drawMemChart(){
     const k=per.m?(yr+'-'+pad(per.m)):defaultFundYM();
     const groups=[];
     (S.feeTiers||[]).forEach(t=>groups.push({id:t.id,name:t.name+' ('+money(t.amt)+')',mems:S.members.filter(m=>m.tier===t.id)}));
-    const defMems=S.members.filter(m=>!tierOf(m));
-    if(defMems.length||!groups.length)groups.push({id:'',name:'Default ('+money(S.fee)+')',mems:defMems});
+    if(!groups.length){const defMems=S.members.filter(m=>!tierOf(m));groups.push({id:'',name:'Default ('+money(S.fee)+')',mems:defMems});}
     tb.innerHTML=`<small style="color:var(--mut);font-weight:600">By fee category · ${esc(ymLabel(k))}</small>`+groups.map(gr=>{
       const paid=gr.mems.filter(m=>paidFor(m.id,k)).length,tot=gr.mems.length,p=tot?Math.round(paid/tot*100):0;
       return `<div class="tb-r"><div><span>${esc(gr.name)}</span><b>${paid}/${tot} paid (${p}%)</b></div><div class="trk"><i class="inc" style="width:${p}%"></i></div></div>`;
@@ -1913,7 +1914,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#sfMore')){slipOpen=t
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cslip]');if(!b)return;$('sFor').value=b.dataset.cslip;$('sFor').dispatchEvent(new Event('change'));goSlip()});
 
 /* reminders */
-function remindText(k){const due=S.members.filter(m=>(m.from||'')<=k&&!paidFor(m.id,k)).map(m=>m.name);
+function remindText(k){const due=eligibleMembers().filter(m=>effFrom(m.from)<=k&&!paidFor(m.id,k)).map(m=>m.name);
   return `${S.club}\nMonthly fund reminder for ${ymLabel(k)} (${money(S.fee)}).\nNot paid yet: ${due.join(', ')}${payToLine()}\nSend your slip on the club fund page: ${location.origin}${location.pathname}\nThank you!`}
 document.addEventListener('click',async e=>{
   const rm=e.target.closest('[data-remind]');if(rm){shareText('Fund reminder',remindText(rm.dataset.remind));return}
@@ -1974,7 +1975,7 @@ let rpM=null,rpMode='summary';
 function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM=t=>t.date.slice(0,7)===k;
   const inc=S.tx.filter(t=>t.type==='income'&&inM(t)),exp=S.tx.filter(t=>t.type==='expense'&&inM(t));
   const sum=a=>a.reduce((s1,t)=>s1+ +t.amt,0),tot=totals(S.tx.filter(t=>t.date<=end));
-  const due=S.members.filter(mm=>effFrom(mm.from)<=k),pd=due.filter(mm=>paidFor(mm.id,k)),np=due.filter(mm=>!paidFor(mm.id,k));
+  const due=eligibleMembers().filter(mm=>effFrom(mm.from)<=k),pd=due.filter(mm=>paidFor(mm.id,k)),np=due.filter(mm=>!paidFor(mm.id,k));
   const byCat=(L)=>{const o={};L.forEach(t=>{const n=t.cat==='fund'?'Monthly Member Fund':(t.event&&t.event.trim())?t.event.trim():cat(t.cat).name;o[n]=(o[n]||0)+ +t.amt});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const pct=due.length?Math.round(pd.length/due.length*100):0,netM=sum(inc)-sum(exp);
   const detailed=mode==='detailed';
@@ -2056,16 +2057,17 @@ function renderFund(){
   const got=ft.reduce((a,t)=>a+ +t.amt,0);
   let owedN=0,owedAmt=0;const owers=new Set();
   const cm=defaultFundYM();
-  for(const m of S.members){
+  const elig=eligibleMembers();
+  for(const m of elig){
     const ef=effFrom(m.from);
     for(const mo of perMonths()){const k=fKey(mo);if(k>=ef&&k<=cm&&!paidFor(m.id,k)){owedN++;owedAmt+=memberFee(m);owers.add(m.id)}}
   }
-  const dueNow=S.members.filter(m=>effFrom(m.from)<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
+  const dueNow=elig.filter(m=>effFrom(m.from)<=cm),paidNow=dueNow.filter(m=>paidFor(m.id,cm)).length;
   const exp=dueNow.reduce((a,m)=>a+memberFee(m),0);
   const gotCur=dueNow.filter(m=>paidFor(m.id,cm)).reduce((a,m)=>a+(+paidFor(m.id,cm).amt||0),0);
   const rate=exp?Math.round(gotCur/exp*100):0;
   $('fKpis').innerHTML=`
-   <div class="hero" style="min-height:150px"><span>Fund collected for ${fundYr}</span><b class="num">${money(got)}</b><span class="chg">${S.members.length} member${S.members.length===1?'':'s'} · starts Jan 2027</span>
+   <div class="hero" style="min-height:150px"><span>Fund collected for ${fundYr}</span><b class="num">${money(got)}</b><span class="chg">${elig.length} eligible member${elig.length===1?'':'s'} · starts Jan 2027</span>
      <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C80 50 160 90 240 66 S360 50 400 62 V100 H0Z" fill="rgb(46 196 182/.22)"/><path d="M0 88 C100 76 180 100 280 88 S370 80 400 86 V100 H0Z" fill="rgb(255 255 255/.1)"/></svg></div>
    <div class="card kp"><span class="t"><i style="background:light-dark(#fde7e2,#3d1a15);color:var(--exp)">${ic('clock')}</i>Due for ${esc(ymLabel(cm))}</span><b class="num" style="color:var(--exp)">${money(owedAmt)}</b><span class="muted">${owers.size} member${owers.size===1?'':'s'} unpaid</span></div>
    <div class="card kp"><span class="t"><i style="background:var(--soft);color:var(--sea2)">${ic('users')}</i>Paid · ${esc(ymLabel(cm))}</span><b>${paidNow} <span style="font-size:.6em;color:var(--mut)">of ${dueNow.length}</span></b><span class="mtr"><i style="width:${dueNow.length?paidNow/dueNow.length*100:0}%"></i></span></div>
@@ -2079,17 +2081,17 @@ function renderFund(){
   // grid filters
   if($('fgTier')){
     const curT=$('fgTier').value;
-    $('fgTier').innerHTML='<option value="">All fee categories</option>'+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${curT===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)})</option>`).join('')+`<option value="__def"${curT==='__def'?' selected':''}>Default (${money(S.fee)})</option>`;
+    $('fgTier').innerHTML='<option value="">All fee categories</option>'+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${curT===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)})</option>`).join('')+(!(S.feeTiers||[]).length?`<option value="__def"${curT==='__def'?' selected':''}>Default (${money(S.fee)})</option>`:'');
   }
   const fgQ=($('fgSrch')?$('fgSrch').value:'').trim().toLowerCase(),fgT=$('fgTier')?$('fgTier').value:'';
-  const gridMems=S.members.filter(m=>{
+  const gridMems=elig.filter(m=>{
     if(fgQ&&!String(m.name||'').toLowerCase().includes(fgQ)&&!String(m.id||'').toLowerCase().includes(fgQ))return false;
     if(fgT==='__def'&&tierOf(m))return false;
     if(fgT&&fgT!=='__def'&&m.tier!==fgT)return false;
     return true;
   });
   $('gridTitle').textContent='Payment grid · '+fundYr+(per.m?' ('+M[per.m-1]+')':'');
-  if(!S.members.length)$('fGrid').innerHTML='<div class="empty">Add your members under Fee Categories &amp; Members to start tracking.</div>';
+  if(!elig.length)$('fGrid').innerHTML='<div class="empty">Assign members to a fee category under Fee Categories &amp; Members to start tracking.</div>';
   else if(!gridMems.length)$('fGrid').innerHTML='<div class="empty">No members match this filter.</div>';
   else{const ms=perMonths();
     $('fGrid').innerHTML=`<table><thead><tr><th>Member</th>${ms.map(m=>`<th>${M[m-1]}</th>`).join('')}<th>Owed</th></tr></thead><tbody>${gridMems.map(mem=>{let owe=0;
@@ -2106,13 +2108,13 @@ function renderFund(){
   $('sFee').value=S.fee;
   const mq=($('memSrch')?$('memSrch').value:'').trim().toLowerCase();
   const dirMems=S.members.filter(m=>!mq||String(m.name||'').toLowerCase().includes(mq)||String(m.id||'').toLowerCase().includes(mq));
-  const tierOpts=cur=>`<option value="">Default (${money(S.fee)}/mo)</option>`+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)}/mo)</option>`).join('');
+  const tierOpts=cur=>`<option value="">${(S.feeTiers||[]).length?'Not assigned (exempt)':'Default ('+money(S.fee)+'/mo)'}</option>`+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)}/mo)</option>`).join('');
   $('memList').innerHTML=dirMems.map(m=>{const tr=tierOf(m);return `<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',tr?esc(tr.name)+' ('+money(tr.amt)+'/mo)':(+m.fee>0?money(m.fee)+'/mo':''),m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Fee category<select data-f="tier">${tierOpts(m.tier||'')}</select></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`}).join('')||'<div class="empty">No matching members.</div>';
   setFundTab(fundTab);
   // pay form
   const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
-  $('pMem').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Add members first</option>';
-  if(S.members.some(m=>m.id===pm))$('pMem').value=pm;
+  $('pMem').innerHTML=elig.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Assign members to a category first</option>';
+  if(elig.some(m=>m.id===pm))$('pMem').value=pm;
   $('pTo').innerHTML=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
   if(hadTo&&[...$('pTo').options].some(o=>o.value===pt))$('pTo').value=pt;
   payTotal();
