@@ -6339,7 +6339,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div><h2 id="rs-title">Screenshot</h2></div>
       <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
     </div>
-    <div class="sheet-body"><p class="rn-empty" id="rs-note"></p><img class="rn-shot" id="rs-img" alt="Strava screenshot" hidden></div>
+    <div class="sheet-body"><p class="rn-empty" id="rs-note"></p><img class="rn-shot" id="rs-img" alt="Uploaded image" hidden></div>
   </div>
 </div>
 <div class="modal cs-modal" id="cs-exco" hidden>
@@ -7016,7 +7016,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (t.description) card.appendChild(el('p', 'desc', t.description));
 
     var meta = el('div', 'meta');
-    meta.appendChild(metaRow('ic-calendar', type.run ? rnShortDate(t.date) + ' – ' + rnShortDate(rnEnd(t)) : formatDate(t.date)));
+    meta.appendChild(metaRow('ic-calendar', type.run ? rnShortDate(t.date) + ' – ' + rnShortDate(rnEnd(t)) : (type.sadaqat && t.sadaqat && t.sadaqat.end) ? rnShortDate(t.date) + ' – ' + rnShortDate(t.sadaqat.end) : formatDate(t.date)));
     if (!type.quiz && t.location) meta.appendChild(metaRow('ic-pin', t.location));
     card.appendChild(meta);
 
@@ -8653,7 +8653,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     row.appendChild(bt);
     return row;
   }
+  function rnKindOf(r) {
+    if (r && r.kind) return r.kind;
+    var pt = r && r.t ? tournaments.find(function (x) { return x.id === r.t; }) : null;
+    if (pt) {
+      var ty = typeOf(pt.category);
+      if (ty.sadaqat) return 'sadaqat';
+      if (ty.photo) return 'photo';
+    }
+    return 'run';
+  }
   function rnSetSt(r, st) {
+    var knd = rnKindOf(r);
     r.st = st; rnRefresh();
     if (r._slip && FB_MODE && fb.db) {
       fb.db.collection('fundslips').doc(r.id).update({ status: st === 'a' ? 'received' : 'rejected' }).then(function () {
@@ -8663,33 +8674,49 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return;
     }
     var body = Object.assign({}, r); delete body.id; body.st = st; body.by = auth.account ? auth.account.id : '';
-    jrSetDoc('runlog/' + r.id, body).then(function () { if (!jrStore()) followRuns(); syncSadaqatPublicSummary(); toast(st === 'a' ? 'Approved ' + rnKmText(r.km) + ' for ' + (r.name || r.member) : 'Rejected'); },
+    var okMsg = knd === 'sadaqat'
+      ? ('Confirmed MVR ' + (+(r.amount != null ? r.amount : r.km) || 0).toLocaleString() + ' for ' + (r.name || r.member))
+      : knd === 'photo'
+        ? ('Approved entry for ' + (r.name || r.member))
+        : ('Approved ' + rnKmText(r.km) + ' for ' + (r.name || r.member));
+    jrSetDoc('runlog/' + r.id, body).then(function () { if (!jrStore()) followRuns(); syncSadaqatPublicSummary(); toast(st === 'a' ? okMsg : 'Rejected'); },
       function () { toast('Could not save. Check your internet.'); rnOn = false; followRuns(); });
   }
   function rnDelete(r) {
+    var knd = rnKindOf(r);
     rnRows = rnRows.filter(function (x) { return x.id !== r.id; });
     evSlipRows = evSlipRows.filter(function (x) { return x.id !== r.id; });
     rnBaseRows = rnBaseRows.filter(function (x) { return x.id !== r.id; });
     syncSadaqatPublicSummary();
     rnRefresh();
+    var delMsg = knd === 'sadaqat' ? 'Donation slip deleted' : knd === 'photo' ? 'Photo entry deleted' : 'Run deleted';
     if (r._slip) {
-      jrDelDoc('fundslips/' + r.id).then(function () { if (!jrStore()) followRuns(); toast('Entry deleted'); },
+      jrDelDoc('fundslips/' + r.id).then(function () { if (!jrStore()) followRuns(); toast(delMsg); },
         function () { toast('Could not delete. Check your internet.'); rnOn = false; followRuns(); });
       return;
     }
-    jrDelDoc('runlog/' + r.id).then(function () { return jrDelDoc('runimg/' + r.id).catch(function () {}); }).then(function () { if (!jrStore()) followRuns(); toast('Run deleted'); },
+    jrDelDoc('runlog/' + r.id).then(function () { return jrDelDoc('runimg/' + r.id).catch(function () {}); }).then(function () { if (!jrStore()) followRuns(); toast(delMsg); },
       function () { toast('Could not delete. Check your internet.'); rnOn = false; followRuns(); });
   }
   var rnShotModal = document.getElementById('run-shot');
   function rnShot(r, btn) {
+    var knd = rnKindOf(r);
     var im = document.getElementById('rs-img'), note = document.getElementById('rs-note');
     im.hidden = true; im.removeAttribute('src'); note.hidden = false; note.textContent = 'Loading…';
-    document.getElementById('rs-title').textContent = (r.name || r.member) + ' · ' + rnKmText(r.km);
+    if (knd === 'sadaqat') {
+      var amt = +(r.amount != null ? r.amount : r.km) || 0;
+      document.getElementById('rs-title').textContent = (r.name || r.member) + ' · MVR ' + amt.toLocaleString();
+    } else if (knd === 'photo') {
+      document.getElementById('rs-title').textContent = (r.name || r.member) + (r.title ? ' · ' + r.title : '');
+    } else {
+      document.getElementById('rs-title').textContent = (r.name || r.member) + ' · ' + rnKmText(r.km);
+    }
     rnShotModal.returnFocus = btn || null; rnShotModal.hidden = false;
     var cachedShot = sqImgCache[r.id] || phImgCache[r.id];
     if (cachedShot) { im.src = cachedShot; im.hidden = false; note.hidden = true; return; }
-    jrGetDoc('runimg/' + r.id).then(function (d) { if (d && d.img) { im.src = d.img; im.hidden = false; note.hidden = true; } else note.textContent = 'No screenshot was saved for this run.'; },
-      function () { note.textContent = 'Could not load the screenshot.'; });
+    var noImgMsg = knd === 'sadaqat' ? 'No transfer slip was saved for this donation.' : knd === 'photo' ? 'No photo was saved for this entry.' : 'No screenshot was saved for this run.';
+    jrGetDoc('runimg/' + r.id).then(function (d) { if (d && d.img) { im.src = d.img; im.hidden = false; note.hidden = true; } else note.textContent = noImgMsg; },
+      function () { note.textContent = knd === 'sadaqat' ? 'Could not load the transfer slip.' : 'Could not load the image.'; });
   }
   var rnModal = document.getElementById('run-modal'), rnFor = null, rnImg = null;
   function openRunLog(t, btn) {
