@@ -215,6 +215,12 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .wa-btn .ic{width:14px;height:14px}
 .wa-btn.solid{background:#1faa59;border-color:#1faa59;color:#fff}
 .wa-btn.solid:hover{background:#19944d}
+.wp-srch{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:6px 10px 6px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);transition:border-color .15s}
+.wp-srch:focus-within{border-color:var(--sea2);background:var(--card)}
+.wp-srch .ic{width:16px;height:16px;color:var(--mut)}
+.wp-srch input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:14px;padding:4px 0}
+.wp-srch button{border:0;background:transparent;color:var(--mut);width:28px;height:28px;border-radius:999px;display:grid;place-items:center;cursor:pointer}
+.wp-srch button:hover{background:var(--line);color:var(--ink)}
 /* Shimmer -> Fade loading skeleton + NPRC Logo-Draw Loader */
 .nprc-draw{display:inline-block;width:44px;height:44px;overflow:visible;color:var(--sea2);margin:0 auto 4px}
 .nprc-draw .ld-shield{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:185;stroke-dashoffset:0}
@@ -1508,19 +1514,40 @@ function populateEventChoices(){
     });
   }else{dl.innerHTML=[...set].sort().map(n=>`<option value="${esc(n)}">`).join('')}
 }
-let whoM=null,whoTab='no';
+let whoM=null,whoTab='no',whoQ='',whoSearchOpen=false;
+function whoPaidRowsHtml(k,due,paid,not,wait){
+  const q=String(whoQ||'').trim().toLowerCase();
+  const base=(whoTab==='no'?not:paid).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const list=q?base.filter(m=>{const tr=tierOf(m);return String(m.name||'').toLowerCase().includes(q)||String(m.id||'').toLowerCase().includes(q)||(tr&&String(tr.name||'').toLowerCase().includes(q))}):base;
+  return list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<div class="wp-r" data-wid="${esc(m.id)}" role="button" tabindex="0">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?`<button type="button" class="wa-btn" data-rem1="${esc(m.id)}" data-remm="${esc(k)}" title="Message on WhatsApp">${ic('wa')}WhatsApp</button>`+(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</div>`}).join('')||`<div class="empty">${q?'No matching members found.':(whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.')}</div>`;
+}
 function whoPaid(){const box=$('ovWho');if(!box)return;const cm=defaultFundYM(),maxM=curYM()<FUND_START_YM?'2027-12':curYM();if(!whoM||whoM<FUND_START_YM)whoM=cm;const k=whoM,[yy,mm]=k.split('-').map(Number);
   const due=S.members.filter(m=>effFrom(m.from)<=k),paid=due.filter(m=>paidFor(m.id,k)),not=due.filter(m=>!paidFor(m.id,k));
   const wait=new Set(S.slips.filter(x=>x.status==='pending'&&!x.coll&&slipMonths(x).includes(k)).map(x=>x.member));
   const pct=due.length?Math.round(paid.length/due.length*100):0,C=2*Math.PI*26;
-  const list=(whoTab==='no'?not:paid).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const arr='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
   box.innerHTML=`<div class="wp-h"><div class="wp-ring" style="--p:${pct}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg"${pct?'':' style="opacity:0"'} stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b></div>
    <div class="wp-t"><small>Who paid</small><b>${M[mm-1]} ${yy}</b><span>${paid.length} paid · ${not.length} not paid</span></div>
    <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month"${k<=FUND_START_YM?' disabled':''}>${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=maxM?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
-   <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download Excel</button><button type="button" class="wp-dl" data-wpdf="${k}">${ic('doc')}Download PDF</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}</div>
+   <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download Excel</button><button type="button" class="wp-dl" data-wpdf="${k}">${ic('doc')}Download PDF</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}<button type="button" class="wp-dl" data-wsrch aria-expanded="${whoSearchOpen||!!whoQ}">${ic('search')}Search</button></div>
+   ${(whoSearchOpen||whoQ)?`<div class="wp-srch">${ic('search')}<input type="search" id="wpSearchInp" placeholder="Search member by name, ID or category…" value="${esc(whoQ)}" autocomplete="off">${whoQ?`<button type="button" data-wclr aria-label="Clear search">${ic('x')}</button>`:''}</div>`:''}
    <div class="wp-tabs" role="tablist"><button type="button" role="tab" data-wt="no" aria-selected="${whoTab==='no'}">Not paid <em>${not.length}</em></button><button type="button" role="tab" data-wt="yes" aria-selected="${whoTab==='yes'}">Paid <em>${paid.length}</em></button></div>
-   <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<div class="wp-r" data-wid="${esc(m.id)}" role="button" tabindex="0">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?`<button type="button" class="wa-btn" data-rem1="${esc(m.id)}" data-remm="${esc(k)}" title="Message on WhatsApp">${ic('wa')}WhatsApp</button>`+(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</div>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
+   <div class="wp-list" id="wpList">${whoPaidRowsHtml(k,due,paid,not,wait)}</div>`;
+  const inp=$('wpSearchInp');
+  if(inp){
+    inp.oninput=()=>{
+      whoQ=inp.value;
+      const lst=$('wpList');
+      if(lst)lst.innerHTML=whoPaidRowsHtml(k,due,paid,not,wait);
+      const wrap=inp.closest('.wp-srch');
+      if(wrap){
+        let clr=wrap.querySelector('[data-wclr]');
+        if(whoQ&&!clr){clr=document.createElement('button');clr.type='button';clr.setAttribute('data-wclr','');clr.setAttribute('aria-label','Clear search');clr.innerHTML=ic('x');wrap.appendChild(clr)}
+        else if(!whoQ&&clr)clr.remove();
+      }
+    };
+  }
+}
 function payRows(id){const out=[];
   S.tx.filter(t=>t.cat==='fund'&&t.month&&(id==null||t.member===id)).forEach(t=>{const sl=t.slip?S.slips.find(x=>x.id===t.slip):null;
     out.push({id:t.member,name:memName(t.member),month:t.month,amt:+t.amt,date:t.date,sent:sl?sl.at:'',payer:sl&&sl.paidBy?(sl.paidByName||sl.paidBy):'',method:t.method||'',to:toName(t.to||''),by:sl?(sl.by||''):'',done:sl?(sl.done||''):(t.at||''),status:'Received',slip:sl&&sl.img?sl.id:''})});
@@ -1652,6 +1679,8 @@ document.addEventListener('click',e=>{const sh=$('wpSheet');
   const im=e.target.closest('[data-img2]');if(im){const x=S.slips.find(y=>y.id===im.dataset.img2);if(x&&x.img){$('ovImg').src=x.img;$('ov').classList.add('on')}return}
   const wp=e.target.closest('[data-wpdf]');if(wp){downloadWhoPaidPdf(wp.dataset.wpdf);return}
   const d=e.target.closest('[data-wdl]');if(d){const id=d.dataset.wdl;id==='all'?payCsv(payRows(null),(S.club||'Club')+' fund payments'):payCsv(payRows(id),memName(id)+' fund payments');return}
+  const ws=e.target.closest('#ovWho [data-wsrch]');if(ws){whoSearchOpen=!whoSearchOpen;if(!whoSearchOpen)whoQ='';whoPaid();if(whoSearchOpen){const i=$('wpSearchInp');if(i)i.focus()}return}
+  const wc=e.target.closest('#ovWho [data-wclr]');if(wc){whoQ='';whoPaid();const i=$('wpSearchInp');if(i)i.focus();return}
   if(e.target.closest('[data-rem1]'))return;
   const w=e.target.closest('#ovWho [data-wid]');if(w){memSheet(w.dataset.wid);return}});
 document.addEventListener('click',e=>{const b=e.target.closest('#ovWho [data-wm],#ovWho [data-wt]');if(!b)return;
