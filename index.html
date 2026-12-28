@@ -4297,6 +4297,41 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .file-pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 14px; border: 1.5px dashed var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); color: var(--fg); font: 700 14px/1.2 var(--font-body); cursor: pointer; text-align: center; transition: background .15s, border-color .15s; }
 .file-pick:hover { background: color-mix(in srgb, var(--teal) 18%, var(--bg-raised)); }
 .file-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* ---- Sign-in animation: ring -> tick -> waves -> club crest ---- */
+.wfx { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 80% at 50% 40%, #24407c 0%, #1f3263 45%, #121d3d 100%); color: #fff; opacity: 0; transition: opacity .28s ease; -webkit-tap-highlight-color: transparent; }
+.wfx.is-on { opacity: 1; }
+.wfx.is-out { opacity: 0; transition: opacity .45s ease; }
+.wfx-card { position: relative; display: grid; justify-items: center; gap: 14px; padding: 26px 30px 20px; border-radius: 26px; background: rgba(8, 14, 32, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,.35); transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+.wfx-card svg { width: 96px; height: 96px; overflow: visible; }
+.wfx-ring { fill: none; stroke: #4ade80; stroke-width: 6; stroke-linecap: round; transform-origin: 50% 50%; stroke-dasharray: 60 240; animation: wfxSpin .9s linear infinite; }
+.wfx-tick { fill: none; stroke: #4ade80; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 70; stroke-dashoffset: 70; }
+.wfx.is-ok .wfx-ring { animation: none; stroke-dasharray: 302 0; transition: stroke-dasharray .35s ease; }
+.wfx.is-ok .wfx-tick { stroke-dashoffset: 0; transition: stroke-dashoffset .35s .15s ease-out; }
+.wfx-msg { font-size: 15px; font-weight: 600; letter-spacing: .01em; min-height: 1.2em; text-align: center; max-width: 220px; }
+.wfx.is-waves .wfx-card { opacity: 0; transform: scale(.85); }
+.wfx-wave { position: absolute; left: -20%; width: 140%; height: 46%; pointer-events: none; }
+.wfx-wave path { fill: none; stroke-linecap: round; }
+.wfx-wave.top { top: -50%; transition: top .7s cubic-bezier(.3,.7,.2,1); }
+.wfx-wave.bot { bottom: -50%; transform: scaleY(-1); transition: bottom .7s cubic-bezier(.3,.7,.2,1); }
+.wfx.is-waves .wfx-wave.top { top: -6%; }
+.wfx.is-waves .wfx-wave.bot { bottom: -6%; }
+.wfx.is-crest .wfx-wave.top { top: -55%; transition-duration: .6s; }
+.wfx.is-crest .wfx-wave.bot { bottom: -55%; transition-duration: .6s; }
+.wfx-crest { position: absolute; display: grid; justify-items: center; gap: 16px; opacity: 0; pointer-events: none; }
+.wfx-logo { position: relative; width: 150px; height: 150px; }
+.wfx-logo img { position: relative; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; transform: scale(.2) rotate(-200deg); filter: blur(6px); opacity: 0; }
+.wfx-logo::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: conic-gradient(from 0deg, #2f8be0, #7dd3fc, #ffffff, #a78bfa, #2f8be0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); opacity: 0; transform: scale(1.8) rotate(0deg); }
+.wfx-name { font-family: var(--font-display, inherit); font-weight: 800; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; text-align: center; max-width: 86vw; opacity: 0; transform: translateY(10px); }
+.wfx-hi { font-size: 14px; opacity: 0; color: #cfe3ff; }
+.wfx.is-crest .wfx-crest { opacity: 1; }
+.wfx.is-crest .wfx-logo img { animation: wfxLogo .9s cubic-bezier(.2,.9,.25,1.15) forwards; }
+.wfx.is-crest .wfx-logo::before { animation: wfxSwirl 1.2s cubic-bezier(.2,.8,.2,1) forwards; }
+.wfx.is-crest .wfx-name { transition: opacity .4s .55s ease, transform .5s .55s ease; opacity: 1; transform: none; }
+.wfx.is-crest .wfx-hi { transition: opacity .4s .8s ease; opacity: 1; }
+@keyframes wfxSpin { to { transform: rotate(360deg); } }
+@keyframes wfxLogo { 0% { transform: scale(.2) rotate(-200deg); filter: blur(6px); opacity: 0; } 60% { filter: blur(0); opacity: 1; } 100% { transform: none; filter: none; opacity: 1; } }
+@keyframes wfxSwirl { 0% { opacity: 0; transform: scale(1.8) rotate(0deg); } 25% { opacity: 1; } 100% { opacity: .9; transform: scale(1) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .wfx *, .wfx *::before { animation: none !important; transition: none !important; } .wfx.is-crest .wfx-logo img { transform: none; filter: none; opacity: 1; } .wfx.is-crest .wfx-logo::before { opacity: .9; transform: none; } }
 #phm-go, #sqm-go, .ph-hero .btn:not(.btn-ghost), .sq-hero .btn:not(.btn-ghost) { background: var(--teal) !important; color: #ffffff !important; border: 1.5px solid var(--teal) !important; font-weight: 700; }
 </style>
 
@@ -5135,7 +5170,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.41</span>
+    <span class="site-ver">Version 2.9.42</span>
   </div>
 </footer>
 
@@ -6303,6 +6338,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   </form>
 </div>
 
+<div class="wfx" id="wfx" hidden aria-live="polite">
+  <svg class="wfx-wave top" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 150 C 80 60, 160 190, 240 110 S 380 40, 420 90" stroke="#2f8be0" stroke-width="34" opacity=".9"/><path d="M-10 120 C 90 40, 170 170, 250 90 S 380 20, 420 60" stroke="#7dd3fc" stroke-width="18" opacity=".85"/><path d="M-10 95 C 100 20, 180 150, 260 70 S 380 5, 420 35" stroke="#a78bfa" stroke-width="12" opacity=".8"/><path d="M-10 175 C 70 95, 150 210, 230 140 S 380 70, 420 120" stroke="#ffffff" stroke-width="8" opacity=".7"/></svg><svg class="wfx-wave bot" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 150 C 80 60, 160 190, 240 110 S 380 40, 420 90" stroke="#2f8be0" stroke-width="34" opacity=".9"/><path d="M-10 120 C 90 40, 170 170, 250 90 S 380 20, 420 60" stroke="#7dd3fc" stroke-width="18" opacity=".85"/><path d="M-10 95 C 100 20, 180 150, 260 70 S 380 5, 420 35" stroke="#a78bfa" stroke-width="12" opacity=".8"/><path d="M-10 175 C 70 95, 150 210, 230 140 S 380 70, 420 120" stroke="#ffffff" stroke-width="8" opacity=".7"/></svg>
+  <div class="wfx-card"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wfx-ring" cx="50" cy="50" r="46"/><path class="wfx-tick" d="M30 52 L45 66 L71 37"/></svg><div class="wfx-msg" id="wfx-msg"></div></div>
+  <div class="wfx-crest"><div class="wfx-logo"><img id="wfx-img" alt=""></div><div class="wfx-name" id="wfx-name"></div><div class="wfx-hi" id="wfx-hi"></div></div>
+</div>
 <div class="modal" id="lb-prof-modal" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="sheet pp-sheet" role="dialog" aria-modal="true" aria-labelledby="lbp-name">
@@ -21434,6 +21474,37 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       throw e;
     });
   }
+
+  // ---- Sign-in animation: spinning ring while we wait, then tick, waves and the club crest ----
+  var wfx = (function () {
+    var box = document.getElementById('wfx'), timers = [], t0 = 0;
+    document.body.appendChild(box); // outside any blurred page wrapper, so nothing covers it
+    function later(f, ms) { timers.push(setTimeout(f, ms)); }
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function close() { clear(); box.classList.add('is-out'); later(function () { box.hidden = true; box.className = 'wfx'; }, 460); }
+    box.addEventListener('click', function () { if (box.classList.contains('is-ok')) close(); });
+    return {
+      start: function (msg) {
+        clear(); box.className = 'wfx'; box.hidden = false; t0 = Date.now();
+        document.getElementById('wfx-msg').textContent = msg || 'Signing in…';
+        document.getElementById('wfx-img').src = prefs.logo || 'icons/icon-512.png';
+        requestAnimationFrame(function () { box.classList.add('is-on'); });
+      },
+      done: function (name, hi) {
+        if (box.hidden) return;
+        var wait = Math.max(0, 600 - (Date.now() - t0)); // let the ring turn at least once
+        document.getElementById('wfx-name').textContent = prefs.name || 'Welcome';
+        document.getElementById('wfx-hi').textContent = hi || ('Welcome, ' + String(name || '').split(' ')[0]);
+        later(function () {
+          box.classList.add('is-ok'); document.getElementById('wfx-msg').textContent = 'Done';
+          later(function () { box.classList.add('is-waves'); }, 650);
+          later(function () { box.classList.add('is-crest'); }, 1250);
+          later(close, 3500);
+        }, wait);
+      },
+      fail: function () { if (box.hidden) return; clear(); box.classList.add('is-out'); later(function () { box.hidden = true; box.className = 'wfx'; }, 300); }
+    };
+  })();
   function fbSubmit(id, pass, fail) {
     var btn = document.getElementById('au-submit');
     if (btn.disabled) return;
@@ -21445,6 +21516,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (pass.length < 6) return fail('The password needs at least 6 characters.', 'au-pass');
     btn.disabled = true; fb.busy = true; btn.classList.add('is-busy');
     var mode = authMode;
+    wfx.start(mode === 'signin' ? 'Signing in…' : mode === 'owner' ? 'Setting up…' : 'Creating your account…');
     fb.ready.then(function () {
       if (mode === 'owner') {
         return fbLogin(fbEmail(id, 0), pass, true).then(function (cred) {
@@ -21487,6 +21559,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return fbLoadAccount(fb.auth.currentUser).then(function () {
         btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
         authModal.hidden = true;
+        wfx.done(auth.account.name, how === 'new' ? 'Welcome to the club, ' + auth.account.name.split(' ')[0] : how === 'in' ? 'Welcome back, ' + auth.account.name.split(' ')[0] : '');
         toast(how === 'owner' ? 'Your site is set up, and you are its admin.'
           : how === 'reset' ? 'New password saved. Signed in as ' + auth.account.name
           : 'Signed in as ' + auth.account.name);
@@ -21495,6 +21568,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       });
     }).catch(function (e) {
       btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
+      wfx.fail();
       if (e && e.codeStep) { showCodeStep(e.codeStep); return; }
       if (e && e.msg) fail(e.msg, e.field); else fbFormError(e);
     });
