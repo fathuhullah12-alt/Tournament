@@ -4341,6 +4341,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .sq-bank { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
 .sq-bank b { display: block; font-size: 13.5px; }
 .sq-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sq-row.sq-rej { background: color-mix(in srgb, #e5484d 10%, var(--bg)); border-color: color-mix(in srgb, #e5484d 45%, transparent); }
+.sq-row.sq-rej .sq-rtx small:not(.sq-sent), .sq-row.sq-rej .sq-amt { color: #d93036; }
+.sq-row.sq-rej .sq-amt { text-decoration: line-through; }
+.sq-rtx small.sq-sent { opacity: .8; }
 .sq-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-soft); flex-wrap: wrap; }
 .sq-rtx { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .sq-rtx b { font-size: 14.5px; }
@@ -5276,7 +5280,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.44</span>
+    <span class="site-ver">Version 2.9.45</span>
   </div>
 </footer>
 
@@ -8460,7 +8464,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (anon) note = note.replace(/^\[ANON\]\s*/, '');
       var st = s.status === 'received' ? 'a' : s.status === 'rejected' ? 'r' : 'p';
       if (s.img) sqImgCache[s.id] = s.img;
-      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch, ocrAccMatch: s.ocrAccMatch, ocrRef: s.ocrRef || '', slipHash: s.slipHash || '', dupFlag: !!s.dupFlag };
+      return { id: s.id, _slip: true, t: tid, kind: 'sadaqat', member: s.member, name: s.name || s.member, km: 1, amount: +s.amt || 0, anon: anon, note: note, day: s.date || '', at: Date.parse(s.at) || Date.now(), sentAt: Date.parse(s.at) || 0, st: st, ocrAmt: s.ocrAmt, ocrMatch: s.ocrMatch, ocrAccMatch: s.ocrAccMatch, ocrRef: s.ocrRef || '', slipHash: s.slipHash || '', dupFlag: !!s.dupFlag };
     }
     if (s.coll.indexOf('photo:') === 0) {
       var ptid = s.coll.slice(6), meta = {};
@@ -9091,12 +9095,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     logs.forEach(function (r) {
       var confirmed = sqIsConfirmed(t, r), amt = +(r.amount != null ? r.amount : r.km) || 0;
-      var row = el('div', 'sq-row');
+      var row = el('div', 'sq-row' + (r.st === 'r' ? ' sq-rej' : ''));
       var tx = el('div', 'sq-rtx');
       var who = r.anon ? (mgr ? (r.name || r.member) + ' (Anonymous)' : 'Anonymous Donor') : (r.name || r.member || 'Member');
       tx.appendChild(el('b', null, who));
       var ocrBadge = mgr ? (r.ocrMatch === true && r.ocrAccMatch === true ? ' · OCR Verified (Amt + Acc)' : r.ocrMatch === true && r.ocrAccMatch === false ? ' · Account mismatch' : r.ocrMatch === false && r.ocrAmt ? (' · Receipt: ' + sqFmt(st.cur, r.ocrAmt)) : r.ocrMatch === true ? ' · OCR Amt OK' : '') : '';
       tx.appendChild(el('small', null, (r.note ? r.note + ' · ' : '') + (r.st === 'r' ? 'Rejected' : confirmed ? 'Confirmed ✓' : 'Pending approval') + ocrBadge));
+      if (r.sentAt) tx.appendChild(el('small', 'sq-sent', 'Sent ' + new Date(r.sentAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: new Date(r.sentAt).getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })));
       row.appendChild(tx);
       row.appendChild(el('span', 'sq-amt', sqFmt(st.cur, amt)));
       if (mgr || (auth.account && auth.account.id === r.member)) {
