@@ -5282,7 +5282,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.46</span>
+    <span class="site-ver">Version 2.9.47</span>
   </div>
 </footer>
 
@@ -18022,8 +18022,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function lockedFor(t) { return !!t && statusOf(t) === 'completed' && !isSiteAdmin(); }
   function canEdit() { return isAdmin() && !detailLocked; }
   function isSiteAdmin() { return canAdmin() && !auth.viewAsVisitor; }
-  // Add buttons on the Club and Home cards: only for managers without the admin portal (admins add from the portal)
-  function addHere() { return canManage() && !auth.viewAsVisitor && !isSiteAdmin(); }
+  // Add buttons on the Club and Home cards (photos, calendar, polls, sign-ups, notices): managers and admins
+  function addHere() { return canManage() && !auth.viewAsVisitor; }
   function roleOf() { return canAdmin() ? 'admin' : canManage() ? 'manager' : isReferee() ? 'referee' : 'member'; }
   // Referees: their own Member ID signs in to the referee panel only; on this site they are like members
   function isReferee() { var m = accountMember(); return !!(m && m.role === 'referee'); }
@@ -22521,12 +22521,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     fb.ready.catch(function () { toast('Could not connect to the database. Check your internet and reload.'); });
   }
-  // ---- Treasurer / fund staff (not admins, who have the Admin page): waiting fund and Sadaqat slips on Home ----
+  // ---- Treasurer / fund staff and admins: waiting fund and Sadaqat slips on Home ----
   (function () {
     var unsub = null, unsubR = null, forId = '', box = null, nFund = 0, nSq = {}, nReq = 0;
     function isFundMgr() {
       var m = auth.account && memberById(auth.account.id);
-      return !!(m && m.role !== 'admin' && m.fund && m.title);
+      return !auth.viewAsVisitor && (canAdmin() || !!(m && m.fund && m.title));
     }
     function show() {
       var fund = nFund, sq = nSq;
