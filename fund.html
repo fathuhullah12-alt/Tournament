@@ -215,7 +215,19 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .wa-btn .ic{width:14px;height:14px}
 .wa-btn.solid{background:#1faa59;border-color:#1faa59;color:#fff}
 .wa-btn.solid:hover{background:#19944d}
-/* Shimmer -> Fade loading skeleton */
+/* Shimmer -> Fade loading skeleton + NPRC Logo-Draw Loader */
+.nprc-draw{display:inline-block;width:44px;height:44px;overflow:visible;color:var(--sea2);margin:0 auto 4px}
+.nprc-draw .ld-shield{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:185;stroke-dashoffset:0}
+.nprc-draw .ld-star{fill:none;stroke:var(--aqua);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform-origin:32px 28px}
+.nprc-draw .ld-wave{fill:none;stroke:var(--inc);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:42;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){
+  .nprc-draw .ld-shield{animation:ldShieldDraw 1.85s cubic-bezier(.65,0,.35,1) infinite}
+  .nprc-draw .ld-star{animation:ldStarPulse 1.85s ease-in-out infinite}
+  .nprc-draw .ld-wave{animation:ldWaveDraw 1.85s cubic-bezier(.65,0,.35,1) infinite}
+}
+@keyframes ldShieldDraw{0%{stroke-dashoffset:185;opacity:.35}48%,78%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-185;opacity:.35}}
+@keyframes ldStarPulse{0%,100%{opacity:.25;transform:scale(.78) rotate(0deg)}50%{opacity:1;transform:scale(1.06) rotate(45deg)}}
+@keyframes ldWaveDraw{0%,18%{stroke-dashoffset:42;opacity:0}55%,82%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-42;opacity:0}}
 .f-skel-wrap{--sk-tone:color-mix(in oklab,var(--card) 86%,var(--ink) 14%);--sk-hi:color-mix(in oklab,var(--card) 68%,var(--ink) 4%);display:grid;gap:14px;max-width:720px;margin:8px auto;text-align:left}
 .f-skel-card{display:grid;gap:12px;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .f-skel-bar{display:block;height:14px;border-radius:8px;background-color:var(--sk-tone)}
@@ -2705,7 +2717,7 @@ function loadJS(src){return new Promise((ok,bad)=>{const x=document.createElemen
 function gate(t,p,signin){GATED=true;if($('gateReq'))$('gateReq').hidden=true;const isLoad=/^loading/i.test(String(t||''));$('gateT').textContent=isLoad?'':t;$('gateP').textContent=isLoad?'':(p||'');$('gateA').hidden=!signin;
   let sk=$('fundSkel');
   if(isLoad){
-    if(!sk){sk=document.createElement('div');sk.id='fundSkel';sk.className='f-skel-wrap';sk.setAttribute('aria-busy','true');sk.setAttribute('aria-hidden','true');sk.innerHTML='<div class="f-skel-card"><span class="f-skel-bar s"></span><span class="f-skel-bar h"></span><span class="f-skel-bar box"></span></div><div class="f-skel-card"><span class="f-skel-bar m"></span><span class="f-skel-bar s"></span><span class="f-skel-bar m"></span></div>';const g=$('gate');if(g)g.appendChild(sk);}
+    if(!sk){sk=document.createElement('div');sk.id='fundSkel';sk.className='f-skel-wrap';sk.setAttribute('aria-busy','true');sk.setAttribute('aria-hidden','true');sk.innerHTML='<div style="display:grid;justify-items:center;gap:6px;padding:6px 0 2px"><svg class="nprc-draw" viewBox="0 0 64 64" aria-hidden="true"><path class="ld-shield" d="M32 6 L54 14 L51.5 34.5 C50.3 44.5 42.8 52.4 32 58 C21.2 52.4 13.7 44.5 12.5 34.5 L10 14 Z"/><path class="ld-star" d="M32 19 L34.6 25.4 L41 28 L34.6 30.6 L32 37 L29.4 30.6 L23 28 L29.4 25.4 Z"/><path class="ld-wave" d="M18 43 Q25 37 32 43 T46 43"/></svg><small style="color:var(--mut);font-weight:600">Loading Club Fund…</small></div><div class="f-skel-card"><span class="f-skel-bar s"></span><span class="f-skel-bar h"></span><span class="f-skel-bar box"></span></div><div class="f-skel-card"><span class="f-skel-bar m"></span><span class="f-skel-bar s"></span><span class="f-skel-bar m"></span></div>';const g=$('gate');if(g)g.appendChild(sk);}
   }else if(sk){sk.remove();}
   route()}
 let unsub=[],slipCache=[],lastState='',saveT=null,LIVE=false;const sent={};

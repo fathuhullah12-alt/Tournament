@@ -1059,7 +1059,38 @@ section.block { padding-block: 48px 8px; }
 .motm-p.on > b { color: var(--teal); }
 .motm-note { margin: 0; font-size: 13px; color: var(--fg-muted); }
 #au-submit.is-busy { pointer-events: none; opacity: 1; cursor: progress; }
-#au-submit.is-busy::before { content: ''; flex: none; width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: au-spin .7s linear infinite; }
+#au-submit.is-busy::before { content: ''; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round' d='M12 2.5 L20 5.5 L19 13.5 C18.5 17.5 15.8 20.3 12 22 C8.2 20.3 5.5 17.5 5 13.5 L4 5.5 Z'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' d='M7.5 15.5 Q10 13 12 15.5 T16.5 15.5'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round' d='M12 2.5 L20 5.5 L19 13.5 C18.5 17.5 15.8 20.3 12 22 C8.2 20.3 5.5 17.5 5 13.5 L4 5.5 Z'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' d='M7.5 15.5 Q10 13 12 15.5 T16.5 15.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  #au-submit.is-busy::before { animation: nprcMiniPulse 1.1s ease-in-out infinite; }
+}
+@keyframes nprcMiniPulse { 0%, 100% { transform: scale(.86); opacity: .55; } 50% { transform: scale(1.1); opacity: 1; } }
+/* NPRC Logo-Draw SVG Loader (Shield + Compass Star + Wave) */
+.nprc-draw { display: inline-block; width: 48px; height: 48px; overflow: visible; color: var(--teal); }
+.nprc-draw .ld-shield { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 185; stroke-dashoffset: 0; }
+.nprc-draw .ld-star { fill: none; stroke: #2ec4b6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform-origin: 32px 28px; }
+.nprc-draw .ld-wave { fill: none; stroke: #34d399; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 42; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .nprc-draw .ld-shield { animation: ldShieldDraw 1.85s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .nprc-draw .ld-star { animation: ldStarPulse 1.85s ease-in-out infinite; }
+  .nprc-draw .ld-wave { animation: ldWaveDraw 1.85s cubic-bezier(.65, 0, .35, 1) infinite; }
+}
+@keyframes ldShieldDraw {
+  0% { stroke-dashoffset: 185; opacity: .35; }
+  48% { stroke-dashoffset: 0; opacity: 1; }
+  78% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -185; opacity: .35; }
+}
+@keyframes ldStarPulse {
+  0%, 100% { opacity: .25; transform: scale(.78) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.06) rotate(45deg); }
+}
+@keyframes ldWaveDraw {
+  0%, 18% { stroke-dashoffset: 42; opacity: 0; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  82% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -42; opacity: 0; }
+}
+.nprc-wait-box { display: grid; justify-items: center; gap: 10px; }
 
 /* Tournament cards */
 .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
@@ -4087,12 +4118,17 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   .bnav::after { content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 160px; background: var(--bg-raised); pointer-events: none; }
   .bnav > * { max-width: 130px; }
   .bnav { justify-content: center; }
-  .bnav a { position: relative; flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 3px; padding: 4px 2px; border-radius: 12px; color: var(--fg-muted); font-size: 11px; font-weight: 600; text-align: center; -webkit-tap-highlight-color: transparent; }
+  .bnav a { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 3px; padding: 4px 2px; border-radius: 12px; color: var(--fg-muted); font-size: 11px; font-weight: 600; text-align: center; -webkit-tap-highlight-color: transparent; transition: color .22s ease; }
   .bnav a > span:not(.nav-ic) { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bnav .nav-ic { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 999px; transition: background .15s; }
+  .bnav .nav-ic { display: grid; place-items: center; width: 48px; height: 30px; border-radius: 999px; transition: transform .22s cubic-bezier(.34, 1.4, .64, 1); }
   .bnav .nav-ic svg.i { width: 21px; height: 21px; }
   .bnav a[aria-current="page"] { color: var(--teal); }
-  .bnav a[aria-current="page"] .nav-ic { background: color-mix(in srgb, var(--teal) 16%, transparent); }
+  .bnav a[aria-current="page"] .nav-ic { transform: translateY(-1px) scale(1.04); }
+  /* Sliding Pill that glides smoothly to the active tab */
+  .bnav .bn-pill { position: absolute; z-index: 0; left: 0; top: 10px; width: 52px; height: 30px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 18%, transparent); border: 1px solid color-mix(in srgb, var(--teal) 30%, transparent); box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--teal) 55%, transparent); pointer-events: none; opacity: 0; will-change: transform, width, opacity; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bnav .bn-pill.is-ready { transition: transform .38s cubic-bezier(.34, 1.38, .64, 1), width .3s cubic-bezier(.22, 1, .36, 1), opacity .2s ease; }
+  }
   /* Club: a raised round logo button in the middle of the bar */
   .bnav a.bn-club { overflow: visible; }
   .bn-club .logo-mark { width: 60px; height: 60px; margin-top: -30px; border-radius: 50%; border: 4px solid var(--bg-raised); background: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45); font-size: 10px; flex: none; }
@@ -4336,9 +4372,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .wfx.is-out { opacity: 0; transition: opacity .45s ease; }
 .wfx-card { position: relative; display: grid; justify-items: center; gap: 14px; padding: 26px 30px 20px; border-radius: 26px; background: rgba(8, 14, 32, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,.35); transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
 .wfx-card svg { width: 96px; height: 96px; overflow: visible; }
-.wfx-ring { fill: none; stroke: #4ade80; stroke-width: 6; stroke-linecap: round; transform-origin: 50% 50%; stroke-dasharray: 60 240; animation: wfxSpin .9s linear infinite; }
+.wfx-shield { fill: none; stroke: #2ec4b6; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 290; stroke-dashoffset: 0; }
+.wfx-star { fill: none; stroke: #7dd3fc; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50px 44px; }
+.wfx-wline { fill: none; stroke: #4ade80; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 64; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .wfx:not(.is-ok) .wfx-shield { animation: wfxShieldDraw 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .wfx:not(.is-ok) .wfx-star { animation: ldStarPulse 1.8s ease-in-out infinite; }
+  .wfx:not(.is-ok) .wfx-wline { animation: wfxWaveDraw 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+}
+@keyframes wfxShieldDraw { 0% { stroke-dashoffset: 290; opacity: .35; } 50% { stroke-dashoffset: 0; opacity: 1; } 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -290; opacity: .35; } }
+@keyframes wfxWaveDraw { 0%, 18% { stroke-dashoffset: 64; opacity: 0; } 55% { stroke-dashoffset: 0; opacity: 1; } 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -64; opacity: 0; } }
 .wfx-tick { fill: none; stroke: #4ade80; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 70; stroke-dashoffset: 70; }
-.wfx.is-ok .wfx-ring { animation: none; stroke-dasharray: 302 0; transition: stroke-dasharray .35s ease; }
+.wfx.is-ok .wfx-shield { animation: none; stroke: #4ade80; stroke-dashoffset: 0; opacity: 1; transition: stroke .3s ease; }
+.wfx.is-ok .wfx-star, .wfx.is-ok .wfx-wline { animation: none; opacity: 0; transition: opacity .2s ease; }
 .wfx.is-ok .wfx-tick { stroke-dashoffset: 0; transition: stroke-dashoffset .35s .15s ease-out; }
 .wfx-msg { font-size: 15px; font-weight: 600; letter-spacing: .01em; min-height: 1.2em; text-align: center; max-width: 220px; }
 .wfx.is-waves .wfx-card { opacity: 0; transform: scale(.85); }
@@ -4488,7 +4534,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#ic-menu"/></svg></button>
   </div>
 </header>
-<nav class="bnav" id="bnav" aria-label="Main"><a class="bn-club" id="bn-club" href="#club" aria-label="Club"><span class="logo-mark" data-logo>LOGO</span><span>Club</span></a></nav>
+<nav class="bnav" id="bnav" aria-label="Main"><span class="bn-pill" id="bn-pill" aria-hidden="true"></span><a class="bn-club" id="bn-club" href="#club" aria-label="Club"><span class="logo-mark" data-logo>LOGO</span><span>Club</span></a></nav>
 <div class="hi-bar"><div class="wrap"><p class="brand-hi" id="brand-hi" hidden>Welcome, <b id="brand-hi-name"></b></p></div></div>
 <div class="menu-scrim" id="menu-scrim" hidden></div>
 
@@ -6213,7 +6259,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   <div class="gv-stage" id="gv-stage">
     <div class="gv-bg" id="gv-bg"></div>
     <div class="gv-slides" id="gv-slides"></div>
-    <div class="gv-wait" id="gv-wait">Loading…</div>
+    <div class="gv-wait" id="gv-wait"><div class="nprc-wait-box"><svg class="nprc-draw" viewBox="0 0 64 64" aria-hidden="true"><path class="ld-shield" d="M32 6 L54 14 L51.5 34.5 C50.3 44.5 42.8 52.4 32 58 C21.2 52.4 13.7 44.5 12.5 34.5 L10 14 Z"/><path class="ld-star" d="M32 19 L34.6 25.4 L41 28 L34.6 30.6 L32 37 L29.4 30.6 L23 28 L29.4 25.4 Z"/><path class="ld-wave" d="M18 43 Q25 37 32 43 T46 43"/></svg><span>Loading…</span></div></div>
     <button class="gv-nav gv-prev" type="button" id="gv-prev" aria-label="Previous photo"><svg class="i"><use href="#ic-left"/></svg></button>
     <button class="gv-nav gv-next" type="button" id="gv-next" aria-label="Next photo"><svg class="i"><use href="#ic-right"/></svg></button>
   </div>
@@ -6400,7 +6446,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
 <div class="wfx" id="wfx" hidden aria-live="polite">
   <svg class="wfx-wave top" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 150 C 80 60, 160 190, 240 110 S 380 40, 420 90" stroke="#2f8be0" stroke-width="34" opacity=".9"/><path d="M-10 120 C 90 40, 170 170, 250 90 S 380 20, 420 60" stroke="#7dd3fc" stroke-width="18" opacity=".85"/><path d="M-10 95 C 100 20, 180 150, 260 70 S 380 5, 420 35" stroke="#a78bfa" stroke-width="12" opacity=".8"/><path d="M-10 175 C 70 95, 150 210, 230 140 S 380 70, 420 120" stroke="#ffffff" stroke-width="8" opacity=".7"/></svg><svg class="wfx-wave bot" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 150 C 80 60, 160 190, 240 110 S 380 40, 420 90" stroke="#2f8be0" stroke-width="34" opacity=".9"/><path d="M-10 120 C 90 40, 170 170, 250 90 S 380 20, 420 60" stroke="#7dd3fc" stroke-width="18" opacity=".85"/><path d="M-10 95 C 100 20, 180 150, 260 70 S 380 5, 420 35" stroke="#a78bfa" stroke-width="12" opacity=".8"/><path d="M-10 175 C 70 95, 150 210, 230 140 S 380 70, 420 120" stroke="#ffffff" stroke-width="8" opacity=".7"/></svg>
-  <div class="wfx-card"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wfx-ring" cx="50" cy="50" r="46"/><path class="wfx-tick" d="M30 52 L45 66 L71 37"/></svg><div class="wfx-msg" id="wfx-msg"></div></div>
+  <div class="wfx-card"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="wfx-shield" d="M50 8 L85 21 L81 54 C79 70 67 82 50 91 C33 82 21 70 19 54 L15 21 Z"/><path class="wfx-star" d="M50 28 L54 38 L64 42 L54 46 L50 56 L46 46 L36 42 L46 38 Z"/><path class="wfx-wline" d="M28 67 Q39 58 50 67 T72 67"/><path class="wfx-tick" d="M34 52 L46 64 L68 39"/></svg><div class="wfx-msg" id="wfx-msg"></div></div>
   <div class="wfx-crest"><div class="wfx-logo"><img id="wfx-img" alt=""></div><div class="wfx-name" id="wfx-name"></div><div class="wfx-hi" id="wfx-hi"></div></div>
 </div>
 <div class="modal" id="lb-prof-modal" hidden>
@@ -14847,6 +14893,31 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     // Club button sits in the middle of the bar
     var club = document.getElementById('bn-club'), hallLink = bn.querySelector('a[href="#hall"]');
     if (club && hallLink) bn.insertBefore(club, hallLink); else if (club) bn.appendChild(club);
+    // Sliding pill positioning helper
+    window.__syncBnavPill = function (instant) {
+      var pill = document.getElementById('bn-pill');
+      if (!pill || !bn || !bn.offsetWidth) return;
+      var active = bn.querySelector('a[aria-current="page"]');
+      if (!active || active.classList.contains('bn-club')) { pill.style.opacity = '0'; return; }
+      var ic = active.querySelector('.nav-ic');
+      var w = Math.max(50, Math.min(64, ic ? ic.offsetWidth + 6 : 52));
+      var x = active.offsetLeft + (active.offsetWidth - w) / 2;
+      if (instant) pill.classList.remove('is-ready');
+      pill.style.width = w + 'px';
+      pill.style.transform = 'translate3d(' + x.toFixed(1) + 'px, 0, 0)';
+      pill.style.opacity = '1';
+      if (instant) { void pill.offsetWidth; pill.classList.add('is-ready'); }
+      else if (!pill.classList.contains('is-ready')) pill.classList.add('is-ready');
+    };
+    bn.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a');
+      if (!a) return;
+      bn.querySelectorAll('a').forEach(function (el) { el.removeAttribute('aria-current'); });
+      a.setAttribute('aria-current', 'page');
+      window.__syncBnavPill(false);
+    });
+    window.addEventListener('resize', function () { window.__syncBnavPill(true); });
+    requestAnimationFrame(function () { window.__syncBnavPill(true); });
   })();
   document.querySelectorAll('#nav a').forEach(function (a) {
     var label = a.querySelector(':scope > span:not(.nav-ic)');
@@ -17472,6 +17543,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var here = target === page || ((page === '#members' || page === '#feedback' || page === '#events' || page === '#admin') && target === '#preferences' && a.closest('#bnav'));
       if (here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    if (window.__syncBnavPill) requestAnimationFrame(function () { window.__syncBnavPill(false); });
   }
   window.addEventListener('hashchange', function () { route(); window.scrollTo(0, 0); });
   // Club logo: back to the home page, Current tab, top of the page (no reload, no flash)
@@ -21988,7 +22060,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       + '<button type="button" class="btn btn-sm" id="pdfv-close" style="padding:7px 14px;">Close</button>'
       + '</div></div>'
       + '<div id="pdfv-body" style="flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 12px calc(32px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:16px;background:var(--bg);">'
-      + '<p id="pdfv-msg" style="color:var(--fg-muted);font-size:13.5px;margin-top:40px;">Loading pages…</p>'
+      + '<div id="pdfv-msg" class="nprc-wait-box" style="color:var(--fg-muted);font-size:13.5px;margin-top:40px;"><svg class="nprc-draw" viewBox="0 0 64 64" aria-hidden="true"><path class="ld-shield" d="M32 6 L54 14 L51.5 34.5 C50.3 44.5 42.8 52.4 32 58 C21.2 52.4 13.7 44.5 12.5 34.5 L10 14 Z"/><path class="ld-star" d="M32 19 L34.6 25.4 L41 28 L34.6 30.6 L32 37 L29.4 30.6 L23 28 L29.4 25.4 Z"/><path class="ld-wave" d="M18 43 Q25 37 32 43 T46 43"/></svg><span>Loading pages…</span></div>'
       + '</div>';
     function close() {
       document.removeEventListener('keydown', onEsc);
