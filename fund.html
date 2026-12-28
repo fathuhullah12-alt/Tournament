@@ -55,6 +55,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
 <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7z"/><path d="M9.3 8.8c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.2.3-.9.9-.9 2.1s.9 2.4 1.1 2.6c.1.2 1.8 2.8 4.4 3.8 2.1.8 2.6.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.6-.3l-1.5-.7c-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8 1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.7-1.7z"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
 </svg>
 
@@ -207,6 +208,25 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .av.s{width:30px;height:30px;font-size:12px}
 .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--soft);color:var(--mut);white-space:nowrap}
 .pill.pending{background:#fff1d6;color:#8a5a00}.pill.received{background:light-dark(#dcf5ee,#0f3a31);color:var(--inc)}.pill.rejected{background:light-dark(#fde4e2,#3d1715);color:var(--exp)}
+/* 1-click WhatsApp overdue reminder pill */
+.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,#25D366 42%,transparent);background:color-mix(in srgb,#25D366 15%,var(--card));color:light-dark(#128c45,#4ade80);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex:none;transition:background .15s,transform .12s}
+.wa-btn:hover{background:color-mix(in srgb,#25D366 25%,var(--card))}
+.wa-btn:active{transform:scale(.96)}
+.wa-btn .ic{width:14px;height:14px}
+.wa-btn.solid{background:#1faa59;border-color:#1faa59;color:#fff}
+.wa-btn.solid:hover{background:#19944d}
+/* Shimmer -> Fade loading skeleton */
+.f-skel-wrap{--sk-tone:color-mix(in oklab,var(--card) 86%,var(--ink) 14%);--sk-hi:color-mix(in oklab,var(--card) 68%,var(--ink) 4%);display:grid;gap:14px;max-width:720px;margin:8px auto;text-align:left}
+.f-skel-card{display:grid;gap:12px;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.f-skel-bar{display:block;height:14px;border-radius:8px;background-color:var(--sk-tone)}
+.f-skel-bar.h{height:28px;width:54%}.f-skel-bar.m{width:76%}.f-skel-bar.s{width:38%}.f-skel-bar.box{height:84px;border-radius:14px}
+@media (prefers-reduced-motion:no-preference){
+  .f-skel-bar{background-image:linear-gradient(110deg,transparent 24%,var(--sk-hi) 50%,transparent 76%);background-size:240% 100%;background-attachment:fixed;animation:fSkelSweep 1.45s linear infinite}
+  .skel-fade-in{animation:fSkelReveal .36s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes fSkelSweep{from{background-position:140% 0}to{background-position:-140% 0}}
+@keyframes fSkelReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media (forced-colors:active){.f-skel-wrap{--sk-tone:GrayText;--sk-hi:GrayText}.f-skel-bar{forced-color-adjust:none}}
 </style>
 <main>
 <nav class="qnav" id="qnav" aria-label="Club Fund sections">
@@ -1048,7 +1068,7 @@ function openOverdueModal(){
           <b style="display:block;font-size:14px">${esc(x.m.name)}</b>
           <small style="color:var(--mut);font-size:12px">${x.missed.map(ymLabel).join(', ')} · <b style="color:var(--exp)">${money(x.amt)}</b></small>
         </div>
-        <button type="button" class="btn sm" data-rem1="${esc(x.m.id)}" style="min-height:34px;padding:0 10px">${ic('send')}Remind</button>
+        <button type="button" class="wa-btn solid" data-rem1="${esc(x.m.id)}" title="Send overdue reminder on WhatsApp">${ic('wa')}WhatsApp</button>
       </div>`).join('')}
     </div>
   </div>`;
@@ -1488,7 +1508,7 @@ function whoPaid(){const box=$('ovWho');if(!box)return;const cm=defaultFundYM(),
    <div class="wp-nav"><button type="button" data-wm="-1" aria-label="Previous month"${k<=FUND_START_YM?' disabled':''}>${arr}</button><button type="button" data-wm="1" aria-label="Next month"${k>=maxM?' disabled':''} style="transform:scaleX(-1)">${arr}</button></div></div>
    <div class="wp-acts"><button type="button" class="wp-dl" data-wdl="all">${ic('down')}Download Excel</button><button type="button" class="wp-dl" data-wpdf="${k}">${ic('doc')}Download PDF</button>${not.length?`<button type="button" class="wp-dl" data-remind="${k}">${ic('send')}Share reminder</button>`:''}${not.length&&CLOUD&&ME&&ME.admin?`<button type="button" class="wp-dl" data-push="${k}">${ic('bell')}Push reminder</button>`:''}</div>
    <div class="wp-tabs" role="tablist"><button type="button" role="tab" data-wt="no" aria-selected="${whoTab==='no'}">Not paid <em>${not.length}</em></button><button type="button" role="tab" data-wt="yes" aria-selected="${whoTab==='yes'}">Paid <em>${paid.length}</em></button></div>
-   <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<button type="button" class="wp-r" data-wid="${esc(m.id)}">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</button>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
+   <div class="wp-list">${list.map(m=>{const mSlip=(S.slips||[]).find(x=>!x.coll&&x.member===m.id&&x.img&&slipMonths(x).includes(k));return `<div class="wp-r" data-wid="${esc(m.id)}" role="button" tabindex="0">${av(m.name,1)}<span class="wp-n">${esc(m.name)}${CLOUD?`<small>ID ${esc(m.id)}${tierOf(m)?' · '+esc(tierOf(m).name):''}</small>`:''}</span>${mSlip?`<span class="wp-tag" data-img2="${esc(mSlip.id)}" style="background:var(--soft);color:var(--sea2);cursor:zoom-in" title="View uploaded slip">Slip</span>`:''}${whoTab==='no'?`<button type="button" class="wa-btn" data-rem1="${esc(m.id)}" data-remm="${esc(k)}" title="Message on WhatsApp">${ic('wa')}WhatsApp</button>`+(wait.has(m.id)?'<span class="wp-tag w">Slip waiting</span>':'<span class="wp-tag n">Not paid</span>'):'<span class="wp-tag y">Paid</span>'}</div>`}).join('')||`<div class="empty">${whoTab==='no'?(due.length?'Everyone has paid.':'No members yet.'):'Nobody has paid yet.'}</div>`}</div>`}
 function payRows(id){const out=[];
   S.tx.filter(t=>t.cat==='fund'&&t.month&&(id==null||t.member===id)).forEach(t=>{const sl=t.slip?S.slips.find(x=>x.id===t.slip):null;
     out.push({id:t.member,name:memName(t.member),month:t.month,amt:+t.amt,date:t.date,sent:sl?sl.at:'',payer:sl&&sl.paidBy?(sl.paidByName||sl.paidBy):'',method:t.method||'',to:toName(t.to||''),by:sl?(sl.by||''):'',done:sl?(sl.done||''):(t.at||''),status:'Received',slip:sl&&sl.img?sl.id:''})});
@@ -1517,7 +1537,7 @@ function memSheet(id){const m=S.members.find(x=>x.id===id)||{id,name:memName(id)
    ${memSlips.length?`<div style="margin:10px 0 6px"><small style="font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:11px">Uploaded Payment Slips (${memSlips.length})</small><div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0">${memSlips.map(sl=>`<button type="button" data-img2="${esc(sl.id)}" style="flex:none;width:74px;height:94px;border-radius:12px;border:1px solid var(--line);background:var(--soft) url('${sl.img}') center/cover;cursor:zoom-in;position:relative;padding:0" title="${esc(slipLabel(sl))} · ${money(sl.amt)}"><span style="position:absolute;bottom:4px;left:4px;right:4px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ymLabel(sl.from))}</span></button>`).join('')}</div></div>`:''}
    <div class="wsh-l">${rows.map(x=>{const pYm=String(x.date||'').slice(0,7);const timing=x.status==='Received'?(pYm&&x.month&&pYm<=x.month?' · On time':' · Late'):'';return `<div class="wsh-r ${x.status==='Received'?'ok':x.status==='Slip waiting'?'wt':'no'}"><div class="wsh-r1"><b>${esc(ymLabel(x.month))}</b><span class="num">${money(x.amt)}</span><span class="wsh-st">${esc(x.status)}${timing}</span></div>
      <small>${x.sent?'Sent '+esc(when(x.sent)):'Paid '+esc(when(x.date))}${x.payer?' by '+esc(x.payer):''} · ${esc(x.method)}${x.by?' · confirmed by '+esc(x.by)+(x.done?', '+esc(when(x.done)):''):''}</small>${x.slip?`<button type="button" class="wsh-img" data-img2="${esc(x.slip)}">View slip</button>`:''}${x.status==='Received'?`<button type="button" class="wsh-img" data-rcpt="${esc(x.id)}|${esc(x.month)}">Receipt</button>`:''}</div>`}).join('')||'<div class="empty">No payments recorded yet.</div>'}</div>
-   ${owe?`<button type="button" class="btn wsh-dl" data-rem1="${esc(m.id)}" style="margin-bottom:8px">${ic('send')}${m.phone?'Remind on WhatsApp':'Share a reminder'}</button>`:''}
+   ${owe?`<button type="button" class="btn wsh-dl wa-btn solid" data-rem1="${esc(m.id)}" style="margin-bottom:8px;min-height:44px;font-size:14px">${ic('wa')}Message on WhatsApp (${owe} month${owe===1?'':'s'} overdue)</button>`:''}
    <button type="button" class="btn pri wsh-dl" data-wdl="${esc(m.id)}">${ic('down')}Download ${esc(m.name)}'s payments</button></div>`;
   sh.classList.add('on');document.body.style.overflow='hidden'}
 async function loadJsPdf(){
@@ -1620,6 +1640,7 @@ document.addEventListener('click',e=>{const sh=$('wpSheet');
   const im=e.target.closest('[data-img2]');if(im){const x=S.slips.find(y=>y.id===im.dataset.img2);if(x&&x.img){$('ovImg').src=x.img;$('ov').classList.add('on')}return}
   const wp=e.target.closest('[data-wpdf]');if(wp){downloadWhoPaidPdf(wp.dataset.wpdf);return}
   const d=e.target.closest('[data-wdl]');if(d){const id=d.dataset.wdl;id==='all'?payCsv(payRows(null),(S.club||'Club')+' fund payments'):payCsv(payRows(id),memName(id)+' fund payments');return}
+  if(e.target.closest('[data-rem1]'))return;
   const w=e.target.closest('#ovWho [data-wid]');if(w){memSheet(w.dataset.wid);return}});
 document.addEventListener('click',e=>{const b=e.target.closest('#ovWho [data-wm],#ovWho [data-wt]');if(!b)return;
   const maxM=curYM()<FUND_START_YM?'2027-12':curYM();
@@ -1853,9 +1874,18 @@ function remindText(k){const due=S.members.filter(m=>(m.from||'')<=k&&!paidFor(m
   return `${S.club}\nMonthly fund reminder for ${ymLabel(k)} (${money(S.fee)}).\nNot paid yet: ${due.join(', ')}${payToLine()}\nSend your slip on the club fund page: ${location.origin}${location.pathname}\nThank you!`}
 document.addEventListener('click',async e=>{
   const rm=e.target.closest('[data-remind]');if(rm){shareText('Fund reminder',remindText(rm.dataset.remind));return}
-  const r1=e.target.closest('[data-rem1]');if(r1){const m=S.members.find(x=>x.id===r1.dataset.rem1);if(!m)return;
-    const t=`Hello ${m.name.split(' ')[0]}, a friendly reminder from ${S.club}: your monthly fund (${money(S.fee)}) is still due.${payToLine()}\nPlease send your slip on the club fund page. Thank you!`;
-    const ph=String(m.phone||'').replace(/\D/g,'');if(ph){window.open('https://wa.me/'+(ph.length===7?'960'+ph:ph)+'?text='+encodeURIComponent(t),'_blank')}else shareText('Fund reminder',t);return}
+  const r1=e.target.closest('[data-rem1]');if(r1){e.stopPropagation();const m=S.members.find(x=>x.id===r1.dataset.rem1);if(!m)return;
+    const fee=memberFee(m);
+    const od=overdueData().byMem.find(x=>x.m.id===m.id);
+    const mk=r1.dataset.remm||'';
+    const monthsTxt=od&&od.missed.length?od.missed.map(ymLabel).join(', '):(mk?ymLabel(mk):ymLabel(defaultFundYM()));
+    const dueAmt=od&&od.missed.length?od.amt:fee;
+    const first=String(m.name||'Member').split(' ')[0];
+    const msg=`Assalamu Alaikum ${first},\n\nFriendly reminder from ${S.club||'Noonu Police Recreation Club'}: your Club Fund dues for ${monthsTxt} (${money(dueAmt)}) are overdue (due by the 10th of each month).${payToLine()}\n\nPlease upload your BML/MIB transfer slip here: ${location.origin}${location.pathname}\nThank you!`;
+    const ph=String(m.phone||'').replace(/\D/g,'');
+    const waNum=ph?(ph.length===7?'960'+ph:ph):'';
+    window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank','noopener');
+    return}
   const pu=e.target.closest('[data-push]');if(pu){if(!CLOUD||!firebase.auth().currentUser)return;pu.disabled=true;
     try{const tok=await firebase.auth().currentUser.getIdToken();const res=await fetch('https://nprc-push.alippalheys-moviebox.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({title:S.club+' · Club fund',body:`Reminder: the ${ymLabel(pu.dataset.push)} fund (${money(S.fee)}) is due. Send your slip on the fund page if you haven't yet.`,url:location.origin+location.pathname})});
       toast(res.ok?'Reminder push sent to everyone with notifications on':'Push failed ('+res.status+')')}catch(x){toast('Push failed. Check your internet.')}pu.disabled=false}});
@@ -2603,7 +2633,7 @@ function render(){
   fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();maybePromptOverdue();
 }
 let booted=false,GATED=false;
-function start(){GATED=false;if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}}
+function start(){const wasGated=GATED;GATED=false;const sk=$('fundSkel');if(sk)sk.remove();if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}if(wasGated){const mn=document.querySelector('main');if(mn){mn.classList.remove('skel-fade-in');void mn.offsetWidth;mn.classList.add('skel-fade-in')}}}
 
 /* ---- member view ---- */
 function seenSet(){try{return JSON.parse(localStorage.getItem('fundSeen'))||{}}catch(e){return {}}}
@@ -2672,7 +2702,11 @@ document.addEventListener('click',e=>{
 const FBC={apiKey:'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA',authDomain:'tournament-app-bb436.firebaseapp.com',projectId:'tournament-app-bb436',storageBucket:'tournament-app-bb436.firebasestorage.app',messagingSenderId:'511407905467',appId:'1:511407905467:web:08ccc8fe934ff7c2c3e79e'};
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 function loadJS(src){return new Promise((ok,bad)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=bad;document.head.appendChild(x)})}
-function gate(t,p,signin){GATED=true;if($('gateReq'))$('gateReq').hidden=true;$('gateT').textContent=t;$('gateP').textContent=p||'';$('gateA').hidden=!signin;
+function gate(t,p,signin){GATED=true;if($('gateReq'))$('gateReq').hidden=true;const isLoad=/^loading/i.test(String(t||''));$('gateT').textContent=isLoad?'':t;$('gateP').textContent=isLoad?'':(p||'');$('gateA').hidden=!signin;
+  let sk=$('fundSkel');
+  if(isLoad){
+    if(!sk){sk=document.createElement('div');sk.id='fundSkel';sk.className='f-skel-wrap';sk.setAttribute('aria-busy','true');sk.setAttribute('aria-hidden','true');sk.innerHTML='<div class="f-skel-card"><span class="f-skel-bar s"></span><span class="f-skel-bar h"></span><span class="f-skel-bar box"></span></div><div class="f-skel-card"><span class="f-skel-bar m"></span><span class="f-skel-bar s"></span><span class="f-skel-bar m"></span></div>';const g=$('gate');if(g)g.appendChild(sk);}
+  }else if(sk){sk.remove();}
   route()}
 let unsub=[],slipCache=[],lastState='',saveT=null,LIVE=false;const sent={};
 // Fast open: show the figures saved on this phone straight away, then swap in the live ones once signed in

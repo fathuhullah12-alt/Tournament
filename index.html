@@ -3548,15 +3548,48 @@ footer { margin-top: 72px; border-top: 1px solid var(--line-soft, var(--line)); 
 .yt-live > svg.i { flex: none; width: 18px; height: 18px; color: var(--fg-dim); }
 /* No iPhone hold-to-preview or drag on photos and logos (the share picture keeps it, so it can be saved) */
 img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
-.skel-card { display: grid; gap: 14px; padding: 22px; pointer-events: none; }
-.skel { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 7%, transparent) 0%, color-mix(in srgb, var(--fg) 13%, transparent) 50%, color-mix(in srgb, var(--fg) 7%, transparent) 100%); background-size: 200% 100%; animation: skel 1.3s ease-in-out infinite; }
+/* Shimmer -> Fade loading skeleton */
+.skel-card { --sk-tone: color-mix(in oklab, var(--bg-raised) 84%, var(--fg) 16%); --sk-hi: color-mix(in oklab, var(--bg-raised) 64%, #ffffff 36%); display: grid; gap: 14px; padding: 22px; pointer-events: none; }
+:root[data-theme="dark"] .skel-card { --sk-hi: color-mix(in oklab, var(--bg-raised) 74%, #ffffff 26%); }
+.skel { display: block; height: 14px; border-radius: 8px; background-color: var(--sk-tone); }
 .skel-chip { width: 90px; height: 28px; border-radius: 10px; }
 .skel-title { width: 80%; height: 30px; }
 .skel-line { width: 55%; }
 .skel-line.short { width: 35%; }
 .skel-box { height: 96px; border-radius: 16px; }
-@keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .skel { background-image: linear-gradient(110deg, transparent 22%, var(--sk-hi) 50%, transparent 78%); background-size: 240% 100%; background-attachment: fixed; animation: skelSweep 1.45s linear infinite; }
+  .card-reveal { animation: skelReveal .42s cubic-bezier(.22, 1, .36, 1) var(--rd, 0ms) both; }
+}
+@keyframes skelSweep { from { background-position: 140% 0; } to { background-position: -140% 0; } }
+@keyframes skelReveal { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (forced-colors: active) {
+  .skel-card { --sk-tone: GrayText; --sk-hi: GrayText; }
+  .skel { forced-color-adjust: none; }
+}
+/* App Open Animation: Logo Mask Zoom-Through */
+#app-launch { position: fixed; inset: 0; z-index: 99999; pointer-events: none; overflow: hidden; }
+#app-launch svg.al-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#app-launch .al-crest { position: absolute; left: 50%; top: 50%; width: 118px; height: 118px; margin: -59px 0 0 -59px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, rgba(46,196,182,.26) 0%, transparent 72%); will-change: transform, opacity; }
+#app-launch .al-crest img { width: 92px; height: 92px; border-radius: 50%; object-fit: contain; filter: drop-shadow(0 0 22px rgba(46,196,182,.55)); }
+@media (prefers-reduced-motion: no-preference) {
+  #app-launch .al-hole { transform-box: fill-box; transform-origin: center; transform: scale(0.001); animation: alWindowZoom .76s cubic-bezier(.76, 0, .24, 1) .32s forwards; }
+  #app-launch .al-crest { animation: alCrestZoom 1.02s cubic-bezier(.72, 0, .22, 1) forwards; }
+  #app-launch { animation: alCurtainOut .22s ease .92s forwards; }
+}
+@media (prefers-reduced-motion: reduce) { #app-launch { display: none !important; } }
+@keyframes alWindowZoom {
+  0% { transform: scale(0.001); }
+  22% { transform: scale(0.85); }
+  100% { transform: scale(36); }
+}
+@keyframes alCrestZoom {
+  0% { opacity: 0; transform: scale(.82); }
+  26% { opacity: 1; transform: scale(1); }
+  48% { opacity: .95; transform: scale(1.18); }
+  100% { opacity: 0; transform: scale(4.8); }
+}
+@keyframes alCurtainOut { to { opacity: 0; visibility: hidden; } }
 .lb-wait { margin: 4px 2px 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); color: var(--fg-muted); font-size: 14.5px; text-align: center; }
 .lb-rank.lb-r1 { color: #c9971c; } .lb-rank.lb-r2 { color: #8e99a8; } .lb-rank.lb-r3 { color: #b0703a; }
 .lb-list li.is-me { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--bg-raised)); }
@@ -4402,6 +4435,33 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <symbol id="ic-facebook" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M13.3 21.4v-8.2h2.6M13.3 13.2V10a2 2 0 0 1 2-2h1.2M10.5 13.2h2.8"/></symbol>
   </defs>
 </svg>
+
+<div id="app-launch" aria-hidden="true">
+  <svg class="al-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <mask id="al-win-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+        <rect width="100" height="100" fill="#ffffff"/>
+        <g class="al-hole">
+          <path d="M50 42.2 L56.8 44.8 L56.2 51.4 C55.8 55.2 53.2 57.8 50 59.2 C46.8 57.8 44.2 55.2 43.8 51.4 L43.2 44.8 Z" fill="#000000"/>
+        </g>
+      </mask>
+    </defs>
+    <rect width="100" height="100" fill="#06181e" mask="url(#al-win-mask)"/>
+  </svg>
+  <div class="al-crest"><img src="icons/icon-512.png" alt=""></div>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('app-launch');
+  if (!el) return;
+  var red = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seen = false;
+  try { seen = sessionStorage.getItem('nprc.opened.v1') === '1'; } catch (e) {}
+  if (red || seen) { el.remove(); return; }
+  try { sessionStorage.setItem('nprc.opened.v1', '1'); } catch (e) {}
+  setTimeout(function(){ if (el && el.parentNode) el.remove(); }, 1180);
+})();
+</script>
 
 <div class="visitor-bar" role="status">You are viewing the site as a visitor. <button type="button" id="visitor-exit">Back to admin view</button></div>
 <header class="site-header" id="top">
@@ -7557,25 +7617,31 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           || (a.r === 2 && a.d !== b.d ? (a.d > b.d ? -1 : 1) : 0) || a.i - b.i;
       })
       .map(function (x) { return x.t; });
+    var hadSkel = !!grid.querySelector('.skel-card');
     grid.textContent = '';
     var lastYear = null;
-    shown.forEach(function (t) {
+    shown.forEach(function (t, idx) {
       // Archive is split into years, newest year on top
       if (view.tab === 'archive') {
         var y = (t.date || '').slice(0, 4);
         if (y && y !== lastYear) { grid.appendChild(el('h3', 'year-head', y)); lastYear = y; }
       }
-      grid.appendChild(cardFor(t));
+      var cardEl = cardFor(t);
+      if (hadSkel) { cardEl.classList.add('card-reveal'); cardEl.style.setProperty('--rd', Math.min(idx * 45, 270) + 'ms'); }
+      grid.appendChild(cardEl);
     });
     empty.hidden = shown.length > 0;
-    // First visit, data still on its way: soft placeholder cards instead of "No tournaments yet"
+    // First visit, data still on its way: shimmer placeholder cards instead of "No tournaments yet"
     if (!shown.length && !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol) && !cloudReady && !skelDone) {
       empty.hidden = true;
+      grid.setAttribute('aria-busy', 'true');
       for (var sk = 0; sk < 2; sk++) {
         var sc = el('div', 'card skel-card'); sc.setAttribute('aria-hidden', 'true');
         ['skel-chip', 'skel-title', 'skel-line', 'skel-line short', 'skel-box'].forEach(function (c) { sc.appendChild(el('span', 'skel ' + c)); });
         grid.appendChild(sc);
       }
+    } else {
+      grid.removeAttribute('aria-busy');
     }
     var kind = view.type === 'all' ? 'tournaments' : view.type.toLowerCase() + ' tournaments';
     document.getElementById('empty-signin').hidden = !(view.tab === 'archive' && archLocked);
