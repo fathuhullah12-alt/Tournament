@@ -2405,7 +2405,9 @@ function checkFundOcr(){
   const hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
   slipOcr.match=hit;slipOcr.amt=hit?entered:slipOcr.amounts[0];
   const bk=slipOcr.bank?slipOcr.bank+' ':'';
-  if(hit&&slipOcr.accMatch){
+  if(hit&&slipOcr.accMatch&&!extractSlipRef(slipOcr.text)){
+    $('slipMsg').textContent=`${bk}Amount & club account matched, but the reference number could not be read — Admin will verify`;
+  }else if(hit&&slipOcr.accMatch){
     $('slipMsg').textContent=`${bk}OCR Verified: Amount ${money(entered)} & club account matched — will auto-confirm`;
   }else if(hit&&!slipOcr.accConfigured){
     $('slipMsg').textContent=`${bk}Amount ${money(entered)} matched, but no club bank account is set — Admin will verify`;
@@ -2459,7 +2461,8 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
   const ocrRef=extractSlipRef(slipOcr.text),imgHash=await slipImgHash(s.img);
   const dup=isDupSlip(ocrRef,imgHash,s.id);
-  let autoOk=!dup&&!slipOcr.failed&&slipOcr.match===true&&slipOcr.accMatch===true&&dueOk;
+  // Only confirm by itself when the slip's reference number was read clearly, so an old slip can't be used again
+  let autoOk=!dup&&!!ocrRef&&!slipOcr.failed&&slipOcr.match===true&&slipOcr.accMatch===true&&dueOk;
   if(autoOk){s.status='received';s.done=stamp();s.by='Auto-OCR';s.autoConfirmed=true}
   if(slipOcr.amt!=null)s.ocrAmt=slipOcr.amt;
   if(slipOcr.match!=null)s.ocrMatch=slipOcr.match;
@@ -2516,10 +2519,10 @@ function syncAutoConfirmedSlips(){
     const nVal=+s.n||0,amtVal=+s.amt||0;
     const expected=s.coll?amtVal:Math.round(nVal*feeOf(s.member)*100)/100;
     const dup=(s.ocrRef&&seenRefs.has(s.ocrRef))||(s.slipHash&&seenHashes.has(s.slipHash));
-    const valid=!dup&&s.ocrMatch===true&&s.ocrAccMatch===true&&nVal>=1&&nVal<=24&&amtVal>0&&amtVal<=50000&&(s.coll||(expected>0&&Math.abs(amtVal-expected)<0.02));
+    const valid=!dup&&!!s.ocrRef&&s.ocrMatch===true&&s.ocrAccMatch===true&&nVal>=1&&nVal<=24&&amtVal>0&&amtVal<=50000&&(s.coll||(expected>0&&Math.abs(amtVal-expected)<0.02));
     if(!valid){
       if(s.status==='received'||s.ocrPreApproved){
-        s.status='pending';s.autoConfirmed=false;delete s.ocrPreApproved;s.reason=dup?'Duplicate receipt — needs Admin check':'Needs Admin verification';
+        s.status='pending';s.autoConfirmed=false;delete s.ocrPreApproved;s.reason=dup?'Duplicate receipt — needs Admin check':!s.ocrRef?'Reference number not readable — needs Admin check':'Needs Admin verification';
         slipPut(s);changed=true;
       }
       return;
@@ -2534,16 +2537,18 @@ function syncAutoConfirmedSlips(){
 const ocrRechk=new Set();
 async function recheckSlipOcr(s,amtVal){
   if(ocrRechk.has(s.id))return;ocrRechk.add(s.id);
-  let ok=false;
+  let ok=false,why='Needs Admin verification';
   try{
     const im=safeImgUrl(s.img);
-    if(im){const r=await scanFundSlip(im);const acc=matchClubAccount(r.text||'');
-      ok=!r.failed&&acc.configured&&acc.match&&(r.amounts||[]).some(v=>Math.abs(v-amtVal)<0.02)}
+    if(im){const r=await scanFundSlip(im);const acc=matchClubAccount(r.text||''),ref=extractSlipRef(r.text||'');
+      const used=ref&&(S.slips||[]).some(x=>x&&x.id!==s.id&&x.status!=='rejected'&&x.ocrRef===ref&&(x.status==='received'||String(x.at||'')<String(s.at||'')));
+      if(!ref)why='Reference number not readable — needs Admin check';else if(used)why='Duplicate receipt — needs Admin check';
+      ok=!!ref&&!used&&ref===s.ocrRef&&!r.failed&&acc.configured&&acc.match&&(r.amounts||[]).some(v=>Math.abs(v-amtVal)<0.02)}
   }catch(e){ok=false}
   const cur=(S.slips||[]).find(x=>x&&x.id===s.id);
   if(!cur||cur.status!=='pending'||!cur.ocrPreApproved||S.tx.some(t=>t.slip===cur.id))return;
   if(ok){cur.status='received';cur.autoConfirmed=true;cur.by='Auto-OCR';cur.done=stamp();delete cur.ocrPreApproved;slipPut(cur);if(applyConfirmedSlipToTx(cur,false)){save();fillPeriod()}}
-  else{cur.autoConfirmed=false;delete cur.ocrPreApproved;cur.reason='Needs Admin verification';slipPut(cur)}
+  else{cur.autoConfirmed=false;delete cur.ocrPreApproved;cur.reason=why;slipPut(cur)}
 }
 let slipTab='review',slipStPill='';
 function setSlipTab(t){
