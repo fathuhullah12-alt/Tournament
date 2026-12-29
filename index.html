@@ -3105,16 +3105,19 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 @media (prefers-reduced-motion: reduce) { .ny-banner, .ny-sky i { animation: none; } .ny-sky i { opacity: .7; } }
 .ny-txt strong.long { font-size: 34px; line-height: 1.02; }
 @media (min-width: 821px) { .ny-txt strong.long { font-size: 40px; } }
-.ny-banner.th-nat { background: radial-gradient(120% 140% at 100% 0%, rgba(210,16,52,.55) 0%, transparent 55%), linear-gradient(135deg, #0b3d2a 0%, #00753a 60%, #0f8a4a 100%); box-shadow: 0 10px 30px -14px rgba(0,80,40,.7); }
-.ny-banner.th-nat .ny-txt small { color: #ffd1d8; }
-.ny-banner.th-nat .ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #ffe9ec 60%, #ffc2cc 100%); -webkit-background-clip: text; background-clip: text; }
-.ny-banner.th-isl { background: radial-gradient(110% 130% at 100% 0%, rgba(242,199,92,.28) 0%, transparent 55%), linear-gradient(135deg, #062a24 0%, #0b4a3c 55%, #106150 100%); box-shadow: 0 10px 30px -14px rgba(6,42,36,.75); }
-.ny-banner.th-police { background: radial-gradient(120% 140% at 100% 0%, rgba(80,140,255,.35) 0%, transparent 55%), linear-gradient(135deg, #0a1633 0%, #12306b 60%, #1a46a0 100%); }
-.ny-banner.th-police .ny-txt small { color: #a9c8ff; }
-.ny-banner.th-police .ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #dbe7ff 60%, #a9c8ff 100%); -webkit-background-clip: text; background-clip: text; }
-.ny-banner.th-intl { background: radial-gradient(120% 140% at 100% 0%, rgba(120,220,210,.3) 0%, transparent 55%), linear-gradient(135deg, #0b2f3a 0%, #125565 60%, #1a7180 100%); }
-.ny-banner.th-intl .ny-txt small { color: #a6efe4; }
-.ny-banner.th-intl .ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #e2fbf6 60%, #a6efe4 100%); -webkit-background-clip: text; background-clip: text; }
+/* Special-day card in club colours: navy to sky blue, logo wave along the bottom, crest watermark */
+.ny-banner { background: radial-gradient(90% 120% at 0% 0%, rgba(88,172,222,.22) 0%, transparent 60%), linear-gradient(135deg, #141b3a 0%, #1e274e 45%, #2b4a86 100%); box-shadow: 0 12px 30px -14px rgba(20,27,58,.75); }
+.ny-banner::before { content: ''; position: absolute; right: -34px; top: 50%; width: 190px; height: 190px; margin-top: -95px; background: var(--crest) center / contain no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); opacity: .16; z-index: 0; pointer-events: none; }
+.ny-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 0; pointer-events: none; opacity: .9; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 34' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C60 6 110 30 170 16 S290 2 400 18 V34 H0Z' fill='%2358acde' fill-opacity='.35'/%3E%3Cpath d='M0 28 C70 16 130 34 200 24 S320 14 400 26 V34 H0Z' fill='%23426995' fill-opacity='.55'/%3E%3Cpath d='M0 30 C40 26 80 22 120 28 C150 32 170 30 190 34 H0Z' fill='%233aa35b' fill-opacity='.6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
+.ny-banner .ny-txt { padding-bottom: 6px; }
+.ny-txt small { display: inline-flex; align-items: center; gap: 8px; color: var(--ny-acc, #f5d27a); }
+.ny-txt small::before { content: ''; width: 18px; height: 3px; border-radius: 3px; background: var(--ny-acc, #f5d27a); }
+.ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #e3eef5 55%, #9fd2f0 100%); -webkit-background-clip: text; background-clip: text; }
+.ny-banner.th-ny .ny-txt strong, .ny-banner.th-isl .ny-txt strong { background: linear-gradient(180deg, #fff3c4 0%, #f2c75c 55%, #d39b2a 100%); -webkit-background-clip: text; background-clip: text; }
+.ny-banner.th-ny, .ny-banner.th-isl { --ny-acc: #f5d27a; }
+.ny-banner.th-nat { --ny-acc: #ff6b7f; }
+.ny-banner.th-police { --ny-acc: #8fd0f5; }
+.ny-banner.th-intl { --ny-acc: #7fe0b0; }
 .sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
 .sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
 .sms-card .sms-pill::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; }
