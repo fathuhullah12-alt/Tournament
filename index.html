@@ -5298,7 +5298,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.49</span>
+    <span class="site-ver">Version 2.9.50</span>
   </div>
 </footer>
 
@@ -6444,7 +6444,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="id-match" id="au-match" hidden><span class="ac-avatar" id="au-match-av"></span><div><small>Welcome</small><strong id="au-match-name"></strong></div></div>
       <label class="field" id="au-name-row" hidden><span>Your name</span><input id="au-name" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Ali Hassan"></label>
       <label class="field" id="au-wa-row" hidden><span>Mobile number (for SMS OTP)</span><input id="au-wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 7771234"></label>
-      <label class="field"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <label class="field" id="au-pass-row"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
       <label class="field" id="au-pass2-row" hidden><span>Password again</span><input id="au-pass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Type the same password"></label>
       <label class="stay"><input id="au-stay" type="checkbox" checked><span class="stay-box"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Stay signed in</span></label>
       <p class="auth-reset" id="au-reset-note" hidden>Your password was reset. Type a new password to sign in.</p>
@@ -6460,6 +6460,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <em class="err" id="au-err" hidden></em>
       <p class="auth-ok" id="au-ok" hidden></p>
       <button class="link-btn" type="button" id="au-forgot">Forgot password?</button>
+      <button class="link-btn" type="button" id="au-back-signin" hidden>← Back to sign in</button>
       <p class="auth-note" id="au-note">Preview: passwords aren't checked yet. Real sign-in and resets start when the site is connected to Firebase.</p>
     </div>
     <div class="sheet-actions">
@@ -18464,6 +18465,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
   });
   function setAuthMode(mode) {
+    if (forgotMode) setForgot(false, true);
     if (joinStep) endCodeStep(true);
     if (otpStep) clearOtpStep();
     authMode = mode;
@@ -18514,6 +18516,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     try { localStorage.setItem('nprc.regPhone.' + id, phone); } catch (e) {}
   }
   function finishForgotAfterOtp(m, verifiedPhone) {
+    if (forgotMode) setForgot(false);
     rememberPhoneFor(m.id, verifiedPhone);
     m.phone = verifiedPhone;
     var ok = document.getElementById('au-ok');
@@ -18541,12 +18544,41 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     ok.hidden = false;
   }
-  document.getElementById('au-forgot').addEventListener('click', function () {
+  // Forgot password opens its own screen: only the Member ID, then the SMS OTP
+  var forgotMode = false;
+  function setForgot(on, quiet) {
+    forgotMode = on;
+    if (!on) { forgotPhoneStep = null; if (otpStep) clearOtpStep(); }
+    document.querySelector('#auth-modal .auth-switch').hidden = on;
+    ['au-pass-row', 'au-forgot'].forEach(function (id) { document.getElementById(id).hidden = on; });
+    document.querySelector('#auth-form .stay').style.display = on ? 'none' : '';
+    document.getElementById('au-back-signin').hidden = !on;
+    document.getElementById('au-err').hidden = true;
+    document.getElementById('au-ok').hidden = true;
+    document.getElementById('au-pass').closest('.field').style.display = '';
+    if (on) {
+      document.getElementById('au-title').textContent = 'Forgot password';
+      document.getElementById('au-sub').textContent = 'Type your Member ID. We will send a 6-digit code to your mobile to confirm it is you.';
+      document.getElementById('au-submit').textContent = 'Send reset OTP';
+      document.getElementById('au-reset-note').hidden = true;
+      document.getElementById('au-pass2-row').hidden = true;
+      document.getElementById('au-wa-row').hidden = true;
+      setTimeout(function () { document.getElementById('au-id').focus(); }, 30);
+    } else if (!quiet) {
+      document.getElementById('au-title').textContent = 'Sign in';
+      document.getElementById('au-sub').textContent = 'Sign in to predict matches and play the daily quiz.';
+      document.getElementById('au-submit').textContent = 'Sign in';
+      syncIdMatch();
+    }
+  }
+  document.getElementById('au-forgot').addEventListener('click', function () { setForgot(true); });
+  document.getElementById('au-back-signin').addEventListener('click', function () { setForgot(false); });
+  function forgotStart() {
     var err = document.getElementById('au-err'), ok = document.getElementById('au-ok');
     err.hidden = true; ok.hidden = true;
     var id = cleanId(document.getElementById('au-id').value), m = memberById(id);
-    if (!id) { err.textContent = 'Type your member ID first, then tap Forgot password.'; err.hidden = false; document.getElementById('au-id').focus(); return; }
-    if (FB_MODE && !fbLooked(id)) { fbLookup(id).then(function () { document.getElementById('au-forgot').click(); }, fbFormError); return; }
+    if (!id) { err.textContent = 'Type your member ID first.'; err.hidden = false; document.getElementById('au-id').focus(); return; }
+    if (FB_MODE && !fbLooked(id)) { fbLookup(id).then(function () { forgotStart(); }, fbFormError); return; }
     if (!m || !m.joined) { err.textContent = 'That member ID has no account yet. Check it, or tap Create account.'; err.hidden = false; return; }
     var regPhone = savedPhoneFor(m);
     if (!regPhone) {
@@ -18572,7 +18604,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       err.textContent = (er && er.msg) || 'Could not send reset OTP. Please try again.';
       err.hidden = false;
     });
-  });
+  }
   // On Create account, the name on file appears as soon as the ID matches
   function syncIdMatch() {
     if (authMode === 'owner') {
@@ -18594,8 +18626,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     document.getElementById('au-name-row').hidden = !(ok && !m.name);
     var rm = authMode === 'signin' ? memberById(cleanId(document.getElementById('au-id').value)) : null;
-    document.getElementById('au-wa-row').hidden = !(up && !otpStep);
-    document.getElementById('au-reset-note').hidden = !(rm && rm.joined && rm.reset);
+    document.getElementById('au-wa-row').hidden = !(up && !otpStep) && !forgotPhoneStep;
+    document.getElementById('au-reset-note').hidden = forgotMode || !(rm && rm.joined && rm.reset);
     syncPass2();
   }
   // A new password is typed twice, so a typo can't lock someone out
@@ -18661,6 +18693,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       });
       return;
     }
+    if (forgotMode) return forgotStart();
     var pass = document.getElementById('au-pass').value;
     var id = cleanId(document.getElementById('au-id').value);
     if (!id) return fail('Enter your member ID.', 'au-id');
