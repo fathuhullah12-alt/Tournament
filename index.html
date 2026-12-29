@@ -18517,12 +18517,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     try { localStorage.setItem('nprc.regPhone.' + id, phone); } catch (e) {}
   }
   function finishForgotAfterOtp(m, verifiedPhone) {
-    if (typeof forgotMode !== 'undefined' && forgotMode) setForgot(false);
+    if (typeof forgotMode !== 'undefined' && forgotMode) setForgot(false, true);
     rememberPhoneFor(m.id, verifiedPhone);
     m.phone = verifiedPhone;
     forgotNewPassStep = { id: m.id, m: m, phone: verifiedPhone };
+    document.querySelector('#auth-modal .auth-switch').hidden = true;
+    document.getElementById('au-forgot').hidden = true;
+    document.getElementById('au-back-signin').hidden = false;
+    document.getElementById('au-title').textContent = 'Set new password';
+    document.getElementById('au-sub').textContent = 'Choose a new password for ' + (m.name || m.id) + '.';
     document.getElementById('au-wa-row').hidden = true;
     document.getElementById('au-id').closest('.field').style.display = 'none';
+    document.getElementById('au-pass-row').hidden = false;
     document.getElementById('au-pass').value = '';
     document.getElementById('au-pass2').value = '';
     document.getElementById('au-pass').closest('.field').style.display = '';
