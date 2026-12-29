@@ -3081,6 +3081,28 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .cf-who .ac-avatar { background: var(--rose-bg); color: var(--live); }
 .cf-who strong { font-size: 17px; }
 .m-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ny-banner { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 18px 48px 18px 20px; border-radius: 22px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #3b2a6b 0%, transparent 55%), linear-gradient(135deg, #0d1b3d 0%, #142a5c 55%, #1d2f6e 100%); box-shadow: 0 10px 30px -14px rgba(13,27,61,.7); isolation: isolate; animation: nyIn .7s cubic-bezier(.2,.8,.2,1) both; }
+.ny-banner[hidden] { display: none; }
+.ny-txt { display: grid; gap: 2px; min-width: 0; position: relative; z-index: 1; }
+.ny-txt small { font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #f5d27a; }
+.ny-txt strong { font-family: 'Barlow Condensed', var(--font-display, sans-serif); font-size: 46px; line-height: .95; font-weight: 800; letter-spacing: .02em; background: linear-gradient(180deg, #fff3c4 0%, #f2c75c 55%, #d39b2a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ny-txt span { font-size: 14px; color: rgba(255,255,255,.82); line-height: 1.35; }
+.ny-txt b { color: #fff; font-weight: 600; }
+.ny-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.ny-x .i { width: 14px; height: 14px; }
+.ny-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ny-sky i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #f5d27a; opacity: 0; animation: nyPop 3.2s ease-out infinite; }
+.ny-sky i:nth-child(3n) { background: #fff; } .ny-sky i:nth-child(4n) { background: #7fd3ff; } .ny-sky i:nth-child(5n) { background: #ff8fb1; }
+.ny-sky i:nth-child(1) { left: 62%; top: 22%; animation-delay: 0s; } .ny-sky i:nth-child(2) { left: 74%; top: 60%; animation-delay: .4s; }
+.ny-sky i:nth-child(3) { left: 86%; top: 30%; animation-delay: .9s; } .ny-sky i:nth-child(4) { left: 55%; top: 70%; animation-delay: 1.3s; }
+.ny-sky i:nth-child(5) { left: 92%; top: 75%; animation-delay: 1.7s; } .ny-sky i:nth-child(6) { left: 68%; top: 40%; animation-delay: 2.1s; }
+.ny-sky i:nth-child(7) { left: 80%; top: 14%; animation-delay: 2.5s; } .ny-sky i:nth-child(8) { left: 47%; top: 18%; animation-delay: .6s; }
+.ny-sky i:nth-child(9) { left: 96%; top: 48%; animation-delay: 1.1s; } .ny-sky i:nth-child(10) { left: 58%; top: 50%; animation-delay: 1.9s; }
+.ny-sky i:nth-child(11) { left: 72%; top: 84%; animation-delay: 2.8s; } .ny-sky i:nth-child(12) { left: 40%; top: 80%; animation-delay: 1.5s; }
+@keyframes nyPop { 0% { opacity: 0; transform: scale(.2); box-shadow: 0 0 0 0 currentColor; } 12% { opacity: 1; transform: scale(1.4); } 40% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: translateY(14px) scale(.4); } }
+@keyframes nyIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (min-width: 821px) { .ny-txt strong { font-size: 54px; } .ny-banner { padding: 22px 56px 22px 28px; } }
+@media (prefers-reduced-motion: reduce) { .ny-banner, .ny-sky i { animation: none; } .ny-sky i { opacity: .7; } }
 .sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
 .sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
 .sms-card .sms-pill::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; }
@@ -4613,6 +4635,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <div class="ts-head"><h2 class="ts-title"><span class="ts-dot" aria-hidden="true"></span>Today's matches</h2><button class="ts-share" type="button" id="ts-share" hidden><svg class="i" aria-hidden="true"><use href="#ic-whatsapp"/></svg>Share results</button></div>
         <ul class="ts-list" id="ts-list"></ul>
       </div>
+      <div class="ny-banner" id="ny-banner" hidden role="note">
+        <div class="ny-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="ny-txt">
+          <small>Happy New Year</small>
+          <strong id="ny-year">2027</strong>
+          <span>Wishing every member of <b data-brand>Brandname</b> a healthy, winning year ahead.</span>
+        </div>
+        <button class="ny-x" type="button" id="ny-x" aria-label="Hide"><svg class="i"><use href="#ic-close"/></svg></button>
+      </div>
       <a class="yt-live" id="yt-live" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="yt-ic" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b>Watch live on YouTube</b><small>Tap to open the live stream</small></span><svg class="i" aria-hidden="true"><use href="#ic-right"/></svg></a>
       <div class="fbar" id="fbar">
       <div class="tabs" role="tablist" aria-label="Tournament list">
@@ -5313,7 +5344,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.56</span>
+    <span class="site-ver">Version 2.9.57</span>
   </div>
 </footer>
 
@@ -17680,6 +17711,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     appId: '1:511407905467:web:08ccc8fe934ff7c2c3e79e'
   };
   var skelDone = false;
+  // New Year greeting: shows Dec 31 to Jan 3 (Maldives time) and hides itself after; members can close it
+  (function () {
+    var b = document.getElementById('ny-banner'); if (!b) return;
+    var mv = new Date(Date.now() + 5 * 3600000), mo = mv.getUTCMonth(), d = mv.getUTCDate();
+    var on = (mo === 11 && d === 31) || (mo === 0 && d <= 3) || /[?&]ny=1/.test(location.search);
+    var yr = mo === 11 ? mv.getUTCFullYear() + 1 : mv.getUTCFullYear(), key = 'ny.off.' + yr;
+    var off = false; try { off = localStorage.getItem(key) === '1'; } catch (e) {}
+    if (!on || (off && !/[?&]ny=1/.test(location.search))) return;
+    document.getElementById('ny-year').textContent = yr;
+    b.hidden = false;
+    document.getElementById('ny-x').addEventListener('click', function () { b.hidden = true; try { localStorage.setItem(key, '1'); } catch (e) {} });
+  })();
   var FB_MODE = !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol);
   var fb = { ready: Promise.reject(), db: null, auth: null, user: null, busy: false, ownerMissing: false, ids: {}, looked: {} };
   fb.ready.catch(function () {});
