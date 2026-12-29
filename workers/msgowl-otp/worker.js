@@ -24,6 +24,10 @@ const restOtpStore = new Map(); // phone -> { id, code, exp, tries }
 const COOLDOWN_MS = 45 * 1000;
 const REST_OTP_TTL_MS = 5 * 60 * 1000;
 
+function rawRecipsCount(body) {
+  return Array.isArray(body.recipients) ? body.recipients.length : 1;
+}
+
 function gen6DigitCode() {
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
@@ -47,6 +51,34 @@ async function sendRestSms(recipients, msgBody, senderId, apiKey) {
   let data = null;
   try { data = await res.json(); } catch { data = { message: await res.text().catch(() => 'Unexpected MsgOwl response') }; }
   return { status: res.status, ok: res.ok, data };
+}
+
+// Checks the Firebase sign-in token for real and that the person is an Admin or Fund staff.
+// Uses the person's own token to read their member record, so no extra secret is needed.
+const FB_PROJECT = 'tournament-app-bb436';
+const FB_WEB_KEY = 'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA'; // public web key (same as the site)
+async function verifyStaff(authHdr) {
+  const idToken = authHdr.slice(7).trim();
+  if (!idToken) return null;
+  const lk = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FB_WEB_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
+  });
+  if (!lk.ok) return null;
+  const users = ((await lk.json()) || {}).users || [];
+  const uid = users[0] && users[0].localId;
+  if (!uid) return null;
+  const doc = async (path) => {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/${path}`, { headers: { Authorization: `Bearer ${idToken}` } });
+    return r.ok ? ((await r.json()).fields || {}) : null;
+  };
+  const link = await doc(`uids/${encodeURIComponent(uid)}`);
+  const memberId = link && link.id && link.id.stringValue;
+  if (!memberId) return null;
+  const m = await doc(`members/${encodeURIComponent(memberId)}`);
+  if (!m || !m.uid || m.uid.stringValue !== uid) return null;
+  const role = m.role && m.role.stringValue;
+  const fundStaff = m.fund && m.fund.booleanValue === true && m.title && String(m.title.stringValue || '').length > 0;
+  return (role === 'admin' || fundStaff) ? { uid, memberId, role } : null;
 }
 
 function corsHeaders(origin) {
@@ -149,6 +181,13 @@ export default {
       if (!authHdr.startsWith('Bearer ') || authHdr.length < 40) {
         return json({ ok: false, error: 'Admin authentication required to send SMS.' }, 401, origin);
       }
+      const staff = await verifyStaff(authHdr).catch(() => null);
+      if (!staff) {
+        return json({ ok: false, error: 'Only Admins and Fund staff can send SMS.' }, 403, origin);
+      }
+      if (rawRecipsCount(body) > 300) {
+        return json({ ok: false, error: 'Too many recipients in one send (max 300).' }, 400, origin);
+      }
       const rawRecips = Array.isArray(body.recipients) ? body.recipients : [body.recipients || body.phone_number || body.phone];
       const cleanRecips = [...new Set(rawRecips.map(normalizeMaldivesPhone).filter(Boolean))];
       if (!cleanRecips.length) {
@@ -158,7 +197,8 @@ export default {
       if (!msgBody) {
         return json({ ok: false, error: 'Message body is required.' }, 400, origin);
       }
-      const senderId = String(body.sender_id || env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
+      // Sender name is fixed on the server so nobody can send as another name
+      const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
       const res = await fetch(`${MSGOWL_REST_BASE}/messages`, {
         method: 'POST',
         headers: {

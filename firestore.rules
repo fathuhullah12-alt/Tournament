@@ -308,11 +308,11 @@ service cloud.firestore {
     // self-service OTP password reset (joined == true with atomic v + 1 increment).
     function isEligibleForJoinOrReset(memberId) {
       let mPath = /databases/$(database)/documents/members/$(memberId);
+      // Self-service reset (joined account + v+1) was removed: the SMS code is only checked in the
+      // browser, so anyone could take over any account. Bring it back only with a server-side OTP record.
       return exists(mPath) && (
         get(mPath).data.joined != true ||
-        ('reset' in get(mPath).data && get(mPath).data.reset == true) ||
-        (get(mPath).data.joined == true &&
-         getAfter(mPath).data.v == (('v' in get(mPath).data && get(mPath).data.v is int) ? get(mPath).data.v + 1 : 1))
+        ('reset' in get(mPath).data && get(mPath).data.reset == true)
       );
     }
 
@@ -979,10 +979,8 @@ service cloud.firestore {
 
         // 4. First-time signup, admin-authorized password reset, or self-service OTP password reset
         (isAuthenticated() &&
-         (((resource.data.joined != true || ('reset' in resource.data && resource.data.reset == true)) &&
-           areImmutableFieldsUnchanged(['v'])) ||
-          (resource.data.joined == true &&
-           request.resource.data.v == (('v' in resource.data && resource.data.v is int) ? resource.data.v + 1 : 1))) &&
+         (resource.data.joined != true || ('reset' in resource.data && resource.data.reset == true)) &&
+         areImmutableFieldsUnchanged(['v']) &&
          request.resource.data.uid == request.auth.uid &&
          request.resource.data.joined == true &&
          !('reset' in request.resource.data) &&
