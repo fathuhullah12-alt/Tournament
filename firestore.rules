@@ -34,6 +34,7 @@ rules_version = '2';
 //     - title: string (optional, 0..60, admin-only ExCo title)
 //     - joinedAt: string (optional, 0..40, immutable once set)
 //     - lastSeen: string (optional, 0..40)
+//     - phone?: string (0..30)
 //     - kick: number (optional, admin-only force sign-out epoch ms)
 //
 // Collection: joinreq (PII: WhatsApp phone — admin read-only)
@@ -436,7 +437,7 @@ service cloud.firestore {
     function isValidMember(data, memberId) {
       return data.keys().hasOnly([
                'id', 'role', 'name', 'joined', 'resetAsked', 'reset',
-               'uid', 'v', 'events', 'fund', 'title', 'joinedAt', 'lastSeen', 'kick'
+               'uid', 'v', 'events', 'fund', 'title', 'joinedAt', 'lastSeen', 'phone', 'kick'
              ]) &&
              data.keys().hasAll(['id', 'role', 'name', 'joined']) &&
              data.id == memberId &&
@@ -453,6 +454,7 @@ service cloud.firestore {
              (!('title' in data) || (data.title is string && data.title.size() <= 60)) &&
              (!('joinedAt' in data) || (data.joinedAt is string && data.joinedAt.size() <= 40)) &&
              (!('lastSeen' in data) || (data.lastSeen is string && data.lastSeen.size() <= 40)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
              (!('kick' in data) || (data.kick is number && data.kick >= 0));
     }
 
@@ -964,11 +966,11 @@ service cloud.firestore {
         // 1. Full admin management
         isAdmin() ||
 
-        // 2. Signed-in member lastSeen heartbeat only
+        // 2. Signed-in member lastSeen heartbeat or phone update only
         (isLinkedMember() &&
          myId() == memberId &&
          resource.data.uid == request.auth.uid &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen'])) ||
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'phone'])) ||
 
         // 3. Pre-login Forgot Password flag (only on joined accounts; cannot modify any other field)
         (resource.data.joined == true &&
@@ -986,7 +988,7 @@ service cloud.firestore {
          !('reset' in request.resource.data) &&
          !('resetAsked' in request.resource.data) &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-           'uid', 'v', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked'
+           'uid', 'v', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked', 'phone'
          ]) &&
          areImmutableFieldsUnchanged(['id', 'role', 'fund', 'title', 'events', 'kick']) &&
          (!('joinedAt' in resource.data) || request.resource.data.joinedAt == resource.data.joinedAt) &&

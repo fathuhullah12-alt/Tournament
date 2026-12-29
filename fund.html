@@ -2864,10 +2864,10 @@ function addById(){
     $('newMidGo').onclick=async()=>{const id=$('newMid').value.trim();if(!id)return;
       if(S.members.some(m=>m.id.toLowerCase()===id.toLowerCase())){$('memMsg').textContent=id+' is already on the list.';return}
       try{const d=await db.collection('members').doc(id).get();if(!d.exists){$('memMsg').textContent='No member with ID '+id+'.';return}
-        const m=d.data();S.members.push({id:m.id||id,name:m.name||id,phone:'',from:defaultFundYM(),collector:false});save();render();$('newMid').value='';$('memMsg').textContent=(m.name||id)+' added.'}
+        const m=d.data();S.members.push({id:m.id||id,name:m.name||id,phone:m.phone||'',from:defaultFundYM(),collector:false});save();render();$('newMid').value='';$('memMsg').textContent=(m.name||id)+' added.'}
       catch(e){$('memMsg').textContent='Could not look up that ID. Check your internet.'}};
     const aa=$('addAll');if(aa)aa.onclick=async()=>{try{const q=await db.collection('members').get();let n=0;
-      q.docs.forEach(d=>{const m=d.data();if(!m||m.role==='referee'||S.members.some(x=>x.id===m.id))return;S.members.push({id:m.id,name:m.name||m.id,phone:'',from:defaultFundYM(),collector:false});n++});
+      q.docs.forEach(d=>{const m=d.data();if(!m||m.role==='referee'||S.members.some(x=>x.id===m.id))return;S.members.push({id:m.id,name:m.name||m.id,phone:m.phone||'',from:defaultFundYM(),collector:false});n++});
       save();render();$('memMsg').textContent=n?n+' members added.':'Everyone is on the list already.'}catch(e){$('memMsg').textContent='Only admins can load the full member list.'}};
   }
   $('newMid').focus();
@@ -2885,6 +2885,10 @@ function syncClubMembers(){
     if(!hit)return;
     if(m.name&&hit.name!==m.name){
       hit.name=m.name;changed=true;
+    }
+    const cleanPh=String(m.phone||'').trim();
+    if(cleanPh&&hit.phone!==cleanPh){
+      hit.phone=cleanPh;changed=true;
     }
   });
   if(changed){

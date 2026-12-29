@@ -22005,6 +22005,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         return fbLogin(email, pass, true).then(function (cred) {
           var del = firebase.firestore.FieldValue.delete(), b = fb.db.batch();
           var upd = { uid: cred.user.uid, joined: true, name: name };
+          if (verifiedPhone) upd.phone = verifiedPhone;
           if (isSelfReset) upd.v = nextV;
           if (!m.joinedAt) upd.joinedAt = new Date().toISOString(); // a password reset keeps the first date
           if (m.reset) upd.reset = del;
@@ -22012,8 +22013,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           b.update(fb.db.collection('members').doc(id), upd);
           b.set(fb.db.collection('uids').doc(cred.user.uid), { id: id });
           return b.commit().catch(function (e) {
-            if (!(e && e.code === 'permission-denied' && upd.joinedAt)) throw e;
+            if (!(e && e.code === 'permission-denied' && (upd.joinedAt || upd.phone))) throw e;
             delete upd.joinedAt;
+            delete upd.phone;
             var b2 = fb.db.batch();
             b2.update(fb.db.collection('members').doc(id), upd);
             b2.set(fb.db.collection('uids').doc(cred.user.uid), { id: id });
