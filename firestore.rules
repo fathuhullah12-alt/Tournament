@@ -308,12 +308,31 @@ service cloud.firestore {
     // self-service OTP password reset (joined == true with atomic v + 1 increment).
     function isEligibleForJoinOrReset(memberId) {
       let mPath = /databases/$(database)/documents/members/$(memberId);
-      // Self-service reset (joined account + v+1) was removed: the SMS code is only checked in the
-      // browser, so anyone could take over any account. Bring it back only with a server-side OTP record.
+      // Sign-up and self-service reset need a fresh "verified" record that only the SMS worker can
+      // write (otpok/{memberId}), tied to this exact new login. Admin-marked resets need no SMS.
       return exists(mPath) && (
-        get(mPath).data.joined != true ||
-        ('reset' in get(mPath).data && get(mPath).data.reset == true)
+        (get(mPath).data.joined != true && otpOk(memberId, 'join')) ||
+        ('reset' in get(mPath).data && get(mPath).data.reset == true) ||
+        (get(mPath).data.joined == true &&
+         getAfter(mPath).data.v == (('v' in get(mPath).data && get(mPath).data.v is int) ? get(mPath).data.v + 1 : 1) &&
+         otpOk(memberId, 'reset'))
       );
+    }
+
+    // The SMS worker signs in with its own login, linked by an admin in site/otpbot
+    function isOtpBot() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/site/otpbot) &&
+             get(/databases/$(database)/documents/site/otpbot).data.uid == request.auth.uid;
+    }
+
+    // The worker checked the SMS code for this member, for this login, in the last 20 minutes
+    function otpOk(memberId, purpose) {
+      let p = /databases/$(database)/documents/otpok/$(memberId);
+      return isAuthenticated() && exists(p) &&
+             get(p).data.uid == request.auth.uid &&
+             get(p).data.purpose == purpose &&
+             get(p).data.at > request.time - duration.value(20, 'm');
     }
 
     // ===============================================================
@@ -905,6 +924,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Which login the SMS worker uses (only admins link it)
+    match /site/otpbot {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+                               request.resource.data.keys().hasOnly(['uid', 'at']) &&
+                               request.resource.data.uid is string &&
+                               request.resource.data.uid.size() >= 1 && request.resource.data.uid.size() <= 128;
+      allow delete: if isAdmin();
+    }
+
     match /site/committee {
       allow get: if isLinkedMember();
       allow list: if false;
@@ -970,7 +1000,7 @@ service cloud.firestore {
         (isLinkedMember() &&
          myId() == memberId &&
          resource.data.uid == request.auth.uid &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'phone'])) ||
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen'])) ||
 
         // 3. Pre-login Forgot Password flag (only on joined accounts; cannot modify any other field)
         (resource.data.joined == true &&
@@ -979,14 +1009,18 @@ service cloud.firestore {
 
         // 4. First-time signup, admin-authorized password reset, or self-service OTP password reset
         (isAuthenticated() &&
-         (resource.data.joined != true || ('reset' in resource.data && resource.data.reset == true)) &&
-         areImmutableFieldsUnchanged(['v']) &&
+         (((resource.data.joined != true && otpOk(memberId, 'join')) ||
+           ('reset' in resource.data && resource.data.reset == true)) &&
+           areImmutableFieldsUnchanged(['v']) ||
+          (resource.data.joined == true &&
+           request.resource.data.v == (('v' in resource.data && resource.data.v is int) ? resource.data.v + 1 : 1) &&
+           otpOk(memberId, 'reset'))) &&
          request.resource.data.uid == request.auth.uid &&
          request.resource.data.joined == true &&
          !('reset' in request.resource.data) &&
          !('resetAsked' in request.resource.data) &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-           'uid', 'v', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked', 'phone'
+           'uid', 'v', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked'
          ]) &&
          areImmutableFieldsUnchanged(['id', 'role', 'fund', 'title', 'events', 'kick']) &&
          (!('joinedAt' in resource.data) || request.resource.data.joinedAt == resource.data.joinedAt) &&
@@ -994,6 +1028,32 @@ service cloud.firestore {
       );
 
       allow delete: if isAdmin();
+    }
+
+    // Private mobile numbers (moved out of the public member record)
+    match /phones/{memberId} {
+      allow read: if isAdmin() || isFundStaff() || isOtpBot() ||
+                     (isLinkedMember() && myId() == memberId);
+      allow create, update: if (isAdmin() || isOtpBot()) &&
+                               request.resource.data.keys().hasOnly(['id', 'phone', 'at', 'by']) &&
+                               request.resource.data.id == memberId &&
+                               request.resource.data.phone is string &&
+                               request.resource.data.phone.matches('^960[79][0-9]{6}$') &&
+                               (!('by' in request.resource.data) || (request.resource.data.by is string && request.resource.data.by.size() <= 60)) &&
+                               (!('at' in request.resource.data) || request.resource.data.at is timestamp || request.resource.data.at is string);
+      allow delete: if isAdmin();
+    }
+
+    // "SMS code checked" records, written only by the SMS worker
+    match /otpok/{memberId} {
+      allow get: if isOtpBot() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow list: if false;
+      allow create, update: if isOtpBot() &&
+                               request.resource.data.keys().hasOnly(['uid', 'purpose', 'phone', 'at']) &&
+                               request.resource.data.uid is string &&
+                               request.resource.data.purpose in ['join', 'reset', 'phone'] &&
+                               request.resource.data.at == request.time;
+      allow delete: if isAdmin() || isOtpBot() || (isAuthenticated() && resource.data.uid == request.auth.uid);
     }
 
     // Legacy WhatsApp OTP collections — locked down to Admin read/delete only

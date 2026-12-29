@@ -2992,6 +2992,8 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .m-tag { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--amber-bg); color: var(--amber-fg); }
 .m-tag.manager { background: color-mix(in srgb, #4a6cc4 16%, transparent); color: #4a6cc4; }
 .m-tag.shared { background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
+.m-tag.nomob { background: color-mix(in srgb, #d97706 14%, transparent); color: #b45309; }
+.m-mob { margin-top: 8px; }
 .m-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
 .m-sub small { white-space: nowrap; margin-right: 2px; }
 .m-sub .m-tag { padding: 2px 8px; font-size: 11.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -5070,8 +5072,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <h2>Add members</h2>
         <div class="member-add">
           <label class="field">
-            <span>One per line: ID, then name</span>
-            <textarea id="m-ids" rows="3" maxlength="40000" placeholder="M-1001, Ali Hassan&#10;M-1002, Musa Ibrahim"></textarea>
+            <span>One per line: ID, name, then mobile (mobile is optional)</span>
+            <textarea id="m-ids" rows="3" maxlength="40000" placeholder="M-1001, Ali Hassan, 7771234&#10;M-1002, Musa Ibrahim, 9991234"></textarea>
           </label>
           <div class="m-actions">
             <button class="btn btn-sm" type="button" id="m-add"><svg class="i"><use href="#ic-plus"/></svg>Add members</button>
@@ -5081,6 +5083,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           <small class="hint">For a spreadsheet, put the member ID in the first column and the name in the second. A header row is skipped.</small>
           <em class="err" id="m-err" hidden></em>
         </div>
+      </div>
+
+      <div class="pref-group" id="otpbot-group" hidden>
+        <h2>SMS codes</h2>
+        <p class="dv-sub">Sign-up and password reset codes go only to the mobile number listed for each Member ID. Open a member below to add their number. The SMS worker must be linked once.</p>
+        <div class="m-actions"><span id="otpbot-st" class="hint">Checking…</span><button class="btn btn-ghost btn-sm" type="button" id="otpbot-link">Link SMS worker</button></div>
       </div>
 
       <div class="pref-group jr-group" id="jr-group" hidden>
@@ -5298,7 +5306,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.53</span>
+    <span class="site-ver">Version 2.9.54</span>
   </div>
 </footer>
 
@@ -17598,7 +17606,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=21';
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=22';
       if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, location.origin !== 'null' ? location.origin : '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
@@ -18447,7 +18455,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function showOtpStep(st) {
     otpStep = st;
-    document.getElementById('au-code-wa').textContent = fmtMvPhone(st.phone);
+    document.getElementById('au-code-wa').textContent = st.masked || fmtMvPhone(st.phone);
     document.getElementById('au-code').value = '';
     document.getElementById('au-code-step').hidden = false;
     document.getElementById('au-err').hidden = true;
@@ -18458,7 +18466,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     document.getElementById('au-match').hidden = true;
     var stay = document.querySelector('#auth-form .stay'); if (stay) stay.style.display = 'none';
-    document.getElementById('au-submit').textContent = 'Verify & Sign in';
+    document.getElementById('au-submit').textContent = st.kind === 'forgot' ? 'Verify code' : 'Verify & Sign in';
     startOtpCooldown(60);
     setTimeout(function () { document.getElementById('au-code').focus(); }, 40);
   }
@@ -18484,10 +18492,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!otpStep) return;
     var rb = document.getElementById('au-otp-resend'), err = document.getElementById('au-err'), ok = document.getElementById('au-ok');
     rb.disabled = true; rb.textContent = 'Sending…'; err.hidden = true; ok.hidden = true;
-    var call = otpStep.otpId ? otpApi('/resend', { phone_number: otpStep.phone, id: otpStep.otpId }) : otpApi('/send', { phone_number: otpStep.phone });
+    var call = otpApi(otpStep.otpId ? '/otp/resend' : '/otp/start', { member_id: otpStep.id, purpose: otpStep.kind === 'forgot' ? 'reset' : 'join', id: otpStep.otpId });
     call.then(function (d) {
       if (d && d.id) otpStep.otpId = d.id;
-      ok.textContent = 'A new 6-digit OTP code was sent to ' + fmtMvPhone(otpStep.phone) + '.';
+      if (d && d.masked) otpStep.masked = d.masked;
+      ok.textContent = 'A new 6-digit code was sent to ' + (otpStep.masked || fmtMvPhone(otpStep.phone)) + '.';
       ok.hidden = false;
       startOtpCooldown(60);
     }, function (e) {
@@ -18547,11 +18556,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!id || !phone) return;
     try { localStorage.setItem('nprc.regPhone.' + id, phone); } catch (e) {}
   }
-  function finishForgotAfterOtp(m, verifiedPhone) {
+  function finishForgotAfterOtp(m, code, st) {
     if (typeof forgotMode !== 'undefined' && forgotMode) setForgot(false, true);
-    rememberPhoneFor(m.id, verifiedPhone);
-    m.phone = verifiedPhone;
-    forgotNewPassStep = { id: m.id, m: m, phone: verifiedPhone };
+    forgotNewPassStep = { id: m.id, m: m, code: code, masked: st && st.masked, otpId: st && st.otpId };
     document.querySelector('#auth-modal .auth-switch').hidden = true;
     document.getElementById('au-forgot').hidden = true;
     document.getElementById('au-back-signin').hidden = false;
@@ -18567,7 +18574,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('au-pass2-row').style.display = '';
     document.getElementById('au-reset-note').hidden = true;
     var ok = document.getElementById('au-ok');
-    ok.textContent = 'Mobile verified (' + fmtMvPhone(verifiedPhone) + ')! Enter your new password below to sign in.';
+    ok.textContent = 'Now choose your new password. Your code is checked when you save it.';
     ok.hidden = false;
     document.getElementById('au-submit').textContent = 'Save new password & Sign in';
     setTimeout(function () { document.getElementById('au-pass').focus(); }, 40);
@@ -18608,28 +18615,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (!id) { err.textContent = 'Type your member ID first.'; err.hidden = false; document.getElementById('au-id').focus(); return; }
     if (FB_MODE && !fbLooked(id)) { fbLookup(id).then(function () { forgotStart(); }, fbFormError); return; }
     if (!m || !m.joined) { err.textContent = 'That member ID has no account yet. Check it, or tap Create account.'; err.hidden = false; return; }
-    var regPhone = savedPhoneFor(m);
-    if (!regPhone) {
-      forgotPhoneStep = { id: id, m: m };
-      document.getElementById('au-wa-row').hidden = false;
-      document.getElementById('au-pass').closest('.field').style.display = 'none';
-      document.getElementById('au-pass2-row').hidden = true;
-      var stay = document.querySelector('#auth-form .stay'); if (stay) stay.style.display = 'none';
-      document.getElementById('au-submit').textContent = 'Send reset OTP';
-      ok.textContent = 'No mobile number is registered on your account yet. Enter your Maldives mobile number below to receive a 6-digit password reset OTP.';
-      ok.hidden = false;
-      document.getElementById('au-wa').focus();
-      return;
-    }
+    if (m.reset) { setForgot(false); ok.textContent = 'Your password is already reset. Type a new password and sign in.'; ok.hidden = false; return; }
     var btn = document.getElementById('au-submit');
     btn.disabled = true; btn.classList.add('is-busy');
-    otpApi('/send', { phone_number: regPhone }).then(function (d) {
+    otpApi('/otp/start', { member_id: id, purpose: 'reset' }).then(function (d) {
       btn.disabled = false; btn.classList.remove('is-busy');
-      showOtpStep({ kind: 'forgot', id: id, name: m.name, phone: regPhone, otpId: d && d.id, m: m });
-      toast('Reset OTP sent to ' + fmtMvPhone(regPhone));
+      showOtpStep({ kind: 'forgot', id: id, name: m.name, masked: d && d.masked, otpId: d && d.id, m: m });
+      toast('Code sent to ' + ((d && d.masked) || 'your mobile'));
     }, function (er) {
       btn.disabled = false; btn.classList.remove('is-busy');
-      err.textContent = (er && er.msg) || 'Could not send reset OTP. Please try again.';
+      err.textContent = (er && er.msg) || 'Could not send the code. Please try again.';
       err.hidden = false;
     });
   }
@@ -18654,7 +18649,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     document.getElementById('au-name-row').hidden = !(ok && !m.name);
     var rm = authMode === 'signin' ? memberById(cleanId(document.getElementById('au-id').value)) : null;
-    document.getElementById('au-wa-row').hidden = !(up && !otpStep) && !forgotPhoneStep;
+    document.getElementById('au-wa-row').hidden = true;
     document.getElementById('au-reset-note').hidden = forgotMode || !(rm && rm.joined && rm.reset);
     syncPass2();
   }
@@ -18673,11 +18668,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (np1.length < 6) return fail('The new password needs at least 6 characters.', 'au-pass');
       if (np1 !== np2) return fail('The two passwords are not the same. Type them again.', 'au-pass2');
       var fns = forgotNewPassStep;
+      // A wrong code takes the member back to the code box
+      var failReset = function (msg, fld) {
+        if (fld === 'au-code') {
+          forgotNewPassStep = null;
+          document.getElementById('au-title').textContent = 'Forgot password';
+          showOtpStep({ kind: 'forgot', id: fns.id, name: fns.m.name, masked: fns.masked, otpId: fns.otpId, m: fns.m });
+        }
+        fail(msg, fld);
+      };
+      if (FB_MODE) return fbSubmit(fns.id, np1, failReset, null, true, { purpose: 'reset', code: fns.code });
       clearOtpStep();
-      if (FB_MODE) return fbSubmit(fns.id, np1, fail, fns.phone, true);
       var lm = memberById(fns.id);
       if (!lm) return fail('That member ID is not on the list.', 'au-id');
-      delete lm.reset; delete lm.resetAsked; lm.phone = fns.phone; lm.lastSeen = new Date().toISOString();
+      delete lm.reset; delete lm.resetAsked; lm.lastSeen = new Date().toISOString();
       writeMember(lm);
       auth.account = { id: lm.id, name: lm.name };
       saveAccount();
@@ -18688,58 +18692,34 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (nxt) nxt();
       return;
     }
-    if (forgotPhoneStep) {
-      var fPhone = normMvPhone(document.getElementById('au-wa').value);
-      if (!fPhone) return fail('Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).', 'au-wa');
-      var btn = document.getElementById('au-submit');
-      if (btn.disabled) return;
-      btn.disabled = true; btn.classList.add('is-busy');
-      var fs = forgotPhoneStep;
-      otpApi('/send', { phone_number: fPhone }).then(function (d) {
-        btn.disabled = false; btn.classList.remove('is-busy');
-        forgotPhoneStep = null;
-        showOtpStep({ kind: 'forgot', id: fs.id, name: fs.m.name, phone: fPhone, otpId: d && d.id, m: fs.m });
-        toast('Reset OTP sent to ' + fmtMvPhone(fPhone));
-      }, function (er) {
-        btn.disabled = false; btn.classList.remove('is-busy');
-        fail((er && er.msg) || 'Could not send reset OTP. Check your number and try again.', 'au-wa');
-      });
-      return;
-    }
     if (otpStep) {
       var code = document.getElementById('au-code').value.replace(/\D/g, '');
-      if (code.length !== 6) return fail('Enter the 6-digit SMS OTP code sent to ' + fmtMvPhone(otpStep.phone) + '.', 'au-code');
+      if (code.length !== 6) return fail('Enter the 6-digit SMS code sent to ' + (otpStep.masked || fmtMvPhone(otpStep.phone)) + '.', 'au-code');
       var btn = document.getElementById('au-submit');
       if (btn.disabled) return;
       btn.disabled = true; btn.classList.add('is-busy');
       var st = otpStep;
-      otpApi('/verify', { phone_number: st.phone, code: code }).then(function (res) {
-        if (!(res && res.verified)) throw { msg: 'Wrong or expired OTP code. Please try again.' };
-        btn.disabled = false; btn.classList.remove('is-busy');
-        var verifiedPhone = st.phone;
+      btn.disabled = false; btn.classList.remove('is-busy');
+      if (st.kind === 'forgot') {
         clearOtpStep();
-        if (st.kind === 'forgot') {
-          document.getElementById('au-submit').textContent = 'Sign in';
-          finishForgotAfterOtp(st.m, verifiedPhone);
-          return;
-        }
-        rememberPhoneFor(st.id, verifiedPhone);
-        if (FB_MODE) return fbSubmit(st.id, st.pass, fail, verifiedPhone);
-        var m = memberById(st.id);
-        if (!m) return fail('That member ID is not on the list.', 'au-id');
-        m.name = st.name || m.name; m.phone = verifiedPhone; m.joined = true; m.joinedAt = new Date().toISOString(); m.lastSeen = new Date().toISOString();
-        writeMember(m);
-        auth.account = { id: m.id, name: m.name };
-        saveAccount();
-        authModal.hidden = true;
-        applyRole();
-        toast('Mobile verified! Signed in as ' + m.name);
-        var next = afterSignIn; afterSignIn = null;
-        if (next) next();
-      }, function (er) {
-        btn.disabled = false; btn.classList.remove('is-busy');
-        fail((er && er.msg) || 'Wrong or expired OTP code. Try again or tap Resend OTP.', 'au-code');
-      });
+        document.getElementById('au-submit').textContent = 'Sign in';
+        finishForgotAfterOtp(st.m, code, st);
+        return;
+      }
+      // New account: the login is made, then the worker checks the code for that login
+      if (FB_MODE) return fbSubmit(st.id, st.pass, fail, null, false, { purpose: 'join', code: code });
+      clearOtpStep();
+      var m = memberById(st.id);
+      if (!m) return fail('That member ID is not on the list.', 'au-id');
+      m.name = st.name || m.name; m.joined = true; m.joinedAt = new Date().toISOString(); m.lastSeen = new Date().toISOString();
+      writeMember(m);
+      auth.account = { id: m.id, name: m.name };
+      saveAccount();
+      authModal.hidden = true;
+      applyRole();
+      toast('Signed in as ' + m.name);
+      var next = afterSignIn; afterSignIn = null;
+      if (next) next();
       return;
     }
     if (forgotMode) return forgotStart();
@@ -18747,9 +18727,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var id = cleanId(document.getElementById('au-id').value);
     if (!id) return fail('Enter your member ID.', 'au-id');
     if (needPass2() && pass.length >= 6 && pass !== document.getElementById('au-pass2').value) return fail('The two passwords are not the same. Type them again.', 'au-pass2');
-    if (authMode === 'signup') {
-      var phone = normMvPhone(document.getElementById('au-wa').value);
-      if (!phone) return fail('Enter a valid Maldives mobile number (e.g. 7771234 or 9991234) to receive your SMS OTP.', 'au-wa');
+    if (authMode === 'signup' && FB_MODE) {
       if (pass.length < 6) return fail('The password needs at least 6 characters.', 'au-pass');
       var btn = document.getElementById('au-submit');
       if (btn.disabled) return;
@@ -18760,14 +18738,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (m.joined && !m.reset) throw { msg: 'That member ID already has an account. Sign in instead.', field: 'au-id' };
         var nm = m.name || document.getElementById('au-name').value.trim();
         if (!nm) throw { msg: 'Add your name.', field: 'au-name' };
-        return otpApi('/send', { phone_number: phone }).then(function (d) {
+        // An admin already reset this password: no SMS needed
+        if (m.joined && m.reset) { btn.disabled = false; btn.classList.remove('is-busy'); return fbSubmit(id, pass, fail); }
+        return otpApi('/otp/start', { member_id: id, purpose: 'join' }).then(function (d) {
           btn.disabled = false; btn.classList.remove('is-busy');
-          showOtpStep({ id: id, pass: pass, name: nm, phone: phone, otpId: d && d.id, m: m });
-          toast('6-digit OTP sent to ' + fmtMvPhone(phone));
+          showOtpStep({ id: id, pass: pass, name: nm, masked: d && d.masked, otpId: d && d.id, m: m });
+          toast('Code sent to ' + ((d && d.masked) || 'your mobile'));
         });
       }).catch(function (er) {
         btn.disabled = false; btn.classList.remove('is-busy');
-        fail((er && er.msg) || 'Could not send OTP. Check your mobile number and internet.', er && er.field);
+        fail((er && er.msg) || 'Could not send the code. Check your internet and try again.', er && er.field);
       });
       return;
     }
@@ -19289,7 +19269,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=21'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=22'; }, 1800);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
   }
   function todoItems() {
@@ -21270,6 +21250,28 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (m.kick) body.kick = m.kick;
     memberWrites = memberWrites.then(function () { return membersDb.collection('members').doc(m.id).set(body); }).catch(cloudError);
   }
+  // ---- Private mobile numbers (phones/{id}): admins, fund staff and the member only ----
+  var phoneBook = {}, phonesLoaded = false, phonesMoved = false;
+  function setMemberPhone(id, raw) {
+    var ph = normMvPhone(raw);
+    if (!FB_MODE || !fb.db) return Promise.resolve(ph);
+    var ref = fb.db.collection('phones').doc(id);
+    if (!ph) return ref.delete().then(function () { delete phoneBook[id]; return ''; });
+    return ref.set({ id: id, phone: ph, at: firebase.firestore.FieldValue.serverTimestamp(), by: (auth.account && auth.account.id) || 'admin' })
+      .then(function () { phoneBook[id] = ph; return ph; });
+  }
+  // Old numbers saved on the public member record move to the private list once
+  function movePublicPhones() {
+    if (phonesMoved || !phonesLoaded || !membersLoaded || !isSiteAdmin()) return;
+    phonesMoved = true;
+    members.forEach(function (m) {
+      var old = normMvPhone(m.phone || m.mobile || m.wa || '');
+      if (!old && !('phone' in m)) return;
+      (old && !phoneBook[m.id] ? setMemberPhone(m.id, old) : Promise.resolve()).then(function () {
+        delete m.phone; delete m.mobile; delete m.wa; writeMember(m); // writeMember never saves a phone
+      }).catch(function () {});
+    });
+  }
   function removeMembers(ids) {
     var gone = {}; ids.forEach(function (id) { gone[id] = true; });
     members = members.filter(function (m) { return !gone[m.id]; });
@@ -21550,7 +21552,31 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       tools.appendChild(a);
     });
   }
+  // Link the SMS worker's own login, so only it can mark codes as checked
+  function renderOtpBot() {
+    var g = document.getElementById('otpbot-group');
+    if (!g) return;
+    g.hidden = !(FB_MODE && isSiteAdmin());
+    if (g.hidden || renderOtpBot.busy) return;
+    renderOtpBot.busy = true;
+    var st = document.getElementById('otpbot-st');
+    fb.db.doc('site/otpbot').get().then(function (d) {
+      st.textContent = d.exists && d.data().uid ? 'SMS worker linked ✓' : 'SMS worker not linked yet';
+    }, function () { st.textContent = 'Publish the new database rules first'; })
+      .then(function () { setTimeout(function () { renderOtpBot.busy = false; }, 15000); });
+  }
+  document.getElementById('otpbot-link').addEventListener('click', function () {
+    var b = this, st = document.getElementById('otpbot-st');
+    b.disabled = true; st.textContent = 'Linking…';
+    fetch(otpWorkerBase() + '/bot-uid').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.uid) throw new Error((d && d.error) || 'The worker has no login yet');
+      return fb.db.doc('site/otpbot').set({ uid: d.uid, at: new Date().toISOString() });
+    }).then(function () { st.textContent = 'SMS worker linked ✓'; toast('SMS worker linked'); }, function (e) {
+      st.textContent = 'Could not link: ' + ((e && e.message) || 'try again');
+    }).then(function () { b.disabled = false; });
+  });
   function renderMembers() {
+    renderOtpBot();
     renderSharedPhones();
     renderJoinReqs();
     var list = document.getElementById('m-list'), staffList = document.getElementById('m-staff');
@@ -21617,6 +21643,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (isStaff(m)) sub.appendChild(el('span', 'm-tag ' + m.role, m.role === 'admin' ? 'Admin' : m.role === 'manager' ? 'Manager' : 'Referee'));
       if (m.title) sub.appendChild(el('span', 'm-tag pos', m.title));
       if (phoneMates(m.id).length) sub.appendChild(el('span', 'm-tag shared', 'Shared phone'));
+      if (FB_MODE && phonesLoaded && !phoneBook[m.id]) sub.appendChild(el('span', 'm-tag nomob', 'No mobile'));
       info.appendChild(sub);
       head.appendChild(info);
       head.appendChild(icon('ic-down'));
@@ -21641,6 +21668,20 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         renderMembers();
       });
       body.appendChild(nm);
+      if (FB_MODE && isSiteAdmin()) {
+        // The SMS code for sign-up and password reset only goes to this number
+        var mob = el('input', 'm-name m-mob'); mob.type = 'tel'; mob.inputMode = 'tel'; mob.maxLength = 20;
+        mob.value = phoneBook[m.id] ? fmtMvPhone(phoneBook[m.id]) : ''; mob.placeholder = 'Mobile for SMS code (e.g. 7771234)';
+        mob.setAttribute('aria-label', 'Mobile number for ' + m.id);
+        mob.addEventListener('change', function () {
+          var raw = mob.value.trim();
+          if (raw && !normMvPhone(raw)) { toast('Use a Maldives mobile number, e.g. 7771234'); mob.value = phoneBook[m.id] ? fmtMvPhone(phoneBook[m.id]) : ''; return; }
+          setMemberPhone(m.id, raw).then(function (ph) {
+            toast(ph ? 'Saved mobile for ' + (m.name || m.id) : 'Removed mobile for ' + (m.name || m.id));
+          }, function () { toast('Could not save the mobile number. Check the database rules are published.'); });
+        });
+        body.appendChild(mob);
+      }
       var facts = el('div', 'm-facts');
       facts.appendChild(el('small', m.joined ? 'm-joined' : null, m.joined ? 'Joined' + (m.joinedAt ? ' · ' + joinedText(m.joinedAt) : '') : 'Pending: no account yet'));
       if (m.joined) facts.appendChild(el('small', null, m.lastSeen ? 'Last seen · ' + joinedText(m.lastSeen) : 'Not seen yet'));
@@ -21783,10 +21824,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (seen[r.id]) { dupes++; return; }
       seen[r.id] = true;
       var old = memberById(r.id);
+      if (old && r.phone) setMemberPhone(r.id, r.phone).catch(function () {});
       if (old) {
         if (r.name && r.name !== old.name) { old.name = r.name; writeMember(old); updated++; } else dupes++;
         return;
       }
+      if (r.phone) setMemberPhone(r.id, r.phone).catch(function () {});
       var m = { id: r.id, role: 'member', name: r.name, joined: false };
       if (FB_MODE) m.v = Math.floor(Date.now() / 1000) % 1000000; // a fresh login, so an old one from before (removed and added again) never gets in the way
       members.push(m); writeMember(m); added++;
@@ -21810,7 +21853,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       line = line.trim();
       if (!line) return null;
       var m = /^([^,\t;\s]+)[,\t;\s]*(.*)$/.exec(line);
-      return rowFrom(m[1], m[2]);
+      // A mobile number at the end of the line is saved to the private list
+      var pm = /^(.*?)[,\t;\s]+((?:\+?960[\s-]?)?[79]\d{2}[\s-]?\d{4})\s*$/.exec(m[2]);
+      var r = rowFrom(m[1], pm ? pm[1] : m[2]);
+      if (pm) r.phone = normMvPhone(pm[2]);
+      return r;
     }).filter(Boolean);
     if (!rows.length) { err.textContent = 'Type or paste at least one member ID.'; err.hidden = false; box.focus(); return; }
     if (addMemberRows(rows, err)) box.value = '';
@@ -21999,7 +22046,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fail: function () { if (box.hidden) return; clear(); box.classList.add('is-out'); later(function () { box.hidden = true; box.className = 'wfx'; }, 300); }
     };
   })();
-  function fbSubmit(id, pass, fail, verifiedPhone, otpReset) {
+  function fbSubmit(id, pass, fail, verifiedPhone, otpReset, otp) {
     var btn = document.getElementById('au-submit');
     if (btn.disabled) return;
     var typedName = document.getElementById('au-name').value.trim();
@@ -22028,15 +22075,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var name = m.name || typedName;
         if (!name) throw { msg: 'Add your name.', field: 'au-name' };
         var curV = (+m.v || 0);
-        var isSelfReset = !!otpReset && m.joined && !m.reset;
+        var isSelfReset = !!otpReset && !!otp && m.joined && !m.reset;
         var nextV = isSelfReset ? (curV + 1) : curV;
         var email = fbEmail(id, nextV);
         if (m.joined && !m.reset && !isSelfReset) return fbLogin(email, pass, false).then(function () { return 'in'; });
         // A new account, or a password reset (admin-marked or OTP-verified self-service): create fresh login & link to member ID
         return fbLogin(email, pass, true).then(function (cred) {
+          // The SMS worker checks the code for this new login and records it; the database rules need that record
+          if (!otp || (m.reset && !isSelfReset)) return cred;
+          return cred.user.getIdToken().then(function (tok) {
+            return otpApi('/otp/verify', { member_id: id, purpose: otp.purpose, code: otp.code, idToken: tok });
+          }).then(function () { return cred; }, function (er) {
+            cred.user.delete().catch(function () { try { fb.auth.signOut(); } catch (e3) {} });
+            throw { msg: (er && er.msg) || 'Wrong or expired code. Try again.', field: 'au-code' };
+          });
+        }).then(function (cred) {
           var del = firebase.firestore.FieldValue.delete(), b = fb.db.batch();
           var upd = { uid: cred.user.uid, joined: true, name: name };
-          if (verifiedPhone) upd.phone = verifiedPhone;
           if (isSelfReset) upd.v = nextV;
           if (!m.joinedAt) upd.joinedAt = new Date().toISOString(); // a password reset keeps the first date
           if (m.reset) upd.reset = del;
@@ -22044,16 +22099,14 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           b.update(fb.db.collection('members').doc(id), upd);
           b.set(fb.db.collection('uids').doc(cred.user.uid), { id: id });
           return b.commit().catch(function (e) {
-            // Self-service reset needs a server-checked SMS code; until then an admin unlocks it
-            if (isSelfReset && e && e.code === 'permission-denied') {
-              // Remove the half-made login so the admin's reset can use this email later
+            if (otp && e && e.code === 'permission-denied') {
+              // Remove the half-made login so a later try can use this email again
               cred.user.delete().catch(function () { try { fb.auth.signOut(); } catch (e3) {} });
-              fb.db.collection('members').doc(id).update({ resetAsked: true }).catch(function () {});
-              throw { msg: 'Mobile verified. Your reset request was sent: ask the Media Coordinator to unlock your reset, then come back and set your new password.' };
+              if (isSelfReset) fb.db.collection('members').doc(id).update({ resetAsked: true }).catch(function () {});
+              throw { msg: isSelfReset ? 'Your code was right, but the reset could not be saved. A reset request was sent: ask the Media Coordinator to unlock it.' : 'Your code was right, but the account could not be saved. Ask the site admin.' };
             }
-            if (!(e && e.code === 'permission-denied' && (upd.joinedAt || upd.phone))) throw e;
+            if (!(e && e.code === 'permission-denied' && upd.joinedAt)) throw e;
             delete upd.joinedAt;
-            delete upd.phone;
             var b2 = fb.db.batch();
             b2.update(fb.db.collection('members').doc(id), upd);
             b2.set(fb.db.collection('uids').doc(cred.user.uid), { id: id });
@@ -22114,11 +22167,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         membersLoaded = !snap.metadata.fromCache;
         cacheMembers();
         checkAccount();
+        movePublicPhones();
         if (!membersSection.hidden && !document.getElementById('members-page').querySelector('.member-list:focus-within')) renderMembers();
         applyRole();
       }, function () {});
     } else if (!on && fb.unsubAll) {
       fb.unsubAll(); fb.unsubAll = null; membersDb = null; membersLoaded = false;
+    }
+    // Admins also follow the private mobile list
+    if (on && !fb.unsubPhones) {
+      fb.unsubPhones = fb.db.collection('phones').onSnapshot(function (snap) {
+        phoneBook = {}; snap.docs.forEach(function (d) { var x = d.data() || {}; if (x.phone) phoneBook[d.id] = x.phone; });
+        phonesLoaded = !snap.metadata.fromCache;
+        movePublicPhones();
+        if (!membersSection.hidden && !document.getElementById('members-page').querySelector('.member-list:focus-within')) renderMembers();
+      }, function () {});
+    } else if (!on && fb.unsubPhones) {
+      fb.unsubPhones(); fb.unsubPhones = null; phoneBook = {}; phonesLoaded = false;
     }
     // Admins also follow which phones signed in with which IDs
     if (on && !fb.unsubDev) {
@@ -23111,8 +23176,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var byId = new Map();
       (members || []).forEach(function (m) {
         if (!m || !m.id) return;
-        var ph = normMvPhone(m.phone || m.mobile || m.wa || '');
-        if (!ph) { try { ph = normMvPhone(localStorage.getItem('nprc.regPhone.' + m.id) || ''); } catch (e) {} }
+        var ph = normMvPhone(phoneBook[m.id] || m.phone || '');
         if (ph) byId.set(String(m.id), { id: String(m.id), name: m.name || String(m.id), phone: ph, active: !!m.joined });
       });
       try {
@@ -23348,16 +23412,16 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         curMem = null; clearInterval(cdTimer); modal.hidden = true;
         return;
       }
-      var hasPh = normMvPhone(m.phone || m.mobile || m.wa || '');
-      if (hasPh) {
-        curMem = null; clearInterval(cdTimer); modal.hidden = true;
-        return;
-      }
-      curMem = m;
-      phIn.value = ''; cdIn.value = '';
-      resetToStep1();
-      modal.hidden = false;
+      // Numbers live in the private phone list now; ask only when there is none (and the list can be read)
+      fb.db.collection('phones').doc(m.id).get().then(function (d) {
+        if (d.exists && normMvPhone(d.data().phone)) { curMem = null; clearInterval(cdTimer); modal.hidden = true; return; }
+        curMem = m;
+        phIn.value = ''; cdIn.value = '';
+        resetToStep1();
+        modal.hidden = false;
+      }, function () { curMem = null; modal.hidden = true; });
     };
+    function myToken() { return fb.auth.currentUser ? fb.auth.currentUser.getIdToken() : Promise.reject({ msg: 'Sign in again first.' }); }
 
     chgBtn.addEventListener('click', resetToStep1);
 
@@ -23369,7 +23433,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     resBtn.addEventListener('click', function () {
       if (!pendingPhone) return;
       resBtn.disabled = true; resBtn.textContent = 'Sending…'; errEl.hidden = true; okEl.hidden = true;
-      var call = pendingOtpId ? otpApi('/resend', { phone_number: pendingPhone, id: pendingOtpId }) : otpApi('/send', { phone_number: pendingPhone });
+      var call = myToken().then(function (tok) { return otpApi(pendingOtpId ? '/otp/resend' : '/otp/start', { member_id: curMem.id, purpose: 'phone', phone: pendingPhone, id: pendingOtpId, idToken: tok }); });
       call.then(function (d) {
         if (d && d.id) pendingOtpId = d.id;
         okEl.textContent = 'A new 6-digit code was sent to ' + fmtMvPhone(pendingPhone) + '.';
@@ -23390,7 +23454,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var ph = normMvPhone(phIn.value);
         if (!ph) { errEl.textContent = 'Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).'; errEl.hidden = false; phIn.focus(); return; }
         subBtn.disabled = true; subBtn.classList.add('is-busy');
-        otpApi('/send', { phone_number: ph }).then(function (d) {
+        myToken().then(function (tok) { return otpApi('/otp/start', { member_id: curMem.id, purpose: 'phone', phone: ph, idToken: tok }); }).then(function (d) {
           subBtn.disabled = false; subBtn.classList.remove('is-busy');
           pendingPhone = ph; pendingOtpId = d && d.id;
           phLbl.textContent = fmtMvPhone(ph);
@@ -23411,12 +23475,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       var code = cdIn.value.replace(/\D/g, '');
       if (code.length !== 6) { errEl.textContent = 'Enter the 6-digit SMS OTP code.'; errEl.hidden = false; cdIn.focus(); return; }
       subBtn.disabled = true; subBtn.classList.add('is-busy');
-      otpApi('/verify', { phone_number: pendingPhone, code: code }).then(function (res) {
+      var mid0 = curMem.id;
+      myToken().then(function (tok) { return otpApi('/otp/verify', { member_id: mid0, purpose: 'phone', phone: pendingPhone, code: code, idToken: tok }); }).then(function (res) {
         if (!(res && res.verified)) throw { msg: 'Wrong or expired OTP code. Please try again.' };
-        var savedPh = pendingPhone, mid = curMem.id;
-        return fb.db.collection('members').doc(mid).update({ phone: savedPh }).then(function () {
-          rememberPhoneFor(mid, savedPh);
-          curMem.phone = savedPh;
+        // The worker saved the number to the private phone list
+        var savedPh = pendingPhone, mid = mid0;
+        return Promise.resolve().then(function () {
           if (auth.account && auth.account.id === mid) { auth.account.phone = savedPh; saveAccount(); }
           subBtn.disabled = false; subBtn.classList.remove('is-busy');
           clearInterval(cdTimer); curMem = null; pendingPhone = ''; modal.hidden = true;

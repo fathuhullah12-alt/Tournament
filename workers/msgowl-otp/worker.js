@@ -1,15 +1,34 @@
 /**
- * NPRC MsgOwl SMS OTP Proxy Worker (Cloudflare Workers)
+ * NPRC MsgOwl SMS Worker (Cloudflare Workers)
  *
- * Keeps MSGOWL_API_KEY strictly on the server (Cloudflare Worker Secret)
- * and exposes /send, /resend, /verify for https://noonuprc.com.
+ * Keeps the MsgOwl keys on the server and is the only place that decides an SMS code is right.
  *
- * Secret required:
- *   wrangler secret put MSGOWL_API_KEY
+ * SMS codes go ONLY to the mobile number an admin listed for that Member ID (phones/{id}),
+ * except when a signed-in member verifies a new number for their own account.
+ * After a right code, the worker itself writes otpok/{memberId} = { uid, purpose, phone, at }.
+ * The database rules only allow sign-up / self-service password reset when that record exists
+ * for the same new login, so the code can't be skipped from the browser.
+ *
+ * Secrets (Cloudflare → Worker → Settings → Variables and Secrets):
+ *   MSGOWL_API_KEY       MsgOwl key (or MSGOWL_OTP_API_KEY / MSGOWL_REST_API_KEY)
+ *   OTP_BOT_EMAIL        any email for the worker's own login, e.g. otp-bot@noonuprc.com
+ *   OTP_BOT_PASSWORD     a long random password (20+ characters)
+ * The worker creates its login on first use. An admin then taps "Link SMS worker" on the site.
+ *
+ * Endpoints:
+ *   GET  /health
+ *   GET  /bot-uid                         -> { uid } of the worker's login (for linking)
+ *   POST /otp/start   { member_id, purpose: 'join'|'reset'|'phone', phone?, idToken? }
+ *   POST /otp/resend  { member_id, purpose, id, phone?, idToken? }
+ *   POST /otp/verify  { member_id, purpose, code, idToken, phone? }
+ *   POST /sms/send    (Admin / Fund staff only, Firebase token in Authorization)
  */
 
 const MSGOWL_OTP_BASE = 'https://otp.msgowl.com';
 const MSGOWL_REST_BASE = 'https://rest.msgowl.com';
+const FB_PROJECT = 'tournament-app-bb436';
+const FB_WEB_KEY = 'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA'; // public web key (same as the site)
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents`;
 const ALLOWED_ORIGINS = new Set([
   'https://noonuprc.com',
   'https://www.noonuprc.com',
@@ -18,78 +37,22 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1',
 ]);
 
-// Soft per-isolate cooldown (45 seconds per phone number) & REST-SMS OTP fallback store
-const lastSentAt = new Map();
-const restOtpStore = new Map(); // phone -> { id, code, exp, tries }
+// Soft per-isolate limits & REST-SMS fallback store
+const lastSentAt = new Map();      // member|phone -> ms
+const sentToday = new Map();       // member -> { day, n }
+const restOtpStore = new Map();    // phone -> { id, code, exp, tries }
 const COOLDOWN_MS = 45 * 1000;
+const MAX_PER_DAY = 6;
 const REST_OTP_TTL_MS = 5 * 60 * 1000;
 
-function rawRecipsCount(body) {
-  return Array.isArray(body.recipients) ? body.recipients.length : 1;
-}
-
-function gen6DigitCode() {
-  const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
-  return String(100000 + (arr[0] % 900000));
-}
-
-async function sendRestSms(recipients, msgBody, senderId, apiKey) {
-  const res = await fetch(`${MSGOWL_REST_BASE}/messages`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `AccessKey ${apiKey}`,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
-    body: JSON.stringify({
-      recipients: recipients.length === 1 ? recipients[0] : recipients,
-      sender_id: senderId,
-      body: msgBody.slice(0, 900),
-    }),
-  });
-  let data = null;
-  try { data = await res.json(); } catch { data = { message: await res.text().catch(() => 'Unexpected MsgOwl response') }; }
-  return { status: res.status, ok: res.ok, data };
-}
-
-// Checks the Firebase sign-in token for real and that the person is an Admin or Fund staff.
-// Uses the person's own token to read their member record, so no extra secret is needed.
-const FB_PROJECT = 'tournament-app-bb436';
-const FB_WEB_KEY = 'AIzaSyCv3EUi5rlPlUxfa9aTNhcrfxwr8eGlBNA'; // public web key (same as the site)
-async function verifyStaff(authHdr) {
-  const idToken = authHdr.slice(7).trim();
-  if (!idToken) return null;
-  const lk = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FB_WEB_KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
-  });
-  if (!lk.ok) return null;
-  const users = ((await lk.json()) || {}).users || [];
-  const uid = users[0] && users[0].localId;
-  if (!uid) return null;
-  const doc = async (path) => {
-    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/${path}`, { headers: { Authorization: `Bearer ${idToken}` } });
-    return r.ok ? ((await r.json()).fields || {}) : null;
-  };
-  const link = await doc(`uids/${encodeURIComponent(uid)}`);
-  const memberId = link && link.id && link.id.stringValue;
-  if (!memberId) return null;
-  const m = await doc(`members/${encodeURIComponent(memberId)}`);
-  if (!m || !m.uid || m.uid.stringValue !== uid) return null;
-  const role = m.role && m.role.stringValue;
-  const fundStaff = m.fund && m.fund.booleanValue === true && m.title && String(m.title.stringValue || '').length > 0;
-  return (role === 'admin' || fundStaff) ? { uid, memberId, role } : null;
-}
-
+// ---------- helpers ----------
 function corsHeaders(origin) {
   let allow = 'https://noonuprc.com';
   if (origin) {
     try {
       const u = new URL(origin);
       const base = `${u.protocol}//${u.hostname}`;
-      if (ALLOWED_ORIGINS.has(origin) || ALLOWED_ORIGINS.has(base)) {
-        allow = origin;
-      }
+      if (ALLOWED_ORIGINS.has(origin) || ALLOWED_ORIGINS.has(base)) allow = origin;
     } catch {}
   }
   return {
@@ -100,268 +63,260 @@ function corsHeaders(origin) {
     'Vary': 'Origin',
   };
 }
-
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      ...corsHeaders(origin),
-    },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(origin) },
   });
 }
-
 function normalizeMaldivesPhone(raw) {
-  const digits = String(raw || '').replace(/\D/g, '');
-  if (/^[79]\d{6}$/.test(digits)) return '960' + digits;
-  if (/^960[79]\d{6}$/.test(digits)) return digits;
-  if (/^00960[79]\d{6}$/.test(digits)) return digits.slice(2);
+  const d = String(raw || '').replace(/\D/g, '');
+  if (/^[79]\d{6}$/.test(d)) return '960' + d;
+  if (/^960[79]\d{6}$/.test(d)) return d;
+  if (/^00960[79]\d{6}$/.test(d)) return d.slice(2);
   return '';
 }
-
-async function callMsgOwl(endpoint, payload, apiKey) {
-  const res = await fetch(`${MSGOWL_OTP_BASE}${endpoint}`, {
+function maskPhone(p) {
+  const s = String(p || '');
+  return s.length === 10 ? `+960 ${s.slice(3, 4)}**-**${s.slice(8)}` : '***';
+}
+function gen6DigitCode() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+function cleanMemberId(v) {
+  const s = String(v || '').trim();
+  return /^[A-Za-z0-9_.:@+-]{1,40}$/.test(s) ? s : '';
+}
+async function msgOwl(base, endpoint, payload, apiKey) {
+  const res = await fetch(`${base}${endpoint}`, {
     method: 'POST',
-    headers: {
-      'Authorization': `AccessKey ${apiKey}`,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
+    headers: { 'Authorization': `AccessKey ${apiKey}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify(payload),
   });
   let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = { message: await res.text().catch(() => 'Unexpected response from MsgOwl') };
-  }
+  try { data = await res.json(); } catch { data = { message: await res.text().catch(() => 'Unexpected MsgOwl response') }; }
   return { status: res.status, ok: res.ok, data };
+}
+
+// ---------- Firebase ----------
+async function lookupUid(idToken) {
+  if (!idToken) return null;
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FB_WEB_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
+  });
+  if (!r.ok) return null;
+  const u = (((await r.json()) || {}).users || [])[0];
+  return u && u.localId ? u.localId : null;
+}
+async function fsGet(path, token) {
+  const r = await fetch(`${FS_BASE}/${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`read ${path.split('/')[0]} failed (${r.status})`);
+  return (await r.json()).fields || {};
+}
+const sv = (f, k) => (f && f[k] && (f[k].stringValue ?? f[k].booleanValue ?? f[k].integerValue)) ?? null;
+
+let botCache = null; // { token, uid, exp }
+async function botLogin(env) {
+  if (botCache && botCache.exp > Date.now() + 60000) return botCache;
+  if (!env.OTP_BOT_EMAIL || !env.OTP_BOT_PASSWORD) throw new Error('Worker login is not set up (OTP_BOT_EMAIL / OTP_BOT_PASSWORD).');
+  const body = JSON.stringify({ email: env.OTP_BOT_EMAIL, password: env.OTP_BOT_PASSWORD, returnSecureToken: true });
+  let r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB_WEB_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+  let d = await r.json().catch(() => ({}));
+  if (!r.ok && /EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS/.test(JSON.stringify(d))) {
+    const r2 = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB_WEB_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    const d2 = await r2.json().catch(() => ({}));
+    if (r2.ok) { r = r2; d = d2; }
+  }
+  if (!r.ok || !d.idToken) throw new Error('Worker could not sign in to Firebase.');
+  botCache = { token: d.idToken, uid: d.localId, exp: Date.now() + (Number(d.expiresIn) || 3600) * 1000 };
+  return botCache;
+}
+async function botWrite(env, writes) {
+  const bot = await botLogin(env);
+  const r = await fetch(`${FS_BASE.replace(/\/documents$/, '/documents:commit')}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${bot.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes }),
+  });
+  if (!r.ok) throw new Error(`Worker could not save (${r.status}). Is the SMS worker linked on the site?`);
+}
+const docName = (p) => `projects/${FB_PROJECT}/databases/(default)/documents/${p}`;
+
+// Checks the Firebase token for real and that the person is an Admin or Fund staff.
+async function verifyStaff(authHdr) {
+  const idToken = authHdr.slice(7).trim();
+  const uid = await lookupUid(idToken);
+  if (!uid) return null;
+  const link = await fsGet(`uids/${encodeURIComponent(uid)}`, idToken).catch(() => null);
+  const memberId = sv(link, 'id');
+  if (!memberId) return null;
+  const m = await fsGet(`members/${encodeURIComponent(memberId)}`, idToken).catch(() => null);
+  if (!m || sv(m, 'uid') !== uid) return null;
+  const role = sv(m, 'role');
+  const fundStaff = m.fund && m.fund.booleanValue === true && String(sv(m, 'title') || '').length > 0;
+  return (role === 'admin' || fundStaff) ? { uid, memberId, role } : null;
+}
+
+// Works out which number the code goes to. Errors are shown to the person as they are.
+async function resolveTarget(env, body) {
+  const memberId = cleanMemberId(body.member_id);
+  const purpose = String(body.purpose || '');
+  if (!memberId) throw { status: 400, msg: 'Enter your Member ID.' };
+  if (!['join', 'reset', 'phone'].includes(purpose)) throw { status: 400, msg: 'Unknown request.' };
+  const m = await fsGet(`members/${encodeURIComponent(memberId)}`);
+  if (!m) throw { status: 404, msg: 'That Member ID is not on the list. Check it, or ask the site admin.' };
+  const joined = m.joined && m.joined.booleanValue === true;
+  if (purpose === 'join' && joined) throw { status: 409, msg: 'That Member ID already has an account. Sign in instead.' };
+  if (purpose === 'reset' && !joined) throw { status: 409, msg: 'That Member ID has no account yet. Tap Create account.' };
+  if (purpose === 'phone') {
+    // A signed-in member confirming a new number for their own account
+    const uid = await lookupUid(body.idToken);
+    if (!uid || sv(m, 'uid') !== uid) throw { status: 401, msg: 'Sign in again, then add your number.' };
+    const phone = normalizeMaldivesPhone(body.phone);
+    if (!phone) throw { status: 400, msg: 'Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).' };
+    return { memberId, purpose, phone };
+  }
+  const bot = await botLogin(env);
+  const p = await fsGet(`phones/${encodeURIComponent(memberId)}`, bot.token).catch(() => { throw { status: 503, msg: 'SMS codes are not ready yet. Ask an admin to link the SMS worker.' }; });
+  const phone = normalizeMaldivesPhone(sv(p, 'phone'));
+  if (!phone) throw { status: 404, msg: 'No mobile number is listed for this Member ID yet. Ask an admin or the Media Coordinator to add your number.' };
+  return { memberId, purpose, phone };
+}
+
+function limitOk(memberId, phone) {
+  const key = memberId + '|' + phone;
+  const wait = COOLDOWN_MS - (Date.now() - (lastSentAt.get(key) || 0));
+  if (wait > 0) return { ok: false, retry: Math.ceil(wait / 1000) };
+  const day = new Date().toISOString().slice(0, 10);
+  const c = sentToday.get(memberId);
+  if (c && c.day === day && c.n >= MAX_PER_DAY) return { ok: false, retry: 3600, daily: true };
+  return { ok: true };
+}
+function noteSent(memberId, phone) {
+  lastSentAt.set(memberId + '|' + phone, Date.now());
+  const day = new Date().toISOString().slice(0, 10);
+  const c = sentToday.get(memberId);
+  sentToday.set(memberId, c && c.day === day ? { day, n: c.n + 1 } : { day, n: 1 });
+}
+
+async function sendCode(env, phone, keys, resendId) {
+  // MsgOwl OTP API first; if that key can't use it, send our own code by plain SMS
+  if (!restOtpStore.has(phone) || !keys.rest) {
+    const out = resendId
+      ? await msgOwl(MSGOWL_OTP_BASE, '/resend', { phone_number: phone, id: Number(resendId) }, keys.otp)
+      : await msgOwl(MSGOWL_OTP_BASE, '/send', { phone_number: phone, code_length: 6 }, keys.otp);
+    if (out.ok) { restOtpStore.delete(phone); return { id: out.data.id || resendId || null }; }
+    if (!((out.status === 401 || out.status === 403) && keys.rest)) {
+      throw { status: out.status, msg: (out.data && out.data.message) || `Could not send the code (${out.status})` };
+    }
+  }
+  const code = gen6DigitCode(), sid = Date.now();
+  const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
+  const sms = await msgOwl(MSGOWL_REST_BASE, '/messages', { recipients: phone, sender_id: senderId, body: `Your NPRC verification code is ${code}. Valid for 5 minutes.` }, keys.rest);
+  if (!sms.ok) throw { status: sms.status, msg: (sms.data && sms.data.message) || `Could not send the code (${sms.status})` };
+  restOtpStore.set(phone, { id: sid, code, exp: Date.now() + REST_OTP_TTL_MS, tries: 0 });
+  return { id: sid };
+}
+
+async function checkCode(phone, code, keys) {
+  const rec = restOtpStore.get(phone);
+  if (rec) {
+    if (Date.now() > rec.exp) { restOtpStore.delete(phone); throw { status: 400, msg: 'Code expired. Tap Resend.' }; }
+    rec.tries += 1;
+    if (rec.tries > 5) { restOtpStore.delete(phone); throw { status: 429, msg: 'Too many wrong tries. Ask for a new code.' }; }
+    if (rec.code !== code) throw { status: 400, msg: 'Wrong code. Try again.' };
+    restOtpStore.delete(phone);
+    return true;
+  }
+  const out = await msgOwl(MSGOWL_OTP_BASE, '/verify', { phone_number: phone, code }, keys.otp);
+  if (!out.ok || !(out.data && out.data.status === true)) {
+    throw { status: out.ok ? 400 : out.status, msg: (out.data && out.data.message) || 'Wrong or expired code. Try again.' };
+  }
+  return true;
 }
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders(origin) });
-    }
-
-    const restKey = env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY || '';
-    const otpKey = env.MSGOWL_OTP_API_KEY || env.MSGOWL_API_KEY || env.MSGOWL_REST_API_KEY || '';
+    const keys = {
+      rest: env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY || '',
+      otp: env.MSGOWL_OTP_API_KEY || env.MSGOWL_API_KEY || env.MSGOWL_REST_API_KEY || '',
+    };
 
     if (request.method === 'GET' && (path === '/' || path === '/health')) {
-      return json({
-        ok: true,
-        service: 'nprc-msgowl-otp',
-        configured: !!otpKey,
-        sms_configured: !!restKey,
-        sender_id: env.MSGOWL_SENDER_ID || 'NPRC',
-      }, 200, origin);
+      return json({ ok: true, service: 'nprc-msgowl-otp', configured: !!keys.otp, sms_configured: !!keys.rest, bot_configured: !!(env.OTP_BOT_EMAIL && env.OTP_BOT_PASSWORD) }, 200, origin);
     }
-
-    if (request.method !== 'POST') {
-      return json({ ok: false, error: 'Method not allowed' }, 405, origin);
+    if (request.method === 'GET' && path === '/bot-uid') {
+      try { const b = await botLogin(env); return json({ ok: true, uid: b.uid }, 200, origin); }
+      catch (e) { return json({ ok: false, error: e.message }, 503, origin); }
     }
+    if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405, origin);
 
     let body = {};
+    try { body = await request.json(); } catch { return json({ ok: false, error: 'Invalid JSON body' }, 400, origin); }
+
     try {
-      body = await request.json();
-    } catch {
-      return json({ ok: false, error: 'Invalid JSON body' }, 400, origin);
-    }
-
-    // 0. POST /sms/send -> Direct or bulk SMS via MsgOwl REST API (requires Firebase Bearer token)
-    if (path === '/sms/send' || path === '/messages') {
-      if (!restKey) {
-        return json({ ok: false, error: 'SMS service is not configured yet (missing MSGOWL_REST_API_KEY secret).' }, 503, origin);
-      }
-      const authHdr = request.headers.get('Authorization') || '';
-      if (!authHdr.startsWith('Bearer ') || authHdr.length < 40) {
-        return json({ ok: false, error: 'Admin authentication required to send SMS.' }, 401, origin);
-      }
-      const staff = await verifyStaff(authHdr).catch(() => null);
-      if (!staff) {
-        return json({ ok: false, error: 'Only Admins and Fund staff can send SMS.' }, 403, origin);
-      }
-      if (rawRecipsCount(body) > 300) {
-        return json({ ok: false, error: 'Too many recipients in one send (max 300).' }, 400, origin);
-      }
-      const rawRecips = Array.isArray(body.recipients) ? body.recipients : [body.recipients || body.phone_number || body.phone];
-      const cleanRecips = [...new Set(rawRecips.map(normalizeMaldivesPhone).filter(Boolean))];
-      if (!cleanRecips.length) {
-        return json({ ok: false, error: 'No valid Maldives mobile numbers provided.' }, 400, origin);
-      }
-      const msgBody = String(body.body || body.message || '').trim();
-      if (!msgBody) {
-        return json({ ok: false, error: 'Message body is required.' }, 400, origin);
-      }
-      // Sender name is fixed on the server so nobody can send as another name
-      const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
-      const res = await fetch(`${MSGOWL_REST_BASE}/messages`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `AccessKey ${restKey}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          recipients: cleanRecips.length === 1 ? cleanRecips[0] : cleanRecips,
-          sender_id: senderId,
-          body: msgBody.slice(0, 900),
-        }),
-      });
-      let data = null;
-      try { data = await res.json(); } catch { data = { message: await res.text().catch(() => 'Unexpected MsgOwl response') }; }
-      if (!res.ok) {
-        return json({ ok: false, error: (data && data.message) || `MsgOwl SMS failed (${res.status})`, details: data }, res.status, origin);
-      }
-      return json({ ok: true, sent: cleanRecips.length, recipients: cleanRecips, data }, 200, origin);
-    }
-
-    if (!otpKey) {
-      return json({ ok: false, error: 'OTP service is not configured yet (add MSGOWL_REST_API_KEY secret in Cloudflare).' }, 503, origin);
-    }
-
-    const phone = normalizeMaldivesPhone(body.phone_number || body.phone);
-    if (!phone) {
-      return json({ ok: false, error: 'Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).' }, 400, origin);
-    }
-
-    // 1. POST /send -> Send 6-digit OTP via MsgOwl
-    if (path === '/send' || path === '/otp/send') {
-      const prev = lastSentAt.get(phone) || 0;
-      const waitMs = COOLDOWN_MS - (Date.now() - prev);
-      if (waitMs > 0) {
-        const retryAfter = Math.ceil(waitMs / 1000);
-        return json({ ok: false, error: `Please wait ${retryAfter}s before requesting another code.`, retry_after: retryAfter }, 429, origin);
-      }
-
-      const out = await callMsgOwl('/send', {
-        phone_number: phone,
-        code_length: 6,
-      }, otpKey);
-
-      // Automatic fallback: if only a REST API key is configured and otp.msgowl.com returns 401/403,
-      // generate a 6-digit code and deliver it directly through MsgOwl REST SMS (/messages).
-      if (!out.ok && (out.status === 401 || out.status === 403) && restKey) {
-        const code = gen6DigitCode();
-        const sid = Date.now();
+      // Direct or bulk SMS (Admin / Fund staff only)
+      if (path === '/sms/send' || path === '/messages') {
+        if (!keys.rest) return json({ ok: false, error: 'SMS service is not configured yet (missing MSGOWL_REST_API_KEY secret).' }, 503, origin);
+        const authHdr = request.headers.get('Authorization') || '';
+        if (!authHdr.startsWith('Bearer ') || authHdr.length < 40) return json({ ok: false, error: 'Admin authentication required to send SMS.' }, 401, origin);
+        const staff = await verifyStaff(authHdr).catch(() => null);
+        if (!staff) return json({ ok: false, error: 'Only Admins and Fund staff can send SMS.' }, 403, origin);
+        const raw = Array.isArray(body.recipients) ? body.recipients : [body.recipients || body.phone_number || body.phone];
+        if (raw.length > 300) return json({ ok: false, error: 'Too many recipients in one send (max 300).' }, 400, origin);
+        const recips = [...new Set(raw.map(normalizeMaldivesPhone).filter(Boolean))];
+        if (!recips.length) return json({ ok: false, error: 'No valid Maldives mobile numbers provided.' }, 400, origin);
+        const msgBody = String(body.body || body.message || '').trim();
+        if (!msgBody) return json({ ok: false, error: 'Message body is required.' }, 400, origin);
         const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
-        const smsOut = await sendRestSms([phone], `Your NPRC verification code is ${code}. Valid for 5 minutes.`, senderId, restKey);
-        if (!smsOut.ok) {
-          return json({ ok: false, error: (smsOut.data && smsOut.data.message) || `Could not send OTP SMS (${smsOut.status})` }, smsOut.status, origin);
+        const out = await msgOwl(MSGOWL_REST_BASE, '/messages', { recipients: recips.length === 1 ? recips[0] : recips, sender_id: senderId, body: msgBody.slice(0, 900) }, keys.rest);
+        if (!out.ok) return json({ ok: false, error: (out.data && out.data.message) || `MsgOwl SMS failed (${out.status})`, details: out.data }, out.status, origin);
+        return json({ ok: true, sent: recips.length, recipients: recips, data: out.data }, 200, origin);
+      }
+
+      if (!keys.otp) return json({ ok: false, error: 'SMS codes are not set up yet (missing MsgOwl key).' }, 503, origin);
+
+      if (path === '/otp/start' || path === '/otp/resend') {
+        const t = await resolveTarget(env, body);
+        const lim = limitOk(t.memberId, t.phone);
+        if (!lim.ok) return json({ ok: false, error: lim.daily ? 'Too many codes today for this Member ID. Try again tomorrow.' : `Please wait ${lim.retry}s before asking for another code.`, retry_after: lim.retry }, 429, origin);
+        const sent = await sendCode(env, t.phone, keys, path === '/otp/resend' ? body.id : null);
+        noteSent(t.memberId, t.phone);
+        return json({ ok: true, id: sent.id, masked: maskPhone(t.phone) }, 200, origin);
+      }
+
+      if (path === '/otp/verify') {
+        const code = String(body.code || '').replace(/\D/g, '');
+        if (code.length < 4 || code.length > 8) return json({ ok: false, error: 'Enter the 6-digit code sent to your mobile.' }, 400, origin);
+        const uid = await lookupUid(body.idToken);
+        if (!uid) return json({ ok: false, error: 'Login check failed. Try again.' }, 401, origin);
+        const t = await resolveTarget(env, body);
+        await checkCode(t.phone, code, keys);
+        const writes = [{
+          update: { name: docName(`otpok/${t.memberId}`), fields: { uid: { stringValue: uid }, purpose: { stringValue: t.purpose }, phone: { stringValue: t.phone } } },
+          updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+        }];
+        if (t.purpose === 'phone') {
+          writes.push({
+            update: { name: docName(`phones/${t.memberId}`), fields: { id: { stringValue: t.memberId }, phone: { stringValue: t.phone }, by: { stringValue: 'SMS check' } } },
+            updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+          });
         }
-        restOtpStore.set(phone, { id: sid, code, exp: Date.now() + REST_OTP_TTL_MS, tries: 0 });
-        lastSentAt.set(phone, Date.now());
-        return json({ ok: true, id: sid, phone_number: phone, mode: 'rest_sms' }, 200, origin);
+        await botWrite(env, writes);
+        return json({ ok: true, verified: true, masked: maskPhone(t.phone) }, 200, origin);
       }
 
-      if (!out.ok) {
-        const msg = (out.data && out.data.message) || `Could not send OTP (${out.status})`;
-        return json({ ok: false, error: msg, retry_after: out.data && out.data.retry_after }, out.status, origin);
-      }
-
-      restOtpStore.delete(phone);
-      lastSentAt.set(phone, Date.now());
-      return json({
-        ok: true,
-        id: out.data.id,
-        phone_number: out.data.phone_number || phone,
-        message_id: out.data.message_id || null,
-      }, 200, origin);
+      return json({ ok: false, error: 'Not found' }, 404, origin);
+    } catch (e) {
+      const status = (e && e.status) || 500;
+      return json({ ok: false, error: (e && (e.msg || e.message)) || 'Something went wrong. Try again.' }, status, origin);
     }
-
-    // 2. POST /resend -> Resend existing OTP session
-    if (path === '/resend' || path === '/otp/resend') {
-      const id = Number(body.id);
-      if (!Number.isFinite(id) || id <= 0) {
-        return json({ ok: false, error: 'Missing OTP session id.' }, 400, origin);
-      }
-
-      const prev = lastSentAt.get(phone) || 0;
-      const waitMs = COOLDOWN_MS - (Date.now() - prev);
-      if (waitMs > 0) {
-        const retryAfter = Math.ceil(waitMs / 1000);
-        return json({ ok: false, error: `Please wait ${retryAfter}s before resending.`, retry_after: retryAfter }, 429, origin);
-      }
-
-      if (restOtpStore.has(phone) && restKey) {
-        const code = gen6DigitCode();
-        const sid = Date.now();
-        const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
-        const smsOut = await sendRestSms([phone], `Your NPRC verification code is ${code}. Valid for 5 minutes.`, senderId, restKey);
-        if (!smsOut.ok) {
-          return json({ ok: false, error: (smsOut.data && smsOut.data.message) || `Could not resend OTP SMS (${smsOut.status})` }, smsOut.status, origin);
-        }
-        restOtpStore.set(phone, { id: sid, code, exp: Date.now() + REST_OTP_TTL_MS, tries: 0 });
-        lastSentAt.set(phone, Date.now());
-        return json({ ok: true, id: sid, phone_number: phone, mode: 'rest_sms' }, 200, origin);
-      }
-
-      const out = await callMsgOwl('/resend', {
-        phone_number: phone,
-        id,
-      }, otpKey);
-
-      if (!out.ok) {
-        const msg = (out.data && out.data.message) || `Could not resend OTP (${out.status})`;
-        return json({ ok: false, error: msg, retry_after: out.data && out.data.retry_after }, out.status, origin);
-      }
-
-      lastSentAt.set(phone, Date.now());
-      return json({
-        ok: true,
-        id: out.data.id || id,
-        phone_number: out.data.phone_number || phone,
-        message_id: out.data.message_id || null,
-      }, 200, origin);
-    }
-
-    // 3. POST /verify -> Verify 6-digit OTP code
-    if (path === '/verify' || path === '/otp/verify') {
-      const code = String(body.code || '').replace(/\D/g, '');
-      if (code.length < 4 || code.length > 8) {
-        return json({ ok: false, error: 'Enter the 6-digit code sent to your mobile.' }, 400, origin);
-      }
-
-      const localRec = restOtpStore.get(phone);
-      if (localRec) {
-        if (Date.now() > localRec.exp) {
-          restOtpStore.delete(phone);
-          return json({ ok: false, verified: false, error: 'OTP code expired. Please tap Resend OTP.' }, 400, origin);
-        }
-        localRec.tries += 1;
-        if (localRec.tries > 5) {
-          restOtpStore.delete(phone);
-          return json({ ok: false, verified: false, error: 'Too many wrong attempts. Please request a new OTP.' }, 429, origin);
-        }
-        if (localRec.code !== code) {
-          return json({ ok: false, verified: false, error: 'Wrong OTP code. Please try again.' }, 400, origin);
-        }
-        restOtpStore.delete(phone);
-        return json({ ok: true, verified: true, id: localRec.id, phone_number: phone, mode: 'rest_sms' }, 200, origin);
-      }
-
-      const out = await callMsgOwl('/verify', {
-        phone_number: phone,
-        code,
-      }, otpKey);
-
-      if (!out.ok || !(out.data && out.data.status === true)) {
-        const msg = (out.data && out.data.message) || 'Wrong or expired OTP code. Please try again.';
-        return json({ ok: false, verified: false, error: msg }, out.ok ? 400 : out.status, origin);
-      }
-
-      return json({
-        ok: true,
-        verified: true,
-        id: out.data.id || null,
-        phone_number: out.data.phone_number || phone,
-      }, 200, origin);
-    }
-
-    return json({ ok: false, error: 'Not found' }, 404, origin);
   },
 };
