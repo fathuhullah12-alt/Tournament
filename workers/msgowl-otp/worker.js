@@ -18,9 +18,36 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1',
 ]);
 
-// Soft per-isolate cooldown (45 seconds per phone number)
+// Soft per-isolate cooldown (45 seconds per phone number) & REST-SMS OTP fallback store
 const lastSentAt = new Map();
+const restOtpStore = new Map(); // phone -> { id, code, exp, tries }
 const COOLDOWN_MS = 45 * 1000;
+const REST_OTP_TTL_MS = 5 * 60 * 1000;
+
+function gen6DigitCode() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+
+async function sendRestSms(recipients, msgBody, senderId, apiKey) {
+  const res = await fetch(`${MSGOWL_REST_BASE}/messages`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `AccessKey ${apiKey}`,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+    body: JSON.stringify({
+      recipients: recipients.length === 1 ? recipients[0] : recipients,
+      sender_id: senderId,
+      body: msgBody.slice(0, 900),
+    }),
+  });
+  let data = null;
+  try { data = await res.json(); } catch { data = { message: await res.text().catch(() => 'Unexpected MsgOwl response') }; }
+  return { status: res.status, ok: res.ok, data };
+}
 
 function corsHeaders(origin) {
   let allow = 'https://noonuprc.com';
@@ -89,12 +116,15 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
+    const restKey = env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY || '';
+    const otpKey = env.MSGOWL_OTP_API_KEY || env.MSGOWL_API_KEY || env.MSGOWL_REST_API_KEY || '';
+
     if (request.method === 'GET' && (path === '/' || path === '/health')) {
       return json({
         ok: true,
         service: 'nprc-msgowl-otp',
-        configured: !!env.MSGOWL_API_KEY,
-        sms_configured: !!(env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY),
+        configured: !!otpKey,
+        sms_configured: !!restKey,
         sender_id: env.MSGOWL_SENDER_ID || 'NPRC',
       }, 200, origin);
     }
@@ -112,7 +142,6 @@ export default {
 
     // 0. POST /sms/send -> Direct or bulk SMS via MsgOwl REST API (requires Firebase Bearer token)
     if (path === '/sms/send' || path === '/messages') {
-      const restKey = env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY;
       if (!restKey) {
         return json({ ok: false, error: 'SMS service is not configured yet (missing MSGOWL_REST_API_KEY secret).' }, 503, origin);
       }
@@ -151,8 +180,8 @@ export default {
       return json({ ok: true, sent: cleanRecips.length, recipients: cleanRecips, data }, 200, origin);
     }
 
-    if (!env.MSGOWL_API_KEY) {
-      return json({ ok: false, error: 'OTP service is not configured yet (missing MSGOWL_API_KEY secret).' }, 503, origin);
+    if (!otpKey) {
+      return json({ ok: false, error: 'OTP service is not configured yet (add MSGOWL_REST_API_KEY secret in Cloudflare).' }, 503, origin);
     }
 
     const phone = normalizeMaldivesPhone(body.phone_number || body.phone);
@@ -172,13 +201,29 @@ export default {
       const out = await callMsgOwl('/send', {
         phone_number: phone,
         code_length: 6,
-      }, env.MSGOWL_API_KEY);
+      }, otpKey);
+
+      // Automatic fallback: if only a REST API key is configured and otp.msgowl.com returns 401/403,
+      // generate a 6-digit code and deliver it directly through MsgOwl REST SMS (/messages).
+      if (!out.ok && (out.status === 401 || out.status === 403) && restKey) {
+        const code = gen6DigitCode();
+        const sid = Date.now();
+        const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
+        const smsOut = await sendRestSms([phone], `Your NPRC verification code is ${code}. Valid for 5 minutes.`, senderId, restKey);
+        if (!smsOut.ok) {
+          return json({ ok: false, error: (smsOut.data && smsOut.data.message) || `Could not send OTP SMS (${smsOut.status})` }, smsOut.status, origin);
+        }
+        restOtpStore.set(phone, { id: sid, code, exp: Date.now() + REST_OTP_TTL_MS, tries: 0 });
+        lastSentAt.set(phone, Date.now());
+        return json({ ok: true, id: sid, phone_number: phone, mode: 'rest_sms' }, 200, origin);
+      }
 
       if (!out.ok) {
         const msg = (out.data && out.data.message) || `Could not send OTP (${out.status})`;
         return json({ ok: false, error: msg, retry_after: out.data && out.data.retry_after }, out.status, origin);
       }
 
+      restOtpStore.delete(phone);
       lastSentAt.set(phone, Date.now());
       return json({
         ok: true,
@@ -202,10 +247,23 @@ export default {
         return json({ ok: false, error: `Please wait ${retryAfter}s before resending.`, retry_after: retryAfter }, 429, origin);
       }
 
+      if (restOtpStore.has(phone) && restKey) {
+        const code = gen6DigitCode();
+        const sid = Date.now();
+        const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
+        const smsOut = await sendRestSms([phone], `Your NPRC verification code is ${code}. Valid for 5 minutes.`, senderId, restKey);
+        if (!smsOut.ok) {
+          return json({ ok: false, error: (smsOut.data && smsOut.data.message) || `Could not resend OTP SMS (${smsOut.status})` }, smsOut.status, origin);
+        }
+        restOtpStore.set(phone, { id: sid, code, exp: Date.now() + REST_OTP_TTL_MS, tries: 0 });
+        lastSentAt.set(phone, Date.now());
+        return json({ ok: true, id: sid, phone_number: phone, mode: 'rest_sms' }, 200, origin);
+      }
+
       const out = await callMsgOwl('/resend', {
         phone_number: phone,
         id,
-      }, env.MSGOWL_API_KEY);
+      }, otpKey);
 
       if (!out.ok) {
         const msg = (out.data && out.data.message) || `Could not resend OTP (${out.status})`;
@@ -228,10 +286,28 @@ export default {
         return json({ ok: false, error: 'Enter the 6-digit code sent to your mobile.' }, 400, origin);
       }
 
+      const localRec = restOtpStore.get(phone);
+      if (localRec) {
+        if (Date.now() > localRec.exp) {
+          restOtpStore.delete(phone);
+          return json({ ok: false, verified: false, error: 'OTP code expired. Please tap Resend OTP.' }, 400, origin);
+        }
+        localRec.tries += 1;
+        if (localRec.tries > 5) {
+          restOtpStore.delete(phone);
+          return json({ ok: false, verified: false, error: 'Too many wrong attempts. Please request a new OTP.' }, 429, origin);
+        }
+        if (localRec.code !== code) {
+          return json({ ok: false, verified: false, error: 'Wrong OTP code. Please try again.' }, 400, origin);
+        }
+        restOtpStore.delete(phone);
+        return json({ ok: true, verified: true, id: localRec.id, phone_number: phone, mode: 'rest_sms' }, 200, origin);
+      }
+
       const out = await callMsgOwl('/verify', {
         phone_number: phone,
         code,
-      }, env.MSGOWL_API_KEY);
+      }, otpKey);
 
       if (!out.ok || !(out.data && out.data.status === true)) {
         const msg = (out.data && out.data.message) || 'Wrong or expired OTP code. Please try again.';
