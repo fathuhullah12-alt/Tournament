@@ -3103,6 +3103,18 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 @keyframes nyIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (min-width: 821px) { .ny-txt strong { font-size: 54px; } .ny-banner { padding: 22px 56px 22px 28px; } }
 @media (prefers-reduced-motion: reduce) { .ny-banner, .ny-sky i { animation: none; } .ny-sky i { opacity: .7; } }
+.ny-txt strong.long { font-size: 34px; line-height: 1.02; }
+@media (min-width: 821px) { .ny-txt strong.long { font-size: 40px; } }
+.ny-banner.th-nat { background: radial-gradient(120% 140% at 100% 0%, rgba(210,16,52,.55) 0%, transparent 55%), linear-gradient(135deg, #0b3d2a 0%, #00753a 60%, #0f8a4a 100%); box-shadow: 0 10px 30px -14px rgba(0,80,40,.7); }
+.ny-banner.th-nat .ny-txt small { color: #ffd1d8; }
+.ny-banner.th-nat .ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #ffe9ec 60%, #ffc2cc 100%); -webkit-background-clip: text; background-clip: text; }
+.ny-banner.th-isl { background: radial-gradient(110% 130% at 100% 0%, rgba(242,199,92,.28) 0%, transparent 55%), linear-gradient(135deg, #062a24 0%, #0b4a3c 55%, #106150 100%); box-shadow: 0 10px 30px -14px rgba(6,42,36,.75); }
+.ny-banner.th-police { background: radial-gradient(120% 140% at 100% 0%, rgba(80,140,255,.35) 0%, transparent 55%), linear-gradient(135deg, #0a1633 0%, #12306b 60%, #1a46a0 100%); }
+.ny-banner.th-police .ny-txt small { color: #a9c8ff; }
+.ny-banner.th-police .ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #dbe7ff 60%, #a9c8ff 100%); -webkit-background-clip: text; background-clip: text; }
+.ny-banner.th-intl { background: radial-gradient(120% 140% at 100% 0%, rgba(120,220,210,.3) 0%, transparent 55%), linear-gradient(135deg, #0b2f3a 0%, #125565 60%, #1a7180 100%); }
+.ny-banner.th-intl .ny-txt small { color: #a6efe4; }
+.ny-banner.th-intl .ny-txt strong { background: linear-gradient(180deg, #ffffff 0%, #e2fbf6 60%, #a6efe4 100%); -webkit-background-clip: text; background-clip: text; }
 .sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
 .sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
 .sms-card .sms-pill::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; }
@@ -4638,9 +4650,9 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <div class="ny-banner" id="ny-banner" hidden role="note">
         <div class="ny-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="ny-txt">
-          <small>Happy New Year</small>
+          <small id="ny-kick">Happy New Year</small>
           <strong id="ny-year">2027</strong>
-          <span>Wishing every member of <b data-brand>Brandname</b> a healthy, winning year ahead.</span>
+          <span id="ny-line">Wishing every member of <b data-brand>Brandname</b> a healthy, winning year ahead.</span>
         </div>
         <button class="ny-x" type="button" id="ny-x" aria-label="Hide"><svg class="i"><use href="#ic-close"/></svg></button>
       </div>
@@ -5344,7 +5356,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.57</span>
+    <span class="site-ver">Version 2.9.58</span>
   </div>
 </footer>
 
@@ -17711,16 +17723,55 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     appId: '1:511407905467:web:08ccc8fe934ff7c2c3e79e'
   };
   var skelDone = false;
-  // New Year greeting: shows Dec 31 to Jan 3 (Maldives time) and hides itself after; members can close it
+  // Special days banner: Maldivian national days, Islamic days and a few international days (Maldives time).
+  // Islamic dates follow the moon and can move a day: update ISLAMIC each year.
   (function () {
     var b = document.getElementById('ny-banner'); if (!b) return;
-    var mv = new Date(Date.now() + 5 * 3600000), mo = mv.getUTCMonth(), d = mv.getUTCDate();
-    var on = (mo === 11 && d === 31) || (mo === 0 && d <= 3) || /[?&]ny=1/.test(location.search);
-    var yr = mo === 11 ? mv.getUTCFullYear() + 1 : mv.getUTCFullYear(), key = 'ny.off.' + yr;
+    function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+    var FIXED = [ // month-day, [kicker, title, line, theme], first year (for "Nth")
+      ['01-01', 'Happy New Year', '{Y}', 'Wishing every member a healthy, winning year ahead.', 'ny'],
+      ['03-08', 'International Women\'s Day', 'Women\'s Day', 'Celebrating the women of our club, our police and our nation.', 'intl'],
+      ['04-07', 'World Health Day', 'Health Day', 'Stay active, stay healthy. See you on the field!', 'intl'],
+      ['04-21', '{N} anniversary', 'MNDF Day', 'Saluting the Maldives National Defence Force.', 'police', 1892],
+      ['05-01', 'Labour Day', 'Workers\' Day', 'Thank you to every hard-working member of our community.', 'intl'],
+      ['05-10', 'Maldives', 'Children\'s Day', 'Wishing all our children a joyful day.', 'intl'],
+      ['06-05', 'World Environment Day', 'Environment Day', 'Protect our islands, our reefs and our ocean.', 'intl'],
+      ['07-26', '{N} anniversary', 'Independence Day', 'Happy Independence Day to every Maldivian. 🇲🇻', 'nat', 1965],
+      ['09-01', '{N} anniversary', 'Police Day', 'Happy anniversary to the Maldives Police Service. Thank you for keeping us safe.', 'police', 2004],
+      ['10-05', 'World Teachers\' Day', 'Teachers\' Day', 'Thank you to every teacher who shaped us.', 'intl'],
+      ['11-03', '{N} anniversary', 'Victory Day', 'Remembering the heroes who defended our nation on 3 November 1988.', 'nat', 1988],
+      ['11-11', '{N} anniversary', 'Republic Day', 'Happy Republic Day, Maldives. 🇲🇻', 'nat', 1968],
+      ['12-10', 'Maldives', 'Fishermen\'s Day', 'Honouring the fishermen who feed our nation.', 'nat'],
+      ['12-31', 'Happy New Year', '{Y+1}', 'Wishing every member a healthy, winning year ahead.', 'ny']
+    ];
+    var ISLAMIC = { // year: [from, to, kicker, title, line, theme]
+      2027: [
+        ['02-09', '03-08', 'Ramadan Mubarak', 'Ramadan 1448', 'Wishing all members a blessed month of fasting and prayer.', 'isl'],
+        ['03-09', '03-11', 'Eid Mubarak', 'Eid ul-Fitr', 'Eid Mubarak to every member and family. 🌙', 'isl'],
+        ['05-15', '05-15', 'Day of Arafah', 'Hajj Day', 'May the prayers of all pilgrims be accepted.', 'isl'],
+        ['05-16', '05-19', 'Eid Mubarak', 'Eid ul-Adha', 'Eid Mubarak to every member and family. 🐑', 'isl'],
+        ['06-06', '06-06', 'Happy Hijri New Year', '1449', 'A new Islamic year. May it bring peace and blessings.', 'isl'],
+        ['08-04', '08-04', 'National Day', 'Qaumee Dhuvas', 'Remembering the victory of Bodu Thakurufaanu. 🇲🇻', 'nat'],
+        ['08-15', '08-15', 'Mawlid al-Nabi', 'Mawlid', 'Celebrating the birth of Prophet Muhammad ﷺ.', 'isl'],
+        ['09-03', '09-03', 'The day Maldives', 'Embraced Islam', 'Celebrating the day the Maldives embraced Islam.', 'isl']
+      ]
+    };
+    var test = (location.search.match(/[?&]day=(\d\d-\d\d)/) || [])[1] || (/[?&]ny=1/.test(location.search) ? '12-31' : '');
+    var mv = new Date(Date.now() + 5 * 3600000), Y = +((test && (location.search.match(/[?&]y=(\d{4})/) || [])[1]) || mv.getUTCFullYear());
+    var md = test || ('0' + (mv.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + mv.getUTCDate()).slice(-2);
+    var hit = null;
+    FIXED.forEach(function (f) { if (f[0] === md) hit = { k: f[1], t: f[2], l: f[3], th: f[4], y0: f[5] }; });
+    if (!hit && (md === '01-02' || md === '01-03')) hit = { k: 'Happy New Year', t: '{Y}', l: FIXED[0][3], th: 'ny' };
+    (ISLAMIC[Y] || []).forEach(function (f) { if (md >= f[0] && md <= f[1] && (!hit || f[0] === f[1])) hit = { k: f[2], t: f[3], l: f[4], th: f[5] }; });
+    if (!hit) return;
+    function fill(x) { return x.replace('{Y+1}', Y + 1).replace('{Y}', Y).replace('{N}', hit.y0 ? ord(Y - hit.y0) : ''); }
+    var title = fill(hit.t), key = 'day.off.' + Y + '.' + title;
     var off = false; try { off = localStorage.getItem(key) === '1'; } catch (e) {}
-    if (!on || (off && !/[?&]ny=1/.test(location.search))) return;
-    document.getElementById('ny-year').textContent = yr;
-    b.hidden = false;
+    if (off && !test) return;
+    document.getElementById('ny-kick').textContent = fill(hit.k);
+    var tEl = document.getElementById('ny-year'); tEl.textContent = title; tEl.classList.toggle('long', title.length > 6);
+    document.getElementById('ny-line').textContent = hit.l;
+    b.className = 'ny-banner th-' + hit.th; b.hidden = false;
     document.getElementById('ny-x').addEventListener('click', function () { b.hidden = true; try { localStorage.setItem(key, '1'); } catch (e) {} });
   })();
   var FB_MODE = !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol);
