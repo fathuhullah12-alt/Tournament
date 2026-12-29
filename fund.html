@@ -2178,9 +2178,9 @@ function renderFund(){
   setFundTab(fundTab);
   // pay form
   const pm=$('pMem').value,pt=$('pTo').value,hadTo=$('pTo').options.length;
-  $('pMem').innerHTML=elig.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')||'<option value="">Assign members to a category first</option>';
+  $('pMem').innerHTML=elig.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.name!==m.id?' · '+esc(m.id):''}</option>`).join('')||'<option value="">Assign members to a category first</option>';
   if(elig.some(m=>m.id===pm))$('pMem').value=pm;
-  $('pTo').innerHTML=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
+  $('pTo').innerHTML=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.name!==m.id?' · '+esc(m.id):''}</option>`).join('')+'<option value="">Club bank account</option>';
   if(hadTo&&[...$('pTo').options].some(o=>o.value===pt))$('pTo').value=pt;
   payTotal();
 }
@@ -2211,7 +2211,7 @@ $('payForm').onsubmit=e=>{e.preventDefault();
 function openMonthPayModal(mid,k){
   const mem=S.members.find(m=>m.id===mid);if(!mem)return;
   const tx=paidFor(mid,k);
-  const cols=S.members.filter(m=>m.collector).map(c=>`<option value="${esc(c.id)}"${(tx?tx.to:'')===c.id?' selected':''}>${esc(c.name)}</option>`).join('')+`<option value=""${!(tx&&tx.to)?' selected':''}>Club bank account</option>`;
+  const cols=S.members.filter(m=>m.collector).map(c=>`<option value="${esc(c.id)}"${(tx?tx.to:'')===c.id?' selected':''}>${esc(c.name)}${c.name!==c.id?' · '+esc(c.id):''}</option>`).join('')+`<option value=""${!(tx&&tx.to)?' selected':''}>Club bank account</option>`;
   let sh=$('mpSheet');if(!sh){sh=document.createElement('div');sh.id='mpSheet';sh.className='wsh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');document.body.appendChild(sh)}
   sh.innerHTML=`<div class="wsh-b"><div class="wsh-h">${av(mem.name)}<div><b>${esc(mem.name)} · ${esc(ymLabel(k))}</b><small>${tx?'Edit recorded payment':'Record 1 or multiple months starting '+esc(ymLabel(k))}</small></div><button type="button" class="wsh-x" data-mpx aria-label="Close">${ic('x')}</button></div>
    <form id="mpForm" class="form" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
@@ -2635,12 +2635,12 @@ function renderSlips(){
       <button type="button" class="tx-kpi${slipStPill===''?' on':''}" data-spst=""><small>Total Slips Value</small><b class="num">${money(allAmt)}</b></button>`;
   }
   setSlipTab(slipTab);
-  const opts=S.members.filter(m=>ROLE!=='member'||m.id===ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  const opts=S.members.filter(m=>ROLE!=='member'||m.id===ME.id).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.name!==m.id?' · '+esc(m.id):''}</option>`).join('');
   const keep=(id,html)=>{const had=$(id).options.length,v=$(id).value;$(id).innerHTML=html;if(had&&[...$(id).options].some(o=>o.value===v))$(id).value=v};
   keep('sMem',opts||'<option value="">Add members first</option>');
-  const cols=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>';
+  const cols=S.members.filter(m=>m.collector).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.name!==m.id?' · '+esc(m.id):''}</option>`).join('')+'<option value="">Club bank account</option>';
   // You can't send a slip to yourself: nobody could confirm it
-  keep('sTo',S.members.filter(m=>m.collector&&!(CLOUD&&ME&&m.id===ME.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="">Club bank account</option>');keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
+  keep('sTo',S.members.filter(m=>m.collector&&!(CLOUD&&ME&&m.id===ME.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.name!==m.id?' · '+esc(m.id):''}</option>`).join('')+'<option value="">Club bank account</option>');keep('rWho','<option value="*">Everyone</option>'+cols);keep('mWho',opts);
   if(CLOUD&&ME){if(![...$('mWho').options].some(o=>o.value===ME.id))$('mWho').insertAdjacentHTML('beforeend',`<option value="${esc(ME.id)}">${esc(ME.name)}</option>`);$('mWho').value=ME.id;$('mWho').closest('.pick').hidden=true}
   const mid=$('mWho').value,seen=seenSet(),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const when=t=>{const m=String(t||'').match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d:\d\d)/);return m?`${+m[3]} ${MN[+m[2]-1]}, ${m[4]}`:esc(t||'')};
