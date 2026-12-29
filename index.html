@@ -6427,16 +6427,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <label class="field"><span>Member ID</span><input id="au-id" type="text" maxlength="40" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="The ID you were given"></label>
       <div class="id-match" id="au-match" hidden><span class="ac-avatar" id="au-match-av"></span><div><small>Welcome</small><strong id="au-match-name"></strong></div></div>
       <label class="field" id="au-name-row" hidden><span>Your name</span><input id="au-name" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Ali Hassan"></label>
-      <label class="field" id="au-wa-row" hidden><span>WhatsApp number</span><input id="au-wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 7771234"></label>
+      <label class="field" id="au-wa-row" hidden><span>Mobile number (for SMS OTP)</span><input id="au-wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 7771234"></label>
       <label class="field"><span>Password</span><input id="au-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></label>
       <label class="field" id="au-pass2-row" hidden><span>Password again</span><input id="au-pass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Type the same password"></label>
       <label class="stay"><input id="au-stay" type="checkbox" checked><span class="stay-box"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Stay signed in</span></label>
       <p class="auth-reset" id="au-reset-note" hidden>Your password was reset. Type a new password to sign in.</p>
       <div class="jr-step" id="au-code-step" hidden>
-        <span class="jr-ic"><svg class="i"><use href="#ic-whatsapp"/></svg></span>
-        <p><b>Almost done</b>We asked the club admins to check it's you. They will send a 6-digit code to your WhatsApp <strong id="au-code-wa"></strong>. Type it here to finish.</p>
-        <label class="field"><span>Code from WhatsApp</span><input id="au-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digits"></label>
-        <small class="hint">No code yet? You can close this and come back later. Tap Create account, enter the same ID and password, and you'll return here.</small>
+        <span class="jr-ic"><svg class="i"><use href="#ic-phone-dl"/></svg></span>
+        <p><b>Verify your mobile number</b>We sent a 6-digit SMS OTP code to <strong id="au-code-wa"></strong>. Enter it below to finish creating your account.</p>
+        <label class="field"><span>6-digit SMS OTP code</span><input id="au-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:.28em;"></label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" class="link-btn" id="au-otp-resend" disabled>Resend OTP (60s)</button>
+          <button type="button" class="link-btn" id="au-otp-back">Change number</button>
+        </div>
       </div>
       <em class="err" id="au-err" hidden></em>
       <p class="auth-ok" id="au-ok" hidden></p>
@@ -18344,13 +18347,113 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
   }
   var joinPassed = {};
+  // ---- MsgOwl Mobile SMS OTP for first-time member signup ----
+  var MSGOWL_OTP_WORKER = 'https://nprc-otp.alippalheys-moviebox.workers.dev';
+  var otpStep = null, otpCdTimer = null;
+  function otpWorkerBase() {
+    var custom = (prefs && prefs.otpWorkerUrl) ? String(prefs.otpWorkerUrl).trim().replace(/\/+$/, '') : '';
+    return custom || MSGOWL_OTP_WORKER;
+  }
+  function normMvPhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (/^[79]\d{6}$/.test(d)) return '960' + d;
+    if (/^960[79]\d{6}$/.test(d)) return d;
+    if (/^00960[79]\d{6}$/.test(d)) return d.slice(2);
+    return '';
+  }
+  function fmtMvPhone(p960) {
+    var s = String(p960 || '');
+    return s.length === 10 ? ('+960 ' + s.slice(3, 6) + '-' + s.slice(6)) : s;
+  }
+  async function otpApi(ep, payload) {
+    var res = await fetch(otpWorkerBase() + ep, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok || (data && data.ok === false)) {
+      throw { msg: (data && (data.error || data.message)) || ('OTP request failed (' + res.status + ')'), retry_after: data && data.retry_after };
+    }
+    return data || { ok: true };
+  }
+  function startOtpCooldown(sec) {
+    clearInterval(otpCdTimer);
+    var left = Math.max(1, Math.round(sec || 60));
+    var rb = document.getElementById('au-otp-resend');
+    if (!rb) return;
+    function tick() {
+      if (left <= 0) {
+        clearInterval(otpCdTimer);
+        rb.disabled = false;
+        rb.textContent = 'Resend OTP';
+      } else {
+        rb.disabled = true;
+        rb.textContent = 'Resend OTP (' + left + 's)';
+        left--;
+      }
+    }
+    tick();
+    otpCdTimer = setInterval(tick, 1000);
+  }
+  function showOtpStep(st) {
+    otpStep = st;
+    document.getElementById('au-code-wa').textContent = fmtMvPhone(st.phone);
+    document.getElementById('au-code').value = '';
+    document.getElementById('au-code-step').hidden = false;
+    document.getElementById('au-err').hidden = true;
+    document.getElementById('au-ok').hidden = true;
+    ['au-id', 'au-name', 'au-wa', 'au-pass', 'au-pass2'].forEach(function (fid) {
+      var inp = document.getElementById(fid);
+      if (inp && inp.closest('.field')) inp.closest('.field').style.display = 'none';
+    });
+    document.getElementById('au-match').hidden = true;
+    var stay = document.querySelector('#auth-form .stay'); if (stay) stay.style.display = 'none';
+    document.getElementById('au-submit').textContent = 'Verify & Sign in';
+    startOtpCooldown(60);
+    setTimeout(function () { document.getElementById('au-code').focus(); }, 40);
+  }
+  function clearOtpStep() {
+    otpStep = null;
+    clearInterval(otpCdTimer);
+    document.getElementById('au-code-step').hidden = true;
+    ['au-id', 'au-name', 'au-wa', 'au-pass', 'au-pass2'].forEach(function (fid) {
+      var inp = document.getElementById(fid);
+      if (inp && inp.closest('.field')) inp.closest('.field').style.display = '';
+    });
+    var stay = document.querySelector('#auth-form .stay'); if (stay) stay.style.display = '';
+  }
+  document.getElementById('au-otp-back').addEventListener('click', function () {
+    clearOtpStep();
+    syncIdMatch();
+    document.getElementById('au-submit').textContent = 'Send OTP & Create account';
+    document.getElementById('au-wa').focus();
+  });
+  document.getElementById('au-otp-resend').addEventListener('click', function () {
+    if (!otpStep) return;
+    var rb = document.getElementById('au-otp-resend'), err = document.getElementById('au-err'), ok = document.getElementById('au-ok');
+    rb.disabled = true; rb.textContent = 'Sending…'; err.hidden = true; ok.hidden = true;
+    var call = otpStep.otpId ? otpApi('/resend', { phone_number: otpStep.phone, id: otpStep.otpId }) : otpApi('/send', { phone_number: otpStep.phone });
+    call.then(function (d) {
+      if (d && d.id) otpStep.otpId = d.id;
+      ok.textContent = 'A new 6-digit OTP code was sent to ' + fmtMvPhone(otpStep.phone) + '.';
+      ok.hidden = false;
+      startOtpCooldown(60);
+    }, function (e) {
+      err.textContent = (e && e.msg) || 'Could not resend OTP. Please try again.';
+      err.hidden = false;
+      startOtpCooldown((e && e.retry_after) || 15);
+    });
+  });
   function setAuthMode(mode) {
     if (joinStep) endCodeStep(true);
+    if (otpStep) clearOtpStep();
     authMode = mode;
     document.querySelectorAll('[data-auth-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.authMode === mode ? 'true' : 'false'); });
     var up = mode !== 'signin', owner = mode === 'owner';
     document.getElementById('au-title').textContent = owner ? 'Set up your site' : up ? 'Create account' : 'Sign in';
-    document.getElementById('au-submit').textContent = owner ? 'Create owner account' : up ? 'Create account' : 'Sign in';
+    document.getElementById('au-submit').textContent = owner ? 'Create owner account' : up ? 'Send OTP & Create account' : 'Sign in';
     if (owner) document.getElementById('au-sub').textContent = 'No one owns this site yet. Pick your member ID, name and password. You become its admin.';
     document.querySelector('#auth-modal .auth-switch').hidden = owner;
     document.getElementById('au-note').hidden = FB_MODE;
@@ -18435,7 +18538,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     }
     document.getElementById('au-name-row').hidden = !(ok && !m.name);
     var rm = authMode === 'signin' ? memberById(cleanId(document.getElementById('au-id').value)) : null;
-    document.getElementById('au-wa-row').hidden = true;
+    document.getElementById('au-wa-row').hidden = !(up && !otpStep);
     document.getElementById('au-reset-note').hidden = !(rm && rm.joined && rm.reset);
     syncPass2();
   }
@@ -18448,10 +18551,64 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var err = document.getElementById('au-err');
     function fail(msg, id) { err.textContent = msg; err.hidden = false; if (id) document.getElementById(id).focus(); }
     if (joinStep) return finishJoin(fail);
+    if (otpStep) {
+      var code = document.getElementById('au-code').value.replace(/\D/g, '');
+      if (code.length !== 6) return fail('Enter the 6-digit SMS OTP code sent to ' + fmtMvPhone(otpStep.phone) + '.', 'au-code');
+      var btn = document.getElementById('au-submit');
+      if (btn.disabled) return;
+      btn.disabled = true; btn.classList.add('is-busy');
+      var st = otpStep;
+      otpApi('/verify', { phone_number: st.phone, code: code }).then(function (res) {
+        if (!(res && res.verified)) throw { msg: 'Wrong or expired OTP code. Please try again.' };
+        btn.disabled = false; btn.classList.remove('is-busy');
+        var verifiedPhone = st.phone;
+        clearOtpStep();
+        if (FB_MODE) return fbSubmit(st.id, st.pass, fail, verifiedPhone);
+        var m = memberById(st.id);
+        if (!m) return fail('That member ID is not on the list.', 'au-id');
+        m.name = st.name || m.name; m.phone = verifiedPhone; m.joined = true; m.joinedAt = new Date().toISOString(); m.lastSeen = new Date().toISOString();
+        writeMember(m);
+        auth.account = { id: m.id, name: m.name };
+        saveAccount();
+        authModal.hidden = true;
+        applyRole();
+        toast('Mobile verified! Signed in as ' + m.name);
+        var next = afterSignIn; afterSignIn = null;
+        if (next) next();
+      }, function (er) {
+        btn.disabled = false; btn.classList.remove('is-busy');
+        fail((er && er.msg) || 'Wrong or expired OTP code. Try again or tap Resend OTP.', 'au-code');
+      });
+      return;
+    }
     var pass = document.getElementById('au-pass').value;
     var id = cleanId(document.getElementById('au-id').value);
     if (!id) return fail('Enter your member ID.', 'au-id');
     if (needPass2() && pass.length >= 6 && pass !== document.getElementById('au-pass2').value) return fail('The two passwords are not the same. Type them again.', 'au-pass2');
+    if (authMode === 'signup') {
+      var phone = normMvPhone(document.getElementById('au-wa').value);
+      if (!phone) return fail('Enter a valid Maldives mobile number (e.g. 7771234 or 9991234) to receive your SMS OTP.', 'au-wa');
+      if (pass.length < 6) return fail('The password needs at least 6 characters.', 'au-pass');
+      var btn = document.getElementById('au-submit');
+      if (btn.disabled) return;
+      btn.disabled = true; btn.classList.add('is-busy');
+      var checkMem = FB_MODE ? fb.ready.then(function () { return fbLookup(id); }) : Promise.resolve(memberById(id));
+      checkMem.then(function (m) {
+        if (!m) throw { msg: 'That member ID is not on the list. Check it, or ask the site admin.', field: 'au-id' };
+        if (m.joined && !m.reset) throw { msg: 'That member ID already has an account. Sign in instead.', field: 'au-id' };
+        var nm = m.name || document.getElementById('au-name').value.trim();
+        if (!nm) throw { msg: 'Add your name.', field: 'au-name' };
+        return otpApi('/send', { phone_number: phone }).then(function (d) {
+          btn.disabled = false; btn.classList.remove('is-busy');
+          showOtpStep({ id: id, pass: pass, name: nm, phone: phone, otpId: d && d.id, m: m });
+          toast('6-digit OTP sent to ' + fmtMvPhone(phone));
+        });
+      }).catch(function (er) {
+        btn.disabled = false; btn.classList.remove('is-busy');
+        fail((er && er.msg) || 'Could not send OTP. Check your mobile number and internet.', er && er.field);
+      });
+      return;
+    }
     if (FB_MODE) return fbSubmit(id, pass, fail);
     var m = memberById(id);
     if (!m) return fail('That member ID is not on the list. Check it, or ask the site admin.', 'au-id');
@@ -21680,7 +21837,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fail: function () { if (box.hidden) return; clear(); box.classList.add('is-out'); later(function () { box.hidden = true; box.className = 'wfx'; }, 300); }
     };
   })();
-  function fbSubmit(id, pass, fail) {
+  function fbSubmit(id, pass, fail, verifiedPhone) {
     var btn = document.getElementById('au-submit');
     if (btn.disabled) return;
     var typedName = document.getElementById('au-name').value.trim();

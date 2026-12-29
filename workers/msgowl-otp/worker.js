@@ -1,0 +1,203 @@
+/**
+ * NPRC MsgOwl SMS OTP Proxy Worker (Cloudflare Workers)
+ *
+ * Keeps MSGOWL_API_KEY strictly on the server (Cloudflare Worker Secret)
+ * and exposes /send, /resend, /verify for https://noonuprc.com.
+ *
+ * Secret required:
+ *   wrangler secret put MSGOWL_API_KEY
+ */
+
+const MSGOWL_OTP_BASE = 'https://otp.msgowl.com';
+const ALLOWED_ORIGINS = new Set([
+  'https://noonuprc.com',
+  'https://www.noonuprc.com',
+  'https://fathuhullah12-alt.github.io',
+  'http://localhost',
+  'http://127.0.0.1',
+]);
+
+// Soft per-isolate cooldown (45 seconds per phone number)
+const lastSentAt = new Map();
+const COOLDOWN_MS = 45 * 1000;
+
+function corsHeaders(origin) {
+  let allow = 'https://noonuprc.com';
+  if (origin) {
+    try {
+      const u = new URL(origin);
+      const base = `${u.protocol}//${u.hostname}`;
+      if (ALLOWED_ORIGINS.has(origin) || ALLOWED_ORIGINS.has(base)) {
+        allow = origin;
+      }
+    } catch {}
+  }
+  return {
+    'Access-Control-Allow-Origin': allow,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
+  };
+}
+
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...corsHeaders(origin),
+    },
+  });
+}
+
+function normalizeMaldivesPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (/^[79]\d{6}$/.test(digits)) return '960' + digits;
+  if (/^960[79]\d{6}$/.test(digits)) return digits;
+  if (/^00960[79]\d{6}$/.test(digits)) return digits.slice(2);
+  return '';
+}
+
+async function callMsgOwl(endpoint, payload, apiKey) {
+  const res = await fetch(`${MSGOWL_OTP_BASE}${endpoint}`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `AccessKey ${apiKey}`,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = { message: await res.text().catch(() => 'Unexpected response from MsgOwl') };
+  }
+  return { status: res.status, ok: res.ok, data };
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+
+    if (request.method === 'GET' && (path === '/' || path === '/health')) {
+      return json({ ok: true, service: 'nprc-msgowl-otp', configured: !!env.MSGOWL_API_KEY }, 200, origin);
+    }
+
+    if (request.method !== 'POST') {
+      return json({ ok: false, error: 'Method not allowed' }, 405, origin);
+    }
+
+    if (!env.MSGOWL_API_KEY) {
+      return json({ ok: false, error: 'OTP service is not configured yet (missing MSGOWL_API_KEY secret).' }, 503, origin);
+    }
+
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return json({ ok: false, error: 'Invalid JSON body' }, 400, origin);
+    }
+
+    const phone = normalizeMaldivesPhone(body.phone_number || body.phone);
+    if (!phone) {
+      return json({ ok: false, error: 'Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).' }, 400, origin);
+    }
+
+    // 1. POST /send -> Send 6-digit OTP via MsgOwl
+    if (path === '/send' || path === '/otp/send') {
+      const prev = lastSentAt.get(phone) || 0;
+      const waitMs = COOLDOWN_MS - (Date.now() - prev);
+      if (waitMs > 0) {
+        const retryAfter = Math.ceil(waitMs / 1000);
+        return json({ ok: false, error: `Please wait ${retryAfter}s before requesting another code.`, retry_after: retryAfter }, 429, origin);
+      }
+
+      const out = await callMsgOwl('/send', {
+        phone_number: phone,
+        code_length: 6,
+      }, env.MSGOWL_API_KEY);
+
+      if (!out.ok) {
+        const msg = (out.data && out.data.message) || `Could not send OTP (${out.status})`;
+        return json({ ok: false, error: msg, retry_after: out.data && out.data.retry_after }, out.status, origin);
+      }
+
+      lastSentAt.set(phone, Date.now());
+      return json({
+        ok: true,
+        id: out.data.id,
+        phone_number: out.data.phone_number || phone,
+        message_id: out.data.message_id || null,
+      }, 200, origin);
+    }
+
+    // 2. POST /resend -> Resend existing OTP session
+    if (path === '/resend' || path === '/otp/resend') {
+      const id = Number(body.id);
+      if (!Number.isFinite(id) || id <= 0) {
+        return json({ ok: false, error: 'Missing OTP session id.' }, 400, origin);
+      }
+
+      const prev = lastSentAt.get(phone) || 0;
+      const waitMs = COOLDOWN_MS - (Date.now() - prev);
+      if (waitMs > 0) {
+        const retryAfter = Math.ceil(waitMs / 1000);
+        return json({ ok: false, error: `Please wait ${retryAfter}s before resending.`, retry_after: retryAfter }, 429, origin);
+      }
+
+      const out = await callMsgOwl('/resend', {
+        phone_number: phone,
+        id,
+      }, env.MSGOWL_API_KEY);
+
+      if (!out.ok) {
+        const msg = (out.data && out.data.message) || `Could not resend OTP (${out.status})`;
+        return json({ ok: false, error: msg, retry_after: out.data && out.data.retry_after }, out.status, origin);
+      }
+
+      lastSentAt.set(phone, Date.now());
+      return json({
+        ok: true,
+        id: out.data.id || id,
+        phone_number: out.data.phone_number || phone,
+        message_id: out.data.message_id || null,
+      }, 200, origin);
+    }
+
+    // 3. POST /verify -> Verify 6-digit OTP code
+    if (path === '/verify' || path === '/otp/verify') {
+      const code = String(body.code || '').replace(/\D/g, '');
+      if (code.length < 4 || code.length > 8) {
+        return json({ ok: false, error: 'Enter the 6-digit code sent to your mobile.' }, 400, origin);
+      }
+
+      const out = await callMsgOwl('/verify', {
+        phone_number: phone,
+        code,
+      }, env.MSGOWL_API_KEY);
+
+      if (!out.ok || !(out.data && out.data.status === true)) {
+        const msg = (out.data && out.data.message) || 'Wrong or expired OTP code. Please try again.';
+        return json({ ok: false, verified: false, error: msg }, out.ok ? 400 : out.status, origin);
+      }
+
+      return json({
+        ok: true,
+        verified: true,
+        id: out.data.id || null,
+        phone_number: out.data.phone_number || phone,
+      }, 200, origin);
+    }
+
+    return json({ ok: false, error: 'Not found' }, 404, origin);
+  },
+};

@@ -1,0 +1,8 @@
+name = "nprc-otp"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+# Deploy steps:
+# 1. npx wrangler login
+# 2. npx wrangler secret put MSGOWL_API_KEY   (paste your MsgOwl OTP Access Key)
+# 3. npx wrangler deploy
