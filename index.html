@@ -23309,10 +23309,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 
     function isDemoAccount(m) {
       if (!m || !m.id) return true;
-      if (m.demo === true) return true;
+      if (m.demo === true || m.role === 'referee') return true;
       var idStr = String(m.id || '').trim().toLowerCase();
       var nmStr = String(m.name || '').trim().toLowerCase();
-      if (/demo|test/i.test(idStr) || /\bdemo\b/i.test(nmStr)) return true;
+      if (idStr === '12521' || idStr === '1001' || /^judge/i.test(idStr)) return true;
+      if (/demo|test/i.test(idStr) || /\bdemo\b|super admin/i.test(nmStr)) return true;
       return false;
     }
 
