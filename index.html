@@ -18434,6 +18434,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function clearOtpStep() {
     otpStep = null;
     forgotPhoneStep = null;
+    forgotNewPassStep = null;
     clearInterval(otpCdTimer);
     document.getElementById('au-code-step').hidden = true;
     ['au-id', 'au-name', 'au-wa', 'au-pass', 'au-pass2'].forEach(function (fid) {
@@ -18503,8 +18504,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.querySelectorAll('[data-auth-mode]').forEach(function (b) {
     b.addEventListener('click', function () { setAuthMode(b.dataset.authMode); });
   });
-  // Forgot password with MsgOwl SMS OTP (uses registered mobile, or asks user if none registered)
-  var forgotPhoneStep = null;
+  // Forgot password with MsgOwl SMS OTP -> instant self-service new password (no admin contact needed)
+  var forgotPhoneStep = null, forgotNewPassStep = null;
   function savedPhoneFor(m) {
     if (!m) return '';
     var direct = normMvPhone(m.phone || m.mobile || m.wa || '');
@@ -18516,33 +18517,23 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     try { localStorage.setItem('nprc.regPhone.' + id, phone); } catch (e) {}
   }
   function finishForgotAfterOtp(m, verifiedPhone) {
-    if (forgotMode) setForgot(false);
+    if (typeof forgotMode !== 'undefined' && forgotMode) setForgot(false);
     rememberPhoneFor(m.id, verifiedPhone);
     m.phone = verifiedPhone;
+    forgotNewPassStep = { id: m.id, m: m, phone: verifiedPhone };
+    document.getElementById('au-wa-row').hidden = true;
+    document.getElementById('au-id').closest('.field').style.display = 'none';
+    document.getElementById('au-pass').value = '';
+    document.getElementById('au-pass2').value = '';
+    document.getElementById('au-pass').closest('.field').style.display = '';
+    document.getElementById('au-pass2-row').hidden = false;
+    document.getElementById('au-pass2-row').style.display = '';
+    document.getElementById('au-reset-note').hidden = true;
     var ok = document.getElementById('au-ok');
-    if (m.reset) {
-      syncIdMatch();
-      ok.textContent = 'Mobile verified (' + fmtMvPhone(verifiedPhone) + ')! Your password is ready to reset — type your new password below and sign in.';
-      ok.hidden = false;
-      document.getElementById('au-pass').focus();
-      return;
-    }
-    m.resetAsked = true;
-    if (FB_MODE) fbAskReset(m); else writeMember(m);
-    var mcSrc = (committee && committee.length) ? committee : (members || []);
-    var mc = mcSrc.filter(function (x) { return x && x.title === 'Media Coordinator'; })[0] || null;
-    var mcLabel = 'Media Coordinator' + (mc && mc.name ? ' (' + mc.name + ')' : '');
-    ok.textContent = 'OTP verified (' + fmtMvPhone(verifiedPhone) + ') & reset request sent! Contact the ' + mcLabel + ' to unlock your reset, then return here to set your new password.';
-    var ph = (prefs.mediaPhone || prefs.phone || '').trim();
-    if (ph) {
-      var cb = el('span', 'au-call');
-      var tel = el('a', 'btn btn-sm au-tel', ''); tel.href = 'tel:' + ph.replace(/[^0-9+]/g, ''); tel.appendChild(icon('ic-phone')); tel.appendChild(document.createTextNode('Call ' + ph));
-      var wa = el('a', 'btn btn-sm btn-ghost', ''); wa.href = 'https://wa.me/' + (ph.replace(/[^0-9]/g, '').length <= 7 ? '960' : '') + ph.replace(/[^0-9]/g, ''); wa.target = '_blank'; wa.rel = 'noopener';
-      wa.appendChild(icon('ic-wa')); wa.appendChild(document.createTextNode('WhatsApp Media Coordinator'));
-      cb.appendChild(tel); cb.appendChild(wa);
-      ok.appendChild(cb);
-    }
+    ok.textContent = 'Mobile verified (' + fmtMvPhone(verifiedPhone) + ')! Enter your new password below to sign in.';
     ok.hidden = false;
+    document.getElementById('au-submit').textContent = 'Save new password & Sign in';
+    setTimeout(function () { document.getElementById('au-pass').focus(); }, 40);
   }
   // Forgot password opens its own screen: only the Member ID, then the SMS OTP
   var forgotMode = false;
@@ -18639,6 +18630,27 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var err = document.getElementById('au-err');
     function fail(msg, id) { err.textContent = msg; err.hidden = false; if (id) document.getElementById(id).focus(); }
     if (joinStep) return finishJoin(fail);
+    if (forgotNewPassStep) {
+      var np1 = document.getElementById('au-pass').value;
+      var np2 = document.getElementById('au-pass2').value;
+      if (np1.length < 6) return fail('The new password needs at least 6 characters.', 'au-pass');
+      if (np1 !== np2) return fail('The two passwords are not the same. Type them again.', 'au-pass2');
+      var fns = forgotNewPassStep;
+      clearOtpStep();
+      if (FB_MODE) return fbSubmit(fns.id, np1, fail, fns.phone, true);
+      var lm = memberById(fns.id);
+      if (!lm) return fail('That member ID is not on the list.', 'au-id');
+      delete lm.reset; delete lm.resetAsked; lm.phone = fns.phone; lm.lastSeen = new Date().toISOString();
+      writeMember(lm);
+      auth.account = { id: lm.id, name: lm.name };
+      saveAccount();
+      authModal.hidden = true;
+      applyRole();
+      toast('New password saved. Signed in as ' + lm.name);
+      var nxt = afterSignIn; afterSignIn = null;
+      if (nxt) nxt();
+      return;
+    }
     if (forgotPhoneStep) {
       var fPhone = normMvPhone(document.getElementById('au-wa').value);
       if (!fPhone) return fail('Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).', 'au-wa');
@@ -21950,7 +21962,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       fail: function () { if (box.hidden) return; clear(); box.classList.add('is-out'); later(function () { box.hidden = true; box.className = 'wfx'; }, 300); }
     };
   })();
-  function fbSubmit(id, pass, fail, verifiedPhone) {
+  function fbSubmit(id, pass, fail, verifiedPhone, otpReset) {
     var btn = document.getElementById('au-submit');
     if (btn.disabled) return;
     var typedName = document.getElementById('au-name').value.trim();
@@ -21978,19 +21990,22 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         if (mode === 'signin' && !m.joined) throw { msg: 'This ID has no account yet. Tap Create account first.', field: 'au-id' };
         var name = m.name || typedName;
         if (!name) throw { msg: 'Add your name.', field: 'au-name' };
-        var email = fbEmail(id, m.v || 0);
-        if (m.joined && !m.reset) return fbLogin(email, pass, false).then(function () { return 'in'; });
-        // A new account, or a new password after a reset: link a fresh login directly to this pre-approved ID (no admin OTP)
+        var curV = (+m.v || 0);
+        var isSelfReset = !!otpReset && m.joined && !m.reset;
+        var nextV = isSelfReset ? (curV + 1) : curV;
+        var email = fbEmail(id, nextV);
+        if (m.joined && !m.reset && !isSelfReset) return fbLogin(email, pass, false).then(function () { return 'in'; });
+        // A new account, or a password reset (admin-marked or OTP-verified self-service): create fresh login & link to member ID
         return fbLogin(email, pass, true).then(function (cred) {
           var del = firebase.firestore.FieldValue.delete(), b = fb.db.batch();
           var upd = { uid: cred.user.uid, joined: true, name: name };
+          if (isSelfReset) upd.v = nextV;
           if (!m.joinedAt) upd.joinedAt = new Date().toISOString(); // a password reset keeps the first date
           if (m.reset) upd.reset = del;
           if (m.resetAsked) upd.resetAsked = del;
           b.update(fb.db.collection('members').doc(id), upd);
           b.set(fb.db.collection('uids').doc(cred.user.uid), { id: id });
           return b.commit().catch(function (e) {
-            // Older database rules don't know the join date yet: save without it
             if (!(e && e.code === 'permission-denied' && upd.joinedAt)) throw e;
             delete upd.joinedAt;
             var b2 = fb.db.batch();
@@ -21998,7 +22013,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
             b2.set(fb.db.collection('uids').doc(cred.user.uid), { id: id });
             return b2.commit();
           });
-        }).then(function () { delete fb.looked[id]; return m.reset ? 'reset' : 'new'; });
+        }).then(function () { delete fb.looked[id]; return (m.reset || isSelfReset) ? 'reset' : 'new'; });
       });
     }).then(function (how) {
       return fbLoadAccount(fb.auth.currentUser).then(function () {

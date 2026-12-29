@@ -303,12 +303,16 @@ service cloud.firestore {
     }
 
     // Verifies a pre-approved member ID exists and is eligible for first-time signup
-    // (joined != true) or an admin-authorized password reset (reset == true).
+    // (joined != true), admin-authorized password reset (reset == true), or
+    // self-service OTP password reset (joined == true with atomic v + 1 increment).
     function isEligibleForJoinOrReset(memberId) {
       let mPath = /databases/$(database)/documents/members/$(memberId);
-      return exists(mPath) &&
-             (get(mPath).data.joined != true ||
-              ('reset' in get(mPath).data && get(mPath).data.reset == true));
+      return exists(mPath) && (
+        get(mPath).data.joined != true ||
+        ('reset' in get(mPath).data && get(mPath).data.reset == true) ||
+        (get(mPath).data.joined == true &&
+         getAfter(mPath).data.v == (('v' in get(mPath).data && get(mPath).data.v is int) ? get(mPath).data.v + 1 : 1))
+      );
     }
 
     // ===============================================================
@@ -921,7 +925,7 @@ service cloud.firestore {
          !exists(/databases/$(database)/documents/site/owner) &&
          getAfter(/databases/$(database)/documents/site/owner).data.uid == request.auth.uid &&
          getAfter(/databases/$(database)/documents/site/owner).data.id == request.resource.data.id) ||
-        // Direct signup / admin-authorized password reset batch for pre-approved member ID
+        // Direct signup, admin-authorized password reset, or self-service OTP password reset batch
         (isOwner(uid) &&
          isEligibleForJoinOrReset(request.resource.data.id) &&
          getAfter(/databases/$(database)/documents/members/$(request.resource.data.id)).data.uid == request.auth.uid)
@@ -971,17 +975,20 @@ service cloud.firestore {
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resetAsked']) &&
          request.resource.data.resetAsked == true) ||
 
-        // 4. First-time signup or admin-authorized password reset on pre-approved member ID
+        // 4. First-time signup, admin-authorized password reset, or self-service OTP password reset
         (isAuthenticated() &&
-         (resource.data.joined != true || ('reset' in resource.data && resource.data.reset == true)) &&
+         (((resource.data.joined != true || ('reset' in resource.data && resource.data.reset == true)) &&
+           areImmutableFieldsUnchanged(['v'])) ||
+          (resource.data.joined == true &&
+           request.resource.data.v == (('v' in resource.data && resource.data.v is int) ? resource.data.v + 1 : 1))) &&
          request.resource.data.uid == request.auth.uid &&
          request.resource.data.joined == true &&
          !('reset' in request.resource.data) &&
          !('resetAsked' in request.resource.data) &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-           'uid', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked'
+           'uid', 'v', 'joined', 'name', 'joinedAt', 'reset', 'resetAsked'
          ]) &&
-         areImmutableFieldsUnchanged(['id', 'role', 'fund', 'title', 'events', 'v', 'kick']) &&
+         areImmutableFieldsUnchanged(['id', 'role', 'fund', 'title', 'events', 'kick']) &&
          (!('joinedAt' in resource.data) || request.resource.data.joinedAt == resource.data.joinedAt) &&
          getAfter(/databases/$(database)/documents/uids/$(request.auth.uid)).data.id == memberId)
       );
