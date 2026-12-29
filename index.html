@@ -6470,6 +6470,37 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   </form>
 </div>
 
+<div class="modal" id="phone-force-modal" hidden>
+  <div class="modal-backdrop"></div>
+  <form class="sheet" id="pf-form" novalidate aria-labelledby="pf-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="pf-title">Update your mobile number</h2>
+        <p class="sheet-sub" id="pf-sub">Please verify your Maldives mobile number via SMS OTP to continue using the club app.</p>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div id="pf-step1" style="display:grid;gap:12px;">
+        <label class="field"><span>Mobile number (Maldives)</span><input id="pf-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 7771234"></label>
+      </div>
+      <div class="jr-step" id="pf-step2" hidden>
+        <span class="jr-ic"><svg class="i"><use href="#ic-phone-dl"/></svg></span>
+        <p><b>Enter verification code</b>We sent a 6-digit SMS OTP to <strong id="pf-phone-lbl"></strong>.</p>
+        <label class="field"><span>6-digit SMS OTP code</span><input id="pf-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:.28em;"></label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" class="link-btn" id="pf-resend" disabled>Resend OTP (60s)</button>
+          <button type="button" class="link-btn" id="pf-change">Change number</button>
+        </div>
+      </div>
+      <em class="err" id="pf-err" hidden></em>
+      <p class="auth-ok" id="pf-ok" hidden></p>
+    </div>
+    <div class="sheet-actions" style="justify-content:space-between;">
+      <button class="link-btn" type="button" id="pf-signout">Sign out</button>
+      <button class="btn" type="submit" id="pf-submit">Send 6-digit OTP</button>
+    </div>
+  </form>
+</div>
 <div class="wfx" id="wfx" hidden aria-live="polite">
   <svg class="wfx-wave top" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 150 C 80 60, 160 190, 240 110 S 380 40, 420 90" stroke="#2f8be0" stroke-width="34" opacity=".9"/><path d="M-10 120 C 90 40, 170 170, 250 90 S 380 20, 420 60" stroke="#7dd3fc" stroke-width="18" opacity=".85"/><path d="M-10 95 C 100 20, 180 150, 260 70 S 380 5, 420 35" stroke="#a78bfa" stroke-width="12" opacity=".8"/><path d="M-10 175 C 70 95, 150 210, 230 140 S 380 70, 420 120" stroke="#ffffff" stroke-width="8" opacity=".7"/></svg><svg class="wfx-wave bot" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 150 C 80 60, 160 190, 240 110 S 380 40, 420 90" stroke="#2f8be0" stroke-width="34" opacity=".9"/><path d="M-10 120 C 90 40, 170 170, 250 90 S 380 20, 420 60" stroke="#7dd3fc" stroke-width="18" opacity=".85"/><path d="M-10 95 C 100 20, 180 150, 260 70 S 380 5, 420 35" stroke="#a78bfa" stroke-width="12" opacity=".8"/><path d="M-10 175 C 70 95, 150 210, 230 140 S 380 70, 420 120" stroke="#ffffff" stroke-width="8" opacity=".7"/></svg>
   <div class="wfx-card"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="wfx-shield" d="M50 8 L85 21 L81 54 C79 70 67 82 50 91 C33 82 21 70 19 54 L15 21 Z"/><path class="wfx-star" d="M50 28 L54 38 L64 42 L54 46 L50 56 L46 46 L36 42 L46 38 Z"/><path class="wfx-wline" d="M28 67 Q39 58 50 67 T72 67"/><path class="wfx-tick" d="M34 52 L46 64 L68 39"/></svg><div class="wfx-msg" id="wfx-msg"></div></div>
@@ -22107,6 +22138,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (fb.unsubMe) { fb.unsubMe(); fb.unsubMe = null; }
     fbFollowAll(false);
     if (!m) {
+      if (window.__maybeForcePhone) window.__maybeForcePhone(null);
       followMyFeedback(null);
       fb.user = null;
       members = []; cacheMembers();
@@ -22115,9 +22147,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       return;
     }
     fb.user = fb.auth.currentUser;
-    auth.account = { id: m.id, name: m.name }; saveAccount();
+    auth.account = { id: m.id, name: m.name, phone: m.phone || '' }; saveAccount();
     followMyFeedback(m.id);
     deviceSeen(m);
+    if (window.__maybeForcePhone) window.__maybeForcePhone(m);
     members = [m]; cacheMembers();
     applyRole();
     // Follow this member's own record: a new role, a reset or removal shows up at once
@@ -23261,6 +23294,132 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         }
       });
     }
+  })();
+
+  // ---- Forced Mobile Number Update (SMS OTP) for existing members without a mobile number (skips Demo / Admin Demo accounts) ----
+  (function initForcePhone() {
+    var modal = document.getElementById('phone-force-modal');
+    var form = document.getElementById('pf-form');
+    if (!modal || !form) return;
+    var step1 = document.getElementById('pf-step1'), step2 = document.getElementById('pf-step2');
+    var phIn = document.getElementById('pf-phone'), cdIn = document.getElementById('pf-code');
+    var phLbl = document.getElementById('pf-phone-lbl'), errEl = document.getElementById('pf-err'), okEl = document.getElementById('pf-ok');
+    var subBtn = document.getElementById('pf-submit'), resBtn = document.getElementById('pf-resend'), chgBtn = document.getElementById('pf-change'), outBtn = document.getElementById('pf-signout');
+    var curMem = null, pendingPhone = '', pendingOtpId = null, cdTimer = null;
+
+    function isDemoAccount(m) {
+      if (!m || !m.id) return true;
+      if (m.demo === true) return true;
+      var idStr = String(m.id || '').trim().toLowerCase();
+      var nmStr = String(m.name || '').trim().toLowerCase();
+      if (/demo|test/i.test(idStr) || /\bdemo\b/i.test(nmStr)) return true;
+      return false;
+    }
+
+    function startCd(sec) {
+      clearInterval(cdTimer);
+      var left = Math.max(1, Math.round(sec || 60));
+      function tick() {
+        if (left <= 0) { clearInterval(cdTimer); resBtn.disabled = false; resBtn.textContent = 'Resend OTP'; }
+        else { resBtn.disabled = true; resBtn.textContent = 'Resend OTP (' + left + 's)'; left--; }
+      }
+      tick(); cdTimer = setInterval(tick, 1000);
+    }
+
+    function resetToStep1() {
+      pendingPhone = ''; pendingOtpId = null; clearInterval(cdTimer);
+      step1.hidden = false; step1.style.display = 'grid';
+      step2.hidden = true;
+      errEl.hidden = true; okEl.hidden = true;
+      subBtn.textContent = 'Send 6-digit OTP';
+      setTimeout(function () { phIn.focus(); }, 30);
+    }
+
+    window.__maybeForcePhone = function (m) {
+      if (!m || !FB_MODE || isDemoAccount(m)) {
+        curMem = null; clearInterval(cdTimer); modal.hidden = true;
+        return;
+      }
+      var hasPh = normMvPhone(m.phone || m.mobile || m.wa || '');
+      if (hasPh) {
+        curMem = null; clearInterval(cdTimer); modal.hidden = true;
+        return;
+      }
+      curMem = m;
+      phIn.value = ''; cdIn.value = '';
+      resetToStep1();
+      modal.hidden = false;
+    };
+
+    chgBtn.addEventListener('click', resetToStep1);
+
+    outBtn.addEventListener('click', function () {
+      curMem = null; clearInterval(cdTimer); modal.hidden = true;
+      if (FB_MODE && fb && fb.auth) fb.auth.signOut().catch(function () {});
+    });
+
+    resBtn.addEventListener('click', function () {
+      if (!pendingPhone) return;
+      resBtn.disabled = true; resBtn.textContent = 'Sending…'; errEl.hidden = true; okEl.hidden = true;
+      var call = pendingOtpId ? otpApi('/resend', { phone_number: pendingPhone, id: pendingOtpId }) : otpApi('/send', { phone_number: pendingPhone });
+      call.then(function (d) {
+        if (d && d.id) pendingOtpId = d.id;
+        okEl.textContent = 'A new 6-digit code was sent to ' + fmtMvPhone(pendingPhone) + '.';
+        okEl.hidden = false;
+        startCd(60);
+      }, function (e) {
+        errEl.textContent = (e && e.msg) || 'Could not resend OTP.';
+        errEl.hidden = false;
+        startCd((e && e.retry_after) || 15);
+      });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!curMem || subBtn.disabled) return;
+      errEl.hidden = true; okEl.hidden = true;
+      if (!pendingPhone) {
+        var ph = normMvPhone(phIn.value);
+        if (!ph) { errEl.textContent = 'Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).'; errEl.hidden = false; phIn.focus(); return; }
+        subBtn.disabled = true; subBtn.classList.add('is-busy');
+        otpApi('/send', { phone_number: ph }).then(function (d) {
+          subBtn.disabled = false; subBtn.classList.remove('is-busy');
+          pendingPhone = ph; pendingOtpId = d && d.id;
+          phLbl.textContent = fmtMvPhone(ph);
+          cdIn.value = '';
+          step1.hidden = true; step1.style.display = 'none';
+          step2.hidden = false;
+          subBtn.textContent = 'Verify & Save';
+          startCd(60);
+          toast('6-digit OTP sent to ' + fmtMvPhone(ph));
+          setTimeout(function () { cdIn.focus(); }, 30);
+        }, function (er) {
+          subBtn.disabled = false; subBtn.classList.remove('is-busy');
+          errEl.textContent = (er && er.msg) || 'Could not send OTP. Check your number and try again.';
+          errEl.hidden = false;
+        });
+        return;
+      }
+      var code = cdIn.value.replace(/\D/g, '');
+      if (code.length !== 6) { errEl.textContent = 'Enter the 6-digit SMS OTP code.'; errEl.hidden = false; cdIn.focus(); return; }
+      subBtn.disabled = true; subBtn.classList.add('is-busy');
+      otpApi('/verify', { phone_number: pendingPhone, code: code }).then(function (res) {
+        if (!(res && res.verified)) throw { msg: 'Wrong or expired OTP code. Please try again.' };
+        var savedPh = pendingPhone, mid = curMem.id;
+        return fb.db.collection('members').doc(mid).update({ phone: savedPh }).then(function () {
+          rememberPhoneFor(mid, savedPh);
+          curMem.phone = savedPh;
+          if (auth.account && auth.account.id === mid) { auth.account.phone = savedPh; saveAccount(); }
+          subBtn.disabled = false; subBtn.classList.remove('is-busy');
+          clearInterval(cdTimer); curMem = null; pendingPhone = ''; modal.hidden = true;
+          toast('Mobile number verified & saved!');
+        });
+      }).catch(function (er) {
+        subBtn.disabled = false; subBtn.classList.remove('is-busy');
+        errEl.textContent = (er && er.msg) || (er && er.message) || 'Could not verify or save mobile number.';
+        errEl.hidden = false;
+      });
+    });
   })();
 
   // ===== Club Tab Expandable Cards & NPRC Official Song Visualizer Player =====
