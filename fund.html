@@ -742,7 +742,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
     <div class="f-2col">
       <form class="card form" id="payForm" autocomplete="off" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
         <h3 class="w4" style="font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:4px"><svg class="ic"><use href="#i-check"/></svg>Record a member payment</h3>
-        <label class="w4">Member<select id="pMem" required></select></label>
+        <label class="w4">Member<input type="search" class="sel-find" data-for="pMem" placeholder="Search name or Member ID…" autocomplete="off"><select id="pMem" required></select></label>
         <div class="w4" style="display:grid;gap:6px"><small style="color:var(--mut);font-weight:600">Quick duration</small><div class="tx-pills" id="pQuick" style="margin:0" role="group" aria-label="Payment duration"><button type="button" data-pn="1" aria-pressed="true">1 Month</button><button type="button" data-pn="3" aria-pressed="false">3 Months</button><button type="button" data-pn="6" aria-pressed="false">6 Months</button><button type="button" data-pn="12" aria-pressed="false">Full Year (12m)</button></div></div>
         <label>First month paid for<input type="month" id="pFrom" min="2027-01" required></label>
         <label>Number of months<input type="number" id="pN" min="1" max="24" value="1" inputmode="numeric" required></label>
@@ -796,6 +796,7 @@ body.member #mWho{display:none}body.member .pick:has(#mWho){display:none}
 .s1 b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s1 .num{font-size:14px;font-weight:600;white-space:nowrap}
 .s2{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-find{margin:6px 0 6px;width:100%}
 .acc-bad{color:#dc2626;font-weight:700;font-size:12px;margin-top:2px}
 .srow.acc-row{background:rgba(220,38,38,.07);box-shadow:inset 3px 0 0 #dc2626}
 .sp.received{color:var(--inc);font-weight:500}.sp.rejected{color:var(--exp);font-weight:500}
@@ -884,7 +885,7 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
         <h3 class="w4" style="font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:4px"><svg class="ic"><use href="#i-upload"/></svg>Upload a transfer slip</h3>
         <div class="w4 sf-done" id="sfDone" hidden></div>
         <div class="w4 me-from" id="sMeFrom" hidden></div>
-        <label class="pick-who">I am<select id="sMem" required></select></label>
+        <label class="pick-who">I am<input type="search" class="sel-find" data-for="sMem" placeholder="Search name or Member ID…" autocomplete="off"><select id="sMem" required></select></label>
         <label class="pick-who">I transferred to<select id="sTo"></select></label>
         <label class="w4" id="sForL" hidden>What is this for?<select id="sFor"></select></label>
         <div class="w4 mo-f" style="display:grid;gap:6px"><small style="color:var(--mut);font-weight:600">Duration</small><div class="s-quick-grid" id="sQuick" role="group" aria-label="Slip duration"><button type="button" data-sn="1" aria-pressed="true">1 Month</button><button type="button" data-sn="3" aria-pressed="false">3 Months</button><button type="button" data-sn="6" aria-pressed="false">6 Months</button><button type="button" data-sn="12" aria-pressed="false">Full Year</button></div></div>
@@ -2195,7 +2196,21 @@ document.addEventListener('click',e=>{
   const pb=e.target.closest('#pQuick [data-pn]');if(pb){$('pN').value=pb.dataset.pn;payTotal();return}
   const sb=e.target.closest('#sQuick [data-sn]');if(sb){$('sN').value=sb.dataset.sn;slipTotal();return}
 });
-function resetPay(){const mid=$('pMem').value;$('pFrom').value=mid?nextUnpaidYM(mid):defaultFundYM();$('pN').value=1;$('pAmt').value=feeOf(mid);$('pDate').value=today();payTotal()}
+function resetPay(){{const f=document.querySelector('[data-for=pMem]');if(f&&f.value){f.value='';f.dispatchEvent(new Event('input'))}}const mid=$('pMem').value;$('pFrom').value=mid?nextUnpaidYM(mid):defaultFundYM();$('pN').value=1;$('pAmt').value=feeOf(mid);$('pDate').value=today();payTotal()}
+// Type a name or Member ID to narrow a member list (phones ignore hidden options, so the list itself is rebuilt)
+document.querySelectorAll('.sel-find').forEach(inp=>{
+  const sel=$(inp.dataset.for);if(!sel)return;
+  let full=[];
+  const grab=()=>{full=[...sel.options].map(o=>({v:o.value,t:o.text}))};
+  const apply=()=>{const q=inp.value.trim().toLowerCase();const cur=sel.value;
+    const list=q?full.filter(o=>o.t.toLowerCase().includes(q)||String(o.v).toLowerCase().includes(q)):full;
+    sel.innerHTML=list.length?list.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join(''):'<option value="">No member matches</option>';
+    mo.takeRecords(); // our own rebuild: don't treat it as a new list
+    if(list.some(o=>o.v===cur))sel.value=cur;
+    if(sel.value!==cur)sel.dispatchEvent(new Event('change'))};
+  const mo=new MutationObserver(()=>{grab();if(inp.value.trim())apply()});mo.observe(sel,{childList:true});
+  grab();inp.addEventListener('input',apply);
+});
 $('pMem').addEventListener('change',()=>{const mid=$('pMem').value;$('pFrom').value=mid?nextUnpaidYM(mid):defaultFundYM();$('pAmt').value=feeOf(mid);payTotal()});
 $('payForm').onsubmit=e=>{e.preventDefault();
   const mem=S.members.find(m=>m.id===$('pMem').value);if(!mem)return;
