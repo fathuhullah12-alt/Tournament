@@ -9,6 +9,7 @@
  */
 
 const MSGOWL_OTP_BASE = 'https://otp.msgowl.com';
+const MSGOWL_REST_BASE = 'https://rest.msgowl.com';
 const ALLOWED_ORIGINS = new Set([
   'https://noonuprc.com',
   'https://www.noonuprc.com',
@@ -89,15 +90,17 @@ export default {
     }
 
     if (request.method === 'GET' && (path === '/' || path === '/health')) {
-      return json({ ok: true, service: 'nprc-msgowl-otp', configured: !!env.MSGOWL_API_KEY }, 200, origin);
+      return json({
+        ok: true,
+        service: 'nprc-msgowl-otp',
+        configured: !!env.MSGOWL_API_KEY,
+        sms_configured: !!(env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY),
+        sender_id: env.MSGOWL_SENDER_ID || 'NPRC',
+      }, 200, origin);
     }
 
     if (request.method !== 'POST') {
       return json({ ok: false, error: 'Method not allowed' }, 405, origin);
-    }
-
-    if (!env.MSGOWL_API_KEY) {
-      return json({ ok: false, error: 'OTP service is not configured yet (missing MSGOWL_API_KEY secret).' }, 503, origin);
     }
 
     let body = {};
@@ -105,6 +108,51 @@ export default {
       body = await request.json();
     } catch {
       return json({ ok: false, error: 'Invalid JSON body' }, 400, origin);
+    }
+
+    // 0. POST /sms/send -> Direct or bulk SMS via MsgOwl REST API (requires Firebase Bearer token)
+    if (path === '/sms/send' || path === '/messages') {
+      const restKey = env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY;
+      if (!restKey) {
+        return json({ ok: false, error: 'SMS service is not configured yet (missing MSGOWL_REST_API_KEY secret).' }, 503, origin);
+      }
+      const authHdr = request.headers.get('Authorization') || '';
+      if (!authHdr.startsWith('Bearer ') || authHdr.length < 40) {
+        return json({ ok: false, error: 'Admin authentication required to send SMS.' }, 401, origin);
+      }
+      const rawRecips = Array.isArray(body.recipients) ? body.recipients : [body.recipients || body.phone_number || body.phone];
+      const cleanRecips = [...new Set(rawRecips.map(normalizeMaldivesPhone).filter(Boolean))];
+      if (!cleanRecips.length) {
+        return json({ ok: false, error: 'No valid Maldives mobile numbers provided.' }, 400, origin);
+      }
+      const msgBody = String(body.body || body.message || '').trim();
+      if (!msgBody) {
+        return json({ ok: false, error: 'Message body is required.' }, 400, origin);
+      }
+      const senderId = String(body.sender_id || env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
+      const res = await fetch(`${MSGOWL_REST_BASE}/messages`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `AccessKey ${restKey}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          recipients: cleanRecips.length === 1 ? cleanRecips[0] : cleanRecips,
+          sender_id: senderId,
+          body: msgBody.slice(0, 900),
+        }),
+      });
+      let data = null;
+      try { data = await res.json(); } catch { data = { message: await res.text().catch(() => 'Unexpected MsgOwl response') }; }
+      if (!res.ok) {
+        return json({ ok: false, error: (data && data.message) || `MsgOwl SMS failed (${res.status})`, details: data }, res.status, origin);
+      }
+      return json({ ok: true, sent: cleanRecips.length, recipients: cleanRecips, data }, 200, origin);
+    }
+
+    if (!env.MSGOWL_API_KEY) {
+      return json({ ok: false, error: 'OTP service is not configured yet (missing MSGOWL_API_KEY secret).' }, 503, origin);
     }
 
     const phone = normalizeMaldivesPhone(body.phone_number || body.phone);

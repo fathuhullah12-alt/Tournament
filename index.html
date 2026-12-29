@@ -4897,13 +4897,29 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       </div>
 
       <div class="pref-group" data-site>
-        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg></span>Send a push</h2>
-        <div class="pref-row" style="display:grid;gap:8px;align-items:stretch;">
-          <div><strong>Send Announcement Push</strong><small>Broadcast now or schedule a push notification in Maldives Time (MVT · UTC+5).</small></div>
+        <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg></span>Send a push / SMS</h2>
+        <div class="pref-row" style="display:grid;gap:10px;align-items:stretch;">
+          <div><strong>Broadcast Announcement or Promotional SMS</strong><small>Send a push notification, direct MsgOwl SMS, or both to members.</small></div>
+          <div class="segmented" role="group" aria-label="Broadcast channel" id="p-ann-chan">
+            <button type="button" data-ann-ch="push" aria-pressed="true">Push</button>
+            <button type="button" data-ann-ch="sms" aria-pressed="false">SMS (MsgOwl)</button>
+            <button type="button" data-ann-ch="both" aria-pressed="false">Push + SMS</button>
+          </div>
+          <div id="p-sms-box" hidden style="display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="radio" name="p-sms-scope" value="all" checked> All active members with mobile (<span id="p-sms-cnt">0</span>)</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="radio" name="p-sms-scope" value="pick"> Select specific member(s)</label>
+            </div>
+            <div id="p-sms-picker" hidden style="display:grid;gap:6px;">
+              <input class="input" id="p-sms-srch" type="search" placeholder="Search member by name or Service No.…" autocomplete="off">
+              <div id="p-sms-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+              <div id="p-sms-list" style="max-height:160px;overflow:auto;display:grid;gap:4px;"></div>
+            </div>
+          </div>
           <input class="input" id="p-ann-title" type="text" maxlength="80" placeholder="Notification title (e.g. Match Day Alert!)">
-          <input class="input" id="p-ann-body" type="text" maxlength="200" placeholder="Message (e.g. Semi-Final kicks off at 20:30 tonight)">
-          <label style="display:grid;gap:4px;">
-            <small style="color:var(--fg-muted);">Schedule (Maldives Time · MVT — leave empty to send now)</small>
+          <input class="input" id="p-ann-body" type="text" maxlength="400" placeholder="Message (e.g. Semi-Final kicks off at 20:30 tonight)">
+          <label id="p-ann-when-wrap" style="display:grid;gap:4px;">
+            <small style="color:var(--fg-muted);">Schedule Push (Maldives Time · MVT — leave empty to send now)</small>
             <input class="input" id="p-ann-when" type="datetime-local" aria-label="Schedule date and time in Maldives time">
           </label>
           <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;">
@@ -18416,6 +18432,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   }
   function clearOtpStep() {
     otpStep = null;
+    forgotPhoneStep = null;
     clearInterval(otpCdTimer);
     document.getElementById('au-code-step').hidden = true;
     ['au-id', 'au-name', 'au-wa', 'au-pass', 'au-pass2'].forEach(function (fid) {
@@ -18484,21 +18501,35 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.querySelectorAll('[data-auth-mode]').forEach(function (b) {
     b.addEventListener('click', function () { setAuthMode(b.dataset.authMode); });
   });
-  // Forgot password: the member asks, an admin resets it on the Members page, then the member picks a new one
-  document.getElementById('au-forgot').addEventListener('click', function () {
-    var err = document.getElementById('au-err'), ok = document.getElementById('au-ok');
-    err.hidden = true; ok.hidden = true;
-    var id = cleanId(document.getElementById('au-id').value), m = memberById(id);
-    if (!id) { err.textContent = 'Type your member ID first, then tap Forgot password.'; err.hidden = false; document.getElementById('au-id').focus(); return; }
-    if (FB_MODE && !fbLooked(id)) { fbLookup(id).then(function () { document.getElementById('au-forgot').click(); }, fbFormError); return; }
-    if (!m || !m.joined) { err.textContent = 'That member ID has no account yet. Check it, or tap Create account.'; err.hidden = false; return; }
-    if (m.reset) { syncIdMatch(); ok.textContent = 'Your password is already reset. Type a new password and sign in.'; ok.hidden = false; return; }
+  // Forgot password with MsgOwl SMS OTP (uses registered mobile, or asks user if none registered)
+  var forgotPhoneStep = null;
+  function savedPhoneFor(m) {
+    if (!m) return '';
+    var direct = normMvPhone(m.phone || m.mobile || m.wa || '');
+    if (direct) return direct;
+    try { return normMvPhone(localStorage.getItem('nprc.regPhone.' + m.id) || ''); } catch (e) { return ''; }
+  }
+  function rememberPhoneFor(id, phone) {
+    if (!id || !phone) return;
+    try { localStorage.setItem('nprc.regPhone.' + id, phone); } catch (e) {}
+  }
+  function finishForgotAfterOtp(m, verifiedPhone) {
+    rememberPhoneFor(m.id, verifiedPhone);
+    m.phone = verifiedPhone;
+    var ok = document.getElementById('au-ok');
+    if (m.reset) {
+      syncIdMatch();
+      ok.textContent = 'Mobile verified (' + fmtMvPhone(verifiedPhone) + ')! Your password is ready to reset — type your new password below and sign in.';
+      ok.hidden = false;
+      document.getElementById('au-pass').focus();
+      return;
+    }
     m.resetAsked = true;
     if (FB_MODE) fbAskReset(m); else writeMember(m);
     var mcSrc = (committee && committee.length) ? committee : (members || []);
     var mc = mcSrc.filter(function (x) { return x && x.title === 'Media Coordinator'; })[0] || null;
     var mcLabel = 'Media Coordinator' + (mc && mc.name ? ' (' + mc.name + ')' : '');
-    ok.textContent = 'Request sent. Contact the ' + mcLabel + ' to reset your password. Then come back, type your ID and a new password, and sign in.';
+    ok.textContent = 'OTP verified (' + fmtMvPhone(verifiedPhone) + ') & reset request sent! Contact the ' + mcLabel + ' to unlock your reset, then return here to set your new password.';
     var ph = (prefs.mediaPhone || prefs.phone || '').trim();
     if (ph) {
       var cb = el('span', 'au-call');
@@ -18508,14 +18539,39 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       cb.appendChild(tel); cb.appendChild(wa);
       ok.appendChild(cb);
     }
-    if (false) {
-      var cb = el('span', 'au-call');
-      var tel = el('a', 'btn btn-sm au-tel', ''); tel.href = 'tel:' + ph.replace(/[^0-9+]/g, ''); tel.appendChild(icon('ic-phone')); tel.appendChild(document.createTextNode('Call ' + ph));
-      var wa = el('a', 'btn btn-sm btn-ghost', ''); wa.href = 'https://wa.me/' + (ph.replace(/[^0-9]/g, '').length <= 7 ? '960' : '') + ph.replace(/[^0-9]/g, ''); wa.target = '_blank'; wa.rel = 'noopener';
-      wa.appendChild(icon('ic-whatsapp')); wa.appendChild(document.createTextNode('WhatsApp'));
-      cb.appendChild(tel); cb.appendChild(wa); ok.appendChild(cb);
-    }
     ok.hidden = false;
+  }
+  document.getElementById('au-forgot').addEventListener('click', function () {
+    var err = document.getElementById('au-err'), ok = document.getElementById('au-ok');
+    err.hidden = true; ok.hidden = true;
+    var id = cleanId(document.getElementById('au-id').value), m = memberById(id);
+    if (!id) { err.textContent = 'Type your member ID first, then tap Forgot password.'; err.hidden = false; document.getElementById('au-id').focus(); return; }
+    if (FB_MODE && !fbLooked(id)) { fbLookup(id).then(function () { document.getElementById('au-forgot').click(); }, fbFormError); return; }
+    if (!m || !m.joined) { err.textContent = 'That member ID has no account yet. Check it, or tap Create account.'; err.hidden = false; return; }
+    var regPhone = savedPhoneFor(m);
+    if (!regPhone) {
+      forgotPhoneStep = { id: id, m: m };
+      document.getElementById('au-wa-row').hidden = false;
+      document.getElementById('au-pass').closest('.field').style.display = 'none';
+      document.getElementById('au-pass2-row').hidden = true;
+      var stay = document.querySelector('#auth-form .stay'); if (stay) stay.style.display = 'none';
+      document.getElementById('au-submit').textContent = 'Send reset OTP';
+      ok.textContent = 'No mobile number is registered on your account yet. Enter your Maldives mobile number below to receive a 6-digit password reset OTP.';
+      ok.hidden = false;
+      document.getElementById('au-wa').focus();
+      return;
+    }
+    var btn = document.getElementById('au-submit');
+    btn.disabled = true; btn.classList.add('is-busy');
+    otpApi('/send', { phone_number: regPhone }).then(function (d) {
+      btn.disabled = false; btn.classList.remove('is-busy');
+      showOtpStep({ kind: 'forgot', id: id, name: m.name, phone: regPhone, otpId: d && d.id, m: m });
+      toast('Reset OTP sent to ' + fmtMvPhone(regPhone));
+    }, function (er) {
+      btn.disabled = false; btn.classList.remove('is-busy');
+      err.textContent = (er && er.msg) || 'Could not send reset OTP. Please try again.';
+      err.hidden = false;
+    });
   });
   // On Create account, the name on file appears as soon as the ID matches
   function syncIdMatch() {
@@ -18551,6 +18607,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var err = document.getElementById('au-err');
     function fail(msg, id) { err.textContent = msg; err.hidden = false; if (id) document.getElementById(id).focus(); }
     if (joinStep) return finishJoin(fail);
+    if (forgotPhoneStep) {
+      var fPhone = normMvPhone(document.getElementById('au-wa').value);
+      if (!fPhone) return fail('Enter a valid Maldives mobile number (e.g. 7771234 or 9991234).', 'au-wa');
+      var btn = document.getElementById('au-submit');
+      if (btn.disabled) return;
+      btn.disabled = true; btn.classList.add('is-busy');
+      var fs = forgotPhoneStep;
+      otpApi('/send', { phone_number: fPhone }).then(function (d) {
+        btn.disabled = false; btn.classList.remove('is-busy');
+        forgotPhoneStep = null;
+        showOtpStep({ kind: 'forgot', id: fs.id, name: fs.m.name, phone: fPhone, otpId: d && d.id, m: fs.m });
+        toast('Reset OTP sent to ' + fmtMvPhone(fPhone));
+      }, function (er) {
+        btn.disabled = false; btn.classList.remove('is-busy');
+        fail((er && er.msg) || 'Could not send reset OTP. Check your number and try again.', 'au-wa');
+      });
+      return;
+    }
     if (otpStep) {
       var code = document.getElementById('au-code').value.replace(/\D/g, '');
       if (code.length !== 6) return fail('Enter the 6-digit SMS OTP code sent to ' + fmtMvPhone(otpStep.phone) + '.', 'au-code');
@@ -18563,6 +18637,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         btn.disabled = false; btn.classList.remove('is-busy');
         var verifiedPhone = st.phone;
         clearOtpStep();
+        if (st.kind === 'forgot') {
+          document.getElementById('au-submit').textContent = 'Sign in';
+          finishForgotAfterOtp(st.m, verifiedPhone);
+          return;
+        }
+        rememberPhoneFor(st.id, verifiedPhone);
         if (FB_MODE) return fbSubmit(st.id, st.pass, fail, verifiedPhone);
         var m = memberById(st.id);
         if (!m) return fail('That member ID is not on the list.', 'au-id');
@@ -22927,11 +23007,115 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var annSend = document.getElementById('p-ann-send');
     var annWhen = document.getElementById('p-ann-when');
     var annClearTime = document.getElementById('p-ann-clear-time');
+    var annChannel = 'push';
+    var smsPicked = new Map();
+    var smsDirCache = [];
+
+    function collectSmsDirectory() {
+      var byId = new Map();
+      (members || []).forEach(function (m) {
+        if (!m || !m.id) return;
+        var ph = normMvPhone(m.phone || m.mobile || m.wa || '');
+        if (!ph) { try { ph = normMvPhone(localStorage.getItem('nprc.regPhone.' + m.id) || ''); } catch (e) {} }
+        if (ph) byId.set(String(m.id), { id: String(m.id), name: m.name || String(m.id), phone: ph, active: !!m.joined });
+      });
+      try {
+        var fc = JSON.parse(localStorage.getItem('fund.state.cache') || 'null');
+        if (fc && Array.isArray(fc.members)) {
+          fc.members.forEach(function (m) {
+            if (!m || !m.id) return;
+            var ph = normMvPhone(m.phone || '');
+            if (ph && !byId.has(String(m.id))) byId.set(String(m.id), { id: String(m.id), name: m.name || String(m.id), phone: ph, active: true });
+          });
+        }
+      } catch (e) {}
+      smsDirCache = Array.from(byId.values()).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      var cntEl = document.getElementById('p-sms-cnt');
+      if (cntEl) cntEl.textContent = String(smsDirCache.length);
+      return smsDirCache;
+    }
+
+    async function refreshSmsDirFromFund() {
+      collectSmsDirectory();
+      if (FB_MODE && fb && fb.db && isSiteAdmin()) {
+        try {
+          var doc = await fb.db.doc('fund/state').get();
+          var data = doc.exists ? doc.data() : null;
+          if (data && Array.isArray(data.members)) {
+            var map = new Map(smsDirCache.map(function (x) { return [x.id, x]; }));
+            data.members.forEach(function (m) {
+              var ph = normMvPhone(m && m.phone);
+              if (m && m.id && ph && !map.has(String(m.id))) map.set(String(m.id), { id: String(m.id), name: m.name || String(m.id), phone: ph, active: true });
+            });
+            smsDirCache = Array.from(map.values()).sort(function (a, b) { return a.name.localeCompare(b.name); });
+            var cntEl = document.getElementById('p-sms-cnt');
+            if (cntEl) cntEl.textContent = String(smsDirCache.length);
+            renderSmsPicker();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function renderSmsPicker() {
+      var chips = document.getElementById('p-sms-chips'), list = document.getElementById('p-sms-list'), srch = document.getElementById('p-sms-srch');
+      if (!chips || !list) return;
+      chips.innerHTML = '';
+      smsPicked.forEach(function (u) {
+        var c = el('button', 'btn btn-xs btn-ghost', u.name + ' (' + u.id + ') ×');
+        c.type = 'button';
+        c.addEventListener('click', function () { smsPicked.delete(u.id); renderSmsPicker(); });
+        chips.appendChild(c);
+      });
+      var q = (srch && srch.value || '').trim().toLowerCase();
+      var matches = smsDirCache.filter(function (u) {
+        return !smsPicked.has(u.id) && (!q || u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q) || u.phone.includes(q));
+      }).slice(0, 25);
+      list.innerHTML = '';
+      if (!matches.length) {
+        list.appendChild(el('small', 'hint', smsDirCache.length ? 'No matching members with a mobile number.' : 'No members have a mobile number saved yet (add mobile numbers in Club Fund → Members).'));
+        return;
+      }
+      matches.forEach(function (u) {
+        var b = el('button', 'btn btn-ghost btn-xs', u.name + ' · ID ' + u.id + ' · ' + fmtMvPhone(u.phone));
+        b.type = 'button';
+        b.style.justifyContent = 'flex-start';
+        b.addEventListener('click', function () { smsPicked.set(u.id, u); renderSmsPicker(); });
+        list.appendChild(b);
+      });
+    }
+
     function syncAnnBtn() {
       var hasTime = !!(annWhen && annWhen.value);
-      if (annSend && !annSend.disabled) annSend.textContent = hasTime ? 'Schedule push (MVT)' : 'Send push';
-      if (annClearTime) annClearTime.hidden = !hasTime;
+      var smsBox = document.getElementById('p-sms-box');
+      var whenWrap = document.getElementById('p-ann-when-wrap');
+      if (smsBox) smsBox.hidden = annChannel === 'push';
+      if (whenWrap) whenWrap.hidden = annChannel === 'sms';
+      if (annSend && !annSend.disabled) {
+        if (annChannel === 'sms') annSend.textContent = 'Send SMS';
+        else if (annChannel === 'both') annSend.textContent = hasTime ? 'Schedule push + Send SMS' : 'Send Push + SMS';
+        else annSend.textContent = hasTime ? 'Schedule push (MVT)' : 'Send push';
+      }
+      if (annClearTime) annClearTime.hidden = !hasTime || annChannel === 'sms';
     }
+
+    document.querySelectorAll('#p-ann-chan [data-ann-ch]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        annChannel = b.dataset.annCh;
+        document.querySelectorAll('#p-ann-chan [data-ann-ch]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.annCh === annChannel)); });
+        if (annChannel !== 'push') { refreshSmsDirFromFund(); renderSmsPicker(); }
+        syncAnnBtn();
+      });
+    });
+    document.querySelectorAll('input[name="p-sms-scope"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var pk = document.getElementById('p-sms-picker');
+        if (pk) pk.hidden = r.value !== 'pick';
+        if (r.value === 'pick') renderSmsPicker();
+      });
+    });
+    var smsSrch = document.getElementById('p-sms-srch');
+    if (smsSrch) smsSrch.addEventListener('input', renderSmsPicker);
+
     if (annWhen) annWhen.addEventListener('input', syncAnnBtn);
     if (annClearTime) annClearTime.addEventListener('click', function () {
       if (annWhen) annWhen.value = '';
@@ -22944,12 +23128,26 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         var title = (titleEl && titleEl.value || '').trim();
         var body = (bodyEl && bodyEl.value || '').trim();
         var whenRaw = (annWhen && annWhen.value || '').trim();
-        if (!title || !body) { toast('Enter both a title and a message.'); return; }
+        if (annChannel !== 'sms' && (!title || !body)) { toast('Enter both a title and a message.'); return; }
+        if (annChannel === 'sms' && !body) { toast('Enter the SMS message to send.'); return; }
         if (!fb || !fb.auth || !fb.auth.currentUser) { toast('Sign in as Admin or Manager first.'); return; }
 
+        var smsTargets = [];
+        if (annChannel === 'sms' || annChannel === 'both') {
+          var scopeEl = document.querySelector('input[name="p-sms-scope"]:checked');
+          var scope = scopeEl ? scopeEl.value : 'all';
+          if (scope === 'pick') {
+            smsTargets = Array.from(smsPicked.values()).map(function (u) { return u.phone; });
+            if (!smsTargets.length) { toast('Select at least one member to send SMS to.'); return; }
+          } else {
+            collectSmsDirectory();
+            smsTargets = smsDirCache.map(function (u) { return u.phone; });
+            if (!smsTargets.length) { toast('No active members have a registered mobile number yet.'); return; }
+          }
+        }
+
         var payload = { title: title, body: body, url: 'https://noonuprc.com' };
-        if (whenRaw) {
-          // Always interpret picker value as Maldives Time (MVT = UTC+05:00)
+        if (annChannel !== 'sms' && whenRaw) {
           var mvtIso = whenRaw.length === 16 ? (whenRaw + ':00+05:00') : (whenRaw + '+05:00');
           var targetMs = Date.parse(mvtIso);
           if (isNaN(targetMs)) { toast('Invalid schedule date/time.'); return; }
@@ -22959,31 +23157,48 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         }
 
         annSend.disabled = true;
-        annSend.textContent = payload.send_after ? 'Scheduling…' : 'Sending…';
+        annSend.textContent = 'Sending…';
         try {
           var token = await fb.auth.currentUser.getIdToken();
-          var res = await fetch(PUSH_WORKER, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify(payload)
-          });
-          var data = null;
-          try { data = await res.json(); } catch (e) {}
-          if (!res.ok) {
-            var errMsg = (data && (data.error || (Array.isArray(data.errors) && data.errors.join(', ')))) || ('Push failed (' + res.status + ')');
-            throw new Error(errMsg);
+          var notes = [];
+          if (annChannel === 'push' || annChannel === 'both') {
+            var res = await fetch(PUSH_WORKER, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify(payload)
+            });
+            var data = null;
+            try { data = await res.json(); } catch (e) {}
+            if (!res.ok) {
+              var errMsg = (data && (data.error || (Array.isArray(data.errors) && data.errors.join(', ')))) || ('Push failed (' + res.status + ')');
+              throw new Error(errMsg);
+            }
+            if (data && data.errors && data.errors.length) {
+              throw new Error(Array.isArray(data.errors) ? data.errors.join(', ') : JSON.stringify(data.errors));
+            }
+            notes.push(payload.send_after ? ('Push scheduled for ' + whenRaw.replace('T', ' ') + ' MVT') : 'Push sent');
           }
-          if (data && data.errors && data.errors.length) {
-            throw new Error(Array.isArray(data.errors) ? data.errors.join(', ') : JSON.stringify(data.errors));
+          if (annChannel === 'sms' || annChannel === 'both') {
+            var smsText = title ? (title + ': ' + body) : body;
+            var sRes = await fetch(otpWorkerBase() + '/sms/send', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify({ recipients: smsTargets, body: smsText })
+            });
+            var sData = null;
+            try { sData = await sRes.json(); } catch (e) {}
+            if (!sRes.ok || (sData && sData.ok === false)) {
+              throw new Error((sData && sData.error) || ('SMS failed (' + sRes.status + ')'));
+            }
+            notes.push('SMS sent to ' + smsTargets.length + ' member' + (smsTargets.length === 1 ? '' : 's'));
           }
-          titleEl.value = '';
-          bodyEl.value = '';
+          if (titleEl) titleEl.value = '';
+          if (bodyEl) bodyEl.value = '';
           if (annWhen) annWhen.value = '';
-          toast(payload.send_after
-            ? ('Push scheduled for ' + whenRaw.replace('T', ' ') + ' MVT!')
-            : ('Push sent!' + (data && data.id ? '' : ' (0 subscribers yet)')));
+          smsPicked.clear(); renderSmsPicker();
+          toast(notes.join(' · ') + '!');
         } catch (err) {
-          toast(err && err.message ? err.message : 'Failed to send push notification.');
+          toast(err && err.message ? err.message : 'Failed to send.');
         } finally {
           annSend.disabled = false;
           syncAnnBtn();
