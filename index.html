@@ -3081,6 +3081,13 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .cf-who .ac-avatar { background: var(--rose-bg); color: var(--live); }
 .cf-who strong { font-size: 17px; }
 .m-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
+.sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
+.sms-card .sms-pill::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; }
+.sms-card .sms-pill.ok { background: color-mix(in srgb, #1f9d63 14%, transparent); color: #1f9d63; }
+.sms-card .sms-pill.ok::before { box-shadow: 0 0 0 3px color-mix(in srgb, #1f9d63 25%, transparent); }
+.sms-card .sms-pill.warn { background: color-mix(in srgb, #d9822b 15%, transparent); color: #c06f1c; }
+.sms-card.linked #otpbot-link { opacity: .8; }
 .m-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 @media (max-width: 560px) { .m-stats { grid-template-columns: repeat(2, 1fr); } }
 .m-stats div:nth-child(4) strong { color: #4a6cc4; }
@@ -5085,10 +5092,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         </div>
       </div>
 
-      <div class="pref-group" id="otpbot-group" hidden>
+      <div class="pref-group sms-card" id="otpbot-group" hidden>
         <h2>SMS codes</h2>
         <p class="dv-sub">Sign-up and password reset codes go only to the mobile number listed for each Member ID. Open a member below to add their number. The SMS worker must be linked once.</p>
-        <div class="m-actions"><span id="otpbot-st" class="hint">Checking…</span><button class="btn btn-ghost btn-sm" type="button" id="otpbot-link">Link SMS worker</button></div>
+        <div class="sms-row"><span class="sms-pill" id="otpbot-st">Checking…</span><button class="btn btn-ghost btn-sm" type="button" id="otpbot-link">Link SMS worker</button></div>
       </div>
 
       <div class="pref-group jr-group" id="jr-group" hidden>
@@ -5306,7 +5313,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.54</span>
+    <span class="site-ver">Version 2.9.55</span>
   </div>
 </footer>
 
@@ -21553,6 +21560,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
   }
   // Link the SMS worker's own login, so only it can mark codes as checked
+  function setOtpSt(k, txt) {
+    var st = document.getElementById('otpbot-st'), g = document.getElementById('otpbot-group');
+    st.className = 'sms-pill' + (k ? ' ' + k : '');
+    st.textContent = txt || (k === 'ok' ? 'SMS worker linked' : k === 'warn' ? 'Not linked yet' : 'Checking…');
+    g.classList.toggle('linked', k === 'ok');
+    document.getElementById('otpbot-link').textContent = k === 'ok' ? 'Re-link' : 'Link SMS worker';
+  }
   function renderOtpBot() {
     var g = document.getElementById('otpbot-group');
     if (!g) return;
@@ -21561,18 +21575,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     renderOtpBot.busy = true;
     var st = document.getElementById('otpbot-st');
     fb.db.doc('site/otpbot').get().then(function (d) {
-      st.textContent = d.exists && d.data().uid ? 'SMS worker linked ✓' : 'SMS worker not linked yet';
-    }, function () { st.textContent = 'Publish the new database rules first'; })
+      setOtpSt(d.exists && d.data().uid ? 'ok' : 'warn');
+    }, function () { setOtpSt('warn', 'Rules not published'); })
       .then(function () { setTimeout(function () { renderOtpBot.busy = false; }, 15000); });
   }
   document.getElementById('otpbot-link').addEventListener('click', function () {
     var b = this, st = document.getElementById('otpbot-st');
-    b.disabled = true; st.textContent = 'Linking…';
+    b.disabled = true; setOtpSt('', 'Linking…');
     fetch(otpWorkerBase() + '/bot-uid').then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok || !d.uid) throw new Error((d && d.error) || 'The worker has no login yet');
       return fb.db.doc('site/otpbot').set({ uid: d.uid, at: new Date().toISOString() });
-    }).then(function () { st.textContent = 'SMS worker linked ✓'; toast('SMS worker linked'); }, function (e) {
-      st.textContent = 'Could not link: ' + ((e && e.message) || 'try again');
+    }).then(function () { setOtpSt('ok'); toast('SMS worker linked'); }, function (e) {
+      setOtpSt('warn'); toast('Could not link: ' + ((e && e.message) || 'try again'));
     }).then(function () { b.disabled = false; });
   });
   function renderMembers() {
