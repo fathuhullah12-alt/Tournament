@@ -3153,6 +3153,10 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .xb-tile:nth-child(3n+2) .xb-shine { animation-delay: 1.2s; } .xb-tile:nth-child(3n) .xb-shine { animation-delay: 2.4s; }
 @keyframes xbSh { 0%, 55% { transform: translateX(0) skewX(-18deg); } 85%, 100% { transform: translateX(560px) skewX(-18deg); } }
 @media (prefers-reduced-motion: reduce) { .xb-tile .xb-shine { animation: none; } }
+.img-ov { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 16px; background: rgba(4,18,22,.88); animation: xbFade .2s ease both; }
+.img-ov[hidden] { display: none; }
+.img-ov img { max-width: 100%; max-height: 86dvh; border-radius: 12px; box-shadow: 0 20px 50px -20px #000; }
+.img-ov-x { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; }
 @keyframes xbFade { from { opacity: 0; } to { opacity: 1; } }
 .sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
 .sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
@@ -6568,6 +6572,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   </form>
 </div>
 
+<div class="img-ov" id="img-ov" hidden role="dialog" aria-modal="true" aria-label="Picture"><img id="img-ov-pic" alt=""><button class="btn img-ov-x" type="button" id="img-ov-x"><svg class="i"><use href="#ic-close"/></svg>Close</button></div>
 <div class="xb-ov" id="xb-ov" hidden role="dialog" aria-modal="true" aria-labelledby="xb-t">
   <button class="xb-close" type="button" id="xb-close" aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
   <div class="xb-stage" id="xb-stage"><div class="xb-spin" id="xb-spin"></div></div>
@@ -17710,7 +17715,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=23';
+      if (fFr && !fFr.getAttribute('src')) fFr.src = 'fund.html?embed=1&v=24';
       if (fFr && fFr.contentWindow) try { fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, location.origin !== 'null' ? location.origin : '*'); } catch (e) {}
     } else if (location.hash === '#preferences') {
       detail.id = null;
@@ -19424,7 +19429,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=23'; }, 1800);
+      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=24'; }, 1800);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
   }
   function todoItems() {
@@ -20084,6 +20089,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var b = auth.account ? xbBox(auth.account.id) : null;
     w.hidden = !b; if (b) w.appendChild(b);
   }
+  // Full-screen picture viewer the club fund frame can use (iPhone stretches frames, so its own viewer opens off-screen)
+  (function () {
+    var ov = document.getElementById('img-ov'), pic = document.getElementById('img-ov-pic'), ret = null;
+    function close() { ov.hidden = true; pic.removeAttribute('src'); if (ret && ret.focus) try { ret.focus(); } catch (e) {} }
+    window.nprcShowImg = function (src, label) {
+      if (!/^(data:image\/|https:\/\/|blob:)/.test(String(src || ''))) return;
+      ret = document.activeElement; pic.src = src; pic.alt = label || 'Picture'; ov.hidden = false; document.getElementById('img-ov-x').focus();
+    };
+    document.getElementById('img-ov-x').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close(); });
+  })();
   function xbSlices(title) {
     var f = XB_SHAPE[(XB_POS[title] || XB_POS['Committee Member'])[0]], out = '', n = 40;
     for (var k = 0; k < n; k++) { var z = -13 + 26 * k / (n - 1), t = Math.abs(k / (n - 1) - .5) * 2, v = Math.round(178 - t * 90); out += '<div class="xb-sl" style="transform:translateZ(' + z.toFixed(2) + 'px)"><svg viewBox="0 0 200 210" aria-hidden="true"><g transform="translate(0 -5)" fill="rgb(' + v + ',' + (v + 4) + ',' + (v + 10) + ')">' + f(0) + '</g></svg></div>'; }

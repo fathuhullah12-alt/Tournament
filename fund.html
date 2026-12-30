@@ -1719,7 +1719,7 @@ async function downloadWhoPaidPdf(k){
 }
 document.addEventListener('click',e=>{const sh=$('wpSheet');
   if(sh&&sh.classList.contains('on')&&(e.target===sh||e.target.closest('[data-wx]'))){sh.classList.remove('on');document.body.style.overflow='';return}
-  const im=e.target.closest('[data-img2]');if(im){const x=S.slips.find(y=>y.id===im.dataset.img2);if(x&&x.img){$('ovImg').src=x.img;$('ov').classList.add('on')}return}
+  const im=e.target.closest('[data-img2]');if(im){const x=S.slips.find(y=>y.id===im.dataset.img2);if(x&&x.img)showSlipImg(safeImgUrl(x.img));return}
   const wp=e.target.closest('[data-wpdf]');if(wp){downloadWhoPaidPdf(wp.dataset.wpdf);return}
   const d=e.target.closest('[data-wdl]');if(d){const id=d.dataset.wdl;id==='all'?payCsv(payRows(null),(S.club||'Club')+' fund payments'):payCsv(payRows(id),memName(id)+' fund payments');return}
   const ws=e.target.closest('#ovWho [data-wsrch]');if(ws){whoSearchOpen=!whoSearchOpen;if(!whoSearchOpen)whoQ='';whoPaid();if(whoSearchOpen){const i=$('wpSearchInp');if(i)i.focus()}return}
@@ -2712,7 +2712,7 @@ $('slipSum')&&$('slipSum').addEventListener('click',e=>{if(e.target.closest('#sl
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sdel){delSlips([b.dataset.sdel]);return}
   if(b.dataset.ok||b.dataset.no||b.dataset.noyes){const s0=S.slips.find(x=>x.id===(b.dataset.ok||b.dataset.no||b.dataset.noyes));if(s0&&!canOk(s0))return}
-  if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);const im=s&&safeImgUrl(s.img);if(im){$('ovImg').src=im;$('ov').classList.add('on');$('ovX').focus()}}
+  if(b.dataset.img){const s=S.slips.find(x=>x.id===b.dataset.img);const im=s&&safeImgUrl(s.img);if(im)showSlipImg(im)}
   if(b.dataset.ok){const s=S.slips.find(x=>x.id===b.dataset.ok);if(!s)return;
     if(s.coll){if(!collTx(s.coll,s.member))S.tx.push({id:uid(),date:s.date,type:'income',cat:'coll',coll:s.coll,desc:(s.collName||'Collection')+' – '+(s.name||memName(s.member)),amt:s.amt,who:s.name||memName(s.member),method:'Bank transfer',ref:'Slip',member:s.member,to:s.to,slip:s.id});
       s.status='received';s.done=stamp();s.by=ME?ME.name:'';save();slipPut(s);render();toast(`Received. ${s.name||memName(s.member)} has been told.`);return}
@@ -2730,6 +2730,9 @@ $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     s.status='rejected';s.reason=($('why')?.value||'').trim();s.done=stamp();s.by=ME?ME.name:'';slipPut(s);
     sendMsg(s.member,'Transfer not received',`${toName(s.to)} could not find your ${money(s.amt)} transfer for ${slipLabel(s)}.`+(s.reason?' Reason: '+s.reason+'.':'')+' Please check and send the slip again.');
     save();render();toast(`Message sent to ${memName(s.member)}`)}};
+// Inside the site (iPhone stretches the frame to full height), show the slip on the main page so it opens where you are looking
+function showSlipImg(src){if(!src)return;try{if(EMBED&&window.parent!==window&&typeof window.parent.nprcShowImg==='function'){window.parent.nprcShowImg(src,'Transfer slip');return}}catch(_){}
+$('ovImg').src=src;$('ov').classList.add('on');$('ovX').focus()}
 $('ovX').onclick=()=>$('ov').classList.remove('on');
 $('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
