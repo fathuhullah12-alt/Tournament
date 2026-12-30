@@ -732,6 +732,8 @@ section.block { padding-block: 48px 8px; }
 .pf-badges[hidden] { display: none; }
 #lbp-badges { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; }
 #lbp-badges:empty { display: none; }
+#lbp-xb { margin-bottom: 14px; }
+#lbp-xb:empty { display: none; }
 /* ---- Birthday wall ---- */
 .club-bday { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-bday[hidden] { display: none; }
@@ -5515,7 +5517,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.74</span>
+    <span class="site-ver">Version 2.9.75</span>
   </div>
 </footer>
 
@@ -6774,6 +6776,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <p class="pp-club" id="lbp-sub"></p>
     </div>
     <div class="sheet-body">
+      <div id="lbp-xb"></div>
       <div class="m-stats pp-stats" id="lbp-stats"></div>
       <div id="lbp-badges"></div>
       <div id="lbp-body" style="display:grid;gap:14px;margin-top:12px;"></div>
@@ -15454,7 +15457,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         d.appendChild(el('small', null, x[1]));
         statsEl.appendChild(d);
       });
-      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; var xbx = /^m:/.test(rw.key || '') ? xbBox(rw.key.slice(2)) : null; if (xbx) { xbx.classList.add('xb-wrap'); xbx.appendChild(xbTimeline(excoRolesOf(rw.key.slice(2)))); bdw.appendChild(xbx); } bdw.appendChild(badgeBox(rw.key, rw.key === me));
+      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; var lxb = document.getElementById('lbp-xb'); lxb.textContent = ''; var xbx = /^m:/.test(rw.key || '') ? xbBox(rw.key.slice(2)) : null; if (xbx) { xbx.classList.add('xb-wrap'); xbx.appendChild(xbTimeline(excoRolesOf(rw.key.slice(2)))); lxb.appendChild(xbx); } bdw.appendChild(badgeBox(rw.key, rw.key === me));
 
       var bodyEl = document.getElementById('lbp-body');
       bodyEl.textContent = '';
