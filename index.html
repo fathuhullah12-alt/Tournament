@@ -3118,6 +3118,36 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .ny-banner.th-nat { --ny-acc: #ff6b7f; }
 .ny-banner.th-police { --ny-acc: #8fd0f5; }
 .ny-banner.th-intl { --ny-acc: #7fe0b0; }
+/* Committee member profile card */
+.mp-modal .sheet { padding: 0; overflow: hidden auto; }
+.mp-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; gap: 4px; padding: 34px 20px 46px; text-align: center; color: #fff; background: radial-gradient(90% 120% at 0% 0%, rgba(88,172,222,.25) 0%, transparent 60%), linear-gradient(135deg, #141b3a 0%, #1e274e 45%, #2b4a86 100%); }
+.mp-hero::before { content: ''; position: absolute; right: -50px; top: -40px; width: 220px; height: 220px; background: var(--crest) center / contain no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); opacity: .13; z-index: -1; }
+.mp-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 34px; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 34' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C60 6 110 30 170 16 S290 2 400 18 V34 H0Z' fill='%2358acde' fill-opacity='.35'/%3E%3Cpath d='M0 28 C70 16 130 34 200 24 S320 14 400 26 V34 H0Z' fill='%23426995' fill-opacity='.55'/%3E%3Cpath d='M0 30 C40 26 80 22 120 28 C150 32 170 30 190 34 H0Z' fill='%233aa35b' fill-opacity='.6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
+.mp-x { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.14); color: #fff; border-color: transparent; }
+.mp-av { width: 104px; height: 104px; font-size: 40px; border: 4px solid rgba(255,255,255,.9); box-shadow: 0 10px 26px -10px rgba(0,0,0,.6); margin-bottom: 8px; }
+.mp-hero h2 { margin: 0; font: 800 26px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+.mp-pos { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(143,208,245,.18); color: #bfe4fa; }
+.mp-pos.top { background: rgba(242,199,92,.2); color: #f5d27a; }
+.mp-pos:empty { display: none; }
+.mp-hero small { color: rgba(255,255,255,.7); font-size: 13px; }
+.mp-body { display: grid; gap: 14px; padding: 16px 18px 22px; }
+.mp-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.mp-info div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--bg); }
+.mp-info small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-muted); }
+.mp-info b { font-size: 15px; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.mp-sec h3 { margin: 0 0 8px; font: 800 15px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--fg); }
+.mp-tl { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; display: grid; gap: 10px; }
+.mp-tl::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--line); }
+.mp-tl li { position: relative; display: grid; gap: 1px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--bg); }
+.mp-tl li::before { content: ''; position: absolute; left: -18px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-raised); border: 2px solid var(--fg-dim); }
+.mp-tl li.cur::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent); }
+.mp-tl .yr { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--teal); }
+.mp-tl b { font-size: 15px; font-weight: 600; color: var(--fg); }
+.mp-tl small { font-size: 12.5px; color: var(--fg-muted); }
+.mp-body .xb-in .xb-head h3 { font-size: 15px; }
+.ex-mem li.ex-tap { cursor: pointer; transition: transform .12s ease, border-color .15s ease; -webkit-tap-highlight-color: transparent; }
+.ex-mem li.ex-tap:active { transform: scale(.98); }
+.ex-mem li.ex-tap::after { content: ''; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--fg-dim); border-top: 2px solid var(--fg-dim); transform: rotate(45deg); opacity: .6; }
 /* Committee (ExCo) badges on profiles */
 .xb-wrap { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px -12px rgba(0,0,0,.18); }
 .xb-wrap[hidden] { display: none; }
@@ -6468,6 +6498,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
     </div>
     <div class="sheet-body cs-body" id="cs-exco-body"></div>
+  </div>
+</div>
+<div class="modal cs-modal mp-modal" id="mp-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mp-name">
+    <div class="mp-hero">
+      <button class="sheet-close mp-x" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+      <span class="ac-avatar mp-av" id="mp-av"></span>
+      <h2 id="mp-name"></h2>
+      <span class="mp-pos" id="mp-pos"></span>
+      <small id="mp-sub"></small>
+    </div>
+    <div class="sheet-body mp-body" id="mp-body"></div>
   </div>
 </div>
 <div class="modal cs-modal" id="cs-cal" hidden>
@@ -19991,6 +20034,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
           var li = el('li', /president/i.test(m.title || '') && !/vice/i.test(m.title || '') ? 'top' : null);
           var av = el('span', 'ac-avatar', (m.name || '?').charAt(0).toUpperCase()); if (m.id) memberPhoto(av, m.id); li.appendChild(av);
           var t = el('div', 'ex-mt'); t.appendChild(textDir(el('b', null, m.name || ''), m.name || '')); t.appendChild(el('small', null, m.title || 'Member')); li.appendChild(t);
+          if (m.id) { li.classList.add('ex-tap'); li.setAttribute('role', 'button'); li.tabIndex = 0; li.addEventListener('click', function () { openMemberProfile(m.id, m, li); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMemberProfile(m.id, m, li); } }); }
           ul.appendChild(li);
         });
         body.appendChild(ul);
@@ -20130,6 +20174,35 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     st.addEventListener('pointercancel', function () { snap(lastDx); });
     st.addEventListener('lostpointercapture', function () { snap(lastDx); });
   })();
+  // Tap a committee member: profile card with photo, position, info, badges and past club positions
+  function openMemberProfile(id, fallback, trigger) {
+    var md = document.getElementById('mp-modal'); if (!md || !id) return;
+    var m = (typeof memberById === 'function' && memberById(id)) || {}, roles = excoRolesOf(id);
+    var name = m.name || (fallback && fallback.name) || id, cur = roles.filter(function (r) { return r.cur; })[0];
+    var av = document.getElementById('mp-av'); av.textContent = name.charAt(0).toUpperCase(); memberPhoto(av, id);
+    document.getElementById('mp-name').textContent = name;
+    var pos = document.getElementById('mp-pos'), pt = cur ? cur.title : (m.title || '');
+    pos.textContent = pt; pos.className = 'mp-pos' + (/president/i.test(pt) && !/vice/i.test(pt) ? ' top' : '');
+    document.getElementById('mp-sub').textContent = clubName();
+    var body = document.getElementById('mp-body'); body.textContent = '';
+    var info = el('div', 'mp-info');
+    function row(k, v) { if (!v) return; var d = el('div'); d.appendChild(el('small', null, k)); d.appendChild(el('b', null, v)); info.appendChild(d); }
+    row('Member ID', id);
+    row('Position', pt || 'Member');
+    if (cur) row('Term', cur.term);
+    if (m.joinedAt) row('Member since', dateOnly(m.joinedAt));
+    row('Committees', roles.length ? String(roles.length) : '');
+    body.appendChild(info);
+    var xb = xbBox(id); if (xb) { xb.classList.add('mp-sec'); body.appendChild(xb); }
+    if (roles.length) {
+      var sec = el('div', 'mp-sec'); sec.appendChild(el('h3', null, 'Club positions'));
+      var ul = el('ul', 'mp-tl');
+      roles.forEach(function (r) { var li = el('li', r.cur ? 'cur' : null); li.appendChild(el('span', 'yr', r.cur ? r.term.replace('Present', 'Now') : r.term)); li.appendChild(el('b', null, r.title)); li.appendChild(el('small', null, r.ex)); ul.appendChild(li); });
+      sec.appendChild(ul); body.appendChild(sec);
+    }
+    md.returnFocus = trigger || null; md.hidden = false;
+    var sh = md.querySelector('.sheet'); if (sh) sh.scrollTop = 0;
+  }
   var excoModal = document.getElementById('exco-modal');
   function exRow(m) {
     var row = el('div', 'ex-row');
