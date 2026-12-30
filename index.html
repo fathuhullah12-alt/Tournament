@@ -3187,6 +3187,7 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .mp-info div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--bg); }
 .mp-info small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-muted); }
 .mp-info b { font-size: 15px; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.xb-in > .mp-sec { margin-top: 16px; }
 .mp-sec h3 { margin: 0 0 8px; font: 800 15px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--fg); }
 .mp-tl { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; display: grid; gap: 10px; }
 .mp-tl li:not(:last-child)::after { content: ''; position: absolute; left: -13px; top: 50%; width: 2px; height: calc(100% + 12px); background: var(--line); border-radius: 2px; z-index: 0; }
@@ -5514,7 +5515,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.72</span>
+    <span class="site-ver">Version 2.9.73</span>
   </div>
 </footer>
 
@@ -15453,7 +15454,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         d.appendChild(el('small', null, x[1]));
         statsEl.appendChild(d);
       });
-      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; var xbx = /^m:/.test(rw.key || '') ? xbBox(rw.key.slice(2)) : null; if (xbx) { xbx.classList.add('xb-wrap'); bdw.appendChild(xbx); } bdw.appendChild(badgeBox(rw.key, rw.key === me));
+      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; var xbx = /^m:/.test(rw.key || '') ? xbBox(rw.key.slice(2)) : null; if (xbx) { xbx.classList.add('xb-wrap'); xbx.appendChild(xbTimeline(excoRolesOf(rw.key.slice(2)))); bdw.appendChild(xbx); } bdw.appendChild(badgeBox(rw.key, rw.key === me));
 
       var bodyEl = document.getElementById('lbp-body');
       bodyEl.textContent = '';
@@ -20311,11 +20312,18 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     box.appendChild(g);
     return box;
   }
+  // Club positions timeline: every position with its years
+  function xbTimeline(roles) {
+    var sec = el('div', 'mp-sec'); sec.appendChild(el('h3', null, 'Club positions'));
+    var ul = el('ul', 'mp-tl');
+    roles.forEach(function (r) { var li = el('li', r.cur ? 'cur' : null); li.appendChild(el('span', 'yr', r.cur ? r.term.replace('Present', 'Now') : r.term)); li.appendChild(el('b', null, r.title)); li.appendChild(el('small', null, r.ex)); ul.appendChild(li); });
+    sec.appendChild(ul); return sec;
+  }
   function renderMyXb() {
     var w = document.getElementById('pf-xb'); if (!w) return;
     w.textContent = '';
     var b = auth.account ? xbBox(auth.account.id) : null;
-    w.hidden = !b; if (b) w.appendChild(b);
+    w.hidden = !b; if (b) { w.appendChild(b); b.appendChild(xbTimeline(excoRolesOf(auth.account.id))); }
   }
   // Full-screen picture viewer the club fund frame can use (iPhone stretches frames, so its own viewer opens off-screen)
   (function () {
@@ -20426,12 +20434,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     row('Committees', roles.length ? String(roles.length) : '');
     body.appendChild(info);
     var xb = xbBox(id); if (xb) { xb.classList.add('mp-sec'); body.appendChild(xb); }
-    if (roles.length) {
-      var sec = el('div', 'mp-sec'); sec.appendChild(el('h3', null, 'Club positions'));
-      var ul = el('ul', 'mp-tl');
-      roles.forEach(function (r) { var li = el('li', r.cur ? 'cur' : null); li.appendChild(el('span', 'yr', r.cur ? r.term.replace('Present', 'Now') : r.term)); li.appendChild(el('b', null, r.title)); li.appendChild(el('small', null, r.ex)); ul.appendChild(li); });
-      sec.appendChild(ul); body.appendChild(sec);
-    }
+    if (roles.length) body.appendChild(xbTimeline(roles));
     md.returnFocus = trigger || null; md.hidden = false;
     var sh = md.querySelector('.sheet'); if (sh) sh.scrollTop = 0;
   }
