@@ -3148,6 +3148,11 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .xb-ov h2 { margin: 26px 0 0; font: 800 28px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
 .xb-ov p { margin: 4px 0 0; max-width: 320px; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.45; }
 .xb-hint { margin-top: 18px; color: rgba(255,255,255,.4); font-size: 12.5px; }
+.xb-shine { transform: translateX(var(--sh, 0px)) skewX(-18deg); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.xb-tile .xb-shine { animation: xbSh 5s ease-in-out infinite; }
+.xb-tile:nth-child(3n+2) .xb-shine { animation-delay: 1.2s; } .xb-tile:nth-child(3n) .xb-shine { animation-delay: 2.4s; }
+@keyframes xbSh { 0%, 55% { transform: translateX(0) skewX(-18deg); } 85%, 100% { transform: translateX(560px) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .xb-tile .xb-shine { animation: none; } }
 @keyframes xbFade { from { opacity: 0; } to { opacity: 1; } }
 .sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
 .sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
@@ -6569,6 +6574,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   <h2 id="xb-t"></h2><p id="xb-d"></p><small class="xb-hint">Tap or drag the badge to flip it</small>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="xbshg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="xbgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="xbic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd5db"/><stop offset="1" stop-color="#8d959e"/></linearGradient>
 <linearGradient id="xbrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b9c0c8"/><stop offset=".55" stop-color="#6f7780"/><stop offset=".8" stop-color="#d7dce1"/><stop offset="1" stop-color="#8b939c"/></linearGradient>
@@ -20035,10 +20041,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   };
   var xbN = 0;
   function xbSvg(title, back) {
-    var d = XB_POS[title] || XB_POS['Committee Member'], f = XB_SHAPE[d[0]], id = 'xben' + (++xbN);
-    var inner = back ? '<g fill="url(#xbsteel)">' + f(14) + '</g>'
-      : '<g fill="url(#' + id + ')">' + f(14) + '</g><g fill="url(#xbgl)" opacity=".5">' + f(14) + '</g><g fill="url(#xbic)" stroke="#ffffff55" stroke-width="2" filter="url(#xbemb)"' + (d[0] === 'banner' ? ' transform="translate(100 78) scale(.78) translate(-100 -100)"' : '') + '>' + XB_IC[d[1]] + '</g>';
-    return '<svg viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + d[2] + '"/><stop offset="1" stop-color="' + d[3] + '"/></radialGradient></defs>'
+    var d = XB_POS[title] || XB_POS['Committee Member'], f = XB_SHAPE[d[0]], id = 'xben' + (++xbN), cid = 'xbcp' + xbN;
+    var shine = '<g clip-path="url(#' + cid + ')"><rect class="xb-shine" x="-170" y="-20" width="130" height="250" fill="url(#xbshg)"/></g>';
+    var inner = back ? '<g fill="url(#xbsteel)">' + f(14) + '</g>' + shine
+      : '<g fill="url(#' + id + ')">' + f(14) + '</g><g fill="url(#xbgl)" opacity=".5">' + f(14) + '</g><g fill="url(#xbic)" stroke="#ffffff55" stroke-width="2" filter="url(#xbemb)"' + (d[0] === 'banner' ? ' transform="translate(100 78) scale(.78) translate(-100 -100)"' : '') + '>' + XB_IC[d[1]] + '</g>' + shine;
+    return '<svg viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + d[2] + '"/><stop offset="1" stop-color="' + d[3] + '"/></radialGradient><clipPath id="' + cid + '">' + f(2) + '</clipPath></defs>'
       + '<g filter="url(#xbdrop)" transform="translate(0 -5)">' + [[12, '#2a2f35'], [10, '#3a4047'], [8, '#4b525a'], [6, '#5d646c'], [4, '#737a82'], [2, '#8d949b']].map(function (e) { return '<g fill="' + e[1] + '" transform="translate(0 ' + e[0] + ')">' + f(0) + '</g>'; }).join('')
       + '<g fill="url(#xbrim)">' + f(0) + '</g><g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5">' + f(1) + '</g><g fill="#0006">' + f(10) + '</g><g fill="#00000033">' + f(12) + '</g>' + inner + '</g></svg>';
   }
@@ -20090,8 +20097,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('xb-t').textContent = r.title;
     document.getElementById('xb-d').textContent = r.name + ' served as ' + r.title + ' of ' + clubName() + ', ' + r.term.replace('Present', 'present') + '.';
     xbOv.hidden = false; xbRot = 0;
-    xbSpin.style.transition = 'none'; xbSpin.style.transform = 'rotateY(-200deg) scale(.6)';
-    requestAnimationFrame(function () { requestAnimationFrame(function () { xbSpin.style.transition = ''; xbSpin.style.transform = 'rotateY(0deg)'; }); });
+    xbSpin.style.transition = 'none'; xbSpin.style.transform = 'rotateY(-200deg) scale(.6)'; xbSpin.style.setProperty('--sh', '0px');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { xbSpin.style.transition = ''; xbSpin.style.transform = 'rotateY(0deg)'; xbSpin.style.setProperty('--sh', '250px'); }); });
     document.getElementById('xb-close').focus();
   }
   function closeXb() { xbOv.hidden = true; xbSpin.innerHTML = ''; if (xbRet && xbRet.focus) xbRet.focus(); }
@@ -20100,8 +20107,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   (function () {
     var st = document.getElementById('xb-stage'), x0 = null, r0 = 0, moved = false, lastDx = 0;
     st.addEventListener('pointerdown', function (e) { x0 = e.clientX; r0 = xbRot; moved = false; lastDx = 0; xbSpin.style.transition = 'none'; try { st.setPointerCapture(e.pointerId); } catch (er) {} });
-    st.addEventListener('pointermove', function (e) { if (x0 === null) return; lastDx = e.clientX - x0; if (Math.abs(lastDx) > 4) moved = true; xbSpin.style.transform = 'rotateY(' + (r0 + lastDx * .8) + 'deg)'; });
-    function snap(dx) { if (x0 === null) return; x0 = null; xbSpin.style.transition = ''; xbRot = moved ? Math.round((r0 + dx * .8) / 180) * 180 : xbRot + 180; xbSpin.style.transform = 'rotateY(' + xbRot + 'deg)'; }
+    st.addEventListener('pointermove', function (e) { if (x0 === null) return; lastDx = e.clientX - x0; if (Math.abs(lastDx) > 4) moved = true; var a = r0 + lastDx * .8; xbSpin.style.transform = 'rotateY(' + a + 'deg)'; xbSpin.style.setProperty('--sh', (80 + ((((a % 360) + 360) % 360) % 180) / 180 * 420) + 'px'); });
+    function snap(dx) { if (x0 === null) return; x0 = null; xbSpin.style.transition = ''; xbRot = moved ? Math.round((r0 + dx * .8) / 180) * 180 : xbRot + 180; xbSpin.style.transform = 'rotateY(' + xbRot + 'deg)'; xbSpin.style.setProperty('--sh', '250px'); }
     st.addEventListener('pointerup', function (e) { snap(e.clientX - x0); });
     st.addEventListener('pointercancel', function () { snap(lastDx); });
     st.addEventListener('lostpointercapture', function () { snap(lastDx); });
