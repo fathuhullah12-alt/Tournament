@@ -3137,9 +3137,9 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .mp-info b { font-size: 15px; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
 .mp-sec h3 { margin: 0 0 8px; font: 800 15px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--fg); }
 .mp-tl { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; display: grid; gap: 10px; }
-.mp-tl::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--line); }
+.mp-tl li:not(:last-child)::after { content: ''; position: absolute; left: -13px; top: 50%; width: 2px; height: calc(100% + 12px); background: var(--line); border-radius: 2px; z-index: 0; }
 .mp-tl li { position: relative; display: grid; gap: 1px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--bg); }
-.mp-tl li::before { content: ''; position: absolute; left: -18px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-raised); border: 2px solid var(--fg-dim); }
+.mp-tl li::before { content: ''; box-sizing: border-box; position: absolute; left: -19px; top: 50%; margin-top: -7px; width: 14px; height: 14px; border-radius: 50%; z-index: 1; background: var(--bg-raised); border: 2px solid var(--fg-dim); }
 .mp-tl li.cur::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent); }
 .mp-tl .yr { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--teal); }
 .mp-tl b { font-size: 15px; font-weight: 600; color: var(--fg); }
@@ -5434,7 +5434,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.59</span>
+    <span class="site-ver">Version 2.9.60</span>
   </div>
 </footer>
 
