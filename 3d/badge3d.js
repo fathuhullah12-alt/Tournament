@@ -1,6 +1,6 @@
 // NPRC committee badge in real 3D (three.js r147). Loaded only when a badge is opened.
 (function () {
-  var R, S, C, G, loader, metal, cv, raf = 0, last = 0, rot = 0, vel = 0, target = null, drag = null, tilt = 0, logo = null, D = 10, BT = 3, token = 0;
+  var R, S, C, G, loader, metal, cv, raf = 0, last = 0, rot = 0, vel = 0, target = null, drag = null, tilt = 0, logo = null, D = 6, BT = 3, token = 0;
   function init(canvas) {
     cv = canvas;
     R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
@@ -56,7 +56,7 @@
         return Promise.all([tex(b.face), tex(b.back.replace('LOGO', lg || ''))]).then(function (t) {
           if (my !== token) { t[0].dispose(); t[1].dispose(); return false; }
           clear();
-          var body = new THREE.ExtrudeGeometry(out, { depth: D, bevelEnabled: true, bevelThickness: BT, bevelSize: 2.8, bevelSegments: 10, curveSegments: 64 }); body.translate(0, 0, -D / 2);
+          var body = new THREE.ExtrudeGeometry(out, { depth: D, bevelEnabled: true, bevelThickness: BT, bevelSize: 2.5, bevelSegments: 10, curveSegments: 64 }); body.translate(0, 0, -D / 2);
           G.add(new THREE.Mesh(body, metal));
           var fm = new THREE.MeshPhysicalMaterial({ map: t[0], metalness: .35, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 });
           var bm = new THREE.MeshStandardMaterial({ map: t[1], metalness: .85, roughness: .28 });
