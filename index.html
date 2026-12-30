@@ -3118,6 +3118,34 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .ny-banner.th-nat { --ny-acc: #ff6b7f; }
 .ny-banner.th-police { --ny-acc: #8fd0f5; }
 .ny-banner.th-intl { --ny-acc: #7fe0b0; }
+/* Committee (ExCo) badges on profiles */
+.xb-wrap { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px -12px rgba(0,0,0,.18); }
+.xb-wrap[hidden] { display: none; }
+.xb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.xb-head h3 { margin: 0; font: 800 16px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .03em; color: var(--fg); }
+.xb-head small { color: var(--fg-muted); font-size: 12.5px; }
+.xb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 8px; }
+.xb-tile { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border: 0; background: none; color: var(--fg); font: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.xb-tile:active { transform: scale(.94); }
+.xb-tile svg { width: 78px; height: 82px; }
+.xb-tile b { font-size: 12.5px; font-weight: 600; line-height: 1.2; margin-top: 4px; }
+.xb-tile small { font-size: 11.5px; color: var(--fg-muted); }
+.xb-tile.cur small { color: var(--teal); font-weight: 600; }
+.xb-ov { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 40px 22px; background: radial-gradient(80% 60% at 50% 35%, #1b2550 0%, #070a16 70%); color: #fff; text-align: center; animation: xbFade .25s ease both; }
+.xb-ov[hidden] { display: none; }
+.xb-close { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.xb-stage { perspective: 1200px; width: min(70vw, 300px); aspect-ratio: 200 / 210; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.xb-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.xb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.xb-face svg { width: 100%; height: 100%; }
+.xb-back { transform: rotateY(180deg); }
+.xb-engr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 22%; font-weight: 600; letter-spacing: .14em; font-size: clamp(11px, 3.4vw, 14px); line-height: 1.5; color: #dfe3e8; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+.xb-engr b { font-size: 1.15em; letter-spacing: .08em; color: #fff; }
+.xb-engr i { width: 34px; height: 34px; margin-top: 10px; border-radius: 50%; background: var(--crest) center / contain no-repeat; filter: grayscale(1) brightness(1.4); opacity: .8; }
+.xb-ov h2 { margin: 26px 0 0; font: 800 28px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.xb-ov p { margin: 4px 0 0; max-width: 320px; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.45; }
+.xb-hint { margin-top: 18px; color: rgba(255,255,255,.4); font-size: 12.5px; }
+@keyframes xbFade { from { opacity: 0; } to { opacity: 1; } }
 .sms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 14px 14px; padding: 10px 10px 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--fg-dim) 7%, transparent); border: 1px solid var(--line-soft); }
 .sms-card .sms-pill { padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: none; position: relative; background: color-mix(in srgb, var(--fg-dim) 12%, transparent); color: var(--fg-dim); white-space: nowrap; }
 .sms-card .sms-pill::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; }
@@ -4910,6 +4938,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         <a class="pf-tile" href="#feedback" data-site><span class="pf-ti ti-fb"><svg class="i" aria-hidden="true"><use href="#ic-chat"/></svg></span><strong>Feedback</strong><small>What members say</small><b class="fb-badge fb-badge-b" hidden></b></a>
       </nav>
 
+      <div class="xb-wrap" id="pf-xb" hidden></div>
       <div class="pf-badges" id="pf-badges" hidden></div>
 
       <h2 class="pf-sub t-phone">Settings</h2>
@@ -5359,7 +5388,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.58</span>
+    <span class="site-ver">Version 2.9.59</span>
   </div>
 </footer>
 
@@ -6531,6 +6560,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   </form>
 </div>
 
+<div class="xb-ov" id="xb-ov" hidden role="dialog" aria-modal="true" aria-labelledby="xb-t">
+  <button class="xb-close" type="button" id="xb-close" aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+  <div class="xb-stage" id="xb-stage"><div class="xb-spin" id="xb-spin"></div></div>
+  <h2 id="xb-t"></h2><p id="xb-d"></p><small class="xb-hint">Tap or drag the badge to flip it</small>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="xbgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="xbic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd5db"/><stop offset="1" stop-color="#8d959e"/></linearGradient>
+<linearGradient id="xbrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b9c0c8"/><stop offset=".55" stop-color="#6f7780"/><stop offset=".8" stop-color="#d7dce1"/><stop offset="1" stop-color="#8b939c"/></linearGradient>
+<linearGradient id="xbsteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c636b"/><stop offset=".45" stop-color="#2c3137"/><stop offset=".6" stop-color="#4a5159"/><stop offset="1" stop-color="#1d2126"/></linearGradient>
+<filter id="xbemb"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".45"/></filter>
+<filter id="xbdrop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity=".45"/></filter>
+</defs></svg>
 <div class="modal" id="phone-force-modal" hidden>
   <div class="modal-backdrop"></div>
   <form class="sheet" id="pf-form" novalidate aria-labelledby="pf-title">
@@ -15257,7 +15299,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
         d.appendChild(el('small', null, x[1]));
         statsEl.appendChild(d);
       });
-      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; bdw.appendChild(badgeBox(rw.key, rw.key === me));
+      var bdw = document.getElementById('lbp-badges'); bdw.textContent = ''; var xbx = /^m:/.test(rw.key || '') ? xbBox(rw.key.slice(2)) : null; if (xbx) { xbx.classList.add('xb-wrap'); bdw.appendChild(xbx); } bdw.appendChild(badgeBox(rw.key, rw.key === me));
 
       var bodyEl = document.getElementById('lbp-body');
       bodyEl.textContent = '';
@@ -19957,7 +19999,102 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     });
     if (excoRows.length === 1 && auth.account) box.appendChild(el('h4', 'ex-older', 'Earlier committees'));
     tools.hidden = true;
+    renderMyXb();
   }
+  // ---- Committee badges: one metallic badge per ExCo position a member has held ----
+  function xbPoly(n, r, rot) { var o = []; for (var i = 0; i < n; i++) { var a = (rot + i * 360 / n) * Math.PI / 180; o.push((100 + r * Math.cos(a)).toFixed(1) + ',' + (100 + r * Math.sin(a)).toFixed(1)); } return o.join(' '); }
+  var XB_SHAPE = {
+    shield: function (s) { return '<path d="M100 ' + (8 + s) + ' L' + (184 - s) + ' ' + (30 + s * .8) + ' L' + (184 - s) + ' 98 C' + (184 - s) + ' 150 148 178 100 ' + (194 - s) + ' C52 178 ' + (16 + s) + ' 150 ' + (16 + s) + ' 98 L' + (16 + s) + ' ' + (30 + s * .8) + ' Z"/>'; },
+    hex: function (s) { return '<polygon points="' + xbPoly(6, 92 - s, -90) + '" stroke-linejoin="round"/>'; },
+    oct: function (s) { return '<polygon points="' + xbPoly(8, 92 - s, -67.5) + '"/>'; },
+    circle: function (s) { return '<circle cx="100" cy="100" r="' + (92 - s) + '"/>'; },
+    diamond: function (s) { return '<rect x="' + (30 + s * .7) + '" y="' + (30 + s * .7) + '" width="' + (140 - s * 1.4) + '" height="' + (140 - s * 1.4) + '" rx="' + (26 - s * .2) + '" transform="rotate(45 100 100)"/>'; },
+    banner: function (s) { return '<path d="M' + (20 + s) + ' ' + (14 + s) + ' H' + (180 - s) + ' V' + (170 - s) + ' L100 ' + (130 - s * .2) + ' L' + (20 + s) + ' ' + (170 - s) + ' Z" stroke-linejoin="round"/>'; }
+  };
+  var XB_IC = {
+    crown: '<path d="M58 128 L50 72 L78 96 L100 62 L122 96 L150 72 L142 128 Z"/><rect x="58" y="134" width="84" height="12" rx="4"/>',
+    star: '<polygon points="100,52 113,86 149,88 121,110 131,146 100,126 69,146 79,110 51,88 87,86"/>',
+    quill: '<path d="M138 52 C100 62 78 96 70 140 L80 140 C86 112 98 92 120 78 C104 96 96 112 92 128 C120 116 138 88 138 52Z"/><rect x="62" y="142" width="40" height="8" rx="3"/>',
+    scroll: '<rect x="66" y="60" width="68" height="84" rx="8"/><g stroke="#0006" stroke-width="6" stroke-linecap="round"><line x1="80" y1="84" x2="120" y2="84"/><line x1="80" y1="102" x2="120" y2="102"/><line x1="80" y1="120" x2="106" y2="120"/></g>',
+    coin: '<circle cx="100" cy="100" r="40"/><text x="100" y="116" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="40" fill="#0006" stroke="none">Rf</text>',
+    coins: '<ellipse cx="100" cy="132" rx="38" ry="12"/><ellipse cx="100" cy="114" rx="38" ry="12"/><ellipse cx="100" cy="96" rx="38" ry="12"/><ellipse cx="100" cy="78" rx="38" ry="12"/>',
+    ball: '<circle cx="100" cy="100" r="42"/><polygon points="100,82 117,94 111,114 89,114 83,94" fill="#0007" stroke="none"/>',
+    cal: '<rect x="62" y="66" width="76" height="72" rx="10"/><rect x="62" y="66" width="76" height="20" rx="8" fill="#0005"/><g fill="#0006" stroke="none"><circle cx="82" cy="104" r="6"/><circle cx="100" cy="104" r="6"/><circle cx="118" cy="104" r="6"/><circle cx="82" cy="122" r="6"/></g>',
+    cam: '<rect x="56" y="76" width="88" height="62" rx="12"/><rect x="82" y="64" width="36" height="16" rx="5"/><circle cx="100" cy="107" r="20" fill="#0006"/><circle cx="100" cy="107" r="11"/>',
+    people: '<circle cx="80" cy="84" r="16"/><circle cx="122" cy="84" r="16"/><path d="M50 140 C50 112 66 104 80 104 C94 104 110 112 110 140Z"/><path d="M92 140 C92 112 108 104 122 104 C136 104 152 112 152 140Z"/>'
+  };
+  var XB_POS = {
+    'President': ['shield', 'crown', '#f2c14e', '#b9831a'], 'Vice President': ['shield', 'star', '#5aa0ff', '#2453b8'],
+    'General Secretary': ['hex', 'quill', '#43c59e', '#16795c'], 'Secretary': ['hex', 'scroll', '#7fd6c4', '#2f8f7e'],
+    'Treasurer': ['oct', 'coin', '#ffb547', '#c26a0c'], 'Assistant Treasurer': ['oct', 'coins', '#ffd27a', '#b98321'],
+    'Sports Coordinator': ['circle', 'ball', '#ff6b6b', '#b62f3a'], 'Event Coordinator': ['diamond', 'cal', '#c58bff', '#6d3bc4'],
+    'Media Coordinator': ['diamond', 'cam', '#ff7ac6', '#b2307d'], 'Committee Member': ['banner', 'people', '#9fb3c8', '#4f6782']
+  };
+  var xbN = 0;
+  function xbSvg(title, back) {
+    var d = XB_POS[title] || XB_POS['Committee Member'], f = XB_SHAPE[d[0]], id = 'xben' + (++xbN);
+    var inner = back ? '<g fill="url(#xbsteel)">' + f(14) + '</g>'
+      : '<g fill="url(#' + id + ')">' + f(14) + '</g><g fill="url(#xbgl)" opacity=".5">' + f(14) + '</g><g fill="url(#xbic)" stroke="#ffffff55" stroke-width="2" filter="url(#xbemb)">' + XB_IC[d[1]] + '</g>';
+    return '<svg viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + d[2] + '"/><stop offset="1" stop-color="' + d[3] + '"/></radialGradient></defs>'
+      + '<g filter="url(#xbdrop)"><g fill="url(#xbrim)">' + f(0) + '</g><g fill="#0004">' + f(10) + '</g>' + inner + '</g></svg>';
+  }
+  // Every position this member held: term runs from that ExCo's election year to the next ExCo's (or Present)
+  function excoRolesOf(id) {
+    var rows = (excoRows || []).filter(function (x) { return /^\d{4}/.test(x.date || ''); }).sort(function (a, b) { return a.date.localeCompare(b.date); }), out = [];
+    rows.forEach(function (x, i) {
+      var nx = rows[i + 1], y0 = x.date.slice(0, 4), y1 = nx ? nx.date.slice(0, 4) : 'Present';
+      (x.members || []).forEach(function (m) {
+        if (m.id !== id) return;
+        out.push({ title: m.title || 'Committee Member', name: m.name || id, term: y0 === y1 ? y0 : y0 + ' – ' + y1, cur: !nx, ex: x.title || 'ExCo' });
+      });
+    });
+    return out.reverse();
+  }
+  function xbBox(id) {
+    var roles = excoRolesOf(id); if (!roles.length) return null;
+    var box = el('div', 'xb-in'), head = el('div', 'xb-head');
+    head.appendChild(el('h3', null, 'Committee badges')); head.appendChild(el('small', null, roles.length === 1 ? '1 position' : roles.length + ' positions'));
+    box.appendChild(head);
+    var g = el('div', 'xb-grid');
+    roles.forEach(function (r) {
+      var t = el('button', 'xb-tile' + (r.cur ? ' cur' : '')); t.type = 'button';
+      t.setAttribute('aria-label', r.title + ', ' + r.term);
+      t.insertAdjacentHTML('beforeend', xbSvg(r.title));
+      t.appendChild(el('b', null, r.title)); t.appendChild(el('small', null, r.cur ? r.term.replace('Present', 'Now') : r.term));
+      t.addEventListener('click', function () { openXb(r, t); });
+      g.appendChild(t);
+    });
+    box.appendChild(g);
+    return box;
+  }
+  function renderMyXb() {
+    var w = document.getElementById('pf-xb'); if (!w) return;
+    w.textContent = '';
+    var b = auth.account ? xbBox(auth.account.id) : null;
+    w.hidden = !b; if (b) w.appendChild(b);
+  }
+  var xbOv = document.getElementById('xb-ov'), xbSpin = document.getElementById('xb-spin'), xbRot = 0, xbRet = null;
+  function openXb(r, trigger) {
+    xbRet = trigger || null;
+    xbSpin.innerHTML = '<div class="xb-face">' + xbSvg(r.title) + '</div><div class="xb-face xb-back">' + xbSvg(r.title, true) + '<div class="xb-engr"><span>Held by</span><b></b><span></span><i></i></div></div>';
+    var en = xbSpin.querySelector('.xb-engr'); en.children[1].textContent = r.name; en.children[2].textContent = r.term;
+    document.getElementById('xb-t').textContent = r.title;
+    document.getElementById('xb-d').textContent = r.name + ' served as ' + r.title + ' of ' + clubName() + ', ' + r.term.replace('Present', 'present') + '.';
+    xbOv.hidden = false; xbRot = 0;
+    xbSpin.style.transition = 'none'; xbSpin.style.transform = 'rotateY(-200deg) scale(.6)';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { xbSpin.style.transition = ''; xbSpin.style.transform = 'rotateY(0deg)'; }); });
+    document.getElementById('xb-close').focus();
+  }
+  function closeXb() { xbOv.hidden = true; xbSpin.innerHTML = ''; if (xbRet && xbRet.focus) xbRet.focus(); }
+  document.getElementById('xb-close').addEventListener('click', closeXb);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !xbOv.hidden) closeXb(); });
+  (function () {
+    var st = document.getElementById('xb-stage'), x0 = null, r0 = 0, moved = false;
+    st.addEventListener('pointerdown', function (e) { x0 = e.clientX; r0 = xbRot; moved = false; xbSpin.style.transition = 'none'; try { st.setPointerCapture(e.pointerId); } catch (er) {} });
+    st.addEventListener('pointermove', function (e) { if (x0 === null) return; var dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; xbSpin.style.transform = 'rotateY(' + (r0 + dx * .8) + 'deg)'; });
+    function up(e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; xbSpin.style.transition = ''; xbRot = moved ? Math.round((r0 + dx * .8) / 180) * 180 : xbRot + 180; xbSpin.style.transform = 'rotateY(' + xbRot + 'deg)'; }
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  })();
   var excoModal = document.getElementById('exco-modal');
   function exRow(m) {
     var row = el('div', 'ex-row');
@@ -21239,6 +21376,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     if (auth.account) act('My birthday', null, '', function (e) { openBday(e.currentTarget); });
     act('Take the tour', null, '', function () { openTour(); });
     if (acts.children.length) box.appendChild(acts);
+    renderMyXb();
     var pbx = document.getElementById('pf-badges');
     if (pbx) {
       pbx.textContent = ''; pbx.hidden = !auth.account;
