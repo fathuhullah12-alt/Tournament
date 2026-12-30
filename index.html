@@ -20085,8 +20085,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     w.hidden = !b; if (b) w.appendChild(b);
   }
   function xbSlices(title) {
-    var f = XB_SHAPE[(XB_POS[title] || XB_POS['Committee Member'])[0]], out = '', n = 24, cs = ['#9aa1a8', '#7d848c', '#636a72', '#4f565d'];
-    for (var k = 0; k < n; k++) { var z = -13 + 26 * k / (n - 1); out += '<div class="xb-sl" style="transform:translateZ(' + z.toFixed(2) + 'px)"><svg viewBox="0 0 200 210" aria-hidden="true"><g transform="translate(0 -5)" fill="' + cs[Math.abs(Math.trunc(z)) % 4] + '">' + f(0) + '</g></svg></div>'; }
+    var f = XB_SHAPE[(XB_POS[title] || XB_POS['Committee Member'])[0]], out = '', n = 40;
+    for (var k = 0; k < n; k++) { var z = -13 + 26 * k / (n - 1), t = Math.abs(k / (n - 1) - .5) * 2, v = Math.round(178 - t * 90); out += '<div class="xb-sl" style="transform:translateZ(' + z.toFixed(2) + 'px)"><svg viewBox="0 0 200 210" aria-hidden="true"><g transform="translate(0 -5)" fill="rgb(' + v + ',' + (v + 4) + ',' + (v + 10) + ')">' + f(0) + '</g></svg></div>'; }
     return out;
   }
   var xbOv = document.getElementById('xb-ov'), xbSpin = document.getElementById('xb-spin'), xbRot = 0, xbRet = null;
