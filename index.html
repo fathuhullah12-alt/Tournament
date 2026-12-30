@@ -20170,7 +20170,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function xbLoad3d() {
     if (xb3d.p) return xb3d.p;
     function ld(src) { return new Promise(function (res, rej) { var e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.appendChild(e); }); }
-    xb3d.p = ld('3d/three.min.js?v=147').then(function () { return Promise.all([ld('3d/RoomEnvironment.js?v=147'), ld('3d/SVGLoader.js?v=147')]); }).then(function () { return ld('3d/badge3d.js?v=1'); });
+    xb3d.p = ld('3d/three.min.js?v=147').then(function () { return Promise.all([ld('3d/RoomEnvironment.js?v=147'), ld('3d/SVGLoader.js?v=147')]); }).then(function () { return ld('3d/badge3d.js?v=2'); });
     xb3d.p.catch(function () { xb3d.p = null; });
     return xb3d.p;
   }
