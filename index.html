@@ -2264,7 +2264,6 @@ td.q-pts { font-weight: 800; color: var(--amber-fg); }
 .ac-avatar.has-xb { position: relative; }
 .av-xb { position: absolute; right: -10%; bottom: -10%; width: max(15px, 44%); line-height: 0; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .av-xb svg { width: 100%; height: auto; display: block; }
-.av-xb.past { filter: grayscale(1) brightness(1.05) drop-shadow(0 1px 2px rgba(0,0,0,.3)); opacity: .85; }
 .ac-avatar.is-admin { background: var(--gold); color: #1d1606; }
 .off-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
 .off-list:empty { display: none; }
@@ -5515,7 +5514,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.73</span>
+    <span class="site-ver">Version 2.9.72</span>
   </div>
 </footer>
 
@@ -19156,16 +19155,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function paintMiniXb(node, id) {
     var old = node.querySelector(':scope > .av-xb'), t = '';
     if (id && typeof excoRolesOf === 'function' && typeof excoRows !== 'undefined' && excoRows && excoRows.length) {
-      var rs = excoRolesOf(id), cur = rs.filter(function (r) { return r.cur; })[0];
-      // current position in colour; earlier members get their latest position in grey
-      t = cur ? cur.title : rs.length ? 'past:' + rs[0].title : '';
+      var cur = excoRolesOf(id).filter(function (r) { return r.cur; })[0]; t = cur ? cur.title : '';
     }
     if (old && old.getAttribute('data-t') === t) return;
     if (old) old.remove();
     if (!t) return;
     var b = document.createElement('span'); b.className = 'av-xb'; b.setAttribute('data-t', t); b.setAttribute('aria-hidden', 'true');
-    var past = t.indexOf('past:') === 0; if (past) b.classList.add('past');
-    b.innerHTML = xbSvg(past ? t.slice(5) : t); node.classList.add('has-xb'); node.appendChild(b);
+    b.innerHTML = xbSvg(t); node.classList.add('has-xb'); node.appendChild(b);
   }
   // Show a member's photo on an avatar circle; the initial stays underneath when there is none
   function memberPhoto(node, id) {
