@@ -3115,13 +3115,7 @@ html.prelaunch [data-auth-mode="signup"] { display: none; }
 html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .lg-gate::before { content: ''; position: absolute; right: -90px; top: -90px; width: 340px; height: 340px; z-index: -1; opacity: .1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none' stroke='%23cfe6ff'%3E%3Ccircle r='92' stroke-width='2'/%3E%3Ccircle r='80' stroke-width='1' stroke-dasharray='2 5'/%3E%3Cg fill='%23cfe6ff' stroke='none'%3E%3Cpath d='M0-88L10 0L0 88L-10 0Z'/%3E%3Cpath d='M-88 0L0-10L88 0L0 10Z'/%3E%3Cg transform='rotate(45)'%3E%3Cpath d='M0-60L7 0L0 60L-7 0Z'/%3E%3Cpath d='M-60 0L0-7L60 0L0 7Z'/%3E%3C/g%3E%3Ccircle r='6'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; animation: lg-spin 90s linear infinite; }
 @keyframes lg-spin { to { transform: rotate(360deg); } }
-.lg-waves { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: -1; pointer-events: none; }
-.lg-waves i { position: absolute; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-size: 400px 100%; animation: lg-wave linear infinite; }
-.lg-waves i:nth-child(1) { height: 120px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C50 8 150 8 200 22 S350 36 400 22 V60 H0Z' fill='%2358acde' fill-opacity='.35'/%3E%3C/svg%3E"); animation-duration: 44s; }
-.lg-waves i:nth-child(2) { height: 96px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 24 C50 12 150 12 200 24 S350 36 400 24 V60 H0Z' fill='%232f6fc4' fill-opacity='.55'/%3E%3C/svg%3E"); animation-duration: 34s; animation-direction: reverse; }
-.lg-waves i:nth-child(3) { height: 70px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 26 C50 16 150 16 200 26 S350 36 400 26 V60 H0Z' fill='%23426995' fill-opacity='.7'/%3E%3C/svg%3E"); animation-duration: 26s; }
-.lg-waves i:nth-child(4) { height: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C50 22 150 22 200 30 S350 38 400 30 V60 H0Z' fill='%233aa35b' fill-opacity='.75'/%3E%3C/svg%3E"); animation-duration: 20s; animation-direction: reverse; }
-@keyframes lg-wave { to { background-position-x: 400px; } }
+.lg-gate::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 34' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C60 6 110 30 170 16 S290 2 400 18 V34 H0Z' fill='%2358acde' fill-opacity='.35'/%3E%3Cpath d='M0 28 C70 16 130 34 200 24 S320 14 400 26 V34 H0Z' fill='%23426995' fill-opacity='.55'/%3E%3Cpath d='M0 30 C40 26 80 22 120 28 C150 32 170 30 190 34 H0Z' fill='%233aa35b' fill-opacity='.6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
 .lg-in { display: grid; justify-items: center; gap: 12px; max-width: 420px; padding-bottom: 40px; }
 .lg-crest { width: 128px; height: 128px; border-radius: 50%; background: var(--crest) center / contain no-repeat; filter: drop-shadow(0 14px 30px rgba(0,0,0,.55)); animation: lg-float 5s ease-in-out infinite; }
 @keyframes lg-float { 50% { transform: translateY(-6px); } }
@@ -3135,7 +3129,7 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .lg-date { font-size: 14px; font-weight: 700; color: #bfe4fa; }
 .lg-btn { margin-top: 10px; padding: 12px 22px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .lg-x { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; padding: 6px 12px; border: 0; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .lg-gate::before, .lg-crest, .lg-waves i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lg-gate::before, .lg-crest { animation: none; } }
 /* Launch welcome tour: new visitors only, from 15 Jan 2027 */
 .wt-ov { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 18px; background: rgba(6,10,28,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: wt-fade .25s ease-out; }
 .wt-ov[hidden] { display: none; }
@@ -4695,7 +4689,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 <div class="visitor-bar" role="status">You are viewing the site as a visitor. <button type="button" id="visitor-exit">Back to admin view</button></div>
 <div class="lg-gate" id="lg-gate" hidden role="dialog" aria-modal="true" aria-labelledby="lg-h">
   <button class="lg-x" type="button" id="lg-x" hidden>Close preview</button>
-  <div class="lg-waves" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="lg-in">
     <div class="lg-crest" aria-hidden="true"></div>
     <span class="lg-kick">Noonu Police Recreation Club</span>
@@ -5518,7 +5511,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.70</span>
+    <span class="site-ver">Version 2.9.71</span>
   </div>
 </footer>
 
