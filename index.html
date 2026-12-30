@@ -20036,7 +20036,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var inner = back ? '<g fill="url(#xbsteel)">' + f(14) + '</g>'
       : '<g fill="url(#' + id + ')">' + f(14) + '</g><g fill="url(#xbgl)" opacity=".5">' + f(14) + '</g><g fill="url(#xbic)" stroke="#ffffff55" stroke-width="2" filter="url(#xbemb)"' + (d[0] === 'banner' ? ' transform="translate(100 78) scale(.78) translate(-100 -100)"' : '') + '>' + XB_IC[d[1]] + '</g>';
     return '<svg viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + d[2] + '"/><stop offset="1" stop-color="' + d[3] + '"/></radialGradient></defs>'
-      + '<g filter="url(#xbdrop)"><g fill="url(#xbrim)">' + f(0) + '</g><g fill="#0004">' + f(10) + '</g>' + inner + '</g></svg>';
+      + '<g filter="url(#xbdrop)" transform="translate(0 -5)">' + [[12, '#2a2f35'], [10, '#3a4047'], [8, '#4b525a'], [6, '#5d646c'], [4, '#737a82'], [2, '#8d949b']].map(function (e) { return '<g fill="' + e[1] + '" transform="translate(0 ' + e[0] + ')">' + f(0) + '</g>'; }).join('')
+      + '<g fill="url(#xbrim)">' + f(0) + '</g><g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5">' + f(1) + '</g><g fill="#0006">' + f(10) + '</g><g fill="#00000033">' + f(12) + '</g>' + inner + '</g></svg>';
   }
   // Every position this member held: term runs from that ExCo's election year to the next ExCo's (or Present)
   function excoRolesOf(id) {
