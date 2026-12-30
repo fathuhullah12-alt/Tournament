@@ -4694,7 +4694,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <span class="lg-kick">Noonu Police Recreation Club</span>
     <h1 id="lg-h">Launching soon</h1>
     <p>Our official website opens to everyone on</p>
-    <span class="lg-date">Friday, 15 January 2027</span>
+    <span class="lg-date">Friday, 15 January 2027 · 10:00 PM</span>
     <div class="lg-cd" aria-live="off"><div><b id="lg-d">0</b><small>Days</small></div><div><b id="lg-hh">0</b><small>Hours</small></div><div><b id="lg-m">0</b><small>Mins</small></div><div><b id="lg-s">0</b><small>Secs</small></div></div>
     <p>See you at the launch!</p>
   </div>
@@ -4702,7 +4702,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 <script>
 // Pre-launch gate: decide before the page paints, so visitors never see the site early. Preview: ?gate=1
 (function () {
-  var L = Date.UTC(2027, 0, 14, 19, 0, 0), g = document.getElementById('lg-gate'), force = /[?&]gate=1\b/.test(location.search);
+  var L = Date.UTC(2027, 0, 15, 17, 0, 0), g = document.getElementById('lg-gate'), force = /[?&]gate=1\b/.test(location.search);
   function member() { try { return !!JSON.parse(localStorage.getItem('account')); } catch (e) { return false; } }
   window.nprcGate = function () {
     var on = force || (Date.now() < L && !member());
@@ -5511,7 +5511,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.68</span>
+    <span class="site-ver">Version 2.9.69</span>
   </div>
 </footer>
 
@@ -17995,7 +17995,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   // Signed-in members are skipped. Preview: ?welcome=1
   (function () {
     var ov = document.getElementById('wt-ov'); if (!ov) return;
-    var KEY = 'nprc_welcome_v1', LAUNCH = Date.UTC(2027, 0, 14, 19, 0, 0); // 15 Jan 00:00 Maldives (UTC+5)
+    var KEY = 'nprc_welcome_v1', LAUNCH = Date.UTC(2027, 0, 15, 17, 0, 0); // 15 Jan 22:00 Maldives (UTC+5)
     var force = /[?&]welcome=1\b/.test(location.search), seen = false;
     try { seen = !!localStorage.getItem(KEY); } catch (e) {}
     function mark() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
