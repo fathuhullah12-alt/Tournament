@@ -3174,6 +3174,8 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .xb-sl { position: absolute; inset: 0; }
 .xb-sl svg { width: 100%; height: 100%; }
 .xb-engr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 22%; font-weight: 600; letter-spacing: .14em; font-size: clamp(11px, 3.4vw, 14px); line-height: 1.5; color: #dfe3e8; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+/* banner: lift above the notch */
+.xb-engr.up { padding-bottom: 28%; }
 .xb-engr b { font-size: 1.15em; letter-spacing: .08em; color: #fff; }
 .xb-engr i { width: 34px; height: 34px; margin-top: 10px; border-radius: 50%; background: var(--crest) center / contain no-repeat; filter: grayscale(1) brightness(1.4); opacity: .8; }
 .xb-ov h2 { margin: 26px 0 0; font: 800 28px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
@@ -5435,7 +5437,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.63</span>
+    <span class="site-ver">Version 2.9.64</span>
   </div>
 </footer>
 
@@ -20189,9 +20191,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       + '<g fill="url(#ic)" stroke="#ffffff66" stroke-width="2" filter="url(#emb)"' + shrink + '>' + XB_IC[d[1]] + '</g></svg>';
     var nm = xbEsc(String(r.name || '').toUpperCase()), tm = xbEsc(r.term.toUpperCase()), fs = nm.length > 18 ? 7.5 : nm.length > 13 ? 8.5 : 10;
     function txt(fill, dy) { return '<g font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="10" letter-spacing="2" text-anchor="middle" fill="' + fill + '" transform="translate(0 ' + dy + ')"><text x="100" y="84">HELD BY</text><text x="100" y="100" font-size="' + fs + '" letter-spacing="1">' + nm + '</text><text x="100" y="116" font-size="9">' + tm + '</text></g>'; }
+    var up = d[0] === 'banner' ? -30 : 0; // banner has a notch at the bottom: lift the engraving above it
     var back = head + '<linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a9097"/><stop offset=".5" stop-color="#5b6168"/><stop offset="1" stop-color="#7c838a"/></linearGradient></defs>'
-      + '<g fill="url(#rim)">' + f(4) + '</g><g fill="#3a4048">' + f(7) + '</g><g fill="url(#st)">' + f(10) + '</g>' + txt('#2b2f34', 0) + txt('#c9ced3', -.8)
-      + '<clipPath id="lc"><circle cx="100" cy="140" r="13"/></clipPath><image x="86" y="126" width="28" height="28" href="LOGO" xlink:href="LOGO" opacity=".6" clip-path="url(#lc)"/></svg>';
+      + '<g fill="url(#rim)">' + f(4) + '</g><g fill="#3a4048">' + f(7) + '</g><g fill="url(#st)">' + f(10) + '</g>' + txt('#2b2f34', up) + txt('#c9ced3', up - .8)
+      + '<g transform="translate(0 ' + up + ')"><clipPath id="lc"><circle cx="100" cy="140" r="13"/></clipPath><image x="86" y="126" width="28" height="28" href="LOGO" xlink:href="LOGO" opacity=".6" clip-path="url(#lc)"/></g></svg>';
     function outline(s) { return '<svg xmlns="http://www.w3.org/2000/svg"><g transform="translate(-100 105) scale(1 -1)">' + f(s) + '</g></svg>'; }
     return { face: face, back: back, out: outline(0), 'in': outline(4) };
   }
@@ -20213,7 +20216,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   var xbOv = document.getElementById('xb-ov'), xbSpin = document.getElementById('xb-spin'), xbRot = 0, xbRet = null;
   function openXb(r, trigger) {
     xbRet = trigger || null;
-    xbSpin.innerHTML = xbSlices(r.title) + '<div class="xb-face">' + xbSvg(r.title) + '</div><div class="xb-face xb-back">' + xbSvg(r.title, true) + '<div class="xb-engr"><span>Held by</span><b></b><span></span><i></i></div></div>';
+    xbSpin.innerHTML = xbSlices(r.title) + '<div class="xb-face">' + xbSvg(r.title) + '</div><div class="xb-face xb-back">' + xbSvg(r.title, true) + '<div class="xb-engr' + ((XB_POS[r.title] || XB_POS['Committee Member'])[0] === 'banner' ? ' up' : '') + '"><span>Held by</span><b></b><span></span><i></i></div></div>';
     var en = xbSpin.querySelector('.xb-engr'); en.children[1].textContent = r.name; en.children[2].textContent = r.term;
     document.getElementById('xb-t').textContent = r.title;
     document.getElementById('xb-d').textContent = r.name + ' served as ' + r.title + ' of ' + clubName() + ', ' + r.term.replace('Present', 'present') + '.';
