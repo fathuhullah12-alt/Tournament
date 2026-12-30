@@ -3110,6 +3110,11 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 @media (min-width: 821px) { .ny-txt strong.long { font-size: 40px; } }
 /* Special-day card in club colours: navy to sky blue, logo wave along the bottom, crest watermark */
 .ny-banner { background: radial-gradient(90% 120% at 0% 0%, rgba(88,172,222,.22) 0%, transparent 60%), linear-gradient(135deg, #141b3a 0%, #1e274e 45%, #2b4a86 100%); box-shadow: 0 12px 30px -14px rgba(20,27,58,.75); }
+/* Smooth card entrances: fade and slide in on scroll and when a page opens */
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(18px) scale(.985); }
+  .rv.rv-in { opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay: var(--rvd, 0ms); }
+}
 /* Pre-launch gate: until 15 Jan 2027 visitors who are not signed in see only this */
 .lg-gate { position: fixed; inset: 0; z-index: 49; isolation: isolate; overflow: hidden auto; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top, 0px)) 22px max(24px, env(safe-area-inset-bottom, 0px)); color: #fff; text-align: center; background: radial-gradient(80% 60% at 0% 0%, rgba(88,172,222,.3) 0%, transparent 60%), radial-gradient(70% 50% at 100% 100%, rgba(58,163,91,.18) 0%, transparent 60%), linear-gradient(160deg, #0f1530 0%, #1a2350 50%, #2b4a86 100%); }
 .lg-gate[hidden] { display: none; }
@@ -5515,7 +5520,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.73</span>
+    <span class="site-ver">Version 2.9.74</span>
   </div>
 </footer>
 
@@ -17973,6 +17978,45 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     document.getElementById('ny-line').textContent = hit.l;
     b.className = 'ny-banner th-' + hit.th; b.hidden = false;
     document.getElementById('ny-x').addEventListener('click', function () { b.hidden = true; try { localStorage.setItem(key, '1'); } catch (e) {} });
+  })();
+  // Smooth card entrances: cards fade and slide in when they scroll into view or a page opens
+  (function () {
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var SEL = '.club-grid > *, .card, .hf-card, .ev-card, .nw-card, .group-card, .pl-card, .su-card, .xb-in, .mp-sec, .pf-card, .pref-group, .lb-podium';
+    function done(n) { setTimeout(function () { n.classList.remove('rv', 'rv-in'); n.style.removeProperty('--rvd'); }, 1300); }
+    function play(n, d) { n.style.setProperty('--rvd', d + 'ms'); requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add('rv-in'); done(n); }); }); }
+    var io = new IntersectionObserver(function (es) {
+      var k = 0;
+      es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); play(e.target, Math.min(k++, 5) * 70); });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    function inModal(n) { return !!n.closest('.modal, .sheet, .wt-ov, .lg-gate, .xb-ov'); }
+    // new cards below the fold wait and animate when scrolled to
+    function scan(root) {
+      var list = root.matches && root.matches(SEL) ? [root] : [];
+      if (root.querySelectorAll) list = list.concat([].slice.call(root.querySelectorAll(SEL)));
+      var vh = window.innerHeight;
+      list.forEach(function (n) {
+        if (n.dataset.rv || inModal(n)) return; n.dataset.rv = '1';
+        var r = n.getBoundingClientRect(); if (!r.height || r.top < vh) return;
+        n.classList.add('rv'); io.observe(n);
+      });
+    }
+    // a page opens: its cards on screen come in one after another
+    function openPage(sec) {
+      var vh = window.innerHeight, k = 0;
+      [].slice.call(sec.querySelectorAll(SEL)).forEach(function (n) {
+        if (inModal(n)) return; n.dataset.rv = '1';
+        var r = n.getBoundingClientRect(); if (!r.height) return;
+        n.classList.add('rv');
+        if (r.top < vh) play(n, Math.min(k++, 7) * 60); else io.observe(n);
+      });
+    }
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.type === 'attributes') { var t = m.target; if (t.classList.contains('block') && !t.hidden) openPage(t); return; }
+        m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); });
+      });
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
   })();
   // Pre-launch gate: countdown, member sign in, and open the site at launch or after sign-in
   (function () {
