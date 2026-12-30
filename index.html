@@ -3138,7 +3138,10 @@ a.ev-acc-go { display: inline-grid; place-items: center; text-decoration: none; 
 .xb-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
 .xb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .xb-face svg { width: 100%; height: 100%; }
-.xb-back { transform: rotateY(180deg); }
+.xb-face { transform: translateZ(14px); }
+.xb-back { transform: rotateY(180deg) translateZ(14px); }
+.xb-sl { position: absolute; inset: 0; }
+.xb-sl svg { width: 100%; height: 100%; }
 .xb-engr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 22%; font-weight: 600; letter-spacing: .14em; font-size: clamp(11px, 3.4vw, 14px); line-height: 1.5; color: #dfe3e8; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
 .xb-engr b { font-size: 1.15em; letter-spacing: .08em; color: #fff; }
 .xb-engr i { width: 34px; height: 34px; margin-top: 10px; border-radius: 50%; background: var(--crest) center / contain no-repeat; filter: grayscale(1) brightness(1.4); opacity: .8; }
@@ -20074,10 +20077,15 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     var b = auth.account ? xbBox(auth.account.id) : null;
     w.hidden = !b; if (b) w.appendChild(b);
   }
+  function xbSlices(title) {
+    var f = XB_SHAPE[(XB_POS[title] || XB_POS['Committee Member'])[0]], out = '', n = 24, cs = ['#9aa1a8', '#7d848c', '#636a72', '#4f565d'];
+    for (var k = 0; k < n; k++) { var z = -13 + 26 * k / (n - 1); out += '<div class="xb-sl" style="transform:translateZ(' + z.toFixed(2) + 'px)"><svg viewBox="0 0 200 210" aria-hidden="true"><g transform="translate(0 -5)" fill="' + cs[Math.abs(Math.trunc(z)) % 4] + '">' + f(0) + '</g></svg></div>'; }
+    return out;
+  }
   var xbOv = document.getElementById('xb-ov'), xbSpin = document.getElementById('xb-spin'), xbRot = 0, xbRet = null;
   function openXb(r, trigger) {
     xbRet = trigger || null;
-    xbSpin.innerHTML = '<div class="xb-face">' + xbSvg(r.title) + '</div><div class="xb-face xb-back">' + xbSvg(r.title, true) + '<div class="xb-engr"><span>Held by</span><b></b><span></span><i></i></div></div>';
+    xbSpin.innerHTML = xbSlices(r.title) + '<div class="xb-face">' + xbSvg(r.title) + '</div><div class="xb-face xb-back">' + xbSvg(r.title, true) + '<div class="xb-engr"><span>Held by</span><b></b><span></span><i></i></div></div>';
     var en = xbSpin.querySelector('.xb-engr'); en.children[1].textContent = r.name; en.children[2].textContent = r.term;
     document.getElementById('xb-t').textContent = r.title;
     document.getElementById('xb-d').textContent = r.name + ' served as ' + r.title + ' of ' + clubName() + ', ' + r.term.replace('Present', 'present') + '.';
@@ -20090,11 +20098,13 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   document.getElementById('xb-close').addEventListener('click', closeXb);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !xbOv.hidden) closeXb(); });
   (function () {
-    var st = document.getElementById('xb-stage'), x0 = null, r0 = 0, moved = false;
-    st.addEventListener('pointerdown', function (e) { x0 = e.clientX; r0 = xbRot; moved = false; xbSpin.style.transition = 'none'; try { st.setPointerCapture(e.pointerId); } catch (er) {} });
-    st.addEventListener('pointermove', function (e) { if (x0 === null) return; var dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; xbSpin.style.transform = 'rotateY(' + (r0 + dx * .8) + 'deg)'; });
-    function up(e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; xbSpin.style.transition = ''; xbRot = moved ? Math.round((r0 + dx * .8) / 180) * 180 : xbRot + 180; xbSpin.style.transform = 'rotateY(' + xbRot + 'deg)'; }
-    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    var st = document.getElementById('xb-stage'), x0 = null, r0 = 0, moved = false, lastDx = 0;
+    st.addEventListener('pointerdown', function (e) { x0 = e.clientX; r0 = xbRot; moved = false; lastDx = 0; xbSpin.style.transition = 'none'; try { st.setPointerCapture(e.pointerId); } catch (er) {} });
+    st.addEventListener('pointermove', function (e) { if (x0 === null) return; lastDx = e.clientX - x0; if (Math.abs(lastDx) > 4) moved = true; xbSpin.style.transform = 'rotateY(' + (r0 + lastDx * .8) + 'deg)'; });
+    function snap(dx) { if (x0 === null) return; x0 = null; xbSpin.style.transition = ''; xbRot = moved ? Math.round((r0 + dx * .8) / 180) * 180 : xbRot + 180; xbSpin.style.transform = 'rotateY(' + xbRot + 'deg)'; }
+    st.addEventListener('pointerup', function (e) { snap(e.clientX - x0); });
+    st.addEventListener('pointercancel', function () { snap(lastDx); });
+    st.addEventListener('lostpointercapture', function () { snap(lastDx); });
   })();
   var excoModal = document.getElementById('exco-modal');
   function exRow(m) {
