@@ -4697,7 +4697,6 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     <span class="lg-date">Friday, 15 January 2027</span>
     <div class="lg-cd" aria-live="off"><div><b id="lg-d">0</b><small>Days</small></div><div><b id="lg-hh">0</b><small>Hours</small></div><div><b id="lg-m">0</b><small>Mins</small></div><div><b id="lg-s">0</b><small>Secs</small></div></div>
     <p>See you at the launch!</p>
-    <button class="lg-btn" type="button" id="lg-in">Member sign in</button>
   </div>
 </div>
 <script>
@@ -5512,7 +5511,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
     </span>
     <span>© 2026 <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.67</span>
+    <span class="site-ver">Version 2.9.68</span>
   </div>
 </footer>
 
@@ -17985,9 +17984,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
       if (!ms && !window.nprcGateForce) { clearInterval(t); window.nprcGate(); }
     }
     tick(); t = setInterval(tick, 1000);
-    document.getElementById('lg-in').addEventListener('click', function (e) {
-      if (typeof openAuth === 'function') { openAuth('Members can sign in before the launch.', null, e.currentTarget); setAuthMode('signin'); }
-    });
+    // Hidden member sign in: tap the crest 5 times, or open the site with ?signin=1
+    function signIn() { if (typeof openAuth === 'function') { openAuth('Members can sign in before the launch.'); setAuthMode('signin'); } }
+    var taps = 0, tt = 0;
+    g.querySelector('.lg-crest').addEventListener('click', function () { clearTimeout(tt); tt = setTimeout(function () { taps = 0; }, 1500); if (++taps >= 5) { taps = 0; signIn(); } });
+    if (/[?&]signin=1\b/.test(location.search) && !g.hidden) setTimeout(signIn, 400);
     if (window.nprcGateForce) { var x = document.getElementById('lg-x'); x.hidden = false; x.addEventListener('click', function () { window.nprcGateForce = false; window.nprcGate(); }); }
   })();
   // Launch welcome tour: shown once to new visitors from 15 Jan 2027 (Maldives time).
