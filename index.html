@@ -20034,7 +20034,7 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   function xbSvg(title, back) {
     var d = XB_POS[title] || XB_POS['Committee Member'], f = XB_SHAPE[d[0]], id = 'xben' + (++xbN);
     var inner = back ? '<g fill="url(#xbsteel)">' + f(14) + '</g>'
-      : '<g fill="url(#' + id + ')">' + f(14) + '</g><g fill="url(#xbgl)" opacity=".5">' + f(14) + '</g><g fill="url(#xbic)" stroke="#ffffff55" stroke-width="2" filter="url(#xbemb)">' + XB_IC[d[1]] + '</g>';
+      : '<g fill="url(#' + id + ')">' + f(14) + '</g><g fill="url(#xbgl)" opacity=".5">' + f(14) + '</g><g fill="url(#xbic)" stroke="#ffffff55" stroke-width="2" filter="url(#xbemb)"' + (d[0] === 'banner' ? ' transform="translate(100 78) scale(.78) translate(-100 -100)"' : '') + '>' + XB_IC[d[1]] + '</g>';
     return '<svg viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + d[2] + '"/><stop offset="1" stop-color="' + d[3] + '"/></radialGradient></defs>'
       + '<g filter="url(#xbdrop)"><g fill="url(#xbrim)">' + f(0) + '</g><g fill="#0004">' + f(10) + '</g>' + inner + '</g></svg>';
   }
