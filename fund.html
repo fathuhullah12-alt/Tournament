@@ -3273,7 +3273,7 @@ function followFull(){
   unsub.push(db.collection('fundreq').onSnapshot(q=>{fundReqs=q.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));renderFundReqs();if(booted)qRender()},()=>{}));
   try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
   // Mobile numbers come from the private phone list (fund staff can read it)
-  unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=clubMembersCache.map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(S&&syncClubMembers())qRender()},()=>{}));
+  unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=(clubMembersCache||[]).map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(S&&syncClubMembers())qRender()},()=>{}));
   unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||''}});if(S&&syncClubMembers())qRender()},()=>{}));
   unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;syncAutoConfirmedSlips();qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
@@ -3334,7 +3334,8 @@ async function cloudBoot(){
   db=firebase.firestore();
   try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   const fastId=ME&&ME.id;
-  firebase.auth().onAuthStateChanged(async u=>{
+  let tries=0;
+  const onUser=async u=>{
     unsub.forEach(f=>f());unsub=[];
     if(!u){dropBoot();LIVE=false;gate('Sign in first','The club fund uses your club Member ID. Sign in on the club site, then come back here.',true);return}
     try{
@@ -3343,8 +3344,13 @@ async function cloudBoot(){
       ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};REAL_ROLE=(m.role==='admin'||(m.fund===true&&!!m.title))?'full':'member';syncVisitorRole();
       if(fastId&&fastId!==ME.id){S=null;booted=false;gate('Loading the club fund…','')}keepBoot();
       if(REAL_ROLE==='full')followFull();else followMember();
-    }catch(e){dropBoot();gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
-  });
+    }catch(e){
+      // A real "not linked" throws 0. Anything else is a hiccup (network, slow start): try again quietly.
+      if(e!==0&&tries<4){tries++;if(!booted)gate('Loading the club fund…','');setTimeout(()=>{const cu=firebase.auth().currentUser;if(cu&&cu.uid===u.uid)onUser(cu)},800*tries);return}
+      if(e!==0){dropBoot();gate('Could not load the club fund','Check your internet and reload the page.');return}
+      dropBoot();gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
+  };
+  firebase.auth().onAuthStateChanged(u=>{tries=0;onUser(u)});
 }
 if(CLOUD)cloudBoot();else start();
 
