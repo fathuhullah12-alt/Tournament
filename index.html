@@ -4688,7 +4688,7 @@ body { overflow-x: clip; }
 @keyframes mSheetInDesk { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes mSheetOutDesk { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, 14px, 0) scale(.97); } }
 @keyframes mSheetInMob { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
-@keyframes mSheetOutMob { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 100%, 0); } }
+@keyframes mSheetOutMob { from { opacity: 1; transform: translate3d(0, 0, 0); } to { opacity: 0; transform: translate3d(0, 28px, 0); } }
 @keyframes mSearchIn { from { opacity: 0; transform: translate3d(0, -18px, 0) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes mSearchOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -14px, 0) scale(.98); } }
 .sheet-head { position: sticky; top: 0; z-index: 3; background: var(--bg-raised); }
@@ -4704,11 +4704,9 @@ body { overflow-x: clip; }
       animation: mSheetInMob .32s cubic-bezier(.22, 1, .36, 1) both;
     }
     .modal.is-closing .sheet:not(.sr-sheet):not(.confirm-sheet) {
-      animation: mSheetOutMob .2s cubic-bezier(.4, 0, 1, 1) forwards !important;
+      animation: mSheetOutMob .22s ease-out forwards !important;
     }
   }
-  section.block { transition: transform .28s cubic-bezier(.22, 1, .36, 1), filter .24s ease; transform-origin: center top; }
-  html.modal-lock section.block:not([hidden]) { transform: scale(.978); filter: brightness(.96); }
 }
 .modal .sheet.is-dragging { transition: none !important; animation: none !important; }
 .modal .sheet.is-snapback { transition: transform .28s cubic-bezier(.22, 1, .36, 1) !important; animation: none !important; }
@@ -6067,7 +6065,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.80</span>
+    <span class="site-ver">Version 2.9.81</span>
   </div>
 </footer>
 
