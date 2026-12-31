@@ -3571,6 +3571,64 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .empty > svg.i { width: 34px; height: 34px; stroke-width: 1; color: var(--fg-dim); }
 .empty strong { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 24px; color: var(--fg); line-height: 1; }
 .empty p { margin: 0 0 8px; }
+/* Branded Off-Season Home Card */
+.empty.is-offseason {
+  position: relative; overflow: hidden;
+  align-items: center; text-align: center; gap: 12px;
+  padding: 28px 22px 26px;
+  border: 1px solid color-mix(in srgb, var(--teal) 32%, var(--line));
+  border-radius: 24px;
+  background: radial-gradient(110% 90% at 50% 0%, color-mix(in srgb, var(--teal) 13%, transparent), transparent 64%),
+              linear-gradient(160deg, color-mix(in srgb, var(--teal) 6%, var(--bg-raised)), var(--bg-raised) 65%);
+  box-shadow: 0 14px 36px -22px color-mix(in srgb, var(--teal) 45%, rgba(0, 0, 0, .3));
+}
+.empty.is-offseason > svg.i { display: none; }
+.empty:not(.is-offseason) .empty-crest,
+.empty:not(.is-offseason) .empty-kicker,
+.empty:not(.is-offseason) .empty-acts { display: none !important; }
+.empty-crest {
+  width: 62px; height: 62px; border-radius: 50%; flex: none;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--teal) 14%, transparent), 0 8px 20px -10px rgba(0, 0, 0, .35);
+}
+.empty-crest img { border-radius: 50%; }
+.empty-kicker {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--teal) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teal) 36%, var(--line));
+  color: var(--teal); font: 700 11.5px/1.2 var(--font-body); letter-spacing: .09em; text-transform: uppercase;
+}
+.empty-kicker .ek-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+.empty.is-offseason strong { font-size: clamp(22px, 5vw, 27px); line-height: 1.08; max-width: 24ch; text-wrap: balance; }
+.empty.is-offseason p { max-width: 40ch; font-size: 14px; line-height: 1.5; margin: 0 0 4px; color: var(--fg-muted); }
+.empty-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 4px; }
+.empty-acts .btn { min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; }
+.empty-song-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--teal) 42%, var(--line));
+  background: color-mix(in srgb, var(--teal) 10%, var(--bg));
+  color: var(--fg); font: 600 13.5px/1 var(--font-body); cursor: pointer;
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), border-color .18s ease, background-color .18s ease, box-shadow .2s ease;
+}
+.empty-song-btn:hover { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 16%, var(--bg)); }
+.empty-song-btn:active { transform: scale(.96); }
+.empty-song-btn.is-playing {
+  border-color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 18%, var(--bg-raised));
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--teal) 65%, transparent);
+}
+.empty-song-btn .es-ic { width: 16px; height: 16px; color: var(--teal); flex: none; fill: currentColor; }
+.empty-song-btn .es-eq { display: none; align-items: flex-end; gap: 2px; height: 12px; }
+.empty-song-btn.is-playing .es-eq { display: inline-flex; }
+.empty-song-btn .es-eq i { display: block; width: 2.5px; height: 5px; border-radius: 2px; background: var(--teal); }
+:root.off-song .empty-song-btn { display: none !important; }
+@keyframes ekEq { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .empty-song-btn.is-playing .es-eq i:nth-child(1) { animation: ekEq .75s ease-in-out infinite; }
+  .empty-song-btn.is-playing .es-eq i:nth-child(2) { animation: ekEq .62s ease-in-out .15s infinite; }
+  .empty-song-btn.is-playing .es-eq i:nth-child(3) { animation: ekEq .82s ease-in-out .28s infinite; }
+}
 .status.soon { color: var(--teal); }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 60;
@@ -5356,8 +5414,18 @@ html.theme-vt::view-transition-new(root) {
 
       <div class="empty" id="empty" hidden>
         <svg class="i"><use href="#ic-trophy"/></svg>
-        <strong id="empty-title">No tournaments yet</strong>
-        <p id="empty-text">Create your first tournament and it will show up here.</p>
+        <span class="empty-crest logo-mark" data-logo aria-hidden="true">LOGO</span>
+        <span class="empty-kicker"><span class="ek-dot" aria-hidden="true"></span>Off-Season</span>
+        <strong id="empty-title">No live tournaments or events right now</strong>
+        <p id="empty-text">Stay ready for the next kickoff — check back soon or share an idea with the club.</p>
+        <div class="empty-acts">
+          <button class="btn" type="button" id="empty-suggest"><svg class="i"><use href="#ic-chat"/></svg>Suggest a Tournament / Idea</button>
+          <button class="empty-song-btn" type="button" id="empty-song" aria-pressed="false">
+            <svg class="es-ic" id="empty-song-ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="empty-song-txt">Play NPRC Official Song</span>
+            <span class="es-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </div>
         <button class="btn" type="button" data-new data-admin id="empty-new"><svg class="i"><use href="#ic-plus"/></svg>New tournament</button>
         <button class="btn" type="button" id="empty-signin" hidden>Sign in</button>
       </div>
@@ -6067,7 +6135,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.82</span>
+    <span class="site-ver">Version 2.9.83</span>
   </div>
 </footer>
 
@@ -8636,6 +8704,8 @@ html.theme-vt::view-transition-new(root) {
     var cyEl = document.getElementById('copy-year');
     if (cyEl) cyEl.textContent = String(new Date().getFullYear());
     var kind = view.type === 'all' ? 'tournaments' : view.type.toLowerCase() + ' tournaments';
+    var isOffSeason = view.tab !== 'archive' && view.type === 'all';
+    empty.classList.toggle('is-offseason', isOffSeason);
     document.getElementById('empty-signin').hidden = !(view.tab === 'archive' && archLocked);
     if (view.tab === 'archive' && archLocked) {
       document.getElementById('empty-title').textContent = 'Sign in to see the archive';
@@ -8643,6 +8713,11 @@ html.theme-vt::view-transition-new(root) {
     } else if (view.tab === 'archive') {
       document.getElementById('empty-title').textContent = 'Nothing archived yet';
       document.getElementById('empty-text').textContent = isAdmin() ? 'Mark a tournament as Completed and it moves here.' : 'Finished tournaments will show up here.';
+    } else if (isOffSeason) {
+      document.getElementById('empty-title').textContent = 'No live tournaments or events right now';
+      document.getElementById('empty-text').textContent = isAdmin()
+        ? 'Create a new tournament or event whenever you\u2019re ready, or listen to the club anthem.'
+        : 'Stay ready for the next kickoff \u2014 check back soon or share an idea with the club.';
     } else {
       var qz = view.type === 'Quiz';
       document.getElementById('empty-title').textContent = qz ? 'No quiz running right now' : 'No ' + kind + ' yet';
@@ -23910,6 +23985,35 @@ html.theme-vt::view-transition-new(root) {
     }, trigger);
   }
   document.getElementById('fb-open').addEventListener('click', function (e) { openFeedback(e.currentTarget); });
+  var emptySugBtn = document.getElementById('empty-suggest');
+  if (emptySugBtn) emptySugBtn.addEventListener('click', function (e) { openFeedback(e.currentTarget); });
+  (function wireEmptySong() {
+    var btn = document.getElementById('empty-song'), ic = document.getElementById('empty-song-ic'), txt = document.getElementById('empty-song-txt');
+    var audio = document.getElementById('club-audio');
+    if (!btn || !audio) return;
+    function sync() {
+      var playing = !audio.paused && !audio.ended;
+      btn.classList.toggle('is-playing', playing);
+      btn.setAttribute('aria-pressed', String(playing));
+      if (ic) ic.innerHTML = playing
+        ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+        : '<polygon points="6 4 20 12 6 20 6 4"/>';
+      if (txt) txt.textContent = playing ? 'Pause NPRC Official Song' : 'Play NPRC Official Song';
+    }
+    btn.addEventListener('click', function () {
+      if (typeof window.__haptic === 'function') window.__haptic(8);
+      if (audio.paused) {
+        var pr = audio.play();
+        if (pr && pr.catch) pr.catch(function () { toast('Tap again to play the club song.'); });
+      } else {
+        audio.pause();
+      }
+    });
+    audio.addEventListener('play', sync);
+    audio.addEventListener('pause', sync);
+    audio.addEventListener('ended', sync);
+    sync();
+  })();
 
   // ===== Official Club Contact Helper (President primary, Vice President fallback) =====
   function phoneLinkHtml(num) {
