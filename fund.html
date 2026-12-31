@@ -852,6 +852,80 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
 #slipForm{scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}#slipForm.flash{animation:sflash 1.8s ease}@keyframes sflash{0%,40%{box-shadow:0 0 0 3px #2f7f86}100%{box-shadow:0 0 0 0 transparent}}
 .ov{position:fixed;inset:0;background:rgb(4 18 22/.85);display:none;place-items:center;z-index:50;padding:16px}
 .ov.on{display:grid}.ov img{max-width:100%;max-height:86vh;border-radius:12px}.ov .btn{position:absolute;top:14px;right:14px}
+
+/* ==== Club Fund Native Motion & Polish ==== */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+.ez-ring { transition: --p .65s cubic-bezier(.22, 1, .36, 1); }
+.ez-bal { position: relative; overflow: hidden; transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease; }
+.ez-bal:active { transform: scale(.98); }
+@keyframes fBalSheen {
+  0%, 74% { transform: translateX(-140%) skewX(-22deg); }
+  100% { transform: translateX(320%) skewX(-22deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ez-bal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+    pointer-events: none;
+    animation: fBalSheen 6s ease-in-out infinite;
+  }
+  .view.on { animation: fViewIn .22s cubic-bezier(.22, 1, .36, 1) both; }
+  .ez-q button { animation: fStagIn .3s cubic-bezier(.22, 1, .36, 1) both; }
+  .ez-q button:nth-child(1) { animation-delay: 20ms; }
+  .ez-q button:nth-child(2) { animation-delay: 55ms; }
+  .ez-q button:nth-child(3) { animation-delay: 90ms; }
+  .ez-q button:nth-child(4) { animation-delay: 125ms; }
+  #chart rect { transform-box: fill-box; transform-origin: center bottom; animation: fBarGrow .45s cubic-bezier(.22, 1, .36, 1) both; }
+  .donut-svg circle:nth-of-type(n+2) { animation: fDonutIn .42s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes fViewIn { from { opacity: .45; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+@keyframes fStagIn { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+@keyframes fBarGrow { from { transform: scaleY(0); opacity: .4; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes fDonutIn { from { opacity: 0; stroke-width: 12; } to { opacity: 1; stroke-width: 20; } }
+
+/* Gliding active tab pill & right-edge scroll fade on #qnav */
+.qnav {
+  position: relative;
+  scroll-snap-type: x proximity;
+  padding-right: 26px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+.qnav.at-end { -webkit-mask-image: none; mask-image: none; }
+.qnav > a { position: relative; z-index: 1; scroll-snap-align: start; transition: color .2s ease, transform .15s ease, border-color .2s ease; }
+.qnav > a:active { transform: scale(.95); }
+.qnav.has-pill > a[aria-current=page] { background: transparent !important; border-color: transparent !important; color: #fff; }
+.qnav-pill {
+  position: absolute; z-index: 0; top: 8px; left: 0; height: 36px; border-radius: 999px;
+  background: var(--sea2); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--sea2) 60%, transparent);
+  pointer-events: none; will-change: transform, width;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qnav-pill.is-ready { transition: transform .32s cubic-bezier(.34, 1.32, .64, 1), width .26s cubic-bezier(.22, 1, .36, 1); }
+}
+
+/* Gliding thumb on Expenses | Income toggle & universal press feedback */
+.ch-seg { position: relative; }
+.ch-seg > button { position: relative; z-index: 1; transition: color .2s ease; }
+.ch-seg.has-thumb > button[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
+.f-seg-thumb {
+  position: absolute; z-index: 0; top: 3px; left: 0; height: calc(100% - 6px); border-radius: 8px;
+  background: var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.14); pointer-events: none; will-change: transform, width;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .f-seg-thumb.is-ready { transition: transform .28s cubic-bezier(.34, 1.32, .64, 1), width .22s ease; }
+}
+.ez-q button, .ez-t, .btn, .hrow, .mc button.cell {
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, border-color .18s ease;
+}
+.ez-q button:active, .ez-t:active, .btn:active:not(:disabled), .mc button.cell:active { transform: scale(.965); }
+@media (prefers-reduced-motion: reduce) {
+  .ez-bal::after, .view.on, .ez-q button, #chart rect, .donut-svg circle { animation: none !important; }
+  .ez-ring, .qnav-pill, .f-seg-thumb { transition: none !important; }
+}
 </style>
 <section class="view" id="v-slips">
   <div class="vh">
@@ -1031,7 +1105,11 @@ function sample(){
 // On the club website the data is kept online (Firebase) with the members' own logins.
 // Opened as a file or in a preview, it keeps sample data in this browser.
 const CLOUD=/^https?:$/.test(location.protocol)&&!window.claude&&!/[?&]local\b/.test(location.search);
-let S=null,ROLE='full',ME=null,db=null;
+let S=null,ROLE='full',REAL_ROLE='full',VISITOR_PREVIEW=/[?&]visitor=1\b/.test(location.search),ME=null,db=null;
+function syncVisitorRole(){
+  ROLE=VISITOR_PREVIEW?'member':REAL_ROLE;
+  if($('brandSub'))$('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
+}
 const FUND_START_YM='2027-01';
 function prefs(){try{return JSON.parse(localStorage.getItem('prefs'))||{}}catch(e){return {}}}
 function blank(){const b=sample();return {club:prefs().name||'Club',cur:'MVR',fee:500,members:[],slips:[],msgs:[],cats:b.cats.map(c=>({...c,budget:0})),tx:[],sample:false}}
@@ -1133,6 +1211,11 @@ if(EMBED){
     if(ev.data.type==='nprc-theme'&&typeof ev.data.theme==='string'){
       const th=ev.data.theme;
       if(th==='light'||th==='dark'||th==='')document.documentElement.setAttribute('data-theme',th);
+    }
+    if(ev.data.type==='nprc-visitor'){
+      VISITOR_PREVIEW=!!ev.data.visitor;
+      syncVisitorRole();
+      if(S){route();render();}
     }
     if(ev.data.type==='nprc-fund-sync'){
       const now=Date.now();if(now-lastSyncMsg<2000)return;lastSyncMsg=now;
@@ -1383,10 +1466,24 @@ function hub(){
   openC.slice(0,2).forEach(x=>todo.push(`<a class="ez-t" href="#collect"><span class="ez-d p">${x.n}</span><span><b>Not paid: ${esc(x.c.name)}</b><small>${money(x.c.amt)} each</small></span>${chev}</a>`));
   const od=overdueData();
   const odBanner=od.byMem.length?`<div class="od-banner"><div><b>Past 10th Due Date · ${od.byMem.length} member${od.byMem.length===1?'':'s'} unpaid (${money(od.totalAmt)})</b><small>Monthly club fund is due on the 10th of each month. Review or send a reminder now.</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri sm" data-open-od>${ic('bell')}Review &amp; Remind</button></div></div>`:'';
-  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${esc(ymLabel(cm))} (Due 10th) · ${per.y}: In ${money(inc)} · Out ${money(spent)}</span></div><span class="ez-ring" style="--p:${pct}"><b>${pct}%</b></span></button>
+  $('ezTop').innerHTML=`<button type="button" class="ez-bal" data-sheet="1" aria-label="Open full Club Fund breakdown sheet"><div><small>Club balance · tap for full breakdown ›</small><b class="num" id="ezBalNum">${money(bal)}</b><span>${paidN} of ${due.length} paid for ${esc(ymLabel(cm))} (Due 10th) · ${per.y}: In ${money(inc)} · Out ${money(spent)}</span></div><span class="ez-ring" id="ezBalRing" style="--p:0"><b>${pct}%</b></span></button>
    ${odBanner}
    <div class="ez-q"><button type="button" data-ez="pay">${ic('check')}<span>Record dues</span></button><button type="button" data-ez="inc">${ic('up')}<span>Add income</span></button><button type="button" data-ez="exp">${ic('down')}<span>Add expense</span></button><button type="button" data-report>${ic('doc')}<span>Monthly report</span></button></div>
    ${todo.length?`<div class="card ez-todo"><h3>${ic('clock')}Needs attention</h3>${todo.join('')}</div>`:''}`;
+  requestAnimationFrame(()=>{
+    const rg=$('ezBalRing'); if(rg) rg.style.setProperty('--p', String(pct));
+    const bn=$('ezBalNum');
+    if(bn && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !bn.dataset.counted && bal>0){
+      bn.dataset.counted='1';
+      const t0=performance.now(), dur=380;
+      const tick=now=>{
+        const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+        bn.textContent=money(Math.round(bal*e));
+        if(p<1)requestAnimationFrame(tick); else bn.textContent=money(bal);
+      };
+      requestAnimationFrame(tick);
+    }
+  });
   $('hub').innerHTML=
   `<button type="button" class="hb t1" data-ez="members"><span class="hb-i">${ic('users')}</span><b>Members &amp; Dues</b><small>${S.members.length} members · fee tiers</small></button>`+
   `<a class="hb t3" href="#transactions"><span class="hb-i">${ic('list')}</span><b>Income &amp; Expenses</b><small>In ${money(inc)} · Out ${money(spent)}</small></a>`+
@@ -1749,10 +1846,26 @@ const ro=new ResizeObserver(()=>{if(S){drawChart();drawMemChart()}});
 ro.observe($('chart'));
 if($('memChart'))ro.observe($('memChart'));
 let allocMode='expense';
+function syncAllocThumb(instant){
+  const seg=document.querySelector('[data-alloc]')?.parentElement;
+  if(!seg||!seg.offsetWidth)return;
+  seg.classList.add('ch-seg');
+  let th=seg.querySelector(':scope > .f-seg-thumb');
+  if(!th){th=document.createElement('span');th.className='f-seg-thumb';th.setAttribute('aria-hidden','true');seg.insertBefore(th,seg.firstChild);seg.classList.add('has-thumb');}
+  const act=seg.querySelector('[data-alloc][aria-pressed="true"]');
+  if(!act)return;
+  const sr=seg.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  if(instant)th.classList.remove('is-ready');
+  th.style.width=ar.width.toFixed(1)+'px';
+  th.style.transform=`translate3d(${(ar.left-sr.left).toFixed(1)}px,0,0)`;
+  if(instant){void th.offsetWidth;th.classList.add('is-ready');}
+  else if(!th.classList.contains('is-ready'))th.classList.add('is-ready');
+}
 document.addEventListener('click',e=>{
   const ab=e.target.closest('[data-alloc]');if(!ab)return;
   allocMode=ab.dataset.alloc;
   document.querySelectorAll('[data-alloc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.alloc===allocMode)));
+  syncAllocThumb(false);
   drawAllocDonut();
 });
 function drawAllocDonut(){
@@ -2764,10 +2877,29 @@ $('bkDl').onclick=()=>dl(`club fund backup ${today()}.json`,JSON.stringify(S),'a
 
 /* routing + render */
 const views=['overview','fund','slips','transactions','report','collect','budgets','setup','me','gate'];
+function syncQnavPill(instant){
+  const qn=$('qnav');if(!qn||!qn.offsetWidth)return;
+  let pl=qn.querySelector(':scope > .qnav-pill');
+  if(!pl){pl=document.createElement('span');pl.className='qnav-pill';pl.setAttribute('aria-hidden','true');qn.insertBefore(pl,qn.firstChild);qn.classList.add('has-pill');}
+  const act=qn.querySelector('a[aria-current="page"]');
+  if(!act){pl.style.opacity='0';return;}
+  const qr=qn.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  const x=(ar.left-qr.left)+qn.scrollLeft;
+  if(instant)pl.classList.remove('is-ready');
+  pl.style.opacity='1';
+  pl.style.width=ar.width.toFixed(1)+'px';
+  pl.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;
+  if(instant){void pl.offsetWidth;pl.classList.add('is-ready');}
+  else if(!pl.classList.contains('is-ready'))pl.classList.add('is-ready');
+  const atEnd=qn.scrollWidth<=qn.clientWidth+4||(qn.scrollLeft+qn.clientWidth>=qn.scrollWidth-6);
+  qn.classList.toggle('at-end',atEnd);
+}
+if($('qnav')){$('qnav').addEventListener('scroll',()=>{const qn=$('qnav');qn.classList.toggle('at-end',qn.scrollLeft+qn.clientWidth>=qn.scrollWidth-6)},{passive:true});window.addEventListener('resize',()=>{syncQnavPill(true);syncAllocThumb(true)});}
 function route(){let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';if(v==='me'||v==='gate')v='overview';if(GATED)v='gate';else if(ROLE==='member')v='me';
   document.body.classList.toggle('member',ROLE==='member'&&!GATED);document.body.classList.toggle('gated',GATED);
   views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);document.body.classList.toggle('at-'+x,x===v)});
   document.querySelectorAll('.tabs a, #qnav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  requestAnimationFrame(()=>{syncQnavPill(false);syncAllocThumb(true);});
   const bk=document.querySelector('.top .back');if(bk){const sub=v!=='overview'&&v!=='me'&&v!=='gate';bk.setAttribute('href',sub?'#overview':'./#preferences');bk.setAttribute('aria-label',sub?'Back to Home':'Back to the club site');if(EMBED&&!sub){bk.onclick=ev=>{ev.preventDefault();try{window.parent.location.hash='#preferences'}catch(e){}}}else{bk.onclick=null}}
   window.scrollTo(0,0);
   if(v==='overview'&&S){drawChart();drawAllocDonut();drawMemChart()}
@@ -2868,15 +3000,15 @@ function fastBoot(){try{
   const b=JSON.parse(localStorage.getItem(BOOT_KEY)||'null'),acc=JSON.parse(localStorage.getItem('account')||'null');
   if(!b||!acc||acc.id!==b.id)return false;
   const raw=localStorage.getItem(b.role==='full'?'fund.state.cache':'fund.member.cache');if(!raw)return false;
-  ME={id:b.id,name:b.name,admin:!!b.admin};ROLE=b.role==='full'?'full':'member';
+  ME={id:b.id,name:b.name,admin:!!b.admin};REAL_ROLE=b.role==='full'?'full':'member';syncVisitorRole();
   S=JSON.parse(raw);
-  if(ROLE==='full'){slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
+  if(REAL_ROLE==='full'){slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
   $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
   normalise();start();return true}catch(e){S=null;return false}}
 function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;db.doc(path).set(JSON.parse(j)).catch(()=>{delete sent[path]})}
 let cloudSaveDirty=false;
 function flushCloudSave(){
-  if(!cloudSaveDirty||!CLOUD||!db||!LIVE||ROLE!=='full'||!S)return;
+  if(!cloudSaveDirty||!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
   cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
   const st={...S};delete st.slips;delete st.msgs;delete st.sample;
   const stJson=JSON.stringify(st);
@@ -3024,10 +3156,9 @@ async function cloudBoot(){
     try{
       const link=await db.collection('uids').doc(u.uid).get();if(!link.exists)throw 0;
       const md=await db.collection('members').doc(link.data().id).get();const m=md.exists?md.data():null;if(!m||m.uid!==u.uid)throw 0;
-      ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};ROLE=(m.role==='admin'||(m.fund===true&&!!m.title))?'full':'member';
-      $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
+      ME={id:m.id,name:m.name||m.id,admin:m.role==='admin'};REAL_ROLE=(m.role==='admin'||(m.fund===true&&!!m.title))?'full':'member';syncVisitorRole();
       if(fastId&&fastId!==ME.id){S=null;booted=false;gate('Loading the club fund…','')}keepBoot();
-      if(ROLE==='full')followFull();else followMember();
+      if(REAL_ROLE==='full')followFull();else followMember();
     }catch(e){dropBoot();gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
   });
 }
