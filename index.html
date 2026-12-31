@@ -3590,7 +3590,7 @@ html.modal-lock, html.modal-lock body { overflow: hidden; overscroll-behavior: n
 .modal .sheet { overscroll-behavior: contain; }
 .modal-backdrop { position: absolute; inset: 0; background: var(--backdrop); backdrop-filter: blur(4px); }
 .sheet {
-  position: relative; width: 100%; max-width: 500px; max-height: 100%;
+  position: relative; width: 100%; max-width: 500px; max-height: min(92dvh, 100%);
   display: flex; flex-direction: column; overflow: hidden;
   border-radius: 24px; border: 1px solid var(--line); background: var(--bg-raised);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45);
@@ -3598,6 +3598,7 @@ html.modal-lock, html.modal-lock body { overflow: hidden; overscroll-behavior: n
 }
 @keyframes sheet-in { from { transform: translateY(16px); opacity: .6; } }
 .sheet-head {
+  flex: 0 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 22px 24px 18px; border-bottom: 1px solid var(--line-soft);
 }
@@ -3607,7 +3608,7 @@ html.modal-lock, html.modal-lock body { overflow: hidden; overscroll-behavior: n
   border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--fg-muted);
 }
 .sheet-close:hover { color: var(--fg); border-color: var(--line-hover); }
-.sheet-body { display: grid; gap: 18px; padding: 22px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-body { flex: 1 1 auto; min-height: 0; display: grid; align-content: start; gap: 18px; padding: 22px 24px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field-row > .field { min-width: 0; }
 .field { display: grid; gap: 7px; align-content: start; }
@@ -3635,14 +3636,15 @@ html.modal-lock, html.modal-lock body { overflow: hidden; overscroll-behavior: n
 .field input[aria-invalid="true"] { border-color: var(--live); }
 .err { color: var(--live); font-style: normal; font-size: 14px; }
 .sheet-actions {
+  flex: 0 0 auto;
   display: grid; grid-template-columns: 1fr 2fr; gap: 12px;
   padding: 16px 24px 20px; border-top: 1px solid var(--line-soft); background: var(--bg-raised);
 }
 .sheet-actions .btn { justify-content: center; min-height: 52px; border-radius: 14px; }
 .btn-ghost { color: var(--fg); }
 @media (max-width: 560px) {
-  .modal { place-items: end center; padding: 0; padding-top: max(24px, env(safe-area-inset-top, 0px)); }
-  .sheet { max-width: none; border-radius: 24px 24px 0 0; border-bottom: 0; animation-name: sheet-up; }
+  .modal { place-items: end center; height: 100dvh; max-height: 100dvh; padding: 0; padding-top: max(16px, env(safe-area-inset-top, 0px)); }
+  .sheet { max-width: none; max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px))); border-radius: 24px 24px 0 0; border-bottom: 0; animation-name: sheet-up; }
   .sheet::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line); }
   .sheet-head, .sheet-body, .sheet-actions {
     padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
@@ -4332,10 +4334,28 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
   body section#tournaments.block { padding-top: 14px !important; }
 }
 .fb-stars { display: flex; gap: 6px; }
-.fb-stars button { width: 44px; height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--fg-dim); cursor: pointer; }
+.fb-stars button {
+  width: 44px; height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 12px;
+  background: none; color: var(--fg-dim); cursor: pointer;
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), color .18s ease, border-color .18s ease, background-color .18s ease, box-shadow .22s ease;
+}
+.fb-stars button:active { transform: scale(.9); }
 .fb-stars button svg.i { width: 100%; height: 100%; }
-.fb-stars button.on { color: var(--amber-fg); border-color: color-mix(in srgb, var(--amber-fg) 45%, var(--line)); }
+.fb-stars button.on {
+  color: var(--amber-fg);
+  border-color: color-mix(in srgb, var(--amber-fg) 48%, var(--line));
+  background: color-mix(in srgb, var(--amber-fg) 13%, transparent);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--amber-fg) 42%, transparent);
+}
 .fb-stars button.on svg.i, .fb-item .fb-rate .on { fill: currentColor; }
+@keyframes fbStarPop {
+  0% { transform: scale(.84) rotate(-10deg); }
+  55% { transform: scale(1.24) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb-stars button.is-pop { animation: fbStarPop .38s cubic-bezier(.34, 1.56, .64, 1) var(--st-d, 0ms) both; }
+}
 .fb-filter { margin-bottom: 12px; }
 #feedback-page .m-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -4767,9 +4787,19 @@ body { overflow-x: clip; }
 
 /* 8. Club hero smooth expand, ExCo smooth grid accordion, shortcut fit & song crossfade */
 .club-hero { transition: padding .3s cubic-bezier(.22, 1, .36, 1), gap .3s ease; }
-.club-hero p { transition: max-height .32s cubic-bezier(.22, 1, .36, 1), opacity .24s ease; }
-.club-hero.is-open .club-pillars {
-  animation: stagIn .26s cubic-bezier(.22, 1, .36, 1) both;
+.club-hero p { overflow: hidden; transition: height .32s cubic-bezier(.22, 1, .36, 1), opacity .24s ease; }
+.club-hero.is-anim p { display: block !important; -webkit-line-clamp: unset !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .club-hero.is-open .club-pillars span {
+    animation: stagIn .28s cubic-bezier(.34, 1.4, .64, 1) both;
+  }
+  .club-hero.is-open .club-pillars span:nth-child(1) { animation-delay: 20ms; }
+  .club-hero.is-open .club-pillars span:nth-child(2) { animation-delay: 65ms; }
+  .club-hero.is-open .club-pillars span:nth-child(3) { animation-delay: 110ms; }
+  .club-hero.is-open .club-exco,
+  .club-hero.is-open .exco-list {
+    animation: stagIn .3s cubic-bezier(.22, 1, .36, 1) 70ms both;
+  }
 }
 .club-exco { gap: 0; }
 .club-exco-wrap {
@@ -5052,7 +5082,7 @@ html.theme-vt::view-transition-new(root) {
 @keyframes xbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
 @media (prefers-reduced-motion: no-preference) {
   .xb-tile.cur svg { animation: xbFloat 3.6s ease-in-out infinite; }
-  .scroll-rev { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .36s cubic-bezier(.22, 1, .36, 1), transform .36s cubic-bezier(.22, 1, .36, 1); }
+  .scroll-rev { opacity: .28; transform: translate3d(0, 8px, 0); transition: opacity .22s cubic-bezier(.22, 1, .36, 1), transform .22s cubic-bezier(.22, 1, .36, 1); }
   .scroll-rev.is-in { opacity: 1; transform: none; }
 }
 /* Activity date chip tactile spring */
@@ -5394,8 +5424,37 @@ html.theme-vt::view-transition-new(root) {
     body:has(#fund:not([hidden])) .site-footer,
     body:has(#fund:not([hidden])) footer { display: none !important; }
     #fund { padding: 0 !important; }
-    #fund > .wrap { max-width: 100% !important; width: 100% !important; padding: 0 !important; }
-    #fund-frame { width: 100% !important; height: calc(100dvh - 62px) !important; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; display: block !important; }
+    #fund > .wrap { position: relative; max-width: 100% !important; width: 100% !important; padding: 0 !important; background: var(--bg); }
+    #fund-frame {
+      width: 100% !important; height: calc(100dvh - 62px) !important; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; display: block !important;
+      opacity: 0; transform: translate3d(0, 8px, 0);
+      transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .28s cubic-bezier(.22, 1, .36, 1);
+    }
+    #fund.is-ready #fund-frame { opacity: 1; transform: none; }
+    .fund-loader {
+      position: absolute; inset: 0; z-index: 2; padding: 20px 16px;
+      background: var(--bg); display: grid; align-content: start; gap: 14px;
+      opacity: 1; visibility: visible;
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    #fund.is-ready .fund-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+    .fl-brand { display: grid; justify-items: center; gap: 6px; padding: 8px 0 4px; color: var(--fg-muted); font-size: 13px; font-weight: 600; }
+    .fl-draw { width: 46px; height: 46px; overflow: visible; color: var(--teal); }
+    .fl-draw .ld-s { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 185; }
+    .fl-draw .ld-t { fill: none; stroke: var(--teal); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform-origin: 32px 28px; }
+    .fl-draw .ld-w { fill: none; stroke: #2ec4b6; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 42; }
+    @media (prefers-reduced-motion: no-preference) {
+      .fl-draw .ld-s { animation: flShield 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+      .fl-draw .ld-t { animation: flStar 1.8s ease-in-out infinite; }
+      .fl-draw .ld-w { animation: flWave 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+    }
+    @keyframes flShield { 0% { stroke-dashoffset: 185; opacity: .35; } 48%, 78% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -185; opacity: .35; } }
+    @keyframes flStar { 0%, 100% { opacity: .25; transform: scale(.78) rotate(0deg); } 50% { opacity: 1; transform: scale(1.06) rotate(45deg); } }
+    @keyframes flWave { 0%, 18% { stroke-dashoffset: 42; opacity: 0; } 55%, 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -42; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      #fund-frame { opacity: 1; transform: none; transition: none; }
+      .fund-loader { transition: none; }
+    }
     @media (min-width: 900px) {
       #fund > .wrap { padding: 6px 18px 12px !important; }
       #fund-frame { height: calc(100dvh - 82px) !important; border-radius: 14px !important; }
@@ -5413,6 +5472,18 @@ html.theme-vt::view-transition-new(root) {
   </style>
   <section class="block detail" id="fund" hidden>
     <div class="wrap" style="padding-top:6px;">
+      <div class="fund-loader" id="fund-loader" aria-busy="true" aria-label="Loading Club Fund">
+        <div class="fl-brand">
+          <svg class="fl-draw" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="ld-s" d="M32 6 L54 14 L51.5 34.5 C50.3 44.5 42.8 52.4 32 58 C21.2 52.4 13.7 44.5 12.5 34.5 L10 14 Z"/>
+            <path class="ld-t" d="M32 19 L34.6 25.4 L41 28 L34.6 30.6 L32 37 L29.4 30.6 L23 28 L29.4 25.4 Z"/>
+            <path class="ld-w" d="M18 43 Q25 37 32 43 T46 43"/>
+          </svg>
+          <span>Loading Club Fund…</span>
+        </div>
+        <div class="card skel-card"><span class="skel skel-line short"></span><span class="skel skel-title"></span><span class="skel skel-box"></span></div>
+        <div class="card skel-card"><span class="skel skel-line"></span><span class="skel skel-line short"></span><span class="skel skel-line"></span></div>
+      </div>
       <iframe id="fund-frame" title="Club Fund" style="width:100%;height:calc(100svh - 126px);min-height:660px;border:0;border-radius:16px;background:var(--bg);display:block;"></iframe>
     </div>
   </section>
@@ -5996,7 +6067,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.78</span>
+    <span class="site-ver">Version 2.9.79</span>
   </div>
 </footer>
 
@@ -16241,7 +16312,7 @@ html.theme-vt::view-transition-new(root) {
     var mine = rows.filter(function (rw) { return rw.key === me; })[0];
     if (mine) {
       var you = el('div', 'lb-you stagger-in');
-      you.style.setProperty('--sd', '260ms');
+      you.style.setProperty('--sd', '110ms');
       you.appendChild(el('span', 'pd-kicker', 'Your rank · tap for breakdown'));
       you.appendChild(el('strong', null, '#' + mine.rank + ' of ' + rows.length));
       you.appendChild(el('small', null, mine.pts + ' points · ' + mine.exact + ' exact · ' + (pickT ? mine.right + ' right' + awTxt(mine) : mine.tours + (mine.tours === 1 ? ' tournament' : ' tournaments'))));
@@ -16252,7 +16323,7 @@ html.theme-vt::view-transition-new(root) {
     // The whole list, top three included (their rank number in gold, silver and bronze)
     rows.forEach(function (rw, rIdx) {
       var li = el('li', (rw.key === me ? 'is-me ' : '') + (rIdx < 10 ? 'stagger-in' : ''));
-      if (rIdx < 10) li.style.setProperty('--sd', (280 + rIdx * 28) + 'ms');
+      if (rIdx < 10) li.style.setProperty('--sd', (130 + rIdx * 20) + 'ms');
       li.appendChild(el('span', 'lb-rank' + (rw.rank <= 3 ? ' lb-r' + rw.rank : ''), String(rw.rank)));
       li.appendChild(avatar(rw, 'sm'));
       var tx = el('span', 'lb-tx');
@@ -18586,8 +18657,30 @@ html.theme-vt::view-transition-new(root) {
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      var fUrl = 'fund.html?embed=1&v=25' + (auth.viewAsVisitor ? '&visitor=1' : '');
-      if (fFr && !fFr.getAttribute('src')) fFr.src = fUrl;
+      var fUrl = 'fund.html?embed=1&v=26' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      if (fFr) {
+        if (!fFr.dataset.wiredReady) {
+          fFr.dataset.wiredReady = '1';
+          window.addEventListener('message', function (ev) {
+            if (location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
+            if (ev.data && ev.data.type === 'nprc-fund-ready') {
+              fFr.dataset.ready = '1';
+              var fs = document.getElementById('fund');
+              if (fs) fs.classList.add('is-ready');
+            }
+          });
+          fFr.addEventListener('load', function () {
+            setTimeout(function () {
+              fFr.dataset.ready = '1';
+              var fs = document.getElementById('fund');
+              if (fs) fs.classList.add('is-ready');
+            }, 260);
+          });
+        }
+        if (fFr.dataset.ready === '1' && fSec) fSec.classList.add('is-ready');
+        else if (fSec) fSec.classList.remove('is-ready');
+        if (!fFr.getAttribute('src')) fFr.src = fUrl;
+      }
       if (fFr && fFr.contentWindow) try {
         var org = location.origin !== 'null' ? location.origin : '*';
         fFr.contentWindow.postMessage({ type: 'nprc-theme', theme: document.documentElement.getAttribute('data-theme') || '' }, org);
@@ -18636,7 +18729,8 @@ html.theme-vt::view-transition-new(root) {
         cls = nextIdx > prevIdx ? 'pg-in-r' : 'pg-in-l';
       } else if (/^#(t|e)-/.test(curKey) || curKey === '#admin' || curKey === '#members' || curKey === '#feedback' || curKey === '#events' || curKey === '#fund') {
         cls = 'pg-in-r';
-      } else if (/^#(t|e)-/.test(window.__prevRouteKey) && (curKey === '#top' || curKey === '#tournaments')) {
+      } else if ((/^#(t|e)-/.test(window.__prevRouteKey) && (curKey === '#top' || curKey === '#tournaments'))
+        || ((window.__prevRouteKey === '#fund' || window.__prevRouteKey === '#admin' || window.__prevRouteKey === '#members' || window.__prevRouteKey === '#feedback' || window.__prevRouteKey === '#events') && curKey === '#preferences')) {
         cls = 'pg-in-l';
       }
       var visSec = [listSection, detailSection, quizSection, lbSection, clubSection, hallSection, prefsSection, membersSection, adminSection, feedbackSection, evSection, evOneSection, document.getElementById('fund')].filter(function (s) { return s && !s.hidden; })[0];
@@ -20417,7 +20511,19 @@ html.theme-vt::view-transition-new(root) {
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
       // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () { var ff = document.getElementById('fund-frame'); if (ff && !ff.getAttribute('src')) ff.src = 'fund.html?embed=1&v=24'; }, 1800);
+      setTimeout(function () {
+        var ff = document.getElementById('fund-frame');
+        if (ff && !ff.getAttribute('src')) {
+          ff.addEventListener('load', function () {
+            setTimeout(function () {
+              ff.dataset.ready = '1';
+              var fs = document.getElementById('fund');
+              if (fs) fs.classList.add('is-ready');
+            }, 260);
+          }, { once: true });
+          ff.src = 'fund.html?embed=1&v=26' + (auth.viewAsVisitor ? '&visitor=1' : '');
+        }
+      }, 1800);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
   }
   function todoItems() {
@@ -23732,19 +23838,30 @@ html.theme-vt::view-transition-new(root) {
     if (rs > rsSeen && rsSeen >= 0) toast(rs === 1 ? 'A member wants a new password. Open Members to reset it.' : rs + ' members want new passwords. Open Members to reset them.');
     if (membersLoaded || !FB_MODE) rsSeen = rs;
   }
-  function paintStars() {
-    Array.prototype.forEach.call(document.querySelectorAll('#fb-stars [data-star]'), function (b) {
-      var on = +b.dataset.star <= fbRating;
+  function paintStars(animate) {
+    Array.prototype.forEach.call(document.querySelectorAll('#fb-stars [data-star]'), function (b, idx) {
+      var val = +b.dataset.star;
+      var on = val <= fbRating;
       b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', +b.dataset.star === fbRating ? 'true' : 'false');
+      b.setAttribute('aria-checked', val === fbRating ? 'true' : 'false');
+      b.classList.remove('is-pop');
+      if (animate && on) {
+        b.style.setProperty('--st-d', (idx * 38) + 'ms');
+        void b.offsetWidth;
+        b.classList.add('is-pop');
+      }
     });
   }
   document.querySelectorAll('#fb-stars [data-star]').forEach(function (b) {
-    b.addEventListener('click', function () { fbRating = fbRating === +b.dataset.star ? 0 : +b.dataset.star; paintStars(); });
+    b.addEventListener('click', function () {
+      fbRating = fbRating === +b.dataset.star ? 0 : +b.dataset.star;
+      paintStars(true);
+      if (typeof window.__haptic === 'function') window.__haptic(8);
+    });
   });
   function openFeedback(trigger) {
     needMember('Sign in to send feedback.', function () {
-      fbRating = 0; paintStars();
+      fbRating = 0; paintStars(false);
       document.getElementById('fb-text').value = '';
       document.getElementById('fb-err').hidden = true;
       document.getElementById('fb-send').disabled = false;
@@ -23755,8 +23872,8 @@ html.theme-vt::view-transition-new(root) {
       var hasNew = unseenReplies().length;
       markRepliesSeen();
       // With a new reply waiting, show it instead of jumping to the keyboard
-      if (hasNew) setTimeout(function () { var x = document.querySelector('#fb-mine .fb-reply.is-unseen'); if (x) x.scrollIntoView({ block: 'center' }); }, 0);
-      else setTimeout(function () { document.getElementById('fb-text').focus(); }, 0);
+      if (hasNew) setTimeout(function () { var x = document.querySelector('#fb-mine .fb-reply.is-unseen'); if (x) x.scrollIntoView({ block: 'center' }); }, 280);
+      else if (window.innerWidth > 640) setTimeout(function () { document.getElementById('fb-text').focus(); }, 260);
     }, trigger);
   }
   document.getElementById('fb-open').addEventListener('click', function (e) { openFeedback(e.currentTarget); });
@@ -24903,11 +25020,33 @@ html.theme-vt::view-transition-new(root) {
     var heroCard = document.getElementById('club-hero');
     var heroBtn = document.getElementById('club-hero-toggle');
     var heroLbl = document.getElementById('club-hero-lbl');
+    var heroP = heroCard ? heroCard.querySelector(':scope > p') : null;
     if (heroCard && heroBtn) {
+      var heroAnimT = null;
       heroBtn.addEventListener('click', function () {
-        var open = heroCard.classList.toggle('is-open');
-        heroBtn.setAttribute('aria-expanded', String(open));
-        if (heroLbl) heroLbl.textContent = open ? 'Show less' : 'Read more';
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var willOpen = !heroCard.classList.contains('is-open');
+        if (heroP && !reduce) {
+          clearTimeout(heroAnimT);
+          var startH = heroP.getBoundingClientRect().height;
+          heroCard.classList.toggle('is-open', willOpen);
+          heroCard.classList.remove('is-anim');
+          heroP.style.height = '';
+          var endH = heroP.getBoundingClientRect().height;
+          heroCard.classList.add('is-anim');
+          heroP.style.height = startH + 'px';
+          void heroP.offsetHeight;
+          heroP.style.height = endH + 'px';
+          heroAnimT = setTimeout(function () {
+            heroCard.classList.remove('is-anim');
+            heroP.style.height = '';
+          }, 340);
+        } else {
+          heroCard.classList.toggle('is-open', willOpen);
+        }
+        heroBtn.setAttribute('aria-expanded', String(willOpen));
+        if (heroLbl) heroLbl.textContent = willOpen ? 'Show less' : 'Read more';
+        if (typeof window.__haptic === 'function') window.__haptic(6);
       });
     }
     var excoCard = document.getElementById('club-exco');
@@ -25522,7 +25661,7 @@ html.theme-vt::view-transition-new(root) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -30px 0px', threshold: 0.06 });
+    }, { rootMargin: '0px 0px 60px 0px', threshold: 0.01 });
     function wireScrollReveal() {
       document.querySelectorAll('#preferences .pref-group, #hall .hf-year, #club .pref-group').forEach(function (el) {
         if (el.dataset.srWired) return;
