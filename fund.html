@@ -918,6 +918,11 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
 .ov{position:fixed;inset:0;background:rgb(4 18 22/.85);display:none;place-items:center;z-index:50;padding:16px}
 .ov.on{display:grid}.ov img{max-width:100%;max-height:86vh;border-radius:12px}.ov .btn{position:absolute;top:14px;right:14px}
 
+/* smoother card shine: GPU layer, wider soft light, slower sweep (overrides fBalSheen) */
+@keyframes fSheenSoft{0%,62%{transform:translate3d(-120%,0,0) skewX(-18deg)}100%{transform:translate3d(300%,0,0) skewX(-18deg)}}
+@media (prefers-reduced-motion: no-preference){
+  .me-hero::after,.ez-bal::after{width:50%!important;left:0;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 70%,rgba(255,255,255,0) 100%)!important;will-change:transform;backface-visibility:hidden;animation:fSheenSoft 8s cubic-bezier(.45,0,.25,1) infinite!important}
+}
 /* ==== Club Fund Native Motion & Polish ==== */
 @property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
 .ez-ring { transition: --p .65s cubic-bezier(.22, 1, .36, 1); }
