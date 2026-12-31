@@ -151,6 +151,8 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:20px;border:1px solid var(--line)}
 .card>h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .card>h3 .ic{color:var(--sea2)}
+/* headings with an icon that are not direct card titles: keep a gap between icon and text */
+:is(h2,h3,h4):has(>.ic:first-child){display:flex;align-items:center;gap:8px}
 :root[data-theme=dark] .card>h3 .ic{color:var(--aqua)}
 .g{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
 .s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:1/-1}.s3{grid-column:span 3}
