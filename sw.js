@@ -16,6 +16,8 @@ self.addEventListener('fetch', function (e) {
     var copy = res.clone();
     var path = new URL(e.request.url).pathname;
     if (res.ok && (path === '/' || path === '/index.html')) caches.open(CACHE).then(function (c) { c.put('/', copy); });
+    // GitHub having a bad day (5xx error page): show the last saved copy of the site instead
+    if (res.status >= 500) return caches.match('/').then(function (c) { return c || res; });
     return res;
   }).catch(function () { return caches.match('/'); }));
 });
