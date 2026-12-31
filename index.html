@@ -6135,7 +6135,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.87</span>
+    <span class="site-ver">Version 2.9.88</span>
   </div>
 </footer>
 
@@ -18732,7 +18732,7 @@ html.theme-vt::view-transition-new(root) {
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      var fUrl = 'fund.html?embed=1&v=32' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      var fUrl = 'fund.html?embed=1&v=33' + (auth.viewAsVisitor ? '&visitor=1' : '');
       if (fFr) {
         if (!fFr.dataset.wiredReady) {
           fFr.dataset.wiredReady = '1';
@@ -20611,7 +20611,7 @@ html.theme-vt::view-transition-new(root) {
               if (fs) fs.classList.add('is-ready');
             }, 260);
           }, { once: true });
-          ff.src = 'fund.html?embed=1&v=32' + (auth.viewAsVisitor ? '&visitor=1' : '');
+          ff.src = 'fund.html?embed=1&v=33' + (auth.viewAsVisitor ? '&visitor=1' : '');
         }
       }, 1800);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
