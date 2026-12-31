@@ -310,6 +310,8 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 .tabs{display:none!important}
 body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 html.is-embed body{padding-bottom:calc(108px + env(safe-area-inset-bottom))!important}
+/* Inside the club site the site header already covers the notch: no extra gap above the fund bar */
+html.is-embed .top .in{padding-top:16px}
 html.is-embed main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 /* Inside the club site the bottom menu covers the foot of pop-up sheets: leave room so Share and Back can be reached */
 html.is-embed .wsh-b{max-height:calc(100% - 24px);padding-bottom:calc(112px + env(safe-area-inset-bottom))}
