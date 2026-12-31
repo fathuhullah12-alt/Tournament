@@ -2705,7 +2705,7 @@ async function scanFundSlip(imgUrl){
     return parseBankSlip(raw);
   }catch(e){return {amounts:[],text:'',bank:'',failed:false}}
 }
-function checkFundOcr(){
+function checkFundOcr(autoFill){
   const accRes=matchClubAccount(slipOcr.text);
   slipOcr.accConfigured=accRes.configured;
   slipOcr.accMatch=accRes.configured?accRes.match:false;
@@ -2718,14 +2718,34 @@ function checkFundOcr(){
     if(slipOcr.text)$('slipMsg').textContent='Could not read receipt amount automatically — Admin will verify.';
     return;
   }
-  const entered=parseFloat($('sAmt').value);
-  const hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
+  let autoMonths=0;
+  const isColl=!!($('sFor')&&$('sFor').value);
+  let entered=parseFloat($('sAmt').value);
+  let hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
+  if(autoFill&&!isColl&&slipOcr.accMatch&&!hit){
+    const tid=CLOUD&&ME?(forOther&&oId?oId:ME.id):($('sMem')?$('sMem').value:'');
+    const fee=feeOf(tid);
+    if(fee>0){
+      const matchVal=slipOcr.amounts.find(v=>{
+        const m=Math.round(v/fee);
+        return m>=1&&m<=24&&Math.abs(v-m*fee)<0.02;
+      });
+      if(matchVal){
+        autoMonths=Math.round(matchVal/fee);
+        $('sN').value=autoMonths;
+        slipTotal(true);
+        entered=parseFloat($('sAmt').value);
+        hit=entered>0&&slipOcr.amounts.some(v=>Math.abs(v-entered)<0.02);
+      }
+    }
+  }
   slipOcr.match=hit;slipOcr.amt=hit?entered:slipOcr.amounts[0];
   const bk=slipOcr.bank?slipOcr.bank+' ':'';
+  const autoNote=autoMonths?`Auto-set to ${autoMonths} ${autoMonths===1?'month':'months'} (${money(entered)})`:`Amount ${money(entered)}`;
   if(hit&&slipOcr.accMatch&&!extractSlipRef(slipOcr.text)){
-    $('slipMsg').textContent=`${bk}Amount & club account matched, but the reference number could not be read — Admin will verify`;
+    $('slipMsg').textContent=`${bk}${autoNote} & club account matched, but the reference number could not be read — Admin will verify`;
   }else if(hit&&slipOcr.accMatch){
-    $('slipMsg').textContent=`${bk}OCR Verified: Amount ${money(entered)} & club account matched — will auto-confirm`;
+    $('slipMsg').textContent=`${bk}OCR Verified: ${autoNote} & club account matched — will auto-confirm`;
   }else if(hit&&!slipOcr.accConfigured){
     $('slipMsg').textContent=`${bk}Amount ${money(entered)} matched, but no club bank account is set — Admin will verify`;
   }else if(hit&&!slipOcr.accMatch){
@@ -2734,7 +2754,7 @@ function checkFundOcr(){
     $('slipMsg').textContent=`${bk}OCR mismatch: read ${money(slipOcr.amounts[0])} on receipt (entered ${money(entered||0)}) — Admin will verify`;
   }
 }
-$('sAmt').addEventListener('input',checkFundOcr);
+$('sAmt').addEventListener('input',()=>checkFundOcr(false));
 $('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0],drop=$('sImg').closest('.drop');slipOcr={amounts:[],text:'',amt:null,match:null,accMatch:null,accConfigured:false,bank:'',failed:false};
   if(f){
     $('sImgName').textContent=f.name;const u=URL.createObjectURL(f);$('sPv').style.backgroundImage=`url("${u}")`;$('sPv').innerHTML='';
@@ -2742,7 +2762,7 @@ $('sImg').addEventListener('change',async()=>{const f=$('sImg').files[0],drop=$(
     $('slipMsg').textContent='Scanning BML / MIB receipt amount & account with OCR…';
     try{
       const small=await shrink(f).catch(()=>null);
-      if(small){const res=await scanFundSlip(small);slipOcr.amounts=res.amounts||[];slipOcr.text=res.text||'';slipOcr.bank=res.bank||'';slipOcr.failed=!!res.failed;checkFundOcr()}
+      if(small){const res=await scanFundSlip(small);slipOcr.amounts=res.amounts||[];slipOcr.text=res.text||'';slipOcr.bank=res.bank||'';slipOcr.failed=!!res.failed;checkFundOcr(true)}
     }finally{if(drop)drop.classList.remove('is-scanning')}
   }else{
     $('sImgName').textContent='Tap to attach transfer slip';$('sPv').style.backgroundImage='';$('sPv').innerHTML=ic('upload');
@@ -3075,7 +3095,7 @@ function renderMe(){
   $('slipForm').classList.toggle('done',!!fold);$('sfDone').hidden=!fold;
   if(fold)$('sfDone').innerHTML=`<span class="sfd-i${pdNow?' ok':''}">${ic(pdNow?'check':'slip')}</span><span class="sfd-t"><b>${pdNow?esc(ymLabel(refM))+' is paid':'Slip sent for '+esc(ymLabel(refM))}</b><small>${pdNow?'Thank you! Nothing more to send for this month.':'Waiting for '+esc(toName(slNow.to))+' to confirm it.'}</small></span><button type="button" class="btn sm" id="sfMore">Upload another slip</button>`;
 
-  const onList=!!ME.onList,myFee=memberFee(me);
+  const onList=!!ME.onList||S.members.some(m=>m&&String(m.id).toLowerCase()===String(ME.id).toLowerCase()),myFee=memberFee(me);
   $('meNote').hidden=onList;$('meNote').textContent='You are not on the club fund list yet. You can still upload your transfer slip on the right.';
   let paid=0,paidCnt=0,owe=0,cells='';
   for(let m=1;m<=12;m++){const k=y+'-'+pad(m),p=paidFor(ME.id,k);
@@ -3149,13 +3169,13 @@ let unsub=[],slipCache=[],lastState='',saveT=null,LIVE=false;const sent={};
 // Fast open: show the figures saved on this phone straight away, then swap in the live ones once signed in
 const BOOT_KEY='fund.boot';
 function slim(a){return (a||[]).map(x=>{const y={};for(const k in x){const v=x[k];if(!(typeof v==='string'&&v.length>2000))y[k]=v}return y})}
-function keepBoot(){try{localStorage.setItem(BOOT_KEY,JSON.stringify({id:ME.id,name:ME.name,admin:ME.admin,role:ROLE}))}catch(e){}}
+function keepBoot(){try{localStorage.setItem(BOOT_KEY,JSON.stringify({id:ME.id,name:ME.name,admin:ME.admin,role:ROLE,onList:!!ME.onList}))}catch(e){}}
 function dropBoot(){try{['fund.boot','fund.state.cache','fund.slips.cache','fund.member.cache'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function fastBoot(){try{
   const b=JSON.parse(localStorage.getItem(BOOT_KEY)||'null'),acc=JSON.parse(localStorage.getItem('account')||'null');
   if(!b||!acc||acc.id!==b.id)return false;
   const raw=localStorage.getItem(b.role==='full'?'fund.state.cache':'fund.member.cache');if(!raw)return false;
-  ME={id:b.id,name:b.name,admin:!!b.admin};REAL_ROLE=b.role==='full'?'full':'member';syncVisitorRole();
+  ME={id:b.id,name:b.name,admin:!!b.admin,onList:b.onList!==false};REAL_ROLE=b.role==='full'?'full':'member';syncVisitorRole();
   S=JSON.parse(raw);
   if(REAL_ROLE==='full'){slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
   $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
