@@ -330,8 +330,11 @@ button.hb{font:inherit;text-align:left;cursor:pointer;width:100%}.hb-wide2{grid-
 button.wp-tag{font:inherit;font-size:11.5px;font-weight:500;border:0;cursor:pointer}.cl-a{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
 .mcoll{margin-top:12px;padding:16px}.mcoll h3{margin-bottom:8px}
 .hrc{font:inherit;font-size:12px;color:var(--sea2);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}.wsh-img+.wsh-img{margin-left:12px}
-#rcSheet{z-index:48}#rpSheet{z-index:46}
-.rc-img{display:block;width:100%;max-width:420px;margin:12px auto 0;border-radius:18px;box-shadow:var(--sh)}
+#rcSheet{z-index:48;align-items:center;padding:16px 14px}#rpSheet{z-index:46}
+#rcSheet .wsh-b{border-radius:22px;max-height:calc(100dvh - 32px);padding:16px 16px 18px}
+html.is-embed #rcSheet{padding:14px 12px calc(92px + env(safe-area-inset-bottom,0px))}
+html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18px}
+.rc-img{display:block;width:auto;max-width:100%;max-height:58dvh;object-fit:contain;margin:10px auto 0;border-radius:16px;box-shadow:var(--sh)}
 .rp-b{max-width:720px}.rp{padding:4px 2px}.rp-h small{color:var(--mut);font-size:12.5px}.rp-h h2{font-size:21px;margin:2px 0}.rp-h span{font-size:12px;color:var(--mut)}
 .rp-k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.rp-k div{background:var(--soft);border-radius:14px;padding:10px 12px}.rp-k small{display:block;font-size:11.5px;color:var(--mut)}.rp-k b{font-size:17px;font-weight:600}.rp-k em{font-style:normal;font-size:12px;color:var(--mut);font-weight:400}
 .rp h3{font-size:14px;margin:16px 0 6px;color:var(--sea2)}.rp-r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.rp-r em{font-style:normal;color:var(--mut);font-size:12px;display:block}.rp-r b{font-weight:500;white-space:nowrap}
@@ -2252,10 +2255,12 @@ function drawReceipt(x){const W=900,H=1260,c=document.createElement('canvas');c.
   rows.forEach(([k,v],i)=>{const Y=700+i*58;g.fillStyle='#5b6f75';g.font='400 28px '+F;g.fillText(k,90,Y);g.fillStyle='#0d1f24';g.font='500 28px '+F;g.textAlign='right';let s2=String(v||'');while(g.measureText(s2).width>480&&s2.length>4)s2=s2.slice(0,-2);g.fillText(s2,W-90,Y);g.textAlign='left';if(i<rows.length-1){g.fillStyle='#e1e9eb';g.fillRect(90,Y+22,W-180,2)}});
   g.textAlign='center';g.fillStyle='#8ea3a8';g.font='400 24px '+F;g.fillText('Issued '+fmtWhen(stamp())+' · '+location.hostname,W/2,1230);
   return c}
-function showReceipt(x){if(!x){toast('No receipt for this one');return}const c=drawReceipt(x),url=c.toDataURL('image/png'),sh=$('rcSheet');
+function showReceipt(x){if(!x){toast('No receipt for this one');return}const c=drawReceipt(x),url=c.toDataURL('image/png'),fname='receipt-'+x.what.replace(/\W+/g,'-')+'.png';
+  try{if(EMBED&&window.parent!==window&&typeof window.parent.nprcShowReceipt==='function'){window.parent.nprcShowReceipt(url,'Receipt · '+x.what+' · '+money(x.amt),fname);return}}catch(_){}
+  const sh=$('rcSheet');
   sh.innerHTML=`<div class="wsh-b"><div class="wsh-h"><div><b>Receipt</b><small>${esc(x.what)} · ${esc(money(x.amt))}</small></div><button type="button" class="wsh-x" data-rcx aria-label="Close">${ic('x')}</button></div><img class="rc-img" src="${url}" alt="Payment receipt"><p class="muted" style="font-size:12px;text-align:center;margin:8px 0">Tip: press and hold the picture to save it to Photos.</p><button type="button" class="btn pri wsh-dl" data-rcs>${ic('send')}Share receipt</button><button type="button" class="btn wsh-back" data-rcx>${ic('back')}Back</button></div>`;
   sh.classList.add('on');document.body.style.overflow='hidden';
-  sh.querySelector('[data-rcs]').onclick=()=>c.toBlob(b=>{const f=new File([b],'receipt-'+x.what.replace(/\W+/g,'-')+'.png',{type:'image/png'});
+  sh.querySelector('[data-rcs]').onclick=()=>c.toBlob(b=>{const f=new File([b],fname,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Receipt'}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}})}
 document.addEventListener('click',e=>{
   const rs=e.target.closest('[data-rslip]');if(rs){showReceipt(receiptData(null,null,rs.dataset.rslip));return}
@@ -2830,6 +2835,7 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
       else if(!s.coll&&s.member===ME.id){
         const per1=Math.round(s.amt/s.n*100)/100;
         for(const k of slipMonths(s)){if(!paidFor(s.member,k))S.tx.push({id:'p'+k,date:s.date,type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(k),amt:per1,member:s.member,month:k,to:s.to,slip:s.id})}
+        try{localStorage.setItem('fund.member.cache',JSON.stringify({...S,slips:slim(S.slips)}))}catch(_){}
       }
     }
   }else{
@@ -2837,8 +2843,9 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   if(autoOk)applyConfirmedSlipToTx(s,false);
   if(!save()){S.slips.pop();$('slipMsg').textContent='Storage is full. Download a backup, then remove old slips to make room.';return}
   }
+  if(!other)slipOpen=false;
   $('slipMsg').textContent=autoOk?`Amount & account verified — payment confirmed automatically!`:dup?`Duplicate receipt detected — sent for Admin review.`:`Slip sent to ${toName(s.to)}. Awaiting Admin confirmation.`;
-  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();toast(autoOk?(other?'Payment for '+mem.name+' auto-confirmed':'Payment auto-confirmed (OCR matched)'):dup?'Duplicate slip flagged for Admin review':(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to)))};
+  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();notifyParentFundChanged();toast(autoOk?(other?'Payment for '+mem.name+' auto-confirmed':'Payment auto-confirmed (OCR matched)'):dup?'Duplicate slip flagged for Admin review':(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to)))};
 function applyConfirmedSlipToTx(s,doSave){
   if(!s||S.tx.some(t=>t.slip===s.id))return false;
   if(s.coll){
@@ -2970,7 +2977,7 @@ function delSlips(ids){if(!ids.length||!isOrg())return;if(CLOUD&&!LIVE){toast('S
   if(!confirm(`Delete ${ids.length===1?'this slip':ids.length+' slips'}${txN?` and the ${txN} payment${txN>1?'s':''} it added to the fund`:''}? This can't be undone.`))return;
   S.tx=S.tx.filter(t=>!set.has(t.slip));S.slips=S.slips.filter(x=>!set.has(x.id));
   if(CLOUD&&db){slipCache=slipCache.filter(x=>!set.has(x.id));let bad=0;Promise.all(ids.map(id=>db.collection('fundslips').doc(id).delete().catch(()=>{bad++}))).then(()=>{if(bad)toast(`${bad} slip${bad>1?'s':''} could not be deleted. Check your internet.`)})}
-  save();fillPeriod();render();toast(ids.length===1?'Slip deleted':ids.length+' slips deleted')}
+  save();fillPeriod();render();notifyParentFundChanged();toast(ids.length===1?'Slip deleted':ids.length+' slips deleted')}
 $('slipSum')&&$('slipSum').addEventListener('click',e=>{if(e.target.closest('#slipDelAll'))delSlips((window.__shownSlips||[]).slice())});
 $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sdel){delSlips([b.dataset.sdel]);return}
@@ -2985,7 +2992,7 @@ $('slipList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       added.push({id:uid(),date:s.date,type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(k),amt:per1,who:memName(s.member),method:'Bank transfer',ref:'Slip',member:s.member,month:k,to:s.to,slip:s.id})}
     S.tx.push(...added);s.status='received';s.done=stamp();s.by=ME?ME.name:'';
     sendMsg(s.member,'Fund received',`${toName(s.to)} confirmed ${money(s.amt)} for ${slipLabel(s)}. Thank you!`);
-    save();slipPut(s);fillPeriod();render();
+    save();slipPut(s);fillPeriod();render();notifyParentFundChanged();
     toast(`Received. ${memName(s.member)} has been told.`,()=>{S.tx=S.tx.filter(t=>t.slip!==s.id);if(!CLOUD)S.msgs.pop();s.status='pending';delete s.done;save();slipPut(s);render()})}
   if(b.dataset.no){const s=S.slips.find(x=>x.id===b.dataset.no);if(!s)return;
     b.closest('.acts').innerHTML=`<input id="why" placeholder="Reason (e.g. not in my account yet)" style="flex:1 1 200px"><button class="btn pri sm" data-noyes="${esc(s.id)}">Send</button>`;$('why').focus()}
@@ -3065,6 +3072,7 @@ function render(){
   fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();maybePromptOverdue();
 }
 function notifyParentReady(){if(!EMBED||window.parent===window)return;requestAnimationFrame(()=>{try{window.parent.postMessage({type:'nprc-fund-ready'},location.origin&&location.origin!=='null'?location.origin:'*')}catch(_){}})}
+function notifyParentFundChanged(){if(!EMBED||window.parent===window)return;try{window.parent.postMessage({type:'nprc-fund-changed'},location.origin&&location.origin!=='null'?location.origin:'*')}catch(_){}}
 let booted=false,GATED=false;
 function start(){const wasGated=GATED;GATED=false;const sk=$('fundSkel');if(sk)sk.remove();if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}if(wasGated){const mn=document.querySelector('main');if(mn){mn.classList.remove('skel-fade-in');void mn.offsetWidth;mn.classList.add('skel-fade-in')}}notifyParentReady()}
 
@@ -3089,8 +3097,9 @@ function renderMe(){
   if(!meMoved){meMoved=true;$('meSlot').append($('slipForm'));$('mWho').closest('.pick').hidden=true}
   if($('meColl'))$('meColl').hidden=true;
   const me=S.members.find(m=>m.id===ME.id)||{from:FUND_START_YM},y=Math.max(new Date().getFullYear(),2027),cm=curYM(),refM=defaultFundYM(),ef=effFrom(me.from);
+  const paidOrRec=(mid,key)=>{const t=paidFor(mid,key);if(t)return t;const sl=(S.slips||[]).find(s=>s&&s.status==='received'&&!s.coll&&s.member===mid&&slipMonths(s).includes(key));return sl?{amt:Math.round((+sl.amt||0)/Math.max(1,+sl.n||1)*100)/100,date:sl.date,slip:sl.id}:null};
   const slNow=S.slips.filter(x=>x.member===ME.id&&!x.coll&&x.status!=='rejected'&&slipMonths(x).includes(refM)).pop();
-  const pdNow=paidFor(ME.id,refM)||(slNow&&slNow.status==='received');
+  const pdNow=!!paidOrRec(ME.id,refM);
   const fold=!slipOpen&&(pdNow||slNow);
   $('slipForm').classList.toggle('done',!!fold);$('sfDone').hidden=!fold;
   if(fold)$('sfDone').innerHTML=`<span class="sfd-i${pdNow?' ok':''}">${ic(pdNow?'check':'slip')}</span><span class="sfd-t"><b>${pdNow?esc(ymLabel(refM))+' is paid':'Slip sent for '+esc(ymLabel(refM))}</b><small>${pdNow?'Thank you! Nothing more to send for this month.':'Waiting for '+esc(toName(slNow.to))+' to confirm it.'}</small></span><button type="button" class="btn sm" id="sfMore">Upload another slip</button>`;
@@ -3098,7 +3107,7 @@ function renderMe(){
   const onList=!!ME.onList||S.members.some(m=>m&&String(m.id).toLowerCase()===String(ME.id).toLowerCase()),myFee=memberFee(me);
   $('meNote').hidden=onList;$('meNote').textContent='You are not on the club fund list yet. You can still upload your transfer slip on the right.';
   let paid=0,paidCnt=0,owe=0,cells='';
-  for(let m=1;m<=12;m++){const k=y+'-'+pad(m),p=paidFor(ME.id,k);
+  for(let m=1;m<=12;m++){const k=y+'-'+pad(m),p=paidOrRec(ME.id,k);
     let c;
     if(p){paid+=+p.amt;paidCnt++;c=`<span class="cell paid" aria-label="Paid">${ic('check')}</span>`}
     else if(slipFor(ME.id,k))c=`<span class="cell sent" aria-label="Slip waiting">${ic('clock')}</span>`;

@@ -3240,10 +3240,12 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .xb-tile:nth-child(3n+2) .xb-shine { animation-delay: 1.2s; } .xb-tile:nth-child(3n) .xb-shine { animation-delay: 2.4s; }
 @keyframes xbSh { 0%, 55% { transform: translateX(0) skewX(-18deg); } 85%, 100% { transform: translateX(560px) skewX(-18deg); } }
 @media (prefers-reduced-motion: reduce) { .xb-tile .xb-shine { animation: none; } }
-.img-ov { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 16px; background: rgba(4,18,22,.88); animation: xbFade .2s ease both; }
+.img-ov { position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(58px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); background: rgba(4,18,22,.9); backdrop-filter: blur(6px); animation: xbFade .2s ease both; }
 .img-ov[hidden] { display: none; }
-.img-ov img { max-width: 100%; max-height: 86dvh; border-radius: 12px; box-shadow: 0 20px 50px -20px #000; }
+.img-ov img { max-width: 100%; max-height: calc(100dvh - 146px); width: auto; height: auto; object-fit: contain; border-radius: 14px; box-shadow: 0 20px 50px -20px #000; }
 .img-ov-x { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; }
+.img-ov-bar { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.img-ov-bar[hidden] { display: none; }
 .xb-stage { position: relative; }
 .xb-cv { position: absolute; left: -15%; top: -15%; width: 130%; height: 130%; touch-action: none; opacity: 0; transition: opacity .45s ease; }
 .xb-cv.on { opacity: 1; }
@@ -6065,7 +6067,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.81</span>
+    <span class="site-ver">Version 2.9.82</span>
   </div>
 </footer>
 
@@ -7250,7 +7252,7 @@ html.theme-vt::view-transition-new(root) {
   </form>
 </div>
 
-<div class="img-ov" id="img-ov" hidden role="dialog" aria-modal="true" aria-label="Picture"><img id="img-ov-pic" alt=""><button class="btn img-ov-x" type="button" id="img-ov-x"><svg class="i"><use href="#ic-close"/></svg>Close</button></div>
+<div class="img-ov" id="img-ov" hidden role="dialog" aria-modal="true" aria-label="Picture"><img id="img-ov-pic" alt=""><div class="img-ov-bar" id="img-ov-bar" hidden><button class="btn" type="button" id="img-ov-share"><svg class="i"><use href="#ic-share"/></svg>Share / Save receipt</button></div><button class="btn img-ov-x" type="button" id="img-ov-x"><svg class="i"><use href="#ic-close"/></svg>Close</button></div>
 <div class="xb-ov" id="xb-ov" hidden role="dialog" aria-modal="true" aria-labelledby="xb-t">
   <button class="xb-close" type="button" id="xb-close" aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
   <div class="xb-stage" id="xb-stage"><div class="xb-spin" id="xb-spin"></div><canvas class="xb-cv" id="xb-cv" hidden></canvas></div>
@@ -18655,16 +18657,20 @@ html.theme-vt::view-transition-new(root) {
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
       if (fSec) fSec.hidden = false;
-      var fUrl = 'fund.html?embed=1&v=27' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      var fUrl = 'fund.html?embed=1&v=28' + (auth.viewAsVisitor ? '&visitor=1' : '');
       if (fFr) {
         if (!fFr.dataset.wiredReady) {
           fFr.dataset.wiredReady = '1';
           window.addEventListener('message', function (ev) {
             if (location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
-            if (ev.data && ev.data.type === 'nprc-fund-ready') {
+            if (!ev.data || typeof ev.data !== 'object') return;
+            if (ev.data.type === 'nprc-fund-ready') {
               fFr.dataset.ready = '1';
               var fs = document.getElementById('fund');
               if (fs) fs.classList.add('is-ready');
+            }
+            if (ev.data.type === 'nprc-fund-changed') {
+              followFundTodo(true);
             }
           });
           fFr.addEventListener('load', function () {
@@ -18737,6 +18743,9 @@ html.theme-vt::view-transition-new(root) {
         void visSec.offsetWidth;
         visSec.classList.add(cls);
       }
+    }
+    if (window.__prevRouteKey === '#fund' && curKey !== '#fund') {
+      followFundTodo(true);
     }
     window.__prevRouteKey = curKey;
   }
@@ -20503,7 +20512,15 @@ html.theme-vt::view-transition-new(root) {
       var myFee = (mine && +mine.fee > 0) ? +mine.fee : (+pub.fee || 0);
       if (!mine || !/^\d{4}-\d{2}$/.test(mine.from || '') || !(myFee > 0)) { todoFund = null; renderTodo(); return; }
       var paid = {}; (mine.months || []).forEach(function (x) { if (x && x.k) paid[x.k] = true; });
-      var wait = {}; slips.forEach(function (s) { if (s && s.status === 'pending' && /^\d{4}-\d{2}$/.test(s.from || '')) for (var i = 0; i < Math.min(24, +s.n || 1); i++) wait[ymAdd(s.from, i)] = true; });
+      var wait = {};
+      slips.forEach(function (s) {
+        if (!s || s.coll || !/^\d{4}-\d{2}$/.test(s.from || '')) return;
+        if (s.status === 'received') {
+          for (var i = 0; i < Math.min(24, +s.n || 1); i++) paid[ymAdd(s.from, i)] = true;
+        } else if (s.status === 'pending') {
+          for (var j = 0; j < Math.min(24, +s.n || 1); j++) wait[ymAdd(s.from, j)] = true;
+        }
+      });
       var due = [], k = (mine.from && mine.from >= '2027-01') ? mine.from : '2027-01', now = ymNow(), guard = 0;
       while (k <= now && guard++ < 120) { if (!paid[k] && !wait[k]) due.push(k); k = ymAdd(k, 1); }
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
@@ -20519,7 +20536,7 @@ html.theme-vt::view-transition-new(root) {
               if (fs) fs.classList.add('is-ready');
             }, 260);
           }, { once: true });
-          ff.src = 'fund.html?embed=1&v=27' + (auth.viewAsVisitor ? '&visitor=1' : '');
+          ff.src = 'fund.html?embed=1&v=28' + (auth.viewAsVisitor ? '&visitor=1' : '');
         }
       }, 1800);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
@@ -21227,14 +21244,32 @@ html.theme-vt::view-transition-new(root) {
     var b = auth.account ? xbBox(auth.account.id) : null;
     w.hidden = !b; if (b) { w.appendChild(b); b.appendChild(xbTimeline(excoRolesOf(auth.account.id))); }
   }
-  // Full-screen picture viewer the club fund frame can use (iPhone stretches frames, so its own viewer opens off-screen)
+  // Full-screen picture & receipt viewer the club fund frame can use (so receipts never clip behind bottom nav on phones)
   (function () {
-    var ov = document.getElementById('img-ov'), pic = document.getElementById('img-ov-pic'), ret = null;
-    function close() { ov.hidden = true; pic.removeAttribute('src'); if (ret && ret.focus) try { ret.focus(); } catch (e) {} }
+    var ov = document.getElementById('img-ov'), pic = document.getElementById('img-ov-pic'), bar = document.getElementById('img-ov-bar'), shareBtn = document.getElementById('img-ov-share'), ret = null, curUrl = '', curFile = 'receipt.png';
+    function close() { ov.hidden = true; if (bar) bar.hidden = true; pic.removeAttribute('src'); curUrl = ''; if (ret && ret.focus) try { ret.focus(); } catch (e) {} }
     window.nprcShowImg = function (src, label) {
       if (!/^(data:image\/|https:\/\/|blob:)/.test(String(src || ''))) return;
-      ret = document.activeElement; pic.src = src; pic.alt = label || 'Picture'; ov.hidden = false; document.getElementById('img-ov-x').focus();
+      ret = document.activeElement; curUrl = ''; if (bar) bar.hidden = true;
+      pic.src = src; pic.alt = label || 'Picture'; ov.hidden = false; document.getElementById('img-ov-x').focus();
     };
+    window.nprcShowReceipt = function (src, label, filename) {
+      if (!/^(data:image\/|https:\/\/|blob:)/.test(String(src || ''))) return;
+      ret = document.activeElement; curUrl = src; curFile = filename || 'receipt.png';
+      pic.src = src; pic.alt = label || 'Payment receipt';
+      if (bar) bar.hidden = false;
+      ov.hidden = false; document.getElementById('img-ov-x').focus();
+    };
+    if (shareBtn) shareBtn.addEventListener('click', function () {
+      if (!curUrl) return;
+      fetch(curUrl).then(function (r) { return r.blob(); }).then(function (b) {
+        var f = new File([b], curFile, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: 'Receipt' }).catch(function () {});
+        var a = document.createElement('a'); a.href = curUrl; a.download = curFile; document.body.appendChild(a); a.click(); a.remove();
+      }).catch(function () {
+        var a = document.createElement('a'); a.href = curUrl; a.download = curFile; document.body.appendChild(a); a.click(); a.remove();
+      });
+    });
     document.getElementById('img-ov-x').addEventListener('click', close);
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close(); });
