@@ -3361,9 +3361,9 @@ function flushCloudSave(){
   cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
   const clean=sanitizeFundState(S);
   const nextMem=(clean.members||[]).length,nextTx=(clean.tx||[]).length;
-  // Hard safety guard: never allow an unexpected blank/wiped state to overwrite a populated ledger
-  if((serverMemCount>3&&nextMem===0)||(serverTxCount>3&&nextTx===0)){
-    showSaveErr('Safety lock: blocked saving an empty Club Fund over existing records. Reload the page to restore.');
+  // Hard safety guard: never allow a blank or suddenly halved ledger to overwrite populated server records
+  if((serverMemCount>3&&nextMem===0)||(serverTxCount>3&&nextTx===0)||(serverMemCount>=6&&nextMem<Math.floor(serverMemCount*0.5))||(serverTxCount>=6&&nextTx<Math.floor(serverTxCount*0.5))){
+    showSaveErr('Safety lock: blocked saving a suddenly smaller Club Fund over existing records. Reload the page to sync latest data.');
     return;
   }
   const stJson=JSON.stringify(clean);
@@ -3603,12 +3603,13 @@ function followFull(){
     try{localStorage.setItem('fund.state.cache',j)}catch(e){}
     keepLocalBackup(v);
     S=v;S.slips=slipCache;S.msgs=[];S.sample=false;
-    if(!d.metadata.fromCache||d.exists)LIVE=true;
+    // Only mark LIVE after a real server snapshot arrives — never write from a stale IndexedDB cache!
+    if(!d.metadata.fromCache)LIVE=true;
     normalise();
-    serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;
+    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length}
     if(LIVE){syncClubMembers();syncAutoConfirmedSlips()}
     start();
-    writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
+    if(LIVE)writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
     if(!d.exists&&!d.metadata.fromCache)save();
     if(LIVE&&!d.metadata.fromCache&&!recoveryChecked&&(!S.tx.length||!S.members.length)){recoveryChecked=true;recoverFundData({apply:false})}
   },()=>{dropBoot();gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')}));
