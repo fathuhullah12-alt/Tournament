@@ -1087,6 +1087,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Daily locked backups of the fund ledger: fund staff add one per day; nobody can change or delete them
+    match /fundbak/{day} {
+      allow read: if isFundStaff();
+      allow create: if isFundStaff() &&
+                       day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+                       request.resource.data.keys().hasOnly(['day', 'at', 'by', 'tx', 'mem', 'state']) &&
+                       request.resource.data.day == day &&
+                       request.resource.data.at == request.time &&
+                       request.resource.data.by is string && request.resource.data.by.size() <= 80 &&
+                       request.resource.data.tx is int && request.resource.data.mem is int &&
+                       isValidFundState(request.resource.data.state);
+      allow update, delete: if false;
+    }
+
     match /fund/public {
       allow read: if isLinkedMember();
       allow create, update: if isFundStaff() && isValidFundPublic(request.resource.data);

@@ -3329,6 +3329,9 @@ function fastBoot(){try{
   normalise();start();return true}catch(e){S=null;return false}}
 function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;return db.doc(path).set(JSON.parse(j)).catch(err=>{delete sent[path];console.warn('Fund write failed:',path,err&&err.code,err&&err.message)})}
 let cloudSaveDirty=false,saveInFlight=0,serverMemCount=0,serverTxCount=0,recoveryChecked=false;
+// Ids of payments/members as last seen on the server: anything on the server that is not here and not in these sets was added by another organizer since, so a save merges it in instead of overwriting it
+let baseTx=null,baseMem=null,dailyBakDone=false;
+const idSet=a=>new Set((a||[]).map(x=>x&&x.id).filter(Boolean));
 function showSaveErr(msg){
   let b=$('fundSaveErr');
   if(!msg){if(b)b.remove();return}
@@ -3374,6 +3377,16 @@ function sanitizeFundState(src){
   st.apprLimit=Math.max(0,Number(st.apprLimit)||0);
   return JSON.parse(JSON.stringify(st));
 }
+// Once a day the first organizer to open the fund saves a locked copy of the whole ledger (fundbak/YYYY-MM-DD). The rules let nobody change or delete it.
+function dailyFundBackup(){
+  if(dailyBakDone||!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
+  if(!(S.tx||[]).length&&!(S.members||[]).length)return;
+  dailyBakDone=true;
+  const day=today(),ref=db.doc('fundbak/'+day);
+  ref.get().then(d=>{if(d.exists)return;const st=sanitizeFundState(S);
+    return ref.set({day,at:firebase.firestore.FieldValue.serverTimestamp(),by:String((ME&&ME.name)||'').slice(0,80),tx:(st.tx||[]).length,mem:(st.members||[]).length,state:st});
+  }).catch(()=>{dailyBakDone=false});
+}
 function flushCloudSave(){
   if(!cloudSaveDirty||!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
   cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
@@ -3398,9 +3411,27 @@ function flushCloudSave(){
     toast('Save failed'+code);
   };
   try{
-    Promise.resolve(db.doc('fund/state').set(clean)).then(()=>{
+    const ref=db.doc('fund/state');let out=null,addT=[],addM=[];
+    db.runTransaction(tr=>tr.get(ref).then(d=>{
+      out=JSON.parse(stJson);addT=[];addM=[];
+      if(d.exists){const sv=d.data()||{},haveT=idSet(out.tx),haveM=idSet(out.members);
+        // new on the server since this phone last synced (another organizer): keep them
+        addT=(sv.tx||[]).filter(t=>t&&t.id&&!haveT.has(t.id)&&!(baseTx&&baseTx.has(t.id)));
+        addM=(sv.members||[]).filter(m=>m&&m.id&&!haveM.has(m.id)&&!(baseMem&&baseMem.has(m.id)));
+        if(addT.length)out.tx=out.tx.concat(JSON.parse(JSON.stringify(addT)));
+        if(addM.length)out.members=out.members.concat(JSON.parse(JSON.stringify(addM)));
+      }
+      tr.set(ref,out);
+    })).then(()=>{
       saveInFlight=Math.max(0,saveInFlight-1);
-      serverMemCount=nextMem;serverTxCount=nextTx;
+      serverMemCount=(out.members||[]).length;serverTxCount=(out.tx||[]).length;baseTx=idSet(out.tx);baseMem=idSet(out.members);
+      if(addT.length||addM.length){
+        const hT=idSet(S.tx),hM=idSet(S.members);
+        addT.forEach(t=>{if(!hT.has(t.id))S.tx.push(t)});addM.forEach(m=>{if(!hM.has(m.id))S.members.push(m)});
+        const j=JSON.stringify(out);lastState=j;try{localStorage.setItem('fund.state.cache',j)}catch(e){}
+        fillPeriod();render();
+        toast(`Kept ${addT.length?addT.length+' payment'+(addT.length===1?'':'s'):''}${addT.length&&addM.length?' and ':''}${addM.length?addM.length+' member'+(addM.length===1?'':'s'):''} another organizer just saved`);
+      }
       showSaveErr('');
       if(cloudSaveDirty)flushCloudSave();
     }).catch(onSaveErr);
@@ -3421,14 +3452,17 @@ async function recoverFundData(opts){
   const apply=!!(opts&&opts.apply);
   if(!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||!S){if(apply)toast('Wait for Club Fund to finish connecting first.');return null}
   try{
+    let cloudBk=null;
     const [paidSnap,slipSnap,pubDoc]=await Promise.all([
       db.collection('fundpaid').get().catch(()=>null),
       db.collection('fundslips').get().catch(()=>null),
-      db.doc('fund/public').get().catch(()=>null)
-    ]);
+      db.doc('fund/public').get().catch(()=>null),
+      db.collection('fundbak').orderBy('day','desc').limit(1).get().catch(()=>null)
+    ]).then(r=>{cloudBk=r[3]&&r[3].docs[0]?(r[3].docs[0].data()||{}).state||null:null;return r});
     const pub=(pubDoc&&pubDoc.exists)?pubDoc.data():{};
     let locBk=null;
     try{locBk=JSON.parse(localStorage.getItem('fund.state.backup')||'null')}catch(e){}
+    const bks=[locBk,cloudBk].filter(b=>b&&typeof b==='object');
     const memMap=new Map((S.members||[]).map(m=>[String(m.id),m]));
     let addMems=0,addTx=0;
     const ensureMem=(id,patch)=>{
@@ -3454,12 +3488,8 @@ async function recoverFundData(opts){
       return m;
     };
     // 1. Local high-water backup (if this device had a fuller state)
-    if(locBk&&Array.isArray(locBk.members)){
-      locBk.members.forEach(m=>ensureMem(m.id,m));
-    }
-    if(locBk&&Array.isArray(locBk.feeTiers)&&!(S.feeTiers&&S.feeTiers.length)&&apply){
-      S.feeTiers=locBk.feeTiers.slice();
-    }
+    bks.forEach(bk=>{if(Array.isArray(bk.members))bk.members.forEach(m=>ensureMem(m.id,m));
+      if(Array.isArray(bk.feeTiers)&&bk.feeTiers.length&&!(S.feeTiers&&S.feeTiers.length)&&apply)S.feeTiers=bk.feeTiers.slice();});
     // 2. Public directory & collectors
     (pub.collectors||[]).forEach(c=>ensureMem(c.id,{name:c.name,acc:c.acc,accName:c.accName,collector:true}));
     (pub.memberDir||[]).forEach(m=>ensureMem(m.id,{name:m.name,fee:m.fee}));
@@ -3482,8 +3512,7 @@ async function recoverFundData(opts){
       }
     };
     // 3. Local backup transactions (including income/expenses!)
-    if(locBk&&Array.isArray(locBk.tx)){
-      locBk.tx.forEach(t=>{
+    bks.forEach(bk=>{if(Array.isArray(bk.tx))bk.tx.forEach(t=>{
         if(!t||!t.id)return;
         if(t.cat==='fund'&&t.member&&t.month){
           if(paidKeys.has(t.member+'|'+t.month))return;
@@ -3494,7 +3523,7 @@ async function recoverFundData(opts){
           if(apply)S.tx.push({...t});
         }
       });
-    }
+    });
     // 4. Firestore fundpaid/{memberId} ledger (authoritative per-member paid months)
     if(paidSnap){
       paidSnap.docs.forEach(d=>{
@@ -3610,7 +3639,7 @@ function followFull(){
   unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=(clubMembersCache||[]).map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(LIVE&&S&&syncClubMembers())qRender()},()=>{}));
   unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||''}});if(LIVE&&S){syncClubMembers();qRender()}},()=>{}));
   unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;if(LIVE)syncAutoConfirmedSlips();qRender()}},()=>{}));
-  unsub.push(db.doc('fund/state').onSnapshot(d=>{
+  unsub.push(db.doc('fund/state').onSnapshot({includeMetadataChanges:true},d=>{
     if(d.metadata.hasPendingWrites)return;
     // Ignore empty local-cache snapshots — wait for the real server document
     if(!d.exists&&d.metadata.fromCache)return;
@@ -3624,7 +3653,7 @@ function followFull(){
     // Only mark LIVE after a real server snapshot arrives — never write from a stale IndexedDB cache!
     if(!d.metadata.fromCache)LIVE=true;
     normalise();
-    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length}
+    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;baseTx=idSet(S.tx);baseMem=idSet(S.members);dailyFundBackup()}
     if(LIVE){syncClubMembers();syncAutoConfirmedSlips()}
     start();
     if(LIVE)writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
