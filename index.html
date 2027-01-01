@@ -3617,10 +3617,11 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .club-yearcal {
   display: grid; gap: 0; padding: 14px 16px; border-radius: 20px;
   border: 1px solid var(--line); background: var(--bg-raised);
+  min-width: 0; max-width: 100%; overflow: hidden;
 }
 .club-yearcal[hidden] { display: none !important; }
 @media (min-width: 1100px) { .club-grid > #club-yearcal { grid-column: 1 / -1; } }
-.yc-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.yc-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .yc-toggle {
   flex: 1; min-width: 0; border: 0; background: transparent; padding: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -3637,14 +3638,14 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 }
 .club-yearcal.is-open .yc-chev .chev-ic { transform: rotate(180deg); }
 .yc-wrap {
-  display: grid; grid-template-rows: 0fr; opacity: 0;
+  display: grid; grid-template-rows: 0fr; opacity: 0; min-width: 0; max-width: 100%;
   transition: grid-template-rows .32s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, margin-top .28s ease;
 }
 .club-yearcal.is-open .yc-wrap { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
-.yc-body { display: grid; gap: 12px; overflow: hidden; min-height: 0; }
+.yc-body { display: grid; gap: 12px; overflow: hidden; min-height: 0; min-width: 0; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .yc-wrap { transition: none !important; } }
 .yc-pills {
-  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; min-width: 0; max-width: 100%;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .yc-pills::-webkit-scrollbar { display: none; }
@@ -4030,7 +4031,8 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .club-soon .logo-mark img { border-radius: 50%; }
 .club-soon b { font: 800 28px/1 var(--font-display); text-transform: uppercase; }
 .club-soon p { margin: 0; max-width: 32ch; color: var(--fg-muted); }
-.club-grid { display: grid; gap: 16px; }
+.club-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.club-grid > * { min-width: 0; max-width: 100%; }
 /* Wide screens: Home in two columns (alerts and today's matches beside the tournaments), Club sections side by side */
 .home-side, .home-main { min-width: 0; }
 @media (min-width: 1100px) {
@@ -6258,7 +6260,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.90</span>
+    <span class="site-ver">Version 2.9.91</span>
   </div>
 </footer>
 
