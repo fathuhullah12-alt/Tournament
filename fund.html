@@ -1164,9 +1164,9 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
     <div class="card s12"><h3><svg class="ic"><use href="#i-pie"/></svg>Income &amp; expense categories</h3>
       <div id="catRows"></div>
       <div class="btns"><button class="btn" id="addExp"><svg class="ic"><use href="#i-plus"/></svg>Expense category</button><button class="btn" id="addInc"><svg class="ic"><use href="#i-plus"/></svg>Income category</button></div></div>
-    <div class="card s12"><h3><svg class="ic"><use href="#i-down"/></svg>Export data</h3>
+    <div class="card s12"><h3><svg class="ic"><use href="#i-down"/></svg>Export &amp; recovery</h3>
       <p class="muted" style="margin-top:-6px" id="saveNote">Synced online across all club fund organizers.</p>
-      <div class="btns"><button class="btn pri" id="csvBtn"><svg class="ic"><use href="#i-down"/></svg>Download Transactions CSV</button><button class="btn" id="bkDl"><svg class="ic"><use href="#i-doc"/></svg>Download Backup JSON</button></div>
+      <div class="btns"><button class="btn pri" id="csvBtn"><svg class="ic"><use href="#i-down"/></svg>Download Transactions CSV</button><button class="btn" id="bkDl"><svg class="ic"><use href="#i-doc"/></svg>Download Backup JSON</button><button class="btn" id="recBtn" type="button"><svg class="ic"><use href="#i-check"/></svg>Recover payments from ledger</button></div>
       <p class="muted" id="setMsg" role="status"></p></div>
   </div>
 </section>
@@ -1235,7 +1235,7 @@ function normalise(){
   S.members.forEach(m=>{if(!m.from||m.from<FUND_START_YM)m.from=FUND_START_YM});
 }
 if(S)normalise();
-const save=()=>{if(CLOUD){if(REAL_ROLE==='full'&&!VISITOR_PREVIEW){cloudSave();return true}if(!LIVE){toast('Still connecting. Try that again in a second.');return false}return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{if(CLOUD){if(!LIVE){toast('Still connecting to database… try again in a second.');return false}if(REAL_ROLE==='full'&&!VISITOR_PREVIEW){cloudSave();return true}return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const money=v=>{const n=Number(v)||0;return S.cur+' '+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})};
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',type:'expense',budget:0};
 
@@ -1321,7 +1321,7 @@ if(EMBED){
     }
     if(ev.data.type==='nprc-fund-sync'){
       const now=Date.now();if(now-lastSyncMsg<2000)return;lastSyncMsg=now;
-      if(CLOUD&&db){db.doc('fund/state').get().then(d=>{if(d.exists){Object.assign(S,d.data());normalise();fillPeriod();render()}}).catch(()=>{})}
+      if(CLOUD&&db){if(!LIVE||cloudSaveDirty||saveInFlight>0)return;db.doc('fund/state').get().then(d=>{if(d.exists&&!cloudSaveDirty&&saveInFlight===0){Object.assign(S,d.data());S.slips=slipCache;S.msgs=[];S.sample=false;normalise();fillPeriod();render()}}).catch(()=>{})}
       else{try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);normalise();fillPeriod();render()}}catch(e){}}
     }
   });
@@ -2981,7 +2981,7 @@ function applyConfirmedSlipToTx(s,doSave){
   return added.length>0;
 }
 function syncAutoConfirmedSlips(){
-  if(!S||!Array.isArray(S.slips)||ROLE!=='full')return;
+  if(!S||!LIVE||!Array.isArray(S.slips)||ROLE!=='full')return;
   let changed=false;
   const seenRefs=new Set(),seenHashes=new Set();
   S.slips.filter(x=>x&&x.status==='received'&&S.tx.some(t=>t.slip===x.id)).forEach(x=>{if(x.ocrRef)seenRefs.add(x.ocrRef);if(x.slipHash)seenHashes.add(x.slipHash)});
@@ -3306,11 +3306,11 @@ function fastBoot(){try{
   const raw=localStorage.getItem(b.role==='full'?'fund.state.cache':'fund.member.cache');if(!raw)return false;
   ME={id:b.id,name:b.name,admin:!!b.admin,onList:b.onList!==false};REAL_ROLE=b.role==='full'?'full':'member';syncVisitorRole();
   S=JSON.parse(raw);
-  if(REAL_ROLE==='full'){slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
+  if(REAL_ROLE==='full'){keepLocalBackup(S);slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
   $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
   normalise();start();return true}catch(e){S=null;return false}}
 function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;return db.doc(path).set(JSON.parse(j)).catch(err=>{delete sent[path];console.warn('Fund write failed:',path,err&&err.code,err&&err.message)})}
-let cloudSaveDirty=false,saveInFlight=0,pendingBeforeLive=false;
+let cloudSaveDirty=false,saveInFlight=0,serverMemCount=0,serverTxCount=0,recoveryChecked=false;
 function showSaveErr(msg){
   let b=$('fundSaveErr');
   if(!msg){if(b)b.remove();return}
@@ -3321,6 +3321,29 @@ function showSaveErr(msg){
   }
   b.innerHTML=`<span>${esc(msg)}</span><button type="button" style="background:#fff;color:#b91c1c;border:0;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer" id="fundRetrySave">Retry</button>`;
   const rb=$('fundRetrySave');if(rb)rb.onclick=()=>{cloudSaveDirty=true;flushCloudSave()};
+}
+function showRecoveryBanner(info){
+  let b=$('fundRecBar');
+  if(!info){if(b)b.remove();return}
+  if(!b){
+    b=document.createElement('div');b.id='fundRecBar';
+    b.style.cssText='position:sticky;top:0;z-index:88;background:#0f766e;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.22)';
+    document.body.prepend(b);
+  }
+  b.innerHTML=`<span>Backup ledger has ${info.tx} recorded payment${info.tx===1?'':'s'} &amp; ${info.mems} member${info.mems===1?'':'s'} missing from this view.</span><button type="button" style="background:#fff;color:#0f766e;border:0;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;white-space:nowrap" id="fundRecGo">Restore now</button>`;
+  const rb=$('fundRecGo');if(rb)rb.onclick=()=>{rb.disabled=true;rb.textContent='Restoring…';recoverFundData({apply:true})};
+}
+function keepLocalBackup(clean){
+  try{
+    const txN=(clean.tx||[]).length,memN=(clean.members||[]).length;
+    if(!txN&&!memN)return;
+    const prev=JSON.parse(localStorage.getItem('fund.state.backup')||'null');
+    const prevTx=prev&&Array.isArray(prev.tx)?prev.tx.length:0;
+    const prevMem=prev&&Array.isArray(prev.members)?prev.members.length:0;
+    if(txN>=prevTx&&(memN>=prevMem||txN>prevTx)){
+      localStorage.setItem('fund.state.backup',JSON.stringify(clean));
+    }
+  }catch(e){}
 }
 function sanitizeFundState(src){
   const st={...src};delete st.slips;delete st.msgs;delete st.sample;delete st.memberDir;
@@ -3334,12 +3357,18 @@ function sanitizeFundState(src){
   return JSON.parse(JSON.stringify(st));
 }
 function flushCloudSave(){
-  if(!cloudSaveDirty||!CLOUD||!db||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
-  if(!LIVE){pendingBeforeLive=true;return}
-  cloudSaveDirty=false;pendingBeforeLive=false;clearTimeout(saveT);saveT=null;
+  if(!cloudSaveDirty||!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
+  cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
   const clean=sanitizeFundState(S);
+  const nextMem=(clean.members||[]).length,nextTx=(clean.tx||[]).length;
+  // Hard safety guard: never allow an unexpected blank/wiped state to overwrite a populated ledger
+  if((serverMemCount>3&&nextMem===0)||(serverTxCount>3&&nextTx===0)){
+    showSaveErr('Safety lock: blocked saving an empty Club Fund over existing records. Reload the page to restore.');
+    return;
+  }
   const stJson=JSON.stringify(clean);
   try{localStorage.setItem('fund.state.cache',stJson)}catch(e){}
+  keepLocalBackup(clean);
   lastState=stJson;
   saveInFlight++;
   const onSaveErr=err=>{
@@ -3353,6 +3382,7 @@ function flushCloudSave(){
   try{
     Promise.resolve(db.doc('fund/state').set(clean)).then(()=>{
       saveInFlight=Math.max(0,saveInFlight-1);
+      serverMemCount=nextMem;serverTxCount=nextTx;
       showSaveErr('');
       if(cloudSaveDirty)flushCloudSave();
     }).catch(onSaveErr);
@@ -3362,13 +3392,142 @@ function flushCloudSave(){
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:String(m.name||'').slice(0,80),from:String(m.from||'').slice(0,10),fee:memberFee(m),tier:String(m.tier||'').slice(0,40),colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 }
 function cloudSave(){
+  if(!LIVE)return;
   cloudSaveDirty=true;
-  try{const st=sanitizeFundState(S);localStorage.setItem('fund.state.cache',JSON.stringify(st))}catch(e){}
-  if(!LIVE){pendingBeforeLive=true;return}
+  try{const st=sanitizeFundState(S);localStorage.setItem('fund.state.cache',JSON.stringify(st));keepLocalBackup(st)}catch(e){}
   clearTimeout(saveT);
   if(saveInFlight>0){saveT=setTimeout(flushCloudSave,180);return}
   flushCloudSave();
 }
+async function recoverFundData(opts){
+  const apply=!!(opts&&opts.apply);
+  if(!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||!S){if(apply)toast('Wait for Club Fund to finish connecting first.');return null}
+  try{
+    const [paidSnap,slipSnap,pubDoc]=await Promise.all([
+      db.collection('fundpaid').get().catch(()=>null),
+      db.collection('fundslips').get().catch(()=>null),
+      db.doc('fund/public').get().catch(()=>null)
+    ]);
+    const pub=(pubDoc&&pubDoc.exists)?pubDoc.data():{};
+    let locBk=null;
+    try{locBk=JSON.parse(localStorage.getItem('fund.state.backup')||'null')}catch(e){}
+    const memMap=new Map((S.members||[]).map(m=>[String(m.id),m]));
+    let addMems=0,addTx=0;
+    const ensureMem=(id,patch)=>{
+      const sid=String(id||'').trim();if(!sid)return null;
+      let m=memMap.get(sid);
+      if(!m){
+        const cm=(clubMembersCache||[]).find(x=>String(x.id)===sid)||{};
+        m={id:sid,name:(patch&&patch.name)||cm.name||sid,phone:(patch&&patch.phone)||cm.phone||phoneCache[sid]||'',from:effFrom((patch&&patch.from)||FUND_START_YM),collector:!!(patch&&patch.collector)};
+        if(patch&&+patch.fee>0)m.fee=+patch.fee;
+        if(patch&&patch.tier)m.tier=patch.tier;
+        if(patch&&patch.acc)m.acc=patch.acc;
+        if(patch&&patch.accName)m.accName=patch.accName;
+        memMap.set(sid,m);
+        if(apply)S.members.push(m);
+        addMems++;
+      }else if(apply&&patch){
+        if(!m.acc&&patch.acc)m.acc=patch.acc;
+        if(!m.accName&&patch.accName)m.accName=patch.accName;
+        if(patch.collector&&!m.collector)m.collector=true;
+        if(!m.tier&&patch.tier)m.tier=patch.tier;
+        if(!m.fee&&+patch.fee>0)m.fee=+patch.fee;
+      }
+      return m;
+    };
+    // 1. Local high-water backup (if this device had a fuller state)
+    if(locBk&&Array.isArray(locBk.members)){
+      locBk.members.forEach(m=>ensureMem(m.id,m));
+    }
+    if(locBk&&Array.isArray(locBk.feeTiers)&&!(S.feeTiers&&S.feeTiers.length)&&apply){
+      S.feeTiers=locBk.feeTiers.slice();
+    }
+    // 2. Public directory & collectors
+    (pub.collectors||[]).forEach(c=>ensureMem(c.id,{name:c.name,acc:c.acc,accName:c.accName,collector:true}));
+    (pub.memberDir||[]).forEach(m=>ensureMem(m.id,{name:m.name,fee:m.fee}));
+    if(apply){
+      if(!S.bankAcc&&pub.bankAcc)S.bankAcc=pub.bankAcc;
+      if(!S.bankName&&pub.bankName)S.bankName=pub.bankName;
+      if(!S.bankBank&&pub.bankBank)S.bankBank=pub.bankBank;
+      if(!S.fee&&+pub.fee>0)S.fee=+pub.fee;
+    }
+    // Track existing paid months & tx keys to avoid duplicates
+    const paidKeys=new Set((S.tx||[]).filter(t=>t.cat==='fund'&&t.member&&t.month).map(t=>t.member+'|'+t.month));
+    const txIds=new Set((S.tx||[]).map(t=>t.id));
+    const collKeys=new Set((S.tx||[]).filter(t=>t.coll&&t.member).map(t=>t.coll+'|'+t.member));
+    const addMonthlyTx=(mid,name,ym,amt,date,to,slipId,ref)=>{
+      const key=mid+'|'+ym;
+      if(paidKeys.has(key))return;
+      paidKeys.add(key);addTx++;
+      if(apply){
+        S.tx.push({id:uid(),date:date||ym+'-01',type:'income',cat:'fund',desc:'Monthly fund – '+ymLabel(ym),amt:Math.round((+amt||S.fee||0)*100)/100,who:name||mid,method:'Bank transfer',ref:ref||'Recovered',member:mid,month:ym,to:to||'',...(slipId?{slip:slipId}:{})});
+      }
+    };
+    // 3. Local backup transactions (including income/expenses!)
+    if(locBk&&Array.isArray(locBk.tx)){
+      locBk.tx.forEach(t=>{
+        if(!t||!t.id)return;
+        if(t.cat==='fund'&&t.member&&t.month){
+          if(paidKeys.has(t.member+'|'+t.month))return;
+          paidKeys.add(t.member+'|'+t.month);addTx++;
+          if(apply)S.tx.push({...t});
+        }else if(!txIds.has(t.id)){
+          txIds.add(t.id);addTx++;
+          if(apply)S.tx.push({...t});
+        }
+      });
+    }
+    // 4. Firestore fundpaid/{memberId} ledger (authoritative per-member paid months)
+    if(paidSnap){
+      paidSnap.docs.forEach(d=>{
+        const p=d.data()||{};
+        const m=ensureMem(d.id,{name:p.name,from:p.from,fee:p.fee,tier:p.tier});
+        (p.months||[]).forEach(x=>{
+          if(!x||!x.k)return;
+          addMonthlyTx(d.id,(m&&m.name)||p.name||d.id,x.k,+x.a||+p.fee||S.fee,x.d||x.k+'-01',x.to||'','','Recovered');
+        });
+      });
+    }
+    // 5. Firestore fundslips (all confirmed transfer slips)
+    if(slipSnap){
+      slipSnap.docs.forEach(d=>{
+        const s=d.data();
+        if(!s||s.status!=='received'||(typeof s.coll==='string'&&/^(sadaqat|photo):/.test(s.coll)))return;
+        const m=ensureMem(s.member,{name:s.name,from:s.from});
+        if(s.coll){
+          const ck=s.coll+'|'+s.member;
+          if(!collKeys.has(ck)){
+            collKeys.add(ck);addTx++;
+            if(apply)S.tx.push({id:uid(),date:s.date||today(),type:'income',cat:'coll',coll:s.coll,desc:(s.collName||'Collection')+' – '+((m&&m.name)||s.name||s.member),amt:+s.amt||0,who:(m&&m.name)||s.name||s.member,method:'Bank transfer',ref:'Recovered slip',member:s.member,to:s.to||'',slip:s.id});
+          }
+        }else{
+          const per1=Math.round((+s.amt||0)/Math.max(1,+s.n||1)*100)/100;
+          slipMonths(s).forEach(k=>addMonthlyTx(s.member,(m&&m.name)||s.name||s.member,k,per1,s.date||k+'-01',s.to||'',s.id,'Recovered slip'));
+        }
+      });
+    }
+    if(apply){
+      if(addMems||addTx){
+        normalise();save();fillPeriod();render();showRecoveryBanner(null);
+        const msg=`Recovered ${addTx} payment${addTx===1?'':'s'} and ${addMems} member${addMems===1?'':'s'} from backup ledger.`;
+        if($('setMsg'))$('setMsg').textContent=msg;
+        toast(msg);
+      }else{
+        showRecoveryBanner(null);
+        const msg='Everything in the backup ledger is already present.';
+        if($('setMsg'))$('setMsg').textContent=msg;
+        toast(msg);
+      }
+    }else if(addTx>0||(addMems>0&&!(S.members&&S.members.length))){
+      showRecoveryBanner({tx:addTx,mems:addMems});
+    }
+    return {mems:addMems,tx:addTx};
+  }catch(e){
+    if(apply)toast('Could not read backup ledger. Check your internet.');
+    return null;
+  }
+}
+if($('recBtn'))$('recBtn').onclick=()=>recoverFundData({apply:true});
 window.addEventListener('pagehide',flushCloudSave);
 window.addEventListener('beforeunload',flushCloudSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloudSave()});
@@ -3400,7 +3559,7 @@ function addById(){
 }
 let clubMembersCache=null;
 function syncClubMembers(){
-  if(!S||!Array.isArray(clubMembersCache)||!clubMembersCache.length||ROLE!=='full')return false;
+  if(!S||!LIVE||!Array.isArray(clubMembersCache)||!clubMembersCache.length||ROLE!=='full')return false;
   let changed=false;
   clubMembersCache.forEach(m=>{
     if(!m||!m.id||m.role==='referee')return;
@@ -3428,23 +3587,30 @@ let phoneCache={};
 function followFull(){
   let rt=null;const qRender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(booted)render()},60)};
   unsub.push(db.collection('fundreq').onSnapshot(q=>{fundReqs=q.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));renderFundReqs();if(booted)qRender()},()=>{}));
-  try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached&&!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}catch(e){}
+  try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached){keepLocalBackup(cached);if(!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}}catch(e){}
   // Mobile numbers come from the private phone list (fund staff can read it)
-  unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=(clubMembersCache||[]).map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(S&&syncClubMembers())qRender()},()=>{}));
-  unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||''}});if(S){syncClubMembers();qRender()}},()=>{}));
-  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;syncAutoConfirmedSlips();qRender()}},()=>{}));
+  unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=(clubMembersCache||[]).map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(LIVE&&S&&syncClubMembers())qRender()},()=>{}));
+  unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||''}});if(LIVE&&S){syncClubMembers();qRender()}},()=>{}));
+  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;if(LIVE)syncAutoConfirmedSlips();qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
     if(d.metadata.hasPendingWrites)return;
-    // Never overwrite unsaved local edits made during fastBoot or while a save is in flight
-    if(cloudSaveDirty||saveInFlight>0){
-      if(!LIVE){LIVE=true;if(pendingBeforeLive)flushCloudSave()}
-      return;
-    }
-    const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
+    // Ignore empty local-cache snapshots — wait for the real server document
+    if(!d.exists&&d.metadata.fromCache)return;
+    // While an active save is in flight (only possible after LIVE=true), don't clobber local state
+    if(LIVE&&(cloudSaveDirty||saveInFlight>0))return;
+    const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&LIVE&&j===lastState)return;lastState=j;
+    try{const prevRaw=localStorage.getItem('fund.state.cache');if(prevRaw)keepLocalBackup(JSON.parse(prevRaw))}catch(e){}
     try{localStorage.setItem('fund.state.cache',j)}catch(e){}
-    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;LIVE=true;normalise();syncClubMembers();syncAutoConfirmedSlips();start();
+    keepLocalBackup(v);
+    S=v;S.slips=slipCache;S.msgs=[];S.sample=false;
+    if(!d.metadata.fromCache||d.exists)LIVE=true;
+    normalise();
+    serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;
+    if(LIVE){syncClubMembers();syncAutoConfirmedSlips()}
+    start();
     writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
     if(!d.exists&&!d.metadata.fromCache)save();
+    if(LIVE&&!d.metadata.fromCache&&!recoveryChecked&&(!S.tx.length||!S.members.length)){recoveryChecked=true;recoverFundData({apply:false})}
   },()=>{dropBoot();gate('No access','You do not have Fund access. Ask an admin to give it to you on the Members page.')}));
 }
 function followMember(){
