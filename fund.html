@@ -2857,7 +2857,7 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   }
   if(!other)slipOpen=false;
   $('slipMsg').textContent=autoOk?`Amount & account verified — payment confirmed automatically!`:dup?`Duplicate receipt detected — sent for Admin review.`:`Slip sent to ${toName(s.to)}. Awaiting Admin confirmation.`;
-  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();notifyParentFundChanged();toast(autoOk?(other?'Payment for '+mem.name+' auto-confirmed':'Payment auto-confirmed (OCR matched)'):dup?'Duplicate slip flagged for Admin review':(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to)))};
+  $('mWho').value=mem.id;if(other){forOther=false;oId='';oName=''}resetSlip();render();notifyParentFundChanged(true);toast(autoOk?(other?'Payment for '+mem.name+' auto-confirmed':'Payment auto-confirmed (OCR matched)'):dup?'Duplicate slip flagged for Admin review':(other?'Slip for '+mem.name+' sent to '+toName(s.to):'Slip sent to '+toName(s.to)))};
 function applyConfirmedSlipToTx(s,doSave){
   if(!s||S.tx.some(t=>t.slip===s.id))return false;
   if(s.coll){
@@ -3085,7 +3085,7 @@ function render(){
   fillCats();renderTx();renderSetup();renderFund();renderSlips();renderReportView();meFrom();collPick();drawChart();drawAllocDonut();drawMemChart();maybePromptOverdue();
 }
 function notifyParentReady(){if(!EMBED||window.parent===window)return;requestAnimationFrame(()=>{try{window.parent.postMessage({type:'nprc-fund-ready'},location.origin&&location.origin!=='null'?location.origin:'*')}catch(_){}})}
-function notifyParentFundChanged(){if(!EMBED||window.parent===window)return;try{window.parent.postMessage({type:'nprc-fund-changed'},location.origin&&location.origin!=='null'?location.origin:'*')}catch(_){}}
+function notifyParentFundChanged(paid){if(!EMBED||window.parent===window)return;try{window.parent.postMessage({type:'nprc-fund-changed',paid:!!paid},location.origin&&location.origin!=='null'?location.origin:'*')}catch(_){}}
 let booted=false,GATED=false;
 function start(){const wasGated=GATED;GATED=false;const sk=$('fundSkel');if(sk)sk.remove();if(CLOUD&&ROLE!=='member'){askStaff();populateEventChoices();}if(!booted){booted=true;fillPeriod();resetForm();render();resetPay();resetSlip();route()}else{fillPeriod();render();route()}if(wasGated){const mn=document.querySelector('main');if(mn){mn.classList.remove('skel-fade-in');void mn.offsetWidth;mn.classList.add('skel-fade-in')}}notifyParentReady()}
 

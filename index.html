@@ -4561,6 +4561,46 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .fb-reply p { margin: 0; }
 .fb-reply.is-unseen { border-left-color: var(--live); }
 .fb-rbox { display: grid; gap: 8px; }
+.fb-anon {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 13px;
+  border: 1px solid var(--line-soft, var(--line)); background: var(--bg);
+}
+.fb-anon span { display: grid; gap: 2px; font-size: 13.5px; font-weight: 600; color: var(--fg); line-height: 1.25; }
+.fb-anon-sub { font-size: 11.5px; font-weight: 500; color: var(--fg-muted); }
+.fb-anon-tag {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg-muted);
+  font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.fbp-card {
+  position: fixed; right: 16px; left: 16px; margin: 0 auto; bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 920; max-width: 380px;
+  background: var(--bg-raised); color: var(--fg);
+  border: 1px solid color-mix(in srgb, var(--teal) 38%, var(--line));
+  border-radius: 18px; padding: 14px 16px;
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, .36);
+  display: grid; gap: 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fbp-card { animation: stagIn .28s cubic-bezier(.34, 1.35, .64, 1) both; }
+}
+.fbp-top { display: flex; align-items: flex-start; gap: 10px; }
+.fbp-ic {
+  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--teal) 15%, transparent); color: var(--teal);
+}
+.fbp-ic svg.i { width: 17px; height: 17px; }
+.fbp-tx { flex: 1; min-width: 0; }
+.fbp-tx strong { display: block; font-size: 14.5px; line-height: 1.25; }
+.fbp-tx small { display: block; color: var(--fg-muted); font-size: 12.5px; line-height: 1.4; margin-top: 3px; }
+.fbp-x {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0;
+  background: transparent; color: var(--fg-muted); display: grid; place-items: center; cursor: pointer;
+}
+.fbp-x:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+.fbp-acts { display: flex; gap: 8px; justify-content: flex-end; }
 .fb-rbox textarea { width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); font: 16px/1.4 var(--font-body); resize: vertical; }
 .fb-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--fg); }
 .fb-mine { display: grid; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -6261,7 +6301,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.92</span>
+    <span class="site-ver">Version 2.9.93</span>
   </div>
 </footer>
 
@@ -6779,7 +6819,11 @@ html.theme-vt::view-transition-new(root) {
         <span>Your message</span>
         <textarea id="fb-text" rows="5" maxlength="1000" placeholder="An idea, a problem, or what you like"></textarea>
       </label>
-      <small class="hint">Only the site admins read this. Their replies show here.</small>
+      <label class="nw-pin fb-anon">
+        <input type="checkbox" id="fb-anon">
+        <span>Send anonymously <small class="fb-anon-sub">Your name and Member ID will not be saved.</small></span>
+      </label>
+      <small class="hint" id="fb-hint">Only the site admins read this. Their replies show here.</small>
       <em class="err" id="fb-err" hidden></em>
       <div class="fb-mine" id="fb-mine" hidden>
         <h3>Your messages</h3>
@@ -20719,6 +20763,9 @@ html.theme-vt::view-transition-new(root) {
         }
         if (ev.data.type === 'nprc-fund-changed') {
           followFundTodo(true);
+          if (ev.data.paid && typeof window.__triggerMonthlyFbPrompt === 'function') {
+            setTimeout(function () { window.__triggerMonthlyFbPrompt('paid'); }, 2200);
+          }
         }
       });
       fFr.addEventListener('load', function () {
@@ -20733,7 +20780,7 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=34' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=35' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -24385,13 +24432,25 @@ html.theme-vt::view-transition-new(root) {
       if (typeof window.__haptic === 'function') window.__haptic(8);
     });
   });
+  function syncFbAnonUI() {
+    var cb = document.getElementById('fb-anon'), sub = document.getElementById('fb-sub'), hint = document.getElementById('fb-hint');
+    var anon = !!(cb && cb.checked);
+    if (sub) sub.textContent = anon ? 'Anonymous · name & ID will not be saved' : ('From ' + (auth.account ? auth.account.name : ''));
+    if (hint) hint.textContent = anon ? 'Sent anonymously — admins will not see your name or ID, and cannot send a direct reply.' : 'Only the site admins read this. Their replies show here.';
+  }
+  var fbAnonEl = document.getElementById('fb-anon');
+  if (fbAnonEl) fbAnonEl.addEventListener('change', function () {
+    syncFbAnonUI();
+    if (typeof window.__haptic === 'function') window.__haptic(6);
+  });
   function openFeedback(trigger) {
     needMember('Sign in to send feedback.', function () {
       fbRating = 0; paintStars(false);
       document.getElementById('fb-text').value = '';
+      if (fbAnonEl) fbAnonEl.checked = false;
       document.getElementById('fb-err').hidden = true;
       document.getElementById('fb-send').disabled = false;
-      document.getElementById('fb-sub').textContent = 'From ' + auth.account.name;
+      syncFbAnonUI();
       fbModal.returnFocus = trigger || null;
       renderMyFeedback();
       fbModal.hidden = false;
@@ -24658,62 +24717,71 @@ html.theme-vt::view-transition-new(root) {
   var privacyBtn = document.getElementById('p-privacy-btn');
   if (privacyBtn) privacyBtn.addEventListener('click', function (e) { openLegalModal('privacy', e.currentTarget); });
 
-  // ===== Non-Intrusive Random Feedback Prompt =====
-  (function initRandomFeedbackPrompt() {
-    var KEY = 'nprc_fb_prompt_v1';
+  // ===== Monthly Personalized Feedback & Suggestion Prompt =====
+  (function initMonthlyFeedbackPrompt() {
+    var KEY = 'nprc_fb_prompt_v2';
     var shownThisSession = false;
+    var MO_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function curYm() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
     function readState() {
-      try { return JSON.parse(localStorage.getItem(KEY) || 'null') || { nextAt: 0, dismissed: 0 }; }
-      catch (e) { return { nextAt: 0, dismissed: 0 }; }
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; }
+      catch (e) { return {}; }
     }
-    function saveBackoff(dismissed) {
-      var days = dismissed >= 2 ? (28 + Math.floor(Math.random() * 18)) : (14 + Math.floor(Math.random() * 15));
-      try { localStorage.setItem(KEY, JSON.stringify({ nextAt: Date.now() + days * 86400000, dismissed: dismissed })); } catch (e) {}
+    function markMonth(submitted) {
+      var st = readState(), ym = curYm();
+      st.lastMonth = ym;
+      if (submitted) st.lastSubmittedMonth = ym;
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     }
-    function maybeAsk() {
+    window.__markMonthlyFbDone = function () { markMonth(true); };
+    function showPrompt(reason) {
       if (shownThisSession || !auth || !auth.account) return;
-      // Don't interrupt if any modal or sheet is open
-      if (document.querySelector('.modal:not([hidden]), .ov.on, #fb-modal:not([hidden])')) return;
-      var st = readState();
-      if (Date.now() < (st.nextAt || 0)) return;
-      // Random ~22% chance per eligible session so it feels natural and never nags
-      if (Math.random() > 0.22) {
-        // Defer a few random days even when skipped by chance
-        try { localStorage.setItem(KEY, JSON.stringify({ nextAt: Date.now() + (3 + Math.floor(Math.random() * 5)) * 86400000, dismissed: st.dismissed || 0 })); } catch (e) {}
-        return;
-      }
+      if (document.querySelector('.modal:not([hidden]), .ov.on, #fb-modal:not([hidden]), .fbp-card')) return;
+      var st = readState(), ym = curYm();
+      if (st.lastSubmittedMonth === ym || st.lastMonth === ym) return;
       shownThisSession = true;
+      var firstName = String(auth.account.name || 'Member').trim().split(/\s+/)[0];
+      var moName = MO_NAMES[new Date().getMonth()] || 'this month';
+      var title = reason === 'paid'
+        ? ('Thanks for keeping up, ' + firstName + '!')
+        : ('Hey ' + firstName + ', got an idea for ' + moName + '?');
+      var desc = reason === 'paid'
+        ? ('Got a quick suggestion or idea to make NPRC even better this ' + moName + '? You can also send anonymously.')
+        : ('Help improve NPRC events, club activities, or the app — takes 10 seconds (anonymous option available).');
       var card = document.createElement('div');
+      card.className = 'fbp-card';
       card.setAttribute('role', 'dialog');
-      card.setAttribute('aria-label', 'Quick feedback');
-      card.style.cssText = 'position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:920;max-width:340px;width:calc(100vw - 32px);background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.28);display:grid;gap:10px;animation:fadeUp .22s ease;';
-      card.innerHTML = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">'
-        + '<div><strong style="font-size:14.5px;display:block;">Got a quick suggestion?</strong>'
-        + '<small style="color:var(--fg-muted);font-size:12.5px;line-height:1.4;display:block;margin-top:2px;">Tell us how we can make the NPRC app even better for you.</small></div>'
-        + '<button type="button" data-fbp-no aria-label="Dismiss" style="background:none;border:0;color:var(--fg-muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;">×</button>'
+      card.setAttribute('aria-label', 'Monthly feedback prompt');
+      card.innerHTML = '<div class="fbp-top">'
+        + '<span class="fbp-ic" aria-hidden="true"><svg class="i"><use href="#ic-chat"/></svg></span>'
+        + '<div class="fbp-tx"><strong>' + esc(title) + '</strong><small>' + esc(desc) + '</small></div>'
+        + '<button type="button" class="fbp-x" data-fbp-no aria-label="Dismiss"><svg class="i" style="width:16px;height:16px"><use href="#ic-close"/></svg></button>'
         + '</div>'
-        + '<div style="display:flex;gap:8px;justify-content:flex-end;">'
-        + '<button type="button" class="btn btn-ghost btn-xs" data-fbp-no>Maybe later</button>'
-        + '<button type="button" class="btn btn-xs" data-fbp-go>Send feedback</button>'
+        + '<div class="fbp-acts">'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-fbp-no>Maybe later</button>'
+        + '<button type="button" class="btn btn-sm" data-fbp-go>Share feedback</button>'
         + '</div>';
       var autoTimer = null;
       function dismiss() {
         clearTimeout(autoTimer);
         if (card.parentNode) card.remove();
-        saveBackoff((st.dismissed || 0) + 1);
+        markMonth(false);
       }
       card.querySelectorAll('[data-fbp-no]').forEach(function (b) { b.addEventListener('click', dismiss); });
       card.querySelector('[data-fbp-go]').addEventListener('click', function () {
         clearTimeout(autoTimer);
         if (card.parentNode) card.remove();
-        saveBackoff(st.dismissed || 0);
+        markMonth(false);
         openFeedback();
       });
       document.body.appendChild(card);
-      // If ignored for 18s, quietly hide and back off
-      autoTimer = setTimeout(dismiss, 18000);
+      autoTimer = setTimeout(dismiss, 22000);
     }
-    setTimeout(maybeAsk, 28000);
+    window.__triggerMonthlyFbPrompt = showPrompt;
+    setTimeout(function () { showPrompt('visit'); }, 18000);
   })();
   document.getElementById('fb-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -24721,18 +24789,18 @@ html.theme-vt::view-transition-new(root) {
     function fail(msg) { err.textContent = msg; err.hidden = false; }
     if (!text && !fbRating) return fail('Pick a star rating or write a message.');
     if (!auth.account) return fail('Sign in to send feedback.');
-    var body = { member: auth.account.id, name: auth.account.name, text: text, rating: fbRating, at: new Date().toISOString(), read: false };
+    var isAnon = !!(document.getElementById('fb-anon') && document.getElementById('fb-anon').checked);
+    var body = isAnon
+      ? { anon: true, member: 'anonymous', name: 'Anonymous', text: text, rating: fbRating, at: new Date().toISOString(), read: false }
+      : { member: auth.account.id, name: auth.account.name, text: text, rating: fbRating, at: new Date().toISOString(), read: false };
     function done() {
       fbModal.hidden = true; renderMyFeedback();
-      try {
-        var cool = (60 + Math.floor(Math.random() * 31)) * 86400000;
-        localStorage.setItem('nprc_fb_prompt_v1', JSON.stringify({ nextAt: Date.now() + cool, dismissed: 0 }));
-      } catch (e) {}
-      toast('Thank you! Your feedback was sent. Replies show under Send feedback.');
+      if (typeof window.__markMonthlyFbDone === 'function') window.__markMonthlyFbDone();
+      toast(isAnon ? 'Thank you! Your anonymous feedback was sent.' : 'Thank you! Your feedback was sent. Replies show under Send feedback.');
     }
     if (FB_MODE) {
       if (!fb.user) return fail('Sign in again to send feedback.');
-      body.uid = fb.user.uid;
+      if (!isAnon) body.uid = fb.user.uid;
       var send = document.getElementById('fb-send'); send.disabled = true;
       fb.db.collection('feedback').add(body).then(done, function () { send.disabled = false; fail('Could not send. Check your connection and try again.'); });
     } else {
@@ -24767,10 +24835,12 @@ html.theme-vt::view-transition-new(root) {
     empty.hidden = !!list.length;
     empty.textContent = all.length ? 'No new feedback. You have read everything.' : 'No feedback yet. Members can send it from the button at the bottom of every page.';
     list.forEach(function (f) {
+      var isAnon = !!(f.anon || f.member === 'anonymous');
       var li = el('li', 'fb-item' + (f.read ? '' : ' is-new'));
       var top = el('div', 'fb-top');
-      top.appendChild(el('b', null, f.name || 'Member'));
-      top.appendChild(el('small', null, (f.member ? f.member + ' · ' : '') + formatKickoff(f.at)));
+      top.appendChild(el('b', null, isAnon ? 'Anonymous' : (f.name || 'Member')));
+      if (isAnon) top.appendChild(el('span', 'fb-anon-tag', 'Anonymous'));
+      top.appendChild(el('small', null, (!isAnon && f.member ? f.member + ' · ' : '') + formatKickoff(f.at)));
       if (!f.read) top.appendChild(el('span', 'fb-new', 'New'));
       li.appendChild(top);
       if (f.rating > 0) {
@@ -24809,7 +24879,7 @@ html.theme-vt::view-transition-new(root) {
         setTimeout(function () { if (document.activeElement !== ta && !document.querySelector('.fb-rbox textarea:focus')) ta.focus(); }, 0);
       }
       var acts = el('div', 'fb-acts');
-      if (fbReplying !== f.id) {
+      if (!isAnon && fbReplying !== f.id) {
         var rp = el('button', 'btn btn-sm fb-pri', f.reply ? 'Edit reply' : 'Reply'); rp.type = 'button';
         rp.addEventListener('click', function () { fbReplying = f.id; renderFeedback(); });
         acts.appendChild(rp);

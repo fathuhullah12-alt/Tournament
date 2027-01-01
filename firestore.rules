@@ -159,9 +159,11 @@ rules_version = '2';
 //
 // Collection: feedback
 //   Document ID: Auto ID
-//   Fields: { member: string (1..40), name: string (0..80), text: string (0..1000),
-//             rating: int (0..5), at: string (1..40), read: bool, uid?: string,
-//             reply?: string (0..1000), replyAt?: string (0..40),
+//   Fields: { member: string (1..40, or 'anonymous' when anon == true),
+//             name: string (0..80, 'Anonymous' when anon == true),
+//             text: string (0..1000), rating: int (0..5), at: string (1..40),
+//             read: bool, uid?: string (omitted when anon == true),
+//             anon?: bool, reply?: string (0..1000), replyAt?: string (0..40),
 //             replyBy?: string (0..80), replySeen?: bool }
 //
 // Collection: gallery / galleryimg
@@ -791,11 +793,14 @@ service cloud.firestore {
 
     function isValidFeedback(data) {
       return data.keys().hasOnly([
-               'member', 'name', 'text', 'rating', 'at', 'read', 'uid',
+               'member', 'name', 'text', 'rating', 'at', 'read', 'uid', 'anon',
                'reply', 'replyAt', 'replyBy', 'replySeen'
              ]) &&
              data.keys().hasAll(['member', 'name', 'text', 'rating', 'at', 'read']) &&
-             isValidMemberId(data.member) &&
+             (!('anon' in data) || data.anon is bool) &&
+             (('anon' in data && data.anon == true)
+               ? (data.member == 'anonymous' && data.name == 'Anonymous' && !('uid' in data))
+               : isValidMemberId(data.member)) &&
              data.name is string && data.name.size() <= 80 &&
              data.text is string && data.text.size() <= 1000 &&
              data.rating is int && data.rating >= 0 && data.rating <= 5 &&
@@ -1411,8 +1416,17 @@ service cloud.firestore {
 
       allow create: if isLinkedMember() &&
                        isValidFeedback(request.resource.data) &&
-                       request.resource.data.member == myId() &&
-                       uidUnchanged() &&
+                       (
+                         // Named submission bound to the signed-in member
+                         ((!('anon' in request.resource.data) || request.resource.data.anon == false) &&
+                          request.resource.data.member == myId() &&
+                          uidUnchanged()) ||
+                         // Truly anonymous submission (no member ID, display name, or UID stored)
+                         (request.resource.data.anon == true &&
+                          request.resource.data.member == 'anonymous' &&
+                          request.resource.data.name == 'Anonymous' &&
+                          !('uid' in request.resource.data))
+                       ) &&
                        request.resource.data.read == false &&
                        !('reply' in request.resource.data) &&
                        !('replyAt' in request.resource.data) &&
@@ -1420,8 +1434,8 @@ service cloud.firestore {
                        !('replySeen' in request.resource.data);
 
       allow update: if isValidFeedback(request.resource.data) && (
-        // Admins can mark read and reply, but cannot alter the member's original text or rating
-        (isAdmin() && areImmutableFieldsUnchanged(['member', 'name', 'uid', 'at', 'text', 'rating'])) ||
+        // Admins can mark read and reply, but cannot alter the member's original text, rating, or anonymity
+        (isAdmin() && areImmutableFieldsUnchanged(['member', 'name', 'uid', 'at', 'text', 'rating', 'anon'])) ||
         // Members can only mark an admin's reply as seen
         (isLinkedMember() &&
          resource.data.member == myId() &&
