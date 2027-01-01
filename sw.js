@@ -1,7 +1,7 @@
 // Unified Service Worker: OneSignal Web Push + PWA offline fallback.
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 
-var CACHE = 'nprc-v39';
+var CACHE = 'nprc-v40';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['/', '/fund.html', '/icons/icon-192.png?v=2']); }).then(function () { return self.skipWaiting(); }));
 });
@@ -14,14 +14,11 @@ self.addEventListener('fetch', function (e) {
   if (e.request.mode !== 'navigate') return;
   var path = new URL(e.request.url).pathname;
   if (path === '/fund.html') {
-    // Serve cached Club Fund instantly, refresh in background for next open
-    e.respondWith(caches.match('/fund.html').then(function (cached) {
-      var net = fetch(e.request).then(function (res) {
-        if (res && res.ok) caches.open(CACHE).then(function (c) { c.put('/fund.html', res.clone()); });
-        return res;
-      }).catch(function () { return cached; });
-      return cached || net;
-    }));
+    // Network-first so bug fixes land immediately, falling back to cache when offline
+    e.respondWith(fetch(e.request).then(function (res) {
+      if (res && res.ok) caches.open(CACHE).then(function (c) { c.put('/fund.html', res.clone()); });
+      return res;
+    }).catch(function () { return caches.match('/fund.html'); }));
     return;
   }
   e.respondWith(fetch(e.request).then(function (res) {

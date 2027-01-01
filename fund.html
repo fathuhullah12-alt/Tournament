@@ -3339,18 +3339,21 @@ function flushCloudSave(){
   try{localStorage.setItem('fund.state.cache',stJson)}catch(e){}
   lastState=stJson;
   saveInFlight++;
-  db.doc('fund/state').set(clean).then(()=>{
-    saveInFlight=Math.max(0,saveInFlight-1);
-    showSaveErr('');
-    if(cloudSaveDirty)flushCloudSave();
-  }).catch(err=>{
+  const onSaveErr=err=>{
     saveInFlight=Math.max(0,saveInFlight-1);
     cloudSaveDirty=true;
     const code=err&&err.code?` (${err.code})`:'';
-    const hint=err&&err.code==='permission-denied'?' — Make sure your account has Fund access + an ExCo Title in Members, and latest Firestore rules are published.':' — Check your internet and tap Retry.';
+    const hint=err&&err.code==='permission-denied'?' — Make sure your account has Fund access + an ExCo Title in Members, and latest Firestore rules are published.':' — '+(err&&err.message?err.message:'Check your internet and tap Retry.');
     showSaveErr('Could not save Club Fund to database'+code+hint);
     toast('Save failed'+code);
-  });
+  };
+  try{
+    Promise.resolve(db.doc('fund/state').set(clean)).then(()=>{
+      saveInFlight=Math.max(0,saveInFlight-1);
+      showSaveErr('');
+      if(cloudSaveDirty)flushCloudSave();
+    }).catch(onSaveErr);
+  }catch(err){onSaveErr(err)}
   writeIfChanged('fund/public',{club:clean.club,cur:clean.cur,fee:clean.fee,bankAcc:clean.bankAcc,bankName:clean.bankName,bankBank:clean.bankBank,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
   prunePaid();
   S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:String(m.name||'').slice(0,80),from:String(m.from||'').slice(0,10),fee:memberFee(m),tier:String(m.tier||'').slice(0,40),colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
@@ -3485,22 +3488,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-fradd],[da
 let fbAuth=null;
 async function cloudBoot(){
   if(!fastBoot())gate('Loading the club fund…','');
-  // Reuse the parent page's already-initialized Firebase SDK & warm Firestore cache when embedded (0ms download!)
-  let FB=null,reused=false;
-  try{
-    if(EMBED&&window.parent&&window.parent!==window&&window.parent.firebase&&window.parent.firebase.apps&&window.parent.firebase.apps.length){
-      FB=window.parent.firebase;reused=true;
-    }
-  }catch(_){}
-  if(!FB){
-    try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
-    catch(e){if(booted&&S)toast('Offline. Showing the last saved figures.');else gate('Could not connect','Check your internet and reload the page.');return}
-    if(!firebase.apps.length)firebase.initializeApp(FBC);
-    FB=firebase;
-  }
-  db=FB.firestore();
-  fbAuth=FB.auth();
-  if(!reused){try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}
+  // Always load Firebase in the iframe's own JS realm so Firestore .set() never hits cross-realm Object prototype errors
+  try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
+  catch(e){if(booted&&S)toast('Offline. Showing the last saved figures.');else gate('Could not connect','Check your internet and reload the page.');return}
+  if(!firebase.apps.length)firebase.initializeApp(FBC);
+  db=firebase.firestore();
+  fbAuth=firebase.auth();
+  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   const fastId=ME&&ME.id;
   let tries=0;
   const onUser=async u=>{
