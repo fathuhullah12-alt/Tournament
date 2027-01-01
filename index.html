@@ -4801,17 +4801,19 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .ext-tree li:first-child::before, .ext-tree li:last-child::after { border: 0; }
 .ext-tree li:last-child::before { border-right: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); border-top-right-radius: 8px; }
 .ext-tree li:first-child::after { border-top-left-radius: 8px; }
-/* Downward stem from parent node to child row */
-.ext-tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; width: 0; height: 26px; border-left: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
+/* Downward stem from parent node to child row (exact center alignment) */
+.ext-tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; margin-left: -1px; height: 26px; background: color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
 /* Two-tier direct reports under President (Row 1: VP/Sec/Treas, Row 2: Coordinators & Members) */
 .ext-tier-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
-.ext-tier-wrap > .ext-tier-stem { width: 2px; height: 26px; background: color-mix(in srgb, var(--teal) 45%, var(--line)); }
-.ext-tier-wrap > ul { padding-top: 26px; }
-.ext-tier-wrap > ul::before { content: ''; position: absolute; top: 0; left: 50%; width: 0; height: 26px; border-left: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
+.ext-tier-wrap > ul { position: relative; padding-top: 26px; }
+.ext-tier-wrap > .ext-row1::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; margin-left: -1px; height: 26px; background: color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
+.ext-tier-wrap > .ext-row1::after { content: ''; position: absolute; top: 0; bottom: -28px; left: 50%; width: 2px; margin-left: -1px; background: color-mix(in srgb, var(--teal) 45%, var(--line)); z-index: 0; pointer-events: none; }
+.ext-tier-wrap > .ext-row2 { margin-top: 28px; padding-top: 0; }
+.ext-tier-wrap > .ext-row2::before { display: none; }
 .ext-tree li.is-dim { opacity: .38; transform: scale(.94); }
 .ext-tree li.is-dim:hover { opacity: .82; }
 /* Tree Node Cards */
-.ext-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg-raised); color: var(--fg); min-width: 160px; max-width: 196px; box-shadow: 0 6px 18px rgba(0,0,0,.09); cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; text-align: center; }
+.ext-node { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg-raised); color: var(--fg); min-width: 160px; max-width: 196px; box-shadow: 0 6px 18px rgba(0,0,0,.09); cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; text-align: center; }
 .ext-node:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: 0 10px 24px rgba(0,0,0,.14); }
 .ext-node .ac-avatar { width: 52px; height: 52px; font-size: 18px; border: 2px solid color-mix(in srgb, var(--teal) 40%, var(--line)); flex: none; }
 .ext-node b { display: block; font: 700 13px/1.25 var(--font-body); color: var(--fg); word-break: break-word; }
@@ -6435,7 +6437,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.110</span>
+    <span class="site-ver">Version 2.9.111</span>
   </div>
 </footer>
 
@@ -20989,7 +20991,7 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=50' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=51' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -21992,8 +21994,7 @@ html.theme-vt::view-transition-new(root) {
     if (node.tierRows && node.tierRows.length) {
       var tw = el('div', 'ext-tier-wrap');
       node.tierRows.forEach(function (rowNodes, ri) {
-        if (ri > 0) tw.appendChild(el('div', 'ext-tier-stem'));
-        var ul = el('ul');
+        var ul = el('ul', ri === 0 ? 'ext-row1' : 'ext-row2');
         rowNodes.forEach(function (ch) { ul.appendChild(exRenderMemNode(ch)); });
         tw.appendChild(ul);
       });
