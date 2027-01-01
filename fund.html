@@ -2316,14 +2316,34 @@ document.addEventListener('click',e=>{
 
 /* monthly report (Summary & Detailed modes + PDF) */
 let rpM=null,rpMode='summary';
-function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM=t=>String(t.date||'').slice(0,7)===k;
+function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
+  // Effective report month for each transaction:
+  // - Non-fund transactions: actual transaction date month (t.date)
+  // - Monthly fund payments: max(transfer date month, earliest covered month in that payment batch)
+  //   * Jan 30 single-month payment for Feb -> counts in Feb report
+  //   * Jan 15 6-month payment for Jan–Jun -> all 6 months count in Jan report (Feb–Jun show Paid in advance, MVR 0 income)
+  //   * Late arrears payment in Mar for Feb -> counts in Mar report (Feb shows Paid later)
+  const batchMin={};
+  S.tx.forEach(t=>{
+    if(t.cat!=='fund'||!t.member||!t.month)return;
+    const bk=t.member+'|'+String(t.date||'')+'|'+(t.slip||'');
+    if(!batchMin[bk]||t.month<batchMin[bk])batchMin[bk]=t.month;
+  });
+  const txReportYM=t=>{
+    const dYm=String(t.date||'').slice(0,7);
+    if(t.cat!=='fund'||!t.member||!t.month)return dYm;
+    const bk=t.member+'|'+String(t.date||'')+'|'+(t.slip||'');
+    const bFirst=batchMin[bk]||t.month;
+    return (!dYm||bFirst>dYm)?bFirst:dYm;
+  };
+  const inM=t=>txReportYM(t)===k;
   const inc=S.tx.filter(t=>t.type==='income'&&inM(t)),exp=S.tx.filter(t=>t.type==='expense'&&inM(t));
-  const sum=a=>a.reduce((s1,t)=>s1+ +t.amt,0),tot=totals(S.tx.filter(t=>t.date<=end));
+  const sum=a=>a.reduce((s1,t)=>s1+ +t.amt,0),tot=totals(S.tx.filter(t=>{const ry=txReportYM(t);return ry&&ry<=k}));
   const due=eligibleMembers().filter(mm=>effFrom(mm.from)<=k),pd=due.filter(mm=>paidFor(mm.id,k)),np=due.filter(mm=>!paidFor(mm.id,k));
   const byCat=(L)=>{const o={};L.forEach(t=>{const n=t.cat==='fund'?'Monthly Member Fund':(t.event&&t.event.trim())?t.event.trim():cat(t.cat).name;o[n]=(o[n]||0)+ +t.amt});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const pct=due.length?Math.round(pd.length/due.length*100):0,netM=sum(inc)-sum(exp);
   const detailed=mode==='detailed',bySource=mode==='sources';
-  // Cash-basis split of Monthly Member Fund received during month k (current vs advance vs arrears)
+  // Cash-basis split of Monthly Member Fund counted in month k (current vs advance vs arrears)
   const fundIncM=inc.filter(t=>t.cat==='fund');
   const fCurAmt=sum(fundIncM.filter(t=>t.month===k)),fAdvAmt=sum(fundIncM.filter(t=>t.month&&t.month>k)),fArrAmt=sum(fundIncM.filter(t=>t.month&&t.month<k));
   const fundSplitParts=[];
@@ -2331,9 +2351,9 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM
   if(fAdvAmt)fundSplitParts.push(`${money(fAdvAmt)} advance`);
   if(fArrAmt)fundSplitParts.push(`${money(fArrAmt)} arrears`);
   const fundSplitNote=(fAdvAmt||fArrAmt)?fundSplitParts.join(' · '):'';
-  // Dues coverage breakdown for month k (paid in k vs prepaid earlier vs paid later)
+  // Dues coverage breakdown for month k (counted in k vs counted in earlier/later report)
   let pdAdv=0,pdLater=0;
-  pd.forEach(mm=>{const tx=paidFor(mm.id,k),pYm=tx?String(tx.date||'').slice(0,7):'';if(pYm&&pYm<k)pdAdv++;else if(pYm&&pYm>k)pdLater++});
+  pd.forEach(mm=>{const tx=paidFor(mm.id,k),pYm=tx?txReportYM(tx):'';if(pYm&&pYm<k)pdAdv++;else if(pYm&&pYm>k)pdLater++});
   const covNotes=[];
   if(pdAdv)covNotes.push(`${pdAdv} paid in advance earlier`);
   if(pdLater)covNotes.push(`${pdLater} paid in a later month`);
@@ -2361,29 +2381,29 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM
     return gs.map(g=>{
       const gPaid=g.mems.filter(mm=>paidFor(mm.id,k));
       let gCash=0,gOther=0;
-      gPaid.forEach(mm=>{const tx=paidFor(mm.id,k);if(tx&&String(tx.date||'').slice(0,7)===k)gCash+=+tx.amt||0;else if(tx)gOther+=+tx.amt||0});
-      return `<div class="rp-r"><span>${esc(g.name)} <em>${money(g.amt)}/mo · ${gPaid.length}/${g.mems.length} paid${gOther?' · '+money(gOther)+' paid in another month':''}</em></span><b>${money(gCash)}${gOther?` <small style="font-weight:500;color:var(--mut)">in ${M[m-1]}</small>`:''}</b></div>`;
+      gPaid.forEach(mm=>{const tx=paidFor(mm.id,k);if(tx&&txReportYM(tx)===k)gCash+=+tx.amt||0;else if(tx)gOther+=+tx.amt||0});
+      return `<div class="rp-r"><span>${esc(g.name)} <em>${money(g.amt)}/mo · ${gPaid.length}/${g.mems.length} paid${gOther?' · '+money(gOther)+' counted in another month':''}</em></span><b>${money(gCash)}${gOther?` <small style="font-weight:500;color:var(--mut)">in ${M[m-1]}</small>`:''}</b></div>`;
     }).join('');
   })();
   const detailBody=`
    <h3>Fee categories breakdown (${M[m-1]} ${y} dues)</h3>${tierSummary||'<p class="muted">No members due.</p>'}
-   <h3>All income received in ${M[m-1]} ${y} (${inc.length})</h3>
-   ${inc.length?`<table class="rp-tbl"><thead><tr><th>Date</th><th>Description</th><th>Event / Source</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>${inc.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.desc)}${t.cat==='fund'&&t.month&&t.month!==k?` <small style="color:var(--mut)">(${t.month>k?'Advance':'Arrears'})</small>`:''}</td><td>${esc(t.event||cat(t.cat).name)}</td><td>${esc(t.method||'')}</td><td class="num" style="color:var(--inc);font-weight:600">+${money(t.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No income received in '+M[m-1]+' '+y+'.</p>'}
+   <h3>All income counted in ${M[m-1]} ${y} (${inc.length})</h3>
+   ${inc.length?`<table class="rp-tbl"><thead><tr><th>Date</th><th>Description</th><th>Event / Source</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>${inc.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.desc)}${t.cat==='fund'&&t.month&&t.month!==k?` <small style="color:var(--mut)">(${t.month>k?'Advance':'Arrears'})</small>`:''}</td><td>${esc(t.event||cat(t.cat).name)}</td><td>${esc(t.method||'')}</td><td class="num" style="color:var(--inc);font-weight:600">+${money(t.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No income counted in '+M[m-1]+' '+y+'.</p>'}
    <h3>All expenses paid in ${M[m-1]} ${y} (${exp.length})</h3>
    ${exp.length?`<table class="rp-tbl"><thead><tr><th>Date</th><th>Description</th><th>Event / Source</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>${exp.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.desc)}${Array.isArray(t.breakdown)&&t.breakdown.length?'<div style="font-size:11px;color:var(--mut);margin-top:3px">'+t.breakdown.map(b=>`↳ ${esc(b.label)}: ${money(b.amt)}`).join(' · ')+'</div>':''}</td><td>${esc(t.event||cat(t.cat).name)}</td><td>${esc(t.method||'')}</td><td class="num" style="color:var(--exp);font-weight:600">−${money(t.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No expenses recorded in '+M[m-1]+' '+y+'.</p>'}
    <h3>Member-by-member fund status (${M[m-1]} ${y} · ${due.length})</h3>
    ${due.length?`<table class="rp-tbl"><thead><tr><th>Member</th><th>Category</th><th class="num">Expected</th><th class="num">Paid</th><th>Date</th><th>Status</th></tr></thead><tbody>${due.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(mm=>{
-     const tx=paidFor(mm.id,k),sl=!tx&&slipFor(mm.id,k),tr=tierOf(mm),pYm=tx?String(tx.date||'').slice(0,7):'';
+     const tx=paidFor(mm.id,k),sl=!tx&&slipFor(mm.id,k),tr=tierOf(mm),pYm=tx?txReportYM(tx):'';
      const isAdv=!!(tx&&pYm&&pYm<k),isLater=!!(tx&&pYm&&pYm>k);
      const stHtml=isAdv?`Paid in advance<small style="display:block;font-weight:500;color:var(--mut)">Counted in ${esc(ymLabel(pYm))}</small>`:isLater?`Paid later<small style="display:block;font-weight:500;color:var(--mut)">Counted in ${esc(ymLabel(pYm))}</small>`:tx?'Paid':sl?'Slip waiting':'Unpaid';
      const stCol=tx?'var(--inc)':sl?'#b45309':'var(--exp)';
      return `<tr><td><b>${esc(mm.name)}</b> <small style="color:var(--mut)">${esc(mm.id)}</small></td><td>${esc(tr?tr.name:'Default')}</td><td class="num">${money(memberFee(mm))}</td><td class="num">${tx?money(tx.amt):'—'}</td><td>${tx?esc(tx.date):'—'}</td><td style="font-weight:600;color:${stCol}">${stHtml}</td></tr>`;
    }).join('')}</tbody></table>`:'<p class="muted">No members due this month.</p>'}`;
   const summaryBody=`
-   <h3>Income received in ${M[m-1]} ${y} by source</h3>${byCat(inc).map(([n,v])=>`<div class="rp-r"><span>${esc(n)}${n==='Monthly Member Fund'&&fundSplitNote?` <em>${esc(fundSplitNote)}</em>`:''}</span><b style="color:var(--inc)">+${money(v)}</b></div>`).join('')||'<p class="muted">Nothing received this month.</p>'}
+   <h3>Income in ${M[m-1]} ${y} by source</h3>${byCat(inc).map(([n,v])=>`<div class="rp-r"><span>${esc(n)}${n==='Monthly Member Fund'&&fundSplitNote?` <em>${esc(fundSplitNote)}</em>`:''}</span><b style="color:var(--inc)">+${money(v)}</b></div>`).join('')||'<p class="muted">Nothing this month.</p>'}
    <h3>Expenses by event / category</h3>${byCat(exp).map(([n,v])=>`<div class="rp-r"><span>${esc(n)}</span><b style="color:var(--exp)">−${money(v)}</b></div>`).join('')||'<p class="muted">No expenses this month.</p>'}
    <h3>Monthly fund · not paid (${np.length})</h3><p class="rp-names">${np.map(x=>esc(x.name)).join(', ')||'Everyone has paid.'}</p>
-   <h3>Monthly fund · paid (${pd.length})</h3><p class="rp-names">${pd.map(x=>{const tx=paidFor(x.id,k),pYm=tx?String(tx.date||'').slice(0,7):'';return pYm&&pYm<k?`${esc(x.name)} <small style="color:var(--mut)">(prepaid ${esc(ymLabel(pYm))})</small>`:pYm&&pYm>k?`${esc(x.name)} <small style="color:var(--mut)">(paid ${esc(ymLabel(pYm))})</small>`:esc(x.name)}).join(', ')||'Nobody yet.'}</p>`;
+   <h3>Monthly fund · paid (${pd.length})</h3><p class="rp-names">${pd.map(x=>{const tx=paidFor(x.id,k),pYm=tx?txReportYM(tx):'';return pYm&&pYm<k?`${esc(x.name)} <small style="color:var(--mut)">(prepaid ${esc(ymLabel(pYm))})</small>`:pYm&&pYm>k?`${esc(x.name)} <small style="color:var(--mut)">(paid ${esc(ymLabel(pYm))})</small>`:esc(x.name)}).join(', ')||'Nobody yet.'}</p>`;
   return `<div class="rp" id="rpBody"><div class="rp-h" style="display:flex;align-items:center;gap:14px;"><img src="icons/icon-192.png" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;flex:none;border:1px solid var(--line);"><div><small>${esc(S.club)} · ${detailed?'Detailed Audit Report':bySource?'By Event & Source Report':'Executive Summary'}</small><h2 style="margin:2px 0;">Monthly Club Fund Report · ${M[m-1]} ${y}</h2><span>Prepared ${esc(fmtWhen(stamp()))}${ME?' by '+esc(ME.name):''}</span></div></div>
    <div class="rp-k"><div><small>Money in (${M[m-1]})</small><b style="color:var(--inc)">${money(sum(inc))}</b></div><div><small>Money out (${M[m-1]})</small><b style="color:var(--exp)">${money(sum(exp))}</b></div><div><small>Net this month</small><b style="color:${netM>=0?'var(--inc)':'var(--exp)'}">${netM>=0?'+':'−'}${money(Math.abs(netM))}</b></div><div><small>Balance at month end</small><b>${money(tot.i-tot.e)}</b></div></div>
    <div class="rp-r" style="background:var(--soft);padding:8px 12px;border-radius:10px;border:0"><span>Monthly dues coverage (${M[m-1]} ${y})</span><b>${pct}% · ${pd.length}/${due.length} paid${esc(covNoteStr)}</b></div>
