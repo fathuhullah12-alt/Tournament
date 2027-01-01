@@ -4766,8 +4766,10 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 #cs-exco.mode-tree #exco-list, #cs-exco.mode-tree #club-exco, #cs-exco.mode-tree #exco-tools { display: none !important; }
 #cs-exco:not(.mode-tree) #ex-tree-wrap { display: none !important; }
 .ext-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--bg); }
-.ext-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg-raised); overflow-x: auto; scrollbar-width: none; }
-.ext-bar::-webkit-scrollbar { display: none; }
+.ext-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--bg-raised); }
+.ext-bar-terms { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1 1 200px; min-width: 0; }
+.ext-bar-terms::-webkit-scrollbar { display: none; }
+.ext-bar-adm { display: flex; align-items: center; gap: 6px; flex: none; }
 .ext-pill { flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 700 12px/1 var(--font-body); padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: background .16s, border-color .16s, color .16s; white-space: nowrap; }
 .ext-pill:hover { border-color: var(--teal); }
 .ext-pill.is-on { background: var(--teal); border-color: var(--teal); color: #fff; }
@@ -4796,19 +4798,24 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .ext-tree > ul > li:only-child { padding-top: 0; }
 .ext-tree li:only-child::after { display: block; border-top: 0; width: 0; height: 26px; }
 .ext-tree > ul > li:only-child::after { display: none; }
-.ext-tree li:first-child::before, .ext-tree li:last-child::after { border-top: 0; }
+.ext-tree li:first-child::before, .ext-tree li:last-child::after { border: 0; }
 .ext-tree li:last-child::before { border-right: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); border-top-right-radius: 8px; }
 .ext-tree li:first-child::after { border-top-left-radius: 8px; }
 /* Downward stem from parent node to child row */
 .ext-tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; width: 0; height: 26px; border-left: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
+/* Two-tier direct reports under President (Row 1: VP/Sec/Treas, Row 2: Coordinators & Members) */
+.ext-tier-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+.ext-tier-wrap > .ext-tier-stem { width: 2px; height: 26px; background: color-mix(in srgb, var(--teal) 45%, var(--line)); }
+.ext-tier-wrap > ul { padding-top: 26px; }
+.ext-tier-wrap > ul::before { content: ''; position: absolute; top: 0; left: 50%; width: 0; height: 26px; border-left: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
 .ext-tree li.is-dim { opacity: .38; transform: scale(.94); }
 .ext-tree li.is-dim:hover { opacity: .82; }
 /* Tree Node Cards */
-.ext-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg-raised); color: var(--fg); min-width: 146px; max-width: 176px; box-shadow: 0 6px 18px rgba(0,0,0,.09); cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; text-align: center; }
+.ext-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg-raised); color: var(--fg); min-width: 160px; max-width: 196px; box-shadow: 0 6px 18px rgba(0,0,0,.09); cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; text-align: center; }
 .ext-node:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: 0 10px 24px rgba(0,0,0,.14); }
 .ext-node .ac-avatar { width: 52px; height: 52px; font-size: 18px; border: 2px solid color-mix(in srgb, var(--teal) 40%, var(--line)); flex: none; }
 .ext-node b { display: block; font: 700 13px/1.25 var(--font-body); color: var(--fg); word-break: break-word; }
-.ext-node .ext-role { display: inline-block; font: 700 10.5px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); padding: 3px 8px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ext-node .ext-role { display: inline-block; font: 700 10px/1.25 var(--font-body); text-transform: uppercase; letter-spacing: .035em; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); padding: 3px 9px; border-radius: 999px; max-width: 100%; white-space: normal; word-break: break-word; }
 .ext-node small { display: block; font: 600 11px/1.2 var(--font-body); color: var(--fg-muted); }
 /* Founder Root Card */
 .ext-node.is-founder { min-width: 196px; max-width: 230px; padding: 16px 18px; border-width: 2px; border-color: #d4a017; background: linear-gradient(155deg, color-mix(in srgb, #d4a017 13%, var(--bg-raised)), var(--bg-raised) 70%); box-shadow: 0 10px 28px rgba(212,160,23,.18); }
@@ -6428,7 +6435,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.109</span>
+    <span class="site-ver">Version 2.9.110</span>
   </div>
 </footer>
 
@@ -20982,7 +20989,7 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=49' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=50' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -21944,16 +21951,22 @@ html.theme-vt::view-transition-new(root) {
       });
       return roots;
     }
-    // Auto-infer clean multi-level org hierarchy from position ranks
+    // Auto-infer clean hierarchy: President at top; ALL members follow President in 2 rows:
+    // Row 1: Vice President, General Secretary / Secretary, Treasurer
+    // Row 2: Assistant Treasurer, Coordinators & Committee Members (directly under President, not under VP/Sec/Treas)
     var topNode = nodes[0];
     roots.push(topNode);
     var rest = nodes.slice(1);
     if (!rest.length) return roots;
-    var tier1 = rest.filter(function (n) { return posRank(n.m.title) <= 4; });
-    var tier2 = rest.filter(function (n) { return posRank(n.m.title) > 4; });
-    if (tier1.length) {
-      tier1.forEach(function (n) { topNode.children.push(n); });
-      tier2.forEach(function (n, i) { tier1[i % tier1.length].children.push(n); });
+    var isRow1 = function (t) {
+      var s = String(t || '').toLowerCase();
+      if (/assistant/.test(s)) return false;
+      return /vice\s*president|secretary|treasurer/.test(s);
+    };
+    var row1 = rest.filter(function (n) { return isRow1(n.m.title); });
+    var row2 = rest.filter(function (n) { return !isRow1(n.m.title); });
+    if (row1.length && row2.length) {
+      topNode.tierRows = [row1, row2];
     } else {
       rest.forEach(function (n) { topNode.children.push(n); });
     }
@@ -21976,7 +21989,16 @@ html.theme-vt::view-transition-new(root) {
       if (m.id) openMemberProfile(m.id, m, card);
     });
     li.appendChild(card);
-    if (node.children && node.children.length) {
+    if (node.tierRows && node.tierRows.length) {
+      var tw = el('div', 'ext-tier-wrap');
+      node.tierRows.forEach(function (rowNodes, ri) {
+        if (ri > 0) tw.appendChild(el('div', 'ext-tier-stem'));
+        var ul = el('ul');
+        rowNodes.forEach(function (ch) { ul.appendChild(exRenderMemNode(ch)); });
+        tw.appendChild(ul);
+      });
+      li.appendChild(tw);
+    } else if (node.children && node.children.length) {
       var ul = el('ul');
       node.children.forEach(function (ch) { ul.appendChild(exRenderMemNode(ch)); });
       li.appendChild(ul);
@@ -22058,7 +22080,13 @@ html.theme-vt::view-transition-new(root) {
       });
       function endPtr(e) {
         delete pts[e.pointerId];
-        if (!Object.keys(pts).length) { dragging = false; vp.classList.remove('is-drag'); setTimeout(function () { exPan._moved = false; }, 50); }
+        var rem = Object.keys(pts);
+        if (rem.length === 1) {
+          var rp = pts[rem[0]];
+          dragging = true; sx = rp.x; sy = rp.y; ox = exPan.x; oy = exPan.y;
+        } else if (!rem.length) {
+          dragging = false; vp.classList.remove('is-drag'); setTimeout(function () { exPan._moved = false; }, 50);
+        }
       }
       vp.addEventListener('pointerup', endPtr);
       vp.addEventListener('pointercancel', endPtr);
@@ -22083,29 +22111,32 @@ html.theme-vt::view-transition-new(root) {
     var founderMem = founderDoc && founderDoc.members && founderDoc.members[0] ? founderDoc.members[0] : null;
     var terms = excoRows.filter(function (x) { return x && x.id !== 'founder'; }).slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
     if (exTreeFocus && !terms.some(function (t) { return t.id === exTreeFocus; })) exTreeFocus = null;
-    // Top quick-focus bar
+    // Top quick-focus bar (terms scrollable, admin actions always visible)
     bar.textContent = '';
+    var tWrap = el('div', 'ext-bar-terms');
     var pAll = el('button', 'ext-pill' + (!exTreeFocus ? ' is-on' : ''), 'All Terms');
     pAll.type = 'button';
     pAll.addEventListener('click', function () { exTreeFocus = null; renderExcoTree(true); });
-    bar.appendChild(pAll);
+    tWrap.appendChild(pAll);
     terms.forEach(function (t, ti) {
       var lbl = exOrd(ti + 1) + ' Term';
       var b = el('button', 'ext-pill' + (exTreeFocus === t.id ? ' is-on' : ''), lbl);
       b.type = 'button';
       b.addEventListener('click', function () { exTreeFocus = (exTreeFocus === t.id ? null : t.id); renderExcoTree(true); });
-      bar.appendChild(b);
+      tWrap.appendChild(b);
     });
+    bar.appendChild(tWrap);
     if (adm) {
-      bar.appendChild(el('span', 'ext-bar-sep'));
+      var aWrap = el('div', 'ext-bar-adm');
       var bF = el('button', 'ext-pill is-adm', founderMem ? 'Edit Founder' : '+ Set Founder');
       bF.type = 'button';
       bF.addEventListener('click', function () { openFounderEdit(founderDoc, bF); });
-      bar.appendChild(bF);
+      aWrap.appendChild(bF);
       var bT = el('button', 'ext-pill is-adm', '+ Add Term');
       bT.type = 'button';
       bT.addEventListener('click', function () { openExco(null, bT); });
-      bar.appendChild(bT);
+      aWrap.appendChild(bT);
+      bar.appendChild(aWrap);
     }
     // Build orthogonal tree DOM
     cv.textContent = '';
