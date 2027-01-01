@@ -1098,8 +1098,9 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
         <input type="month" id="rpMonthPick" style="width:auto;min-height:38px;padding:6px 10px" aria-label="Select report month">
         <button type="button" class="btn sm" data-rpm="1" aria-label="Next month">Next ›</button>
       </div>
-      <div class="rp-mode" style="margin:0;min-width:260px" role="group" aria-label="Report detail level">
+      <div class="rp-mode" style="margin:0;min-width:320px;grid-template-columns:repeat(3,1fr)" role="group" aria-label="Report detail level">
         <button type="button" data-rpmode="summary" aria-pressed="true">Summary report</button>
+        <button type="button" data-rpmode="sources" aria-pressed="false">By Event &amp; Source</button>
         <button type="button" data-rpmode="detailed" aria-pressed="false">Detailed report</button>
       </div>
     </div>
@@ -2321,7 +2322,23 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM
   const due=eligibleMembers().filter(mm=>effFrom(mm.from)<=k),pd=due.filter(mm=>paidFor(mm.id,k)),np=due.filter(mm=>!paidFor(mm.id,k));
   const byCat=(L)=>{const o={};L.forEach(t=>{const n=t.cat==='fund'?'Monthly Member Fund':(t.event&&t.event.trim())?t.event.trim():cat(t.cat).name;o[n]=(o[n]||0)+ +t.amt});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const pct=due.length?Math.round(pd.length/due.length*100):0,netM=sum(inc)-sum(exp);
-  const detailed=mode==='detailed';
+  const detailed=mode==='detailed',bySource=mode==='sources';
+  const monthTx=S.tx.filter(inM);
+  const srcGroups={};
+  monthTx.forEach(t=>{
+    const key=t.cat==='fund'?'Club Members Fund':(t.event&&t.event.trim())?t.event.trim():cat(t.cat).name;
+    if(!srcGroups[key])srcGroups[key]={name:key,inc:0,exp:0,rows:[]};
+    if(t.type==='income')srcGroups[key].inc+=+t.amt||0;else srcGroups[key].exp+=+t.amt||0;
+    srcGroups[key].rows.push(t);
+  });
+  const srcList=Object.values(srcGroups).sort((a,b)=>(a.name==='Club Members Fund'?-1:b.name==='Club Members Fund'?1:(b.inc+b.exp)-(a.inc+a.exp)));
+  const srcMax=Math.max(1,...srcList.map(g=>g.inc+g.exp));
+  const sourcesBody=`
+   <h3>By Event &amp; Source (${M[m-1]} ${y})</h3>
+   <div style="overflow-x:auto"><table class="bs-tbl"><thead><tr><th>Event / Source</th><th class="num">Income</th><th class="num">Expense</th><th class="num">Net</th></tr></thead><tbody>
+   ${srcList.map((g,idx)=>{const gNet=g.inc-g.exp,barW=Math.max(4,Math.round((g.inc+g.exp)/srcMax*100));return `<tr class="bs-row" data-rpg="${idx}"><td><span class="bs-chev">▸</span><b>${esc(g.name)}</b> <small style="color:var(--mut);font-weight:400">(${g.rows.length})</small><div style="height:4px;border-radius:3px;background:var(--soft);margin:5px 0 0 18px;max-width:180px;overflow:hidden"><i style="display:block;height:100%;width:${barW}%;background:${gNet>=0?'var(--inc)':'var(--exp)'}"></i></div></td><td class="num" style="color:var(--inc)">${g.inc?money(g.inc):'—'}</td><td class="num" style="color:var(--exp)">${g.exp?money(g.exp):'—'}</td><td class="num" style="font-weight:600;color:${gNet>=0?'var(--inc)':'var(--exp)'}">${gNet>=0?'+':'−'}${money(Math.abs(gNet))}</td></tr>
+   <tr class="bs-det" id="rpDet${idx}" hidden><td colspan="4">${g.rows.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>`<div class="bs-sub" style="flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;gap:10px;width:100%"><div><b>${esc(r.desc||r.who||g.name)}</b><small>${esc(r.date||'')}${r.who?' · '+esc(r.who):''}${r.method?' · '+esc(r.method):''}</small></div><b class="num" style="color:${r.type==='income'?'var(--inc)':'var(--exp)'}">${r.type==='income'?'+':'−'}${money(r.amt)}</b></div>${Array.isArray(r.breakdown)&&r.breakdown.length?`<div style="margin:2px 0 4px 12px;padding-left:10px;border-left:2px solid var(--line);display:grid;gap:3px">${r.breakdown.map(b=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)"><span>↳ ${esc(b.label)}${b.cat?' ('+esc(b.cat)+')':''}${b.note?' · '+esc(b.note):''}</span><span class="num">${money(b.amt)}</span></div>`).join('')}</div>`:''}</div>`).join('')}</td></tr>`}).join('')||'<tr><td colspan="4" class="empty">No transactions recorded this month.</td></tr>'}
+   </tbody><tfoot><tr style="border-top:2px solid var(--line);font-weight:700"><td style="padding:12px 10px">Total (${monthTx.length} entries)</td><td class="num" style="padding:12px 10px;color:var(--inc)">${money(sum(inc))}</td><td class="num" style="padding:12px 10px;color:var(--exp)">${money(sum(exp))}</td><td class="num" style="padding:12px 10px;color:${netM>=0?'var(--inc)':'var(--exp)'}">${netM>=0?'+':'−'}${money(Math.abs(netM))}</td></tr></tfoot></table></div>`;
   const tierSummary=(()=>{
     const gs=[];
     (S.feeTiers||[]).forEach(tr=>gs.push({name:tr.name,amt:tr.amt,mems:due.filter(mm=>mm.tier===tr.id)}));
@@ -2341,10 +2358,10 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number),end=k+'-31',inM
    <h3>Expenses by event / category</h3>${byCat(exp).map(([n,v])=>`<div class="rp-r"><span>${esc(n)}</span><b style="color:var(--exp)">−${money(v)}</b></div>`).join('')||'<p class="muted">No expenses this month.</p>'}
    <h3>Monthly fund · not paid (${np.length})</h3><p class="rp-names">${np.map(x=>esc(x.name)).join(', ')||'Everyone has paid.'}</p>
    <h3>Monthly fund · paid (${pd.length})</h3><p class="rp-names">${pd.map(x=>esc(x.name)).join(', ')||'Nobody yet.'}</p>`;
-  return `<div class="rp" id="rpBody"><div class="rp-h" style="display:flex;align-items:center;gap:14px;"><img src="icons/icon-192.png" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;flex:none;border:1px solid var(--line);"><div><small>${esc(S.club)} · ${detailed?'Detailed Audit Report':'Executive Summary'}</small><h2 style="margin:2px 0;">Monthly Club Fund Report · ${M[m-1]} ${y}</h2><span>Prepared ${esc(fmtWhen(stamp()))}${ME?' by '+esc(ME.name):''}</span></div></div>
+  return `<div class="rp" id="rpBody"><div class="rp-h" style="display:flex;align-items:center;gap:14px;"><img src="icons/icon-192.png" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;flex:none;border:1px solid var(--line);"><div><small>${esc(S.club)} · ${detailed?'Detailed Audit Report':bySource?'By Event & Source Report':'Executive Summary'}</small><h2 style="margin:2px 0;">Monthly Club Fund Report · ${M[m-1]} ${y}</h2><span>Prepared ${esc(fmtWhen(stamp()))}${ME?' by '+esc(ME.name):''}</span></div></div>
    <div class="rp-k"><div><small>Money in</small><b style="color:var(--inc)">${money(sum(inc))}</b></div><div><small>Money out</small><b style="color:var(--exp)">${money(sum(exp))}</b></div><div><small>Net this month</small><b style="color:${netM>=0?'var(--inc)':'var(--exp)'}">${netM>=0?'+':'−'}${money(Math.abs(netM))}</b></div><div><small>Balance at month end</small><b>${money(tot.i-tot.e)}</b></div></div>
    <div class="rp-r" style="background:var(--soft);padding:8px 12px;border-radius:10px;border:0"><span>Monthly dues collection (${M[m-1]} ${y})</span><b>${pct}% · ${pd.length}/${due.length} members paid</b></div>
-   ${detailed?detailBody:summaryBody}
+   ${detailed?detailBody:bySource?sourcesBody:summaryBody}
    ${(S.colls||[]).filter(c=>!c.closed).map(c=>{const p2=S.members.filter(mm=>collTx(c.id,mm.id)).length;return `<div class="rp-r"><span>${esc(c.name)} <em>collection</em></span><b>${p2}/${S.members.length} paid</b></div>`}).join('')}
    ${(S.pend||[]).length?`<p class="muted">${S.pend.length} expense${S.pend.length===1?'':'s'} still waiting for approval (not counted).</p>`:''}</div>`}
 function renderReportView(){
@@ -2361,6 +2378,7 @@ function openReport(){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-report]')){openReport();return}
   const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;renderReportView();return}
+  const rpg=e.target.closest('[data-rpg]');if(rpg){const d=$('rpDet'+rpg.dataset.rpg);if(d){d.hidden=!d.hidden;rpg.classList.toggle('open',!d.hidden)}return}
   const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);renderReportView();return}
   if(e.target.closest('[data-rpp]')){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500);return}
   if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody')?.innerText||'').replace(/\n{2,}/g,'\n'));return}});
