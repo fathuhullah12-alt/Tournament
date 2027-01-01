@@ -3562,6 +3562,104 @@ html.prelaunch .auth-switch { grid-template-columns: 1fr; }
 .award-list dt { color: var(--amber-fg); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
 .award-list dd { margin: 0; color: var(--fg); font-weight: 600; min-width: 0; }
 
+/* 2027 Club Activity Calendar (Club tab) & Upcoming Activities (Home) */
+.upcal-home {
+  display: grid; gap: 10px; margin: 0 0 14px; padding: 14px 16px;
+  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--teal) 30%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--teal) 8%, var(--bg-raised)), var(--bg-raised) 62%);
+}
+.upcal-home[hidden] { display: none !important; }
+.upcal-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.upcal-hd-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.upcal-ic {
+  width: 30px; height: 30px; border-radius: 10px; flex: none;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal);
+}
+.upcal-ic svg.i { width: 16px; height: 16px; }
+.upcal-hd h2 { margin: 0; font: 800 16px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .03em; color: var(--fg); }
+.upcal-hd small { display: block; font-size: 11.5px; color: var(--fg-muted); }
+.upcal-all {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--teal) 36%, var(--line));
+  background: color-mix(in srgb, var(--teal) 12%, var(--bg-raised)); color: var(--teal);
+  font: 700 12px/1 var(--font-body); cursor: pointer; white-space: nowrap;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.upcal-all:active { transform: scale(.95); }
+.upcal-all svg.i { width: 13px; height: 13px; }
+.upcal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.upcal-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+  border-radius: 13px; border: 1px solid var(--line-soft, var(--line)); background: var(--bg);
+}
+.upcal-row.is-now { border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); background: color-mix(in srgb, var(--teal) 8%, var(--bg)); }
+.upcal-mo {
+  flex: none; min-width: 46px; padding: 5px 6px; border-radius: 9px; text-align: center;
+  background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg-muted);
+  font: 800 11px/1.1 var(--font-body); letter-spacing: .06em; text-transform: uppercase;
+}
+.upcal-row.is-now .upcal-mo { background: var(--teal); color: var(--on-teal, #fff); }
+.upcal-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.upcal-tx b { font-size: 13.5px; line-height: 1.25; color: var(--fg); overflow-wrap: anywhere; }
+.upcal-tx small { font-size: 11.5px; color: var(--fg-muted); line-height: 1.3; }
+.upcal-tag {
+  flex: none; padding: 3px 8px; border-radius: 999px;
+  font: 700 10.5px/1.1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+  background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal);
+}
+.upcal-tag.is-next { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg-muted); }
+
+.club-yearcal {
+  display: grid; gap: 12px; padding: 16px; border-radius: 20px;
+  border: 1px solid var(--line); background: var(--bg-raised);
+}
+.club-yearcal[hidden] { display: none !important; }
+@media (min-width: 1100px) { .club-grid > #club-yearcal { grid-column: 1 / -1; } }
+.yc-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.yc-hd-t { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.yc-hd h2 { margin: 0; font: 800 20px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.yc-hd small { display: block; font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+.yc-pills {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.yc-pills::-webkit-scrollbar { display: none; }
+.yc-pills button {
+  flex: none; min-height: 32px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+  font: 700 12px/1 var(--font-body); cursor: pointer; white-space: nowrap;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .14s ease;
+}
+.yc-pills button:active { transform: scale(.94); }
+.yc-pills button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal, #fff); }
+.yc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.yc-item {
+  display: flex; align-items: center; gap: 11px; padding: 11px 12px;
+  border-radius: 14px; border: 1px solid var(--line-soft, var(--line)); background: var(--bg);
+}
+.yc-item.is-now { border-color: color-mix(in srgb, var(--teal) 48%, var(--line)); background: color-mix(in srgb, var(--teal) 7%, var(--bg)); }
+.yc-item.is-done { opacity: .66; }
+.yc-item.is-done .yc-tx b { text-decoration: line-through; }
+.yc-mo {
+  flex: none; width: 48px; padding: 6px 4px; border-radius: 10px; text-align: center;
+  background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg-muted);
+  font: 800 11px/1.15 var(--font-body); letter-spacing: .05em; text-transform: uppercase;
+}
+.yc-item.is-now .yc-mo { background: var(--teal); color: var(--on-teal, #fff); }
+.yc-tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.yc-tx b { font-size: 14px; line-height: 1.25; color: var(--fg); overflow-wrap: anywhere; }
+.yc-tx small { font-size: 12px; color: var(--fg-muted); line-height: 1.3; }
+.yc-st {
+  display: inline-block; width: fit-content; padding: 2px 7px; border-radius: 999px;
+  font: 700 10.5px/1.2 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal);
+}
+.yc-st.st-done { background: color-mix(in srgb, #10b981 16%, transparent); color: #059669; }
+:root[data-theme="dark"] .yc-st.st-done { color: #34d399; }
+.yc-st.st-changed { background: color-mix(in srgb, var(--amber-fg) 16%, transparent); color: var(--amber-fg); }
+.yc-acts { display: flex; gap: 6px; flex: none; }
+.yc-note { margin: 0; font-size: 12px; color: var(--fg-dim); }
 /* Empty state */
 .grid:empty { display: none; }
 .empty {
@@ -5383,6 +5481,7 @@ html.theme-vt::view-transition-new(root) {
         </div>
         <button class="ny-x" type="button" id="ny-x" aria-label="Hide"><svg class="i"><use href="#ic-close"/></svg></button>
       </div>
+      <div class="upcal-home" id="upcal-home" hidden></div>
       <a class="yt-live" id="yt-live" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="yt-ic" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b>Watch live on YouTube</b><small>Tap to open the live stream</small></span><svg class="i" aria-hidden="true"><use href="#ic-right"/></svg></a>
       <div class="fbar" id="fbar">
       <div class="tabs" role="tablist" aria-label="Tournament list">
@@ -5594,6 +5693,7 @@ html.theme-vt::view-transition-new(root) {
         <article class="club-bday" id="club-bday" hidden></article>
         <article class="club-polls" id="club-polls" hidden></article>
         <article class="club-cal" id="club-cal" hidden></article>
+        <article class="club-yearcal" id="club-yearcal"></article>
         <article class="club-gal" id="club-gal" hidden></article>
         <article class="pref-group" id="club-laws" style="margin:0;">
           <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-shield"/></svg></span>Club Governing Regulations &amp; Contact</h2>
@@ -6135,7 +6235,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.88</span>
+    <span class="site-ver">Version 2.9.89</span>
   </div>
 </footer>
 
@@ -7320,6 +7420,44 @@ html.theme-vt::view-transition-new(root) {
   </form>
 </div>
 
+<div class="modal" id="yc-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet" id="yc-form" novalidate aria-labelledby="yc-title">
+    <div class="sheet-head">
+      <div><h2 id="yc-title">Activity Calendar</h2><p class="sheet-sub">Dates are month-based and can be updated anytime.</p></div>
+      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>Activity / Event name</span><input id="yc-name" required maxlength="120" placeholder="e.g. Noonu Commander Futsal Challenge 2027"></label>
+      <div class="field-row">
+        <label class="field"><span>Month</span>
+          <select id="yc-month">
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </label>
+        <label class="field"><span>Status</span>
+          <select id="yc-status">
+            <option value="planned">Planned</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="done">Completed</option>
+            <option value="changed">Date Changed / Postponed</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>Date detail / note (optional)</span><input id="yc-note" maxlength="120" placeholder="e.g. 30 days · Starts 13 March"></label>
+      <em class="err" id="yc-err" hidden></em>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost danger-text" type="button" id="yc-del" hidden>Delete</button>
+      <button class="btn btn-ghost" type="button" data-close id="yc-cancel">Cancel</button>
+      <button class="btn" type="submit" id="yc-save">Save</button>
+    </div>
+  </form>
+</div>
+
 <div class="img-ov" id="img-ov" hidden role="dialog" aria-modal="true" aria-label="Picture"><img id="img-ov-pic" alt=""><div class="img-ov-bar" id="img-ov-bar" hidden><button class="btn" type="button" id="img-ov-share"><svg class="i"><use href="#ic-share"/></svg>Share / Save receipt</button></div><button class="btn img-ov-x" type="button" id="img-ov-x"><svg class="i"><use href="#ic-close"/></svg>Close</button></div>
 <div class="xb-ov" id="xb-ov" hidden role="dialog" aria-modal="true" aria-labelledby="xb-t">
   <button class="xb-close" type="button" id="xb-close" aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
@@ -7850,6 +7988,7 @@ html.theme-vt::view-transition-new(root) {
       fitBrand();
     } else if (hb) hb.classList.remove('bn-split');
     try { applyFeatures(); applyAccent(); } catch (e) {}
+    try { if (typeof renderYearCal === 'function') renderYearCal(); } catch (e) {}
     document.documentElement.style.setProperty('--crest', 'url("' + String(prefs.logo || 'icons/icon-512.png').replace(/"/g, '%22') + '")');
     document.querySelectorAll('[data-logo]').forEach(function (n) {
       n.textContent = '';
@@ -18722,6 +18861,7 @@ html.theme-vt::view-transition-new(root) {
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       clubSection.hidden = false;
       followSignups(); renderSignups(); followBdays(); renderBdays(); followPolls(); renderPolls(); followGallery(); renderGallery(); followCal(); renderCal();
+      if (typeof renderYearCal === 'function') renderYearCal();
     } else if (location.hash === '#hall') {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
@@ -21150,6 +21290,232 @@ html.theme-vt::view-transition-new(root) {
     box.appendChild(feed);
     renderActa();
   }
+
+  // ---- Official 2027 Club Activity Calendar (editable by admins, upcoming shown on Home) ----
+  var DEFAULT_YEAR_CAL_2027 = [
+    { id: 'yc1',  month: 1,  year: 2027, title: 'Noonu Blue Gala 2026', note: '', status: 'planned' },
+    { id: 'yc2',  month: 2,  year: 2027, title: 'Fundraising Event for Sgt. Ali Nafiu', note: 'Club welfare & Sadaqat drive', status: 'planned' },
+    { id: 'yc3',  month: 2,  year: 2027, title: 'Islamic Quiz Competition 1448', note: 'Daily quiz', status: 'planned' },
+    { id: 'yc4',  month: 3,  year: 2027, title: 'Womens Day Celebration / Handball Match', note: '', status: 'planned' },
+    { id: 'yc5',  month: 3,  year: 2027, title: 'Strava Challenge', note: '30 days · Starts 13 March', status: 'planned' },
+    { id: 'yc6',  month: 4,  year: 2027, title: 'Noonu Police Staff Mas Race', note: '', status: 'planned' },
+    { id: 'yc7',  month: 4,  year: 2027, title: 'Blue Horizons 2027', note: 'Experience Trip · 30 April – 1 May 2027', status: 'planned' },
+    { id: 'yc8',  month: 5,  year: 2027, title: 'The Blue Lense', note: 'Photo Competition', status: 'planned' },
+    { id: 'yc9',  month: 5,  year: 2027, title: 'Digu Masters 2027 – Battle of the Champions', note: '', status: 'planned' },
+    { id: 'yc10', month: 6,  year: 2027, title: 'Brain Battle 2027', note: 'Online Quiz Competition · 30 days', status: 'planned' },
+    { id: 'yc11', month: 6,  year: 2027, title: 'Force in Motion', note: 'Noonu Staffs Obstacle Challenge', status: 'planned' },
+    { id: 'yc12', month: 7,  year: 2027, title: 'Noonu Blue Knights Chess Cup 2027', note: '', status: 'planned' },
+    { id: 'yc13', month: 8,  year: 2027, title: 'Noonu Commander Futsal Challenge 2027', note: '', status: 'planned' },
+    { id: 'yc14', month: 9,  year: 2027, title: 'Noonu Staff Survival Trip (Sillavaari)', note: '', status: 'planned' },
+    { id: 'yc15', month: 9,  year: 2027, title: 'MPS Womens in Policing Day Event 2027', note: '', status: 'planned' },
+    { id: 'yc16', month: 10, year: 2027, title: 'Noonu Staffs Veterans Futsal Challenge 2027', note: '', status: 'planned' },
+    { id: 'yc17', month: 11, year: 2027, title: 'Noonu Blue Gala 2027 (Staff Night)', note: '', status: 'planned' },
+    { id: 'yc18', month: 11, year: 2027, title: 'Noonu Police Annual Trip 2027', note: '', status: 'planned' }
+  ];
+  var YC_MO_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var YC_MO_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var ycFilter = 'upcoming', ycEditId = null;
+  function yearCalList() {
+    var src = Array.isArray(prefs.yearCal) && prefs.yearCal.length ? prefs.yearCal : DEFAULT_YEAR_CAL_2027;
+    return src.slice().map(function (x, i) {
+      return {
+        id: x.id || ('yc-' + i),
+        month: Math.min(12, Math.max(1, +x.month || 1)),
+        year: +x.year || 2027,
+        title: String(x.title || '').trim(),
+        note: String(x.note || '').trim(),
+        status: x.status || 'planned',
+        ord: i
+      };
+    }).filter(function (x) { return x.title; }).sort(function (a, b) {
+      return (a.year - b.year) || (a.month - b.month) || (a.ord - b.ord);
+    });
+  }
+  function saveYearCal(list) {
+    prefs.yearCal = list.map(function (x) {
+      return { id: x.id, month: x.month, year: x.year || 2027, title: x.title, note: x.note || '', status: x.status || 'planned' };
+    });
+    saveSite();
+    renderYearCal();
+  }
+  function openYearCalModal(item, trigger) {
+    var mod = document.getElementById('yc-modal'); if (!mod) return;
+    ycEditId = item ? item.id : null;
+    document.getElementById('yc-title').textContent = item ? 'Edit Calendar Activity' : 'Add Calendar Activity';
+    document.getElementById('yc-name').value = item ? item.title : '';
+    document.getElementById('yc-month').value = String(item ? item.month : (new Date().getMonth() + 1));
+    document.getElementById('yc-status').value = item ? (item.status || 'planned') : 'planned';
+    document.getElementById('yc-note').value = item ? (item.note || '') : '';
+    document.getElementById('yc-err').hidden = true;
+    var delBtn = document.getElementById('yc-del'), canBtn = document.getElementById('yc-cancel');
+    if (delBtn) delBtn.hidden = !item;
+    if (canBtn) canBtn.hidden = !!item;
+    mod.returnFocus = trigger || null;
+    mod.hidden = false;
+  }
+  (function wireYearCalModal() {
+    var mod = document.getElementById('yc-modal'), form = document.getElementById('yc-form');
+    if (!mod || !form) return;
+    mod.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(mod); }); });
+    var delBtn = document.getElementById('yc-del');
+    if (delBtn) delBtn.addEventListener('click', function () {
+      if (!ycEditId || !canManage() || auth.viewAsVisitor) return;
+      var next = yearCalList().filter(function (x) { return x.id !== ycEditId; });
+      saveYearCal(next);
+      closeModal(mod);
+      toast('Removed from 2027 Activity Calendar');
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!canManage() || auth.viewAsVisitor) return;
+      var title = document.getElementById('yc-name').value.trim();
+      var err = document.getElementById('yc-err');
+      if (!title) { err.textContent = 'Enter an activity or event name.'; err.hidden = false; return; }
+      err.hidden = true;
+      var month = Math.min(12, Math.max(1, +document.getElementById('yc-month').value || 1));
+      var status = document.getElementById('yc-status').value || 'planned';
+      var note = document.getElementById('yc-note').value.trim();
+      var list = yearCalList();
+      if (ycEditId) {
+        list = list.map(function (x) { return x.id === ycEditId ? { id: x.id, month: month, year: x.year || 2027, title: title, note: note, status: status } : x; });
+      } else {
+        list.push({ id: 'yc-' + Date.now().toString(36), month: month, year: 2027, title: title, note: note, status: status });
+      }
+      saveYearCal(list);
+      closeModal(mod);
+      toast(ycEditId ? 'Activity updated' : 'Activity added to 2027 Calendar');
+    });
+  })();
+  function renderYearCal() {
+    var list = yearCalList();
+    var now = new Date(), curY = now.getFullYear(), curM = curY === 2027 ? (now.getMonth() + 1) : (curY < 2027 ? 1 : 12);
+    var adminEdit = canManage() && !auth.viewAsVisitor;
+
+    // 1. Home: Upcoming 2027 Club Activities card
+    var homeBox = document.getElementById('upcal-home');
+    if (homeBox) {
+      var upcoming = list.filter(function (x) { return x.status !== 'done' && (x.year > curY || (x.year === curY && x.month >= curM)); });
+      var preview = upcoming.slice(0, 3);
+      if (!preview.length || featOff('cal')) {
+        homeBox.hidden = true;
+      } else {
+        homeBox.hidden = false;
+        homeBox.textContent = '';
+        var hd = el('div', 'upcal-hd');
+        var hl = el('div', 'upcal-hd-l');
+        var icw = el('span', 'upcal-ic'); icw.appendChild(svgIcon('ic-calendar')); hl.appendChild(icw);
+        var htx = el('div');
+        htx.appendChild(el('h2', null, 'Upcoming Club Activities'));
+        htx.appendChild(el('small', null, '2027 Calendar · Dates subject to change'));
+        hl.appendChild(htx);
+        hd.appendChild(hl);
+        var allBtn = el('button', 'upcal-all'); allBtn.type = 'button';
+        allBtn.appendChild(document.createTextNode('2027 Calendar'));
+        allBtn.appendChild(svgIcon('ic-right'));
+        allBtn.addEventListener('click', function () {
+          location.hash = '#club';
+          setTimeout(function () {
+            var yc = document.getElementById('club-yearcal');
+            if (yc) {
+              yc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              yc.classList.remove('sec-flash'); void yc.offsetWidth; yc.classList.add('sec-flash');
+            }
+          }, 140);
+        });
+        hd.appendChild(allBtn);
+        homeBox.appendChild(hd);
+        var ul = el('ul', 'upcal-list');
+        preview.forEach(function (x) {
+          var isNow = x.year === curY && x.month === curM;
+          var li = el('li', 'upcal-row' + (isNow ? ' is-now' : ''));
+          li.appendChild(el('span', 'upcal-mo', YC_MO_SHORT[x.month - 1]));
+          var tx = el('div', 'upcal-tx');
+          tx.appendChild(el('b', null, x.title));
+          if (x.note) tx.appendChild(el('small', null, x.note));
+          else tx.appendChild(el('small', null, YC_MO_FULL[x.month - 1] + ' ' + x.year + (x.status === 'changed' ? ' · Date updated' : '')));
+          li.appendChild(tx);
+          li.appendChild(el('span', 'upcal-tag' + (isNow ? '' : ' is-next'), isNow ? 'This Month' : (x.status === 'confirmed' ? 'Confirmed' : 'Upcoming')));
+          ul.appendChild(li);
+        });
+        homeBox.appendChild(ul);
+      }
+    }
+
+    // 2. Club tab: Full editable 2027 Activity Calendar
+    var clubBox = document.getElementById('club-yearcal');
+    if (!clubBox) return;
+    clubBox.hidden = featOff('cal');
+    if (clubBox.hidden) return;
+    clubBox.textContent = '';
+
+    var chd = el('div', 'yc-hd');
+    var cht = el('div', 'yc-hd-t');
+    var cic = el('span', 'upcal-ic'); cic.appendChild(svgIcon('ic-calendar')); cht.appendChild(cic);
+    var ctxt = el('div');
+    ctxt.appendChild(el('h2', null, '2027 Activity Calendar'));
+    ctxt.appendChild(el('small', null, list.length + ' planned activities · Schedule may change'));
+    cht.appendChild(ctxt);
+    chd.appendChild(cht);
+    if (adminEdit) {
+      var addB = el('button', 'btn btn-sm'); addB.type = 'button';
+      addB.appendChild(svgIcon('ic-plus')); addB.appendChild(document.createTextNode('Add'));
+      addB.addEventListener('click', function () { openYearCalModal(null, addB); });
+      chd.appendChild(addB);
+    }
+    clubBox.appendChild(chd);
+
+    var pills = el('div', 'yc-pills'); pills.setAttribute('role', 'group'); pills.setAttribute('aria-label', 'Filter 2027 calendar by month');
+    var monthsPresent = [];
+    list.forEach(function (x) { if (monthsPresent.indexOf(x.month) === -1) monthsPresent.push(x.month); });
+    monthsPresent.sort(function (a, b) { return a - b; });
+    var filterOpts = [['upcoming', 'Upcoming'], ['all', 'All (' + list.length + ')']].concat(monthsPresent.map(function (m) { return [String(m), YC_MO_SHORT[m - 1]]; }));
+    filterOpts.forEach(function (fo) {
+      var b = el('button', null, fo[1]); b.type = 'button';
+      b.setAttribute('aria-pressed', ycFilter === fo[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { ycFilter = fo[0]; renderYearCal(); });
+      pills.appendChild(b);
+    });
+    clubBox.appendChild(pills);
+
+    var shown = list.filter(function (x) {
+      if (ycFilter === 'all') return true;
+      if (ycFilter === 'upcoming') return x.status !== 'done' && (x.year > curY || (x.year === curY && x.month >= curM));
+      return String(x.month) === ycFilter;
+    });
+    var clist = el('ul', 'yc-list');
+    if (!shown.length) {
+      var em = el('li', 'yc-item');
+      em.appendChild(el('span', 'yc-note', 'No activities scheduled for this filter.'));
+      clist.appendChild(em);
+    } else {
+      shown.forEach(function (x) {
+        var isNow = x.year === curY && x.month === curM && x.status !== 'done';
+        var li = el('li', 'yc-item' + (isNow ? ' is-now' : '') + (x.status === 'done' ? ' is-done' : ''));
+        li.appendChild(el('span', 'yc-mo', YC_MO_SHORT[x.month - 1]));
+        var tx = el('div', 'yc-tx');
+        tx.appendChild(el('b', null, x.title));
+        var subParts = [YC_MO_FULL[x.month - 1] + ' ' + x.year];
+        if (x.note) subParts.push(x.note);
+        tx.appendChild(el('small', null, subParts.join(' · ')));
+        if (isNow) tx.appendChild(el('span', 'yc-st', 'This Month'));
+        else if (x.status === 'confirmed') tx.appendChild(el('span', 'yc-st', 'Confirmed'));
+        else if (x.status === 'done') tx.appendChild(el('span', 'yc-st st-done', 'Completed'));
+        else if (x.status === 'changed') tx.appendChild(el('span', 'yc-st st-changed', 'Date Updated'));
+        li.appendChild(tx);
+        if (adminEdit) {
+          var acts = el('div', 'yc-acts');
+          var eb = el('button', 'cal-ib'); eb.type = 'button'; eb.setAttribute('aria-label', 'Edit ' + x.title); eb.appendChild(svgIcon('ic-edit'));
+          eb.addEventListener('click', function () { openYearCalModal(x, eb); });
+          acts.appendChild(eb);
+          li.appendChild(acts);
+        }
+        clist.appendChild(li);
+      });
+    }
+    clubBox.appendChild(clist);
+    clubBox.appendChild(el('p', 'yc-note', 'Tentative monthly schedule · Exact dates will be announced closer to each event and may change.'));
+  }
+  setTimeout(renderYearCal, 0);
   // ---- Elected ExCos: admins add each new committee with its members; members see them in the club card ----
   var excoRows = [], exOn = false, exUnsub = null, exEdit = null, exImg = null, exFull = {};
   function followExco() {
