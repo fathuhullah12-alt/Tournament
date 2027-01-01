@@ -2490,7 +2490,7 @@ function renderFund(){
         if(k<effFrom(mem.from))return `<td><span class="cell na" aria-label="Not a member yet">·</span></td>`;
         if(k>cm)return `<td><button class="cell" data-pay="${esc(mem.id)}|${k}" aria-label="Pay ahead for ${M[m-1]}"></button></td>`;
         owe++;return `<td><button class="cell due" data-pay="${esc(mem.id)}|${k}" aria-label="${esc(mem.name)} owes ${M[m-1]}">Due</button></td>`}).join('');
-      return `<tr><td><button type="button" class="nm" data-mdet="${esc(mem.id)}" style="background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left">${av(mem.name,1)}<span>${esc(mem.name)}${mem.collector?'<small>Collector</small>':''}${tierOf(mem)?`<small>${esc(tierOf(mem).name)} · ${money(memberFee(mem))}/mo</small>`:(+mem.fee>0?`<small>${money(mem.fee)}/mo</small>`:'')}</span></button></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*memberFee(mem)):'—'}</td></tr>`}).join('')}</tbody></table>`}
+      return `<tr><td><button type="button" class="nm" data-mdet="${esc(mem.id)}" style="background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left">${av(mem.name,1)}<span>${esc(mem.name)}${mem.id&&String(mem.id)!==String(mem.name)?`<small style="display:inline;margin-left:5px;font-weight:500;color:var(--mut)">· ${esc(mem.id)}</small>`:''}${mem.collector?'<small>Collector</small>':''}${tierOf(mem)?`<small>${esc(tierOf(mem).name)} · ${money(memberFee(mem))}/mo</small>`:(+mem.fee>0?`<small>${money(mem.fee)}/mo</small>`:'')}</span></button></td>${cells}<td class="num" style="color:${owe?'var(--exp)':'var(--mut)'}">${owe?money(owe*memberFee(mem)):'—'}</td></tr>`}).join('')}</tbody></table>`}
   // fee categories
   renderTiers();
   // members
