@@ -4825,8 +4825,11 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .ext-node-adm { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .ext-node-adm:hover { color: var(--teal); border-color: var(--teal); }
 .ex-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 6px; align-items: center; }
+.ex-row.is-founder-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+.ex-row.is-founder-row .ex-fpick { grid-column: 1 / -1; }
 @media (max-width: 600px) {
   .ex-row { grid-template-columns: 1fr 1fr auto; }
+  .ex-row.is-founder-row { grid-template-columns: 1fr; }
   .ex-row .ex-par { grid-column: 1 / -2; }
   .ext-hint { display: none; }
 }
@@ -6425,7 +6428,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.108</span>
+    <span class="site-ver">Version 2.9.109</span>
   </div>
 </footer>
 
@@ -9273,6 +9276,7 @@ html.theme-vt::view-transition-new(root) {
     var st = null;
     document.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1 || window.innerWidth > 560) return;
+      if (e.target.closest && e.target.closest('#ext-viewport')) return;
       var sh = e.target.closest && e.target.closest('.modal:not([hidden]) .sheet:not(.sr-sheet):not(.confirm-sheet)');
       if (!sh) return;
       var m = sh.closest('.modal');
@@ -20978,7 +20982,7 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=48' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=49' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -22110,14 +22114,25 @@ html.theme-vt::view-transition-new(root) {
     var fCard = el('div', 'ext-node is-founder');
     fCard.setAttribute('role', 'button'); fCard.tabIndex = 0;
     var fAv = el('span', 'ac-avatar', founderMem ? (founderMem.name || 'F').charAt(0).toUpperCase() : 'N');
-    if (founderMem && founderMem.id) memberPhoto(fAv, founderMem.id);
+    if (founderDoc && founderDoc.thumb) {
+      fAv.textContent = '';
+      var fImg = el('img'); fImg.src = exFull[founderDoc.id] || founderDoc.thumb; fImg.alt = founderMem ? (founderMem.name || 'Club Founder') : 'Club Founder';
+      fImg.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+      fAv.appendChild(fImg);
+    } else if (founderMem && founderMem.id) {
+      memberPhoto(fAv, founderMem.id);
+    }
     fCard.appendChild(fAv);
     fCard.appendChild(el('span', 'ext-role', 'Club Founder'));
     fCard.appendChild(textDir(el('b', null, founderMem ? (founderMem.name || founderMem.id) : (adm ? 'Tap to set Club Founder' : clubName() + ' Founder')), founderMem ? (founderMem.name || '') : ''));
-    fCard.appendChild(el('small', null, founderDoc && founderDoc.date ? 'Est. ' + exDate(founderDoc.date) : (founderMem && founderMem.id ? 'ID ' + founderMem.id : 'Founding Leadership')));
+    var fSubParts = [];
+    if (founderMem && founderMem.id && founderMem.id !== 'founder') fSubParts.push('ID ' + founderMem.id);
+    if (founderDoc && founderDoc.date) fSubParts.push('Est. ' + exDate(founderDoc.date));
+    fCard.appendChild(el('small', null, fSubParts.length ? fSubParts.join(' · ') : 'Founding Leadership'));
     fCard.addEventListener('click', function () {
       if (exPan._moved) return;
-      if (founderMem && founderMem.id) openMemberProfile(founderMem.id, founderMem, fCard);
+      var inApp = founderMem && founderMem.id && typeof memberById === 'function' && memberById(founderMem.id);
+      if (inApp) openMemberProfile(founderMem.id, founderMem, fCard);
       else if (adm) openFounderEdit(founderDoc, fCard);
     });
     if (adm) {
@@ -22426,6 +22441,26 @@ html.theme-vt::view-transition-new(root) {
     });
   }
   function exRow(m, isFounder) {
+    if (isFounder) {
+      var frow = el('div', 'ex-row is-founder-row');
+      var fn = el('input', 'ex-fn'); fn.type = 'text'; fn.maxLength = 60; fn.placeholder = 'Founder full name (any name)'; fn.setAttribute('aria-label', 'Founder full name');
+      fn.value = (m && m.name) || '';
+      var fid = el('input', 'ex-fid'); fid.type = 'text'; fid.maxLength = 40; fid.placeholder = 'Service number (e.g. 1042)'; fid.setAttribute('aria-label', 'Service number');
+      fid.value = (m && m.id && m.id !== 'founder') ? m.id : '';
+      var fp = el('select', 'ex-fpick'); fp.setAttribute('aria-label', 'Or pick from app members');
+      var fo0 = el('option', null, 'Or quick-fill from app members (optional)'); fo0.value = ''; fp.appendChild(fo0);
+      (members || []).slice().sort(function (a, b) { return String(a.name || a.id).localeCompare(String(b.name || b.id)); }).forEach(function (x) {
+        var o = el('option', null, (x.name || x.id) + ' · ' + x.id); o.value = x.id; o.setAttribute('data-name', x.name || x.id); fp.appendChild(o);
+      });
+      fp.addEventListener('change', function () {
+        if (!fp.value) return;
+        var opt = fp.options[fp.selectedIndex];
+        fn.value = (opt && opt.getAttribute('data-name')) || fp.value;
+        fid.value = fp.value;
+      });
+      frow.appendChild(fn); frow.appendChild(fid); frow.appendChild(fp);
+      return frow;
+    }
     var row = el('div', 'ex-row');
     var ms = el('select'); ms.setAttribute('aria-label', 'Member');
     var o0 = el('option', null, 'Pick a member'); o0.value = ''; ms.appendChild(o0);
@@ -22512,14 +22547,21 @@ html.theme-vt::view-transition-new(root) {
     if (!title) return fail('Type a name for this ExCo.', 'ex-name');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Pick the date.', 'ex-date');
     var seen = {}, mem = [];
-    Array.prototype.forEach.call(document.querySelectorAll('#ex-rows .ex-row'), function (r) {
-      var s = r.querySelectorAll('select'), id = s[0].value; if (!id || seen[id]) return; seen[id] = true;
-      var m = (members || []).filter(function (x) { return x.id === id; })[0], old = exEdit && (exEdit.members || []).filter(function (x) { return x.id === id; })[0];
-      var par = !exFounderMode && r.querySelector('.ex-par') ? r.querySelector('.ex-par').value : '';
-      var rec = { id: id, name: String((m && m.name) || (old && old.name) || id).slice(0, 60), title: String(exFounderMode ? 'Club Founder' : (s[1].value || 'Committee Member')).slice(0, 40) };
-      if (par && par !== id) rec.parent = par;
-      mem.push(rec);
-    });
+    if (exFounderMode) {
+      var fnEl = document.querySelector('#ex-rows .ex-fn'), fidEl = document.querySelector('#ex-rows .ex-fid');
+      var fname = fnEl ? fnEl.value.trim() : '', fid = fidEl ? fidEl.value.trim() : '';
+      if (!fname) return fail('Type the Club Founder name.', null);
+      mem.push({ id: (fid || 'founder').slice(0, 40), name: fname.slice(0, 60), title: 'Club Founder' });
+    } else {
+      Array.prototype.forEach.call(document.querySelectorAll('#ex-rows .ex-row'), function (r) {
+        var s = r.querySelectorAll('select'), id = s[0].value; if (!id || seen[id]) return; seen[id] = true;
+        var m = (members || []).filter(function (x) { return x.id === id; })[0], old = exEdit && (exEdit.members || []).filter(function (x) { return x.id === id; })[0];
+        var par = r.querySelector('.ex-par') ? r.querySelector('.ex-par').value : '';
+        var rec = { id: id, name: String((m && m.name) || (old && old.name) || id).slice(0, 60), title: String(s[1].value || 'Committee Member').slice(0, 40) };
+        if (par && par !== id) rec.parent = par;
+        mem.push(rec);
+      });
+    }
     if (!mem.length) return fail(exFounderMode ? 'Pick the Club Founder.' : 'Add at least one member.');
     if (!canAdmin() || !auth.account) return fail('Only admins can edit ExCo.');
     var id = exFounderMode ? 'founder' : (exEdit ? exEdit.id : uid());
