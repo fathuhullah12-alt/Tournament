@@ -5623,6 +5623,7 @@ html.theme-vt::view-transition-new(root) {
       transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .28s cubic-bezier(.22, 1, .36, 1);
     }
     #fund.is-ready #fund-frame { opacity: 1; transform: none; }
+    #fund.is-instant #fund-frame, #fund.is-instant .fund-loader { transition: none !important; }
     .fund-loader {
       position: absolute; inset: 0; z-index: 2; padding: 20px 16px;
       background: var(--bg); display: grid; align-content: start; gap: 14px;
@@ -6260,7 +6261,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.91</span>
+    <span class="site-ver">Version 2.9.92</span>
   </div>
 </footer>
 
@@ -18896,34 +18897,12 @@ html.theme-vt::view-transition-new(root) {
       detail.id = null;
       listSection.hidden = true; detailSection.hidden = true; quizSection.hidden = true;
       var fSec = document.getElementById('fund'), fFr = document.getElementById('fund-frame');
-      if (fSec) fSec.hidden = false;
-      var fUrl = 'fund.html?embed=1&v=33' + (auth.viewAsVisitor ? '&visitor=1' : '');
-      if (fFr) {
-        if (!fFr.dataset.wiredReady) {
-          fFr.dataset.wiredReady = '1';
-          window.addEventListener('message', function (ev) {
-            if (location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
-            if (!ev.data || typeof ev.data !== 'object') return;
-            if (ev.data.type === 'nprc-fund-ready') {
-              fFr.dataset.ready = '1';
-              var fs = document.getElementById('fund');
-              if (fs) fs.classList.add('is-ready');
-            }
-            if (ev.data.type === 'nprc-fund-changed') {
-              followFundTodo(true);
-            }
-          });
-          fFr.addEventListener('load', function () {
-            setTimeout(function () {
-              fFr.dataset.ready = '1';
-              var fs = document.getElementById('fund');
-              if (fs) fs.classList.add('is-ready');
-            }, 260);
-          });
-        }
-        if (fFr.dataset.ready === '1' && fSec) fSec.classList.add('is-ready');
-        else if (fSec) fSec.classList.remove('is-ready');
-        if (!fFr.getAttribute('src')) fFr.src = fUrl;
+      prewarmFund(true);
+      if (fSec) {
+        var alreadyReady = !!(fFr && fFr.dataset.ready === '1');
+        fSec.classList.toggle('is-instant', alreadyReady);
+        fSec.classList.toggle('is-ready', alreadyReady);
+        fSec.hidden = false;
       }
       if (fFr && fFr.contentWindow) try {
         var org = location.origin !== 'null' ? location.origin : '*';
@@ -20724,10 +20703,49 @@ html.theme-vt::view-transition-new(root) {
   document.querySelector('#alog-group > h2').addEventListener('click', function () { setTimeout(function () { if (!document.getElementById('alog-group').classList.contains('pg-closed')) followAlog(); }, 0); });
   // ---- Reminders: things a signed-in member still has to do (Man of the Match vote, polls, club fund) ----
   var todoFund = null, todoFundAt = 0, todoFundFor = null, fundMine = null;
+  var fundPrewarmed = false;
+  function prewarmFund(immediate) {
+    var fFr = document.getElementById('fund-frame');
+    if (!fFr) return;
+    if (!fFr.dataset.wiredReady) {
+      fFr.dataset.wiredReady = '1';
+      window.addEventListener('message', function (ev) {
+        if (location.origin && location.origin !== 'null' && ev.origin !== location.origin) return;
+        if (!ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'nprc-fund-ready') {
+          fFr.dataset.ready = '1';
+          var fs = document.getElementById('fund');
+          if (fs) fs.classList.add('is-ready');
+        }
+        if (ev.data.type === 'nprc-fund-changed') {
+          followFundTodo(true);
+        }
+      });
+      fFr.addEventListener('load', function () {
+        setTimeout(function () {
+          fFr.dataset.ready = '1';
+          var fs = document.getElementById('fund');
+          if (fs) fs.classList.add('is-ready');
+        }, 120);
+      });
+    }
+    if (fFr.getAttribute('src')) return;
+    var kick = function () {
+      if (fFr.getAttribute('src')) return;
+      fundPrewarmed = true;
+      fFr.src = 'fund.html?embed=1&v=34' + (auth.viewAsVisitor ? '&visitor=1' : '');
+    };
+    if (immediate) kick();
+    else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('a[href="#fund"], .pref-fund')) prewarmFund(true);
+  }, { passive: true });
   // Club fund tile on Profile: always visible for every signed-in member (feature switch .off-fund hides it if disabled)
   function fundVis() {
     var ok = !!(auth && auth.account);
     document.querySelectorAll('.pref-fund').forEach(function (x) { x.hidden = !ok; });
+    if (ok) prewarmFund(false);
   }
   function todoHidden() { var o = jrLocal('todo.hide'), now = Date.now(), out = {}; Object.keys(o).forEach(function (k) { if (o[k] > now) out[k] = o[k]; }); return out; }
   function todoHide(id) { var o = todoHidden(); o[id] = Date.now() + 20 * 3600e3; jrLocal('todo.hide', o); renderTodo(); }
@@ -20765,20 +20783,7 @@ html.theme-vt::view-transition-new(root) {
       while (k <= now && guard++ < 120) { if (!paid[k] && !wait[k]) due.push(k); k = ymAdd(k, 1); }
       todoFund = { due: due, fee: myFee, cur: pub.cur || 'MVR' };
       renderTodo();
-      // Pre-warm embedded Club Fund iframe in background so clicking Club Fund opens instantly!
-      setTimeout(function () {
-        var ff = document.getElementById('fund-frame');
-        if (ff && !ff.getAttribute('src')) {
-          ff.addEventListener('load', function () {
-            setTimeout(function () {
-              ff.dataset.ready = '1';
-              var fs = document.getElementById('fund');
-              if (fs) fs.classList.add('is-ready');
-            }, 260);
-          }, { once: true });
-          ff.src = 'fund.html?embed=1&v=33' + (auth.viewAsVisitor ? '&visitor=1' : '');
-        }
-      }, 1800);
+      prewarmFund(false);
     }, function () { todoFund = null; todoFundFor = null; todoFundAt = 0; });
   }
   function todoItems() {

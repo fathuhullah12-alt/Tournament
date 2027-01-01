@@ -11,7 +11,8 @@
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <meta name="claude:search" content="A budget management portal for a club. Track income and expenses, yearly budgets per category, a monthly member fund with a paid and due grid, and transfer slips that members upload and collectors confirm with a Fund received message. App-like design with a deep teal ocean header, white cards, member avatars and a bottom tab bar on phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: friendly, polished club app; money stated plainly.
    IDEA: an island club's treasury — a lagoon-teal header band with a wave, white cards floating on calm water.
@@ -2236,8 +2237,8 @@ document.addEventListener('click',async e=>{
     if($('odSheet')&&$('odSheet').classList.contains('on'))openOverdueModal();
     window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank','noopener');
     return}
-  const pu=e.target.closest('[data-push]');if(pu){if(!CLOUD||!firebase.auth().currentUser)return;pu.disabled=true;
-    try{const tok=await firebase.auth().currentUser.getIdToken();const res=await fetch('https://nprc-push.alippalheys-moviebox.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({title:S.club+' · Club fund',body:`Reminder: the ${ymLabel(pu.dataset.push)} fund (${money(S.fee)}) is due. Send your slip on the fund page if you haven't yet.`,url:location.origin+location.pathname})});
+  const pu=e.target.closest('[data-push]');if(pu){if(!CLOUD||!fbAuth||!fbAuth.currentUser)return;pu.disabled=true;
+    try{const tok=await fbAuth.currentUser.getIdToken();const res=await fetch('https://nprc-push.alippalheys-moviebox.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({title:S.club+' · Club fund',body:`Reminder: the ${ymLabel(pu.dataset.push)} fund (${money(S.fee)}) is due. Send your slip on the fund page if you haven't yet.`,url:location.origin+location.pathname})});
       toast(res.ok?'Reminder push sent to everyone with notifications on':'Push failed ('+res.status+')')}catch(x){toast('Push failed. Check your internet.')}pu.disabled=false}});
 
 /* receipts */
@@ -3338,13 +3339,25 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-fradd],[da
     if(!S.members.some(m=>String(m.id).toLowerCase()===String(id).toLowerCase()))S.members.push({id:x.id,name:x.name||x.id,phone:'',from:defaultFundYM(),collector:false});
     save();render();toast((x.name||id)+' added to the fund list')}
   db.doc('fundreq/'+id).delete().catch(()=>{});fundReqs=fundReqs.filter(y=>y.id!==id);renderFundReqs()});
+let fbAuth=null;
 async function cloudBoot(){
   if(!fastBoot())gate('Loading the club fund…','');
-  try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
-  catch(e){if(booted&&S)toast('Offline. Showing the last saved figures.');else gate('Could not connect','Check your internet and reload the page.');return}
-  if(!firebase.apps.length)firebase.initializeApp(FBC);
-  db=firebase.firestore();
-  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  // Reuse the parent page's already-initialized Firebase SDK & warm Firestore cache when embedded (0ms download!)
+  let FB=null,reused=false;
+  try{
+    if(EMBED&&window.parent&&window.parent!==window&&window.parent.firebase&&window.parent.firebase.apps&&window.parent.firebase.apps.length){
+      FB=window.parent.firebase;reused=true;
+    }
+  }catch(_){}
+  if(!FB){
+    try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
+    catch(e){if(booted&&S)toast('Offline. Showing the last saved figures.');else gate('Could not connect','Check your internet and reload the page.');return}
+    if(!firebase.apps.length)firebase.initializeApp(FBC);
+    FB=firebase;
+  }
+  db=FB.firestore();
+  fbAuth=FB.auth();
+  if(!reused){try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}
   const fastId=ME&&ME.id;
   let tries=0;
   const onUser=async u=>{
@@ -3358,11 +3371,11 @@ async function cloudBoot(){
       if(REAL_ROLE==='full')followFull();else followMember();
     }catch(e){
       // A real "not linked" throws 0. Anything else is a hiccup (network, slow start): try again quietly.
-      if(e!==0&&tries<4){tries++;if(!booted)gate('Loading the club fund…','');setTimeout(()=>{const cu=firebase.auth().currentUser;if(cu&&cu.uid===u.uid)onUser(cu)},800*tries);return}
+      if(e!==0&&tries<4){tries++;if(!booted)gate('Loading the club fund…','');setTimeout(()=>{const cu=fbAuth.currentUser;if(cu&&cu.uid===u.uid)onUser(cu)},800*tries);return}
       if(e!==0){dropBoot();gate('Could not load the club fund','Check your internet and reload the page.');return}
       dropBoot();gate('Login not linked','This login is not linked to a member ID. Ask the site admin.')}
   };
-  firebase.auth().onAuthStateChanged(u=>{tries=0;onUser(u)});
+  fbAuth.onAuthStateChanged(u=>{tries=0;onUser(u)});
 }
 if(CLOUD)cloudBoot();else start();
 
