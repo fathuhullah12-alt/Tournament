@@ -6447,7 +6447,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.112</span>
+    <span class="site-ver">Version 2.9.113</span>
   </div>
 </footer>
 
@@ -21001,7 +21001,7 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=52' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=53' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -22149,9 +22149,58 @@ html.theme-vt::view-transition-new(root) {
       aWrap.appendChild(bT);
       bar.appendChild(aWrap);
     }
-    // Build Vertical Club Timeline + Expandable Org-Tree DOM
+    // Build Vertical Club Timeline (collapsed) OR Focused Single-Term Org-Tree (expanded)
     cv.textContent = '';
     var tl = el('div', 'ext-tl');
+    if (exTreeFocus) {
+      var ft = null, fti = 0;
+      terms.forEach(function (t, ti) { if (t.id === exTreeFocus) { ft = t; fti = ti; } });
+      if (ft) {
+        var backBtn = el('button', 'ext-pill', '‹ Back to Timeline');
+        backBtn.type = 'button'; backBtn.style.marginBottom = '16px';
+        backBtn.addEventListener('click', function () { exTreeFocus = null; renderExcoTree(true); });
+        tl.appendChild(backBtn);
+        var fItem = el('div', 'ext-tl-item');
+        fItem.setAttribute('data-term-branch', ft.id);
+        var ftCard = el('div', 'ext-node is-term is-open');
+        ftCard.setAttribute('role', 'button'); ftCard.tabIndex = 0;
+        ftCard.appendChild(el('span', 'ext-term-tag', exOrd(fti + 1) + ' Term'));
+        ftCard.appendChild(el('b', null, ft.title || (exOrd(fti + 1) + ' Executive Committee')));
+        var fmc = (ft.members || []).length;
+        ftCard.appendChild(el('small', null, (ft.date ? exDate(ft.date) + ' · ' : '') + fmc + ' member' + (fmc === 1 ? '' : 's')));
+        ftCard.appendChild(el('span', 'ext-term-act', 'Tap to return to full timeline'));
+        ftCard.addEventListener('click', function () {
+          if (exPan._moved) return;
+          exTreeFocus = null;
+          renderExcoTree(true);
+        });
+        if (adm) {
+          var ftEd = el('button', 'ext-node-adm'); ftEd.type = 'button'; ftEd.title = 'Edit term & members'; ftEd.setAttribute('aria-label', 'Edit term');
+          ftEd.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          ftEd.addEventListener('click', function (ev) { ev.stopPropagation(); openExco(ft, ftEd); });
+          ftCard.appendChild(ftEd);
+        }
+        fItem.appendChild(ftCard);
+        if ((ft.members || []).length) {
+          var fHier = exBuildMemberHierarchy(ft.members);
+          if (fHier.length) {
+            var fSub = el('div', 'ext-tl-sub'), fSubTree = el('div', 'ext-tree'), fmUl = el('ul');
+            fHier.forEach(function (rn) { fmUl.appendChild(exRenderMemNode(rn)); });
+            fSubTree.appendChild(fmUl); fSub.appendChild(fSubTree);
+            fItem.appendChild(fSub);
+          }
+        }
+        tl.appendChild(fItem);
+      }
+      cv.appendChild(tl);
+      if (doFit) {
+        requestAnimationFrame(function () {
+          var target = cv.querySelector('[data-term-branch="' + exTreeFocus + '"]') || tl;
+          exFitEl(target, true, 1.05);
+        });
+      }
+      return;
+    }
     // Level 0: Single Club Founder Node at top of timeline
     var fCard = el('div', 'ext-node is-founder');
     fCard.setAttribute('role', 'button'); fCard.tabIndex = 0;
