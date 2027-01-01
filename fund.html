@@ -1601,7 +1601,8 @@ const isOrg=()=>!CLOUD||ROLE==='full';
 const canAppr=x=>!CLOUD||!ME||x.reqBy!==ME.id;
 function fmtWhen(t){const q=String(t||'').match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/);return q?`${+q[3]} ${M[+q[2]-1]} ${q[1]}${q[4]?', '+q[4]:''}`:''}
 function shareText(title,text){if(navigator.share){navigator.share({title,text}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast('Copied. Paste it in your group chat.'),()=>{})}}
-function payToLine(){const c=S.members.filter(m=>m.collector&&m.acc);return c.length?'\nPay to: '+c.map(m=>m.acc+' ('+(m.accName||m.name)+')').join(', '):''}
+function payToLine(){const accs=payAccounts();return accs.length?'\nAccount: '+accs.map(a=>`${a.acc} (${a.accName}${a.sub?' · '+a.sub:''})`).join(', '):''}
+const showFundLink=()=>Date.now()>=Date.UTC(2027,0,14,19,0,0); // 15 Jan 2027 00:00 MVT (UTC+5)
 function hubExtra(){const cl=(S.colls||[]).filter(c=>!c.closed),pa=(S.pend||[]).length;
   return `<a class="hb t6" href="#collect"><span class="hb-i">${ic('flag')}</span><b>Collections</b><small>${cl.length?cl.length+' open':'Trips, jerseys, fees'}</small></a>`+
   `<button type="button" class="hb t7" data-report><span class="hb-i">${ic('doc')}</span><b>Report</b><small>Monthly summary · PDF</small></button>`+
@@ -2224,7 +2225,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cslip]');i
 
 /* reminders */
 function remindText(k){const due=eligibleMembers().filter(m=>effFrom(m.from)<=k&&!paidFor(m.id,k)).map(m=>m.name);
-  return `${S.club}\nMonthly fund reminder for ${ymLabel(k)} (${money(S.fee)}).\nNot paid yet: ${due.join(', ')}${payToLine()}\nSend your slip on the club fund page: ${location.origin}${location.pathname}\nThank you!`}
+  const linkLine=showFundLink()?`\nSend your slip on the club fund page: ${location.origin}${location.pathname}`:'\nPlease share your transfer slip once paid.';
+  return `${S.club}\nMonthly fund reminder for ${ymLabel(k)} (${money(S.fee)}).\nNot paid yet: ${due.join(', ')}${payToLine()}${linkLine}\nThank you!`}
 document.addEventListener('click',async e=>{
   const rm=e.target.closest('[data-remind]');if(rm){shareText('Fund reminder',remindText(rm.dataset.remind));return}
   const s1=e.target.closest('[data-sms1]');if(s1){e.stopPropagation();const m=S.members.find(x=>x.id===s1.dataset.sms1);if(!m)return;
@@ -2241,7 +2243,7 @@ document.addEventListener('click',async e=>{
     const fee=memberFee(m),od=overdueData().byMem.find(x=>x.m.id===m.id),mk=s1.dataset.remm||'';
     const monthsTxt=od&&od.missed.length?od.missed.map(ymLabel).join(', '):(mk?ymLabel(mk):ymLabel(defaultFundYM()));
     const dueAmt=od&&od.missed.length?od.amt:fee,first=String(m.name||'Member').split(' ')[0];
-    const msg=`Assalamu Alaikum ${first}, reminder from ${S.club||'NPRC'}: your Club Fund for ${monthsTxt} (${money(dueAmt)}) is due.${payToLine()} Upload slip: ${location.origin}${location.pathname}`;
+    const msg=`Assalamu Alaikum ${first}, reminder from ${S.club||'NPRC'}: your Club Fund for ${monthsTxt} (${money(dueAmt)}) is due.${payToLine()}${showFundLink()?` Upload slip: ${location.origin}${location.pathname}`:' Please send your transfer slip once paid.'}`;
     openSmsConfirm(m,num,msg,async(finalTxt)=>{
       const tok=await firebase.auth().currentUser.getIdToken();
       const res=await fetch('https://nprc-otp.alippalheys-moviebox.workers.dev/sms/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({recipients:[num],body:finalTxt})});
@@ -2260,7 +2262,8 @@ document.addEventListener('click',async e=>{
     const monthsTxt=od&&od.missed.length?od.missed.map(ymLabel).join(', '):(mk?ymLabel(mk):ymLabel(defaultFundYM()));
     const dueAmt=od&&od.missed.length?od.amt:fee;
     const first=String(m.name||'Member').split(' ')[0];
-    const msg=`Assalamu Alaikum ${first},\n\nFriendly reminder from ${S.club||'Noonu Police Recreation Club'}: your Club Fund dues for ${monthsTxt} (${money(dueAmt)}) are overdue (due by the 10th of each month).${payToLine()}\n\nPlease upload your BML/MIB transfer slip here: ${location.origin}${location.pathname}\nThank you!`;
+    const linkTxt=showFundLink()?`Please upload your BML/MIB transfer slip here: ${location.origin}${location.pathname}`:'Please send your BML/MIB transfer slip once transferred.';
+    const msg=`Assalamu Alaikum ${first},\n\nFriendly reminder from ${S.club||'Noonu Police Recreation Club'}: your Club Fund dues for ${monthsTxt} (${money(dueAmt)}) are overdue (due by the 10th of each month).${payToLine()}\n\n${linkTxt}\nThank you!`;
     const ph=String(m.phone||'').replace(/\D/g,'');
     const waNum=ph?(ph.length===7?'960'+ph:ph):'';
     m.lastNotified={via:'WhatsApp',at:stamp(),by:ME?ME.name:''};
