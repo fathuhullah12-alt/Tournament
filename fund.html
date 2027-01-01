@@ -955,6 +955,39 @@ body.sending #confirmCard,body.sending #v-slips .vh{display:none}
 @media (prefers-reduced-motion: no-preference){
   .me-hero::after,.ez-bal::after{width:50%!important;left:0;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 70%,rgba(255,255,255,0) 100%)!important;will-change:transform;backface-visibility:hidden;animation:fSheenSoft 8s cubic-bezier(.45,0,.25,1) infinite!important}
 }
+/* Activity log */
+.log-list{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.log-r{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.log-r:first-child{border-top:0}
+.log-r .lg-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--sea2)}
+.log-r .lg-i .ic{width:15px;height:15px}
+.log-r.del .lg-i{background:light-dark(#fde7e2,#3d1a15);color:var(--exp)}
+.log-r.add .lg-i{background:light-dark(#dcf5ea,#123326);color:var(--inc)}
+.log-r b{display:block;font-size:13.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.log-r small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.log-r .lg-a{font-size:13px;font-weight:700;white-space:nowrap}
+.log-r.del .lg-a{color:var(--exp);text-decoration:line-through}
+/* Fund lock (Face ID / passcode after 5 minutes idle) */
+html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:none;user-select:none}
+#fLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#fLock[hidden]{display:none}
+#fLock .lk{width:min(340px,100%);display:grid;justify-items:center;gap:10px;text-align:center;padding:26px 22px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px -20px rgb(0 0 0/.45)}
+#fLock .lk-i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#0b4650,#1b938f);box-shadow:0 10px 24px -10px #0b4650}
+#fLock .lk-i .ic{width:28px;height:28px}
+#fLock h2{margin:6px 0 0;font-size:20px}
+#fLock p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.45}
+#fLock .btn{width:100%;justify-content:center}
+#fLock .lk-pw{display:grid;gap:8px;width:100%}
+#fLock .lk-pw[hidden]{display:none}
+#fLock .lk-err{color:var(--exp);font-size:12.5px;min-height:1em}
+#fLock .lk-link{background:none;border:0;color:var(--sea2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px}
+@media (prefers-reduced-motion:no-preference){#fLock .lk{animation:fViewIn .28s cubic-bezier(.22,1,.36,1) both}}
+/* Coin burst on a month that just turned paid */
+.mg .mc{position:relative}
+.cb.cb-fixed{position:fixed;pointer-events:none;overflow:visible;z-index:60}
+.cb.cb-fixed i{position:absolute;left:50%;top:38%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7cc 0 18%,#f7c948 45%,#c98a12 100%);box-shadow:inset 0 0 0 1.5px #a8741a,0 2px 4px rgb(0 0 0/.25);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:coinFly .95s cubic-bezier(.18,.9,.32,1) forwards}
+@keyframes coinFly{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 22px)) scale(1) rotate(var(--rt));opacity:0}}
+.mc.cb-pop .cell{animation:dpPickPop .55s cubic-bezier(.22,1,.36,1);box-shadow:0 0 0 3px color-mix(in srgb,#f7c948 55%,transparent)}
 /* ==== Club Fund Native Motion & Polish ==== */
 @property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
 .ez-ring { transition: --p .65s cubic-bezier(.22, 1, .36, 1); }
@@ -1169,6 +1202,10 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
       <p class="muted" style="margin-top:-6px" id="saveNote">Synced online across all club fund organizers.</p>
       <div class="btns"><button class="btn pri" id="csvBtn"><svg class="ic"><use href="#i-down"/></svg>Download Transactions CSV</button><button class="btn" id="bkDl"><svg class="ic"><use href="#i-doc"/></svg>Download Backup JSON</button><button class="btn" id="recBtn" type="button"><svg class="ic"><use href="#i-check"/></svg>Recover payments from ledger</button></div>
       <p class="muted" id="setMsg" role="status"></p></div>
+    <div class="card s12" id="logCard"><h3><svg class="ic"><use href="#i-clock"/></svg>Activity log</h3>
+      <p class="muted" style="margin-top:-6px">Every change to the fund, with who made it and when. Nobody can edit or delete this list.</p>
+      <div id="logList" class="log-list"><div class="empty">Loading…</div></div>
+      <div class="btns"><button class="btn" id="logMore" type="button" hidden>Show more</button></div></div>
   </div>
 </section>
 </main>
@@ -3158,6 +3195,7 @@ if(e.target.closest('#mAll')){msgAll=true;renderSlips();return}if(!e.target.clos
 function delSlips(ids){if(!ids.length||!isOrg())return;if(CLOUD&&!LIVE){toast('Still connecting. Try that again in a second.');return}
   const set=new Set(ids),txN=S.tx.filter(t=>set.has(t.slip)).length;
   if(!confirm(`Delete ${ids.length===1?'this slip':ids.length+' slips'}${txN?` and the ${txN} payment${txN>1?'s':''} it added to the fund`:''}? This can't be undone.`))return;
+  S.slips.filter(x=>set.has(x.id)).slice(0,25).forEach(x=>fundLog('slipdel','Deleted slip: '+(x.name||memName(x.member))+' · '+slipLabel(x),x.amt,x.id));
   S.tx=S.tx.filter(t=>!set.has(t.slip));S.slips=S.slips.filter(x=>!set.has(x.id));
   if(CLOUD&&db){slipCache=slipCache.filter(x=>!set.has(x.id));let bad=0;Promise.all(ids.map(id=>db.collection('fundslips').doc(id).delete().catch(()=>{bad++}))).then(()=>{if(bad)toast(`${bad} slip${bad>1?'s':''} could not be deleted. Check your internet.`)})}
   save();fillPeriod();render();notifyParentFundChanged();toast(ids.length===1?'Slip deleted':ids.length+' slips deleted')}
@@ -3299,6 +3337,7 @@ function renderMe(){
     else{owe++;c=`<button type="button" class="cell due" data-mepick="${k}" title="Upload slip for ${M[m-1]} ${y}" aria-label="Due ${M[m-1]} ${y}">Due</button>`}
     cells+=`<div class="mc${k===refM?' now':''}" style="--ci:${m-1}">${c}<span>${M[m-1]}</span></div>`}
   $('meGridT').textContent='My '+y+' months';$('meGrid').innerHTML=cells;
+  coinCheck(y,Array.from({length:12},(_,i)=>y+'-'+pad(i+1)).filter(k=>paidOrRec(ME.id,k)));
   if(!meHeroAnimDone){$('meGrid').classList.add('is-wave');setTimeout(()=>$('meGrid')&&$('meGrid').classList.remove('is-wave'),560)}
   const stTxt=pdNow?'Paid':slNow?'Slip waiting':isPastDueMonth(refM)?'Overdue (10th)':(refM>cm?'Starts Jan 2027':onList?'Due 10th':'—');
   if($('meHero')){
@@ -3377,6 +3416,28 @@ function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)
 let cloudSaveDirty=false,saveInFlight=0,serverMemCount=0,serverTxCount=0,recoveryChecked=false;
 // Ids of payments/members as last seen on the server: anything on the server that is not here and not in these sets was added by another organizer since, so a save merges it in instead of overwriting it
 let baseTx=null,baseMem=null,dailyBakDone=false;
+// Activity log: every change goes to fundlog (the rules let nobody edit or delete it)
+let prevTxMap=null,prevMemIds=null;const slipSeen={};
+const txMap=a=>new Map((a||[]).filter(t=>t&&t.id).map(t=>[t.id,t]));
+function fundLog(act,desc,amt,ref){
+  if(!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!ME)return;
+  const d={at:firebase.firestore.FieldValue.serverTimestamp(),by:String(ME.name||ME.id||'').slice(0,80),byId:String(ME.id||'').slice(0,40),act:String(act).slice(0,20),desc:String(desc||'').slice(0,200)};
+  if(amt!=null&&isFinite(+amt))d.amt=Math.round(+amt*100)/100;if(ref)d.ref=String(ref).slice(0,80);
+  db.collection('fundlog').add(d).catch(()=>{});
+}
+const txLabel=t=>(t.type==='expense'?'Expense':t.cat==='fund'?'Monthly fund':'Income')+': '+(t.cat==='fund'&&t.member?memName(t.member)+(t.month?' · '+ymLabel(t.month):''):(t.desc||'')+(t.who?' · '+t.who:''));
+function logTxDiff(before,after,skip){
+  if(!before)return;const a=txMap(after);let n=0;
+  a.forEach((t,id)=>{if(n>=25||skip.has(id))return;const o=before.get(id);
+    if(!o){fundLog('add',txLabel(t),t.amt,id);n++}
+    else if(+o.amt!==+t.amt||o.desc!==t.desc||o.date!==t.date||o.cat!==t.cat){fundLog('edit',txLabel(t)+(+o.amt!==+t.amt?' (was '+money(o.amt)+')':''),t.amt,id);n++}});
+  before.forEach((o,id)=>{if(n>=25)return;if(!a.has(id)){fundLog('del',txLabel(o),o.amt,id);n++}});
+}
+function logMemDiff(before,after,skip){
+  if(!before)return;const a=new Map((after||[]).filter(m=>m&&m.id).map(m=>[m.id,m]));
+  a.forEach((m,id)=>{if(!before.has(id)&&!skip.has(id))fundLog('member','Added member '+(m.name||id),null,id)});
+  before.forEach(id=>{if(!a.has(id))fundLog('member','Removed member '+memName(id),null,id)});
+}
 const idSet=a=>new Set((a||[]).map(x=>x&&x.id).filter(Boolean));
 function showSaveErr(msg){
   let b=$('fundSaveErr');
@@ -3433,6 +3494,87 @@ function dailyFundBackup(){
     return ref.set({day,at:firebase.firestore.FieldValue.serverTimestamp(),by:String((ME&&ME.name)||'').slice(0,80),tx:(st.tx||[]).length,mem:(st.members||[]).length,state:st});
   }).catch(()=>{dailyBakDone=false});
 }
+// ---- Fund lock: after 5 minutes without a tap (or 5 minutes in the background) organizers unlock with Face ID / Touch ID / phone passcode, or their password ----
+(function(){
+  const IDLE=+(localStorage.getItem('fund.lock.ms')||0)||5*60*1000,K='fund.lock.cred';
+  let last=Date.now(),locked=false,hiddenAt=0,box=null;
+  const canPK=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+  const b64=b=>btoa(String.fromCharCode.apply(null,Array.from(new Uint8Array(b)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const unb64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const rnd=()=>crypto.getRandomValues(new Uint8Array(32));
+  const on=()=>CLOUD&&LIVE&&REAL_ROLE==='full'&&!VISITOR_PREVIEW&&!!ME;
+  const bump=()=>{if(!locked)last=Date.now()};
+  ['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,bump,{passive:true,capture:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{if(hiddenAt&&Date.now()-hiddenAt>IDLE)lock();hiddenAt=0;bump()}});
+  setInterval(()=>{if(!locked&&on()&&Date.now()-last>IDLE)lock()},Math.min(15000,IDLE/2));
+  function build(){
+    box=document.createElement('div');box.id='fLock';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','lkT');
+    box.innerHTML=`<div class="lk"><span class="lk-i">${ic('lock')}</span><h2 id="lkT">Club fund locked</h2><p id="lkP"></p>
+      <button class="btn pri" type="button" id="lkGo"></button>
+      <div class="lk-pw" id="lkPw" hidden><input type="password" id="lkPass" placeholder="Your password" autocomplete="current-password"><button class="btn" type="button" id="lkPwGo">Unlock</button></div>
+      <div class="lk-err" id="lkErr" role="alert"></div><button class="lk-link" type="button" id="lkAlt">Use my password instead</button></div>`;
+    document.body.appendChild(box);
+    $('lkGo').onclick=unlockPK;$('lkPwGo').onclick=unlockPw;$('lkPass').addEventListener('keydown',e=>{if(e.key==='Enter')unlockPw()});
+    $('lkAlt').onclick=()=>{$('lkPw').hidden=false;$('lkAlt').hidden=true;$('lkPass').focus()};
+  }
+  function lock(){
+    if(locked||!on())return;if(!box)build();locked=true;
+    const has=!!localStorage.getItem(K),pk=canPK();
+    $('lkP').textContent=pk?(has?'For safety the fund locks after 5 minutes without use. Unlock to carry on.':'For safety the fund locks after 5 minutes without use. Turn on Face ID (or your phone passcode) to unlock quickly from now on.'):'For safety the fund locks after 5 minutes without use. Enter your password to carry on.';
+    $('lkGo').textContent=has?'Unlock with Face ID':'Set up Face ID and unlock';$('lkGo').hidden=!pk;
+    $('lkPw').hidden=pk;$('lkAlt').hidden=!pk;$('lkErr').textContent='';$('lkPass').value='';
+    box.hidden=false;document.documentElement.classList.add('f-locked');try{document.activeElement&&document.activeElement.blur()}catch(_){}
+  }
+  function unlock(){locked=false;last=Date.now();if(box)box.hidden=true;document.documentElement.classList.remove('f-locked')}
+  async function unlockPK(){
+    $('lkErr').textContent='';const id=localStorage.getItem(K);
+    try{
+      if(id){const c=await navigator.credentials.get({publicKey:{challenge:rnd(),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});if(c)unlock();}
+      else{const uidB=new TextEncoder().encode(String(ME.id).slice(0,60));
+        const c=await navigator.credentials.create({publicKey:{challenge:rnd(),rp:{name:'Club fund'},user:{id:uidB,name:String(ME.id),displayName:String(ME.name||ME.id)},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+        if(c){localStorage.setItem(K,b64(c.rawId));unlock();toast('Face ID lock is on for this phone')}}
+    }catch(e){$('lkErr').textContent=e&&e.name==='NotAllowedError'?'Not unlocked. Try again, or use your password.':'Face ID is not available here. Use your password.';$('lkPw').hidden=false;$('lkAlt').hidden=true;if(id&&e&&e.name==='InvalidStateError')localStorage.removeItem(K)}
+  }
+  async function unlockPw(){
+    const pw=$('lkPass').value;if(!pw){$('lkErr').textContent='Enter your password.';return}
+    $('lkErr').textContent='Checking…';
+    try{const u=firebase.auth().currentUser;if(!u||!u.email)throw {code:'no-user'};
+      await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));unlock();}
+    catch(e){$('lkErr').textContent=e&&/wrong-password|invalid-credential|invalid-login/.test(e.code||'')?'Wrong password. Try again.':e&&e.code==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'Could not check your password. Check your internet.'}
+  }
+  window.__fundLock=lock;
+})();
+// ---- Coin burst: when one of my months turns paid (slip confirmed or payment recorded), the tile celebrates once ----
+function coinCheck(y,now){
+  if(!ME||!$('meGrid'))return;const demo=/[?&]coins=1\b/.test(location.search);
+  if(CLOUD&&!LIVE&&!demo)return;
+  const key='fund.paidSeen.'+ME.id;
+  let seen=null;try{seen=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  try{localStorage.setItem(key,JSON.stringify(Array.from(new Set((seen||[]).concat(now)))))}catch(e){}
+  const fresh=demo?now:seen?now.filter(k=>!seen.includes(k)):[];
+  if(!fresh.length)return;
+  const tiles=$('meGrid').children,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fresh.forEach((k,i)=>{const t=tiles[+k.slice(5)-1];if(!t||rm)return;
+    setTimeout(()=>{const tt=$('meGrid')&&$('meGrid').children[+k.slice(5)-1];if(!tt)return;const r=tt.getBoundingClientRect();const b=document.createElement('span');b.className='cb cb-fixed';b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+      for(let j=0;j<12;j++){const a=(Math.PI*2*j/12)+Math.random()*.4,r=38+Math.random()*26,c=document.createElement('i');c.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');c.style.setProperty('--dy',Math.round(Math.sin(a)*r-18)+'px');c.style.setProperty('--rt',Math.round(Math.random()*540-270)+'deg');c.style.animationDelay=(Math.random()*90|0)+'ms';b.appendChild(c)}
+      tt.classList.add('cb-pop');document.body.appendChild(b);setTimeout(()=>{b.remove();const t2=$('meGrid')&&$('meGrid').children[+k.slice(5)-1];if(t2)t2.classList.remove('cb-pop')},1300)},250+i*220)});
+  if(!demo)toast(fresh.length===1?'Payment confirmed for '+ymLabel(fresh[0])+'. Thank you!':fresh.length+' months confirmed as paid. Thank you!');
+}
+let logUnsub=null,logLim=30;
+function followLog(){
+  if(logUnsub||!CLOUD||!db||REAL_ROLE!=='full'||VISITOR_PREVIEW||!$('logList'))return;
+  logUnsub=db.collection('fundlog').orderBy('at','desc').limit(logLim).onSnapshot(q=>{
+    const ic={add:'plus',del:'trash',edit:'edit',slip:'slip',slipdel:'trash',member:'users'};
+    const rows=q.docs.map(d=>d.data());
+    $('logList').innerHTML=rows.length?rows.map(r=>{const dt=r.at&&r.at.toDate?r.at.toDate():null;
+      const when=dt?dt.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+dt.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'just now';
+      const cls=r.act==='del'||r.act==='slipdel'?'del':r.act==='add'?'add':'';
+      return `<div class="log-r ${cls}"><span class="lg-i">${ic_(ic[r.act]||'clock')}</span><div><b>${esc(r.desc||'')}</b><small>${esc(r.by||'')} · ${esc(when)}</small></div>${r.amt!=null?`<span class="lg-a">${esc(money(r.amt))}</span>`:'<span></span>'}</div>`}).join(''):'<div class="empty">No changes recorded yet. From now on every change shows here.</div>';
+    $('logMore').hidden=rows.length<logLim;
+  },()=>{$('logList').innerHTML='<div class="empty">The activity log needs the latest database rules.</div>'});
+}
+const ic_=n=>ic(n);
+if($('logMore'))$('logMore').onclick=()=>{logLim+=50;if(logUnsub){logUnsub();logUnsub=null}followLog()};
 function flushCloudSave(){
   if(!cloudSaveDirty||!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
   cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
@@ -3471,6 +3613,8 @@ function flushCloudSave(){
     })).then(()=>{
       saveInFlight=Math.max(0,saveInFlight-1);
       serverMemCount=(out.members||[]).length;serverTxCount=(out.tx||[]).length;baseTx=idSet(out.tx);baseMem=idSet(out.members);
+      try{logTxDiff(prevTxMap,out.tx,idSet(addT));logMemDiff(prevMemIds,out.members,idSet(addM))}catch(e){}
+      prevTxMap=txMap(out.tx);prevMemIds=idSet(out.members);
       if(addT.length||addM.length){
         const hT=idSet(S.tx),hM=idSet(S.members);
         addT.forEach(t=>{if(!hT.has(t.id))S.tx.push(t)});addM.forEach(m=>{if(!hM.has(m.id))S.members.push(m)});
@@ -3634,7 +3778,7 @@ function prunePaid(){if(!db||!LIVE||ROLE!=='full'||!S||!Array.isArray(S.members)
   // Safety: never clear a big part of the list in one go (e.g. if the member list failed to load)
   if(gone.length>5&&gone.length>paidIds.size*0.3)return;
   gone.forEach(id=>{paidIds.delete(id);delete sent['fundpaid/'+id];db.doc('fundpaid/'+id).delete().catch(()=>{})})}
-function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
+function slipPut(x){if(CLOUD&&!LIVE)return toast('Still connecting. Try that again in a second.');if(x&&x.id&&!x.coll&&slipSeen[x.id]!==x.status){const was=slipSeen[x.id];slipSeen[x.id]=x.status;fundLog('slip',(x.status==='received'?'Confirmed slip':x.status==='rejected'?(was==='received'?'Undid confirmed slip':'Rejected slip'):'Slip set to waiting')+': '+(x.name||memName(x.member))+' · '+slipLabel(x)+(x.reason?' ('+x.reason+')':''),x.amt,x.id)}if(CLOUD&&db)db.collection('fundslips').doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Could not update the slip. Check your internet.'))}
 function addById(){
   const box=$('memList').parentNode;let f=box.querySelector('.addm');
   if(!f){f=document.createElement('div');f.className='addm';f.innerHTML=`<input id="newMid" placeholder="Member ID" autocapitalize="characters" aria-label="Member ID"><button class="btn pri sm" id="newMidGo" type="button">${ic('plus')}Add</button>${ME&&ME.admin?`<button class="btn sm" id="addAll" type="button">${ic('users')}Add all club members</button>`:''}`;
@@ -3684,7 +3828,7 @@ function followFull(){
   // Mobile numbers come from the private phone list (fund staff can read it)
   unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=(clubMembersCache||[]).map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(LIVE&&S&&syncClubMembers())qRender()},()=>{}));
   unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||''}});if(LIVE&&S){syncClubMembers();qRender()}},()=>{}));
-  unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;if(LIVE)syncAutoConfirmedSlips();qRender()}},()=>{}));
+  unsub.push(db.collection('fundslips').onSnapshot(q=>{q.docs.forEach(d=>{const x=d.data();if(x&&x.id)slipSeen[x.id]=x.status});slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;if(LIVE)syncAutoConfirmedSlips();qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot({includeMetadataChanges:true},d=>{
     if(d.metadata.hasPendingWrites)return;
     // Ignore empty local-cache snapshots — wait for the real server document
@@ -3699,7 +3843,7 @@ function followFull(){
     // Only mark LIVE after a real server snapshot arrives — never write from a stale IndexedDB cache!
     if(!d.metadata.fromCache)LIVE=true;
     normalise();
-    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;baseTx=idSet(S.tx);baseMem=idSet(S.members);dailyFundBackup()}
+    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;baseTx=idSet(S.tx);baseMem=idSet(S.members);prevTxMap=txMap(S.tx);prevMemIds=idSet(S.members);dailyFundBackup();followLog()}
     if(LIVE){syncClubMembers();syncAutoConfirmedSlips()}
     start();
     if(LIVE)writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
@@ -3752,9 +3896,11 @@ let fbAuth=null;
 async function cloudBoot(){
   if(!fastBoot())gate('Loading the club fund…','');
   // Always load Firebase in the iframe's own JS realm so Firestore .set() never hits cross-realm Object prototype errors
-  try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')])}
+  // Bot shield (App Check, reCAPTCHA v3): same public site key as index.html; empty = off
+  const APPCHECK_KEY='';
+  try{await loadJS(SDK+'firebase-app-compat.js');await Promise.all([loadJS(SDK+'firebase-auth-compat.js'),loadJS(SDK+'firebase-firestore-compat.js')].concat(APPCHECK_KEY?[loadJS(SDK+'firebase-app-check-compat.js').catch(()=>{})]:[]))}
   catch(e){if(booted&&S)toast('Offline. Showing the last saved figures.');else gate('Could not connect','Check your internet and reload the page.');return}
-  if(!firebase.apps.length)firebase.initializeApp(FBC);
+  if(!firebase.apps.length){firebase.initializeApp(FBC);if(APPCHECK_KEY&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY),true)}catch(e){}}}
   db=firebase.firestore();
   fbAuth=firebase.auth();
   try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}

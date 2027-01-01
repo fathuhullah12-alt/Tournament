@@ -4734,6 +4734,12 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 .act-empty span { font-size: 17px !important; }
 /* Club brand look: a faint crest in the corner of the main club cards, navy titles with a short crest-blue line */
 :root { --brand-navy: #1f3263; --brand-blue: #2f8be0; --crest: url("icons/icon-512.png"); }
+/* Pull to refresh (home-screen app only): the club crest follows your finger and spins while the page reloads */
+#ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 8px); z-index: 3000; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: #fff var(--crest) center / 84% no-repeat; box-shadow: 0 8px 22px -8px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.85); transform: translateY(-80px) scale(.6); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+#ptr.go { transition: transform .28s cubic-bezier(.22,1,.36,1), opacity .22s ease; }
+#ptr.ready { box-shadow: 0 8px 22px -8px rgba(0,0,0,.45), 0 0 0 3px #2dd4bf; }
+#ptr.spin { transition: none; animation: ptrSpin .8s linear infinite; }
+@keyframes ptrSpin { from { transform: translateY(14px) rotate(0deg); } to { transform: translateY(14px) rotate(360deg); } }
 .club-sign, .club-polls, .club-cal, .club-gal, .rn-box { position: relative; isolation: isolate; overflow: clip; }
 .club-sign::after, .club-polls::after, .club-cal::after, .club-gal::after, .rn-box::after { content: ''; position: absolute; right: -30px; top: -30px; width: 150px; height: 150px; background: var(--crest) center / contain no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); mask-image: radial-gradient(closest-side, #000 82%, transparent 83%); opacity: .07; z-index: -1; pointer-events: none; }
 :root.is-dark .club-sign::after, :root.is-dark .club-polls::after, :root.is-dark .club-cal::after, :root.is-dark .club-gal::after, :root.is-dark .rn-box::after { opacity: .05; }
@@ -6447,7 +6453,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.114</span>
+    <span class="site-ver">Version 2.9.115</span>
   </div>
 </footer>
 
@@ -21001,7 +21007,8 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=54' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.setAttribute('allow', 'publickey-credentials-get *; publickey-credentials-create *');
+      fFr.src = 'fund.html?embed=1&v=55' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -23876,6 +23883,12 @@ html.theme-vt::view-transition-new(root) {
     if (auth.account) act('Edit profile', null, '', function (e) { openAccount(e.currentTarget); });
     if (auth.account) act('Change password', 'ic-key', '', function () { document.getElementById('ac-pass').click(); });
     if (auth.account) act('Sign out', null, 'danger-text', function () { document.getElementById('ac-signout').click(); renderProfile(); });
+    if (auth.account && FB_MODE && typeof window.nprcSignOutOthers === 'function') act('Sign out other devices', 'ic-shield', '', function (e) {
+      var b = e.currentTarget;
+      if (!b.classList.contains('armed')) { b.classList.add('armed'); b.lastChild.textContent = 'Tap again to confirm'; setTimeout(function () { b.classList.remove('armed'); b.lastChild.textContent = 'Sign out other devices'; }, 4000); return; }
+      b.disabled = true;
+      window.nprcSignOutOthers().then(function () { toast('Signed out on all your other phones and computers. This one stays signed in.'); }, function () { toast('Could not do that. Check your internet.'); }).then(function () { b.disabled = false; b.classList.remove('armed'); b.lastChild.textContent = 'Sign out other devices'; });
+    });
     if (auth.account) act('My birthday', null, '', function (e) { openBday(e.currentTarget); });
     act('Take the tour', null, '', function () { openTour(); });
     if (acts.children.length) { actsWrap.appendChild(acts); box.appendChild(actsWrap); }
@@ -25750,10 +25763,13 @@ html.theme-vt::view-transition-new(root) {
   }
 
   if (FB_MODE) {
+    // Bot shield (Firebase App Check with reCAPTCHA v3): paste the public site key here to switch it on; empty = off
+    var APPCHECK_KEY = '';
     fb.ready = loadScript(FB_SDK + 'firebase-app-compat.js').then(function () {
-      return Promise.all([loadScript(FB_SDK + 'firebase-auth-compat.js'), loadScript(FB_SDK + 'firebase-firestore-compat.js')]);
+      return Promise.all([loadScript(FB_SDK + 'firebase-auth-compat.js'), loadScript(FB_SDK + 'firebase-firestore-compat.js')].concat(APPCHECK_KEY ? [loadScript(FB_SDK + 'firebase-app-check-compat.js').catch(function () {})] : []));
     }).then(function () {
       firebase.initializeApp(FB_CONFIG);
+      if (APPCHECK_KEY && firebase.appCheck) { try { firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY), true); } catch (e) {} }
       fb.db = firebase.firestore();
       fb.auth = firebase.auth();
       cloud = fb.db;
@@ -25772,9 +25788,66 @@ html.theme-vt::view-transition-new(root) {
         if (fb.busy) return; // the sign-in form finishes this itself
         fbLoadAccount(user).catch(function (e) { if (e && e.msg && !e.quiet) toast(e.msg); });
       });
+      // ---- Sign out all my devices: sessions/{uid}.gen goes up; any phone that signed in under an older number signs itself out ----
+      var sessUnsub = null;
+      fb.auth.onAuthStateChanged(function (user) {
+        if (sessUnsub) { sessUnsub(); sessUnsub = null; }
+        if (!user) return;
+        var key = 'nprc.sessgen.' + user.uid;
+        sessUnsub = fb.db.doc('sessions/' + user.uid).onSnapshot(function (d) {
+          if (d.metadata.fromCache) return;
+          var gen = d.exists && typeof d.data().gen === 'number' ? d.data().gen : 0, mine = null;
+          try { mine = localStorage.getItem(key); } catch (e) {}
+          if (mine === null) { try { localStorage.setItem(key, String(gen)); } catch (e) {} return; }
+          if (gen > +mine) {
+            try { localStorage.removeItem(key); } catch (e) {}
+            if (sessUnsub) { sessUnsub(); sessUnsub = null; }
+            fb.auth.signOut(); auth.account = null; saveAccount(); applyRole();
+            toast('You were signed out because your account was signed out on all devices. Sign in again to continue.');
+          }
+        }, function () {});
+      });
+      window.nprcSignOutOthers = function () {
+        var u = fb.auth && fb.auth.currentUser; if (!u) return Promise.reject();
+        var ref = fb.db.doc('sessions/' + u.uid), key = 'nprc.sessgen.' + u.uid;
+        return ref.get().then(function (d) {
+          var cur = d.exists && typeof d.data().gen === 'number' ? d.data().gen : 0, mine = 0;
+          try { mine = +(localStorage.getItem(key) || 0); } catch (e) {}
+          var next = Math.max(cur, mine) + 1;
+          try { localStorage.setItem(key, String(next)); } catch (e) {}
+          return ref.set({ gen: next, at: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+      };
     });
     fb.ready.catch(function () { toast('Could not connect to the database. Check your internet and reload.'); });
   }
+  // ---- Pull to refresh with the club crest (only in the home-screen app, where iPhone has none of its own; ?ptr=1 to try in a browser) ----
+  (function () {
+    var sa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (!sa && !/[?&]ptr=1\b/.test(location.search)) return;
+    var c = document.createElement('div'); c.id = 'ptr'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+    var y0 = null, dy = 0, busy = false, NEED = 70;
+    function blocked(t) {
+      var r = document.documentElement;
+      if (r.classList.contains('modal-lock') || r.classList.contains('prelaunch') || (window.scrollY || r.scrollTop) > 0) return true;
+      if (Array.prototype.some.call(document.querySelectorAll('.modal'), function (m) { return !m.hidden; })) return true;
+      return !!(t && t.closest && t.closest('input, textarea, select, iframe, [contenteditable], .no-ptr'));
+    }
+    function paint() {
+      var d = Math.min(dy * 0.5, 96);
+      c.style.transform = 'translateY(' + (d - 80) + 'px) rotate(' + (dy * 2.2) + 'deg) scale(' + Math.min(1, 0.6 + d / 160) + ')';
+      c.style.opacity = String(Math.min(1, d / 50));
+      c.classList.toggle('ready', d >= NEED);
+    }
+    document.addEventListener('touchstart', function (e) { if (busy || e.touches.length !== 1 || blocked(e.target)) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; c.classList.remove('go'); }, { passive: true });
+    document.addEventListener('touchmove', function (e) { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (dy <= 0 || (window.scrollY || 0) > 0) { dy = 0; } paint(); }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (y0 === null) return; y0 = null;
+      if (Math.min(dy * 0.5, 96) >= NEED) { busy = true; c.style.transform = ''; c.style.opacity = '1'; c.classList.add('spin'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} setTimeout(function () { location.reload(); }, 450); return; }
+      c.classList.add('go'); dy = 0; c.style.transform = ''; c.style.opacity = ''; c.classList.remove('ready');
+    }, { passive: true });
+    window.__ptrDemo = function (px) { dy = px; paint(); };
+  })();
   // ---- Treasurer / fund staff and admins: waiting fund and Sadaqat slips on Home ----
   (function () {
     var unsub = null, unsubR = null, forId = '', box = null, nFund = 0, nSq = {}, nReq = 0;

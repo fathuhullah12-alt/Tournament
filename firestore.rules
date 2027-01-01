@@ -1087,6 +1087,32 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Sign out all my devices: each user keeps one counter; phones signed in under an older number sign themselves out
+    match /sessions/{uid} {
+      allow read: if isAuthenticated() && request.auth.uid == uid;
+      allow create, update: if isAuthenticated() && request.auth.uid == uid &&
+                               request.resource.data.keys().hasOnly(['gen', 'at']) &&
+                               request.resource.data.gen is int && request.resource.data.gen >= 1 && request.resource.data.gen <= 1000000 &&
+                               (resource == null || request.resource.data.gen > resource.data.gen) &&
+                               request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+
+    // Fund activity log: fund staff add entries in their own name; nobody can change or delete them
+    match /fundlog/{logId} {
+      allow read: if isFundStaff();
+      allow create: if isFundStaff() &&
+                       request.resource.data.keys().hasOnly(['at', 'by', 'byId', 'act', 'desc', 'amt', 'ref']) &&
+                       request.resource.data.at == request.time &&
+                       request.resource.data.byId == myId() &&
+                       request.resource.data.by is string && request.resource.data.by.size() <= 80 &&
+                       request.resource.data.act in ['add', 'del', 'edit', 'slip', 'slipdel', 'member'] &&
+                       request.resource.data.desc is string && request.resource.data.desc.size() <= 200 &&
+                       (!('amt' in request.resource.data) || request.resource.data.amt is number) &&
+                       (!('ref' in request.resource.data) || (request.resource.data.ref is string && request.resource.data.ref.size() <= 80));
+      allow update, delete: if false;
+    }
+
     // Daily locked backups of the fund ledger: fund staff add one per day; nobody can change or delete them
     match /fundbak/{day} {
       allow read: if isFundStaff();
