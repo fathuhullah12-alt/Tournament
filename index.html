@@ -4753,6 +4753,83 @@ img:not(.sh-preview) { -webkit-touch-callout: none; -webkit-user-select: none; u
 #cs-exco .ex-older-one .club-exco-thumb, #cs-exco .ex-older-one .ex-ph { width: 46px; height: 46px; }
 #cs-exco .ex-older-one .club-exco-head h3 { font-size: 15px; }
 #cs-exco .ex-older-one .club-exco-date { font-size: 11px; }
+/* Interactive ExCo Org-Tree Noticeboard inside #cs-exco */
+#cs-exco .sheet { width: min(980px, 96vw); max-width: 96vw; height: min(88dvh, 820px); max-height: 92dvh; display: flex; flex-direction: column; transition: width .24s ease, height .24s ease, border-radius .24s ease; }
+#cs-exco.is-full .sheet { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+#cs-exco .sheet-head { flex: none; gap: 10px; align-items: center; }
+#cs-exco .ex-hd-acts { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+#cs-exco .ex-vseg { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: var(--bg-soft, rgba(127,127,127,.12)); border: 1px solid var(--line); }
+#cs-exco .ex-vseg button { border: 0; background: transparent; color: var(--fg-muted); font: 700 12px/1 var(--font-body); padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: background .18s, color .18s; }
+#cs-exco .ex-vseg button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+#cs-exco .cs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+#cs-exco.mode-tree .cs-body { overflow: hidden; padding: 0; }
+#cs-exco.mode-tree #exco-list, #cs-exco.mode-tree #club-exco, #cs-exco.mode-tree #exco-tools { display: none !important; }
+#cs-exco:not(.mode-tree) #ex-tree-wrap { display: none !important; }
+.ext-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+.ext-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg-raised); overflow-x: auto; scrollbar-width: none; }
+.ext-bar::-webkit-scrollbar { display: none; }
+.ext-pill { flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 700 12px/1 var(--font-body); padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: background .16s, border-color .16s, color .16s; white-space: nowrap; }
+.ext-pill:hover { border-color: var(--teal); }
+.ext-pill.is-on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.ext-pill.is-adm { border-style: dashed; border-color: var(--teal); color: var(--teal); }
+.ext-bar-sep { flex: 1; min-width: 8px; }
+.ext-viewport { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; background-color: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--fg) 12%, transparent) 1.2px, transparent 1.2px); background-size: 22px 22px; }
+.ext-viewport.is-drag { cursor: grabbing; }
+.ext-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; padding: 48px 72px 84px; will-change: transform; }
+.ext-canvas.is-anim { transition: transform .36s cubic-bezier(.22, 1, .36, 1); }
+.ext-hint { position: absolute; left: 14px; bottom: 14px; z-index: 4; font: 600 11px/1.2 var(--font-body); color: var(--fg-muted); background: color-mix(in srgb, var(--bg-raised) 88%, transparent); backdrop-filter: blur(8px); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); pointer-events: none; }
+.ext-zoom { position: absolute; right: 14px; bottom: 14px; z-index: 5; display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--bg-raised) 92%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.16); }
+.ext-zoom button { border: 0; background: transparent; color: var(--fg); min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; font: 700 12px/1 var(--font-body); cursor: pointer; display: inline-grid; place-items: center; }
+.ext-zoom button:hover { background: color-mix(in srgb, var(--teal) 15%, transparent); color: var(--teal); }
+/* Pure CSS Orthogonal Org-Tree Connectors */
+.ext-tree { display: inline-block; text-align: center; }
+.ext-tree ul { position: relative; display: flex; justify-content: center; align-items: flex-start; padding: 26px 0 0; margin: 0; list-style: none; }
+.ext-tree > ul { padding-top: 0; }
+.ext-tree li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 26px 10px 0; transition: opacity .28s ease, transform .28s ease; }
+.ext-tree > ul > li { padding-top: 0; }
+/* Horizontal bar + top vertical stem to each child */
+.ext-tree li::before, .ext-tree li::after { content: ''; position: absolute; top: 0; width: 50%; height: 26px; border-top: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
+.ext-tree li::before { right: 50%; }
+.ext-tree li::after { left: 50%; border-left: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); }
+.ext-tree > ul > li::before, .ext-tree > ul > li::after, .ext-tree li:only-child::before, .ext-tree li:only-child::after { display: none; }
+.ext-tree li:only-child { padding-top: 26px; }
+.ext-tree > ul > li:only-child { padding-top: 0; }
+.ext-tree li:only-child::after { display: block; border-top: 0; width: 0; height: 26px; }
+.ext-tree > ul > li:only-child::after { display: none; }
+.ext-tree li:first-child::before, .ext-tree li:last-child::after { border-top: 0; }
+.ext-tree li:last-child::before { border-right: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); border-top-right-radius: 8px; }
+.ext-tree li:first-child::after { border-top-left-radius: 8px; }
+/* Downward stem from parent node to child row */
+.ext-tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; width: 0; height: 26px; border-left: 2px solid color-mix(in srgb, var(--teal) 45%, var(--line)); pointer-events: none; }
+.ext-tree li.is-dim { opacity: .38; transform: scale(.94); }
+.ext-tree li.is-dim:hover { opacity: .82; }
+/* Tree Node Cards */
+.ext-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg-raised); color: var(--fg); min-width: 146px; max-width: 176px; box-shadow: 0 6px 18px rgba(0,0,0,.09); cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; text-align: center; }
+.ext-node:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: 0 10px 24px rgba(0,0,0,.14); }
+.ext-node .ac-avatar { width: 52px; height: 52px; font-size: 18px; border: 2px solid color-mix(in srgb, var(--teal) 40%, var(--line)); flex: none; }
+.ext-node b { display: block; font: 700 13px/1.25 var(--font-body); color: var(--fg); word-break: break-word; }
+.ext-node .ext-role { display: inline-block; font: 700 10.5px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); padding: 3px 8px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ext-node small { display: block; font: 600 11px/1.2 var(--font-body); color: var(--fg-muted); }
+/* Founder Root Card */
+.ext-node.is-founder { min-width: 196px; max-width: 230px; padding: 16px 18px; border-width: 2px; border-color: #d4a017; background: linear-gradient(155deg, color-mix(in srgb, #d4a017 13%, var(--bg-raised)), var(--bg-raised) 70%); box-shadow: 0 10px 28px rgba(212,160,23,.18); }
+.ext-node.is-founder .ac-avatar { width: 64px; height: 64px; font-size: 22px; border-color: #d4a017; }
+.ext-node.is-founder .ext-role { background: color-mix(in srgb, #d4a017 20%, transparent); color: #b47b00; }
+[data-theme="dark"] .ext-node.is-founder .ext-role { color: #facc15; }
+/* Term Branch Card */
+.ext-node.is-term { min-width: 176px; max-width: 214px; padding: 12px 16px; border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); }
+.ext-node.is-term.is-open { border-color: var(--teal); background: linear-gradient(155deg, color-mix(in srgb, var(--teal) 14%, var(--bg-raised)), var(--bg-raised) 75%); box-shadow: 0 10px 26px color-mix(in srgb, var(--teal) 24%, transparent); }
+.ext-term-tag { display: inline-flex; align-items: center; gap: 5px; font: 800 10.5px/1 var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: #fff; background: var(--teal); padding: 4px 10px; border-radius: 999px; }
+.ext-term-act { display: inline-flex; align-items: center; gap: 4px; font: 700 11px/1 var(--font-body); color: var(--teal); margin-top: 2px; }
+/* President Node Highlight */
+.ext-node.is-pres { border-color: var(--teal); background: linear-gradient(160deg, color-mix(in srgb, var(--teal) 10%, var(--bg-raised)), var(--bg-raised) 75%); }
+.ext-node-adm { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ext-node-adm:hover { color: var(--teal); border-color: var(--teal); }
+.ex-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 6px; align-items: center; }
+@media (max-width: 600px) {
+  .ex-row { grid-template-columns: 1fr 1fr auto; }
+  .ex-row .ex-par { grid-column: 1 / -2; }
+  .ext-hint { display: none; }
+}
 /* Feature switches: a section an admin turned off is gone for everyone */
 .off-polls #club-polls, .off-signups #club-sign, .off-photos #club-gal, .off-cal #club-cal, .off-song #club-player, .off-fund .pref-fund,
 .off-run #type-filter [data-type="Run"], .off-run .card.is-run, .off-exco #cs-exco { display: none !important; }
@@ -6348,7 +6425,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.107</span>
+    <span class="site-ver">Version 2.9.108</span>
   </div>
 </footer>
 
@@ -7412,14 +7489,34 @@ html.theme-vt::view-transition-new(root) {
     <div class="sheet-body"><p class="rn-empty" id="rs-note"></p><img class="rn-shot" id="rs-img" alt="Uploaded image" hidden></div>
   </div>
 </div>
-<div class="modal cs-modal" id="cs-exco" hidden>
+<div class="modal cs-modal mode-tree" id="cs-exco" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cs-exco-t">
     <div class="sheet-head">
       <div><h2 id="cs-exco-t">Executive Committee</h2></div>
-      <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+      <div class="ex-hd-acts">
+        <div class="ex-vseg" role="group" aria-label="ExCo view mode">
+          <button type="button" id="ex-mode-tree" aria-pressed="true">Tree</button>
+          <button type="button" id="ex-mode-list" aria-pressed="false">List</button>
+        </div>
+        <button class="sheet-close" type="button" id="ex-full-btn" aria-label="Toggle fullscreen noticeboard" title="Fullscreen noticeboard"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+        <button class="sheet-close" type="button" data-close aria-label="Close"><svg class="i"><use href="#ic-close"/></svg></button>
+      </div>
     </div>
-    <div class="sheet-body cs-body" id="cs-exco-body"></div>
+    <div class="sheet-body cs-body" id="cs-exco-body">
+      <div class="ext-wrap" id="ex-tree-wrap">
+        <div class="ext-bar" id="ext-bar"></div>
+        <div class="ext-viewport" id="ext-viewport">
+          <div class="ext-canvas" id="ext-canvas"></div>
+          <div class="ext-hint">Drag in any direction to pan · Pinch or scroll to zoom · Tap a term to focus</div>
+          <div class="ext-zoom" role="group" aria-label="Zoom controls">
+            <button type="button" id="ext-zout" aria-label="Zoom out">−</button>
+            <button type="button" id="ext-zfit" title="Fit to screen">100%</button>
+            <button type="button" id="ext-zin" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <div class="modal cs-modal mp-modal" id="mp-modal" hidden>
@@ -20881,7 +20978,7 @@ html.theme-vt::view-transition-new(root) {
     var kick = function () {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
-      fFr.src = 'fund.html?embed=1&v=47' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=48' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -21410,6 +21507,7 @@ html.theme-vt::view-transition-new(root) {
       var hasNew = document.getElementById('exco-list').children.length > 0;
       if (first) first.classList.toggle('ex-older-one', hasNew);
       if (!hasNew && ftg && ftg.getAttribute('aria-expanded') !== 'true') ftg.click();
+      if (typeof renderExcoTree === 'function') setTimeout(function () { renderExcoTree(true); }, 40);
     }).observe(exm, { attributes: true, attributeFilter: ['hidden'] });
     setTimeout(renderClubQuick, 0);
   })();
@@ -21736,7 +21834,8 @@ html.theme-vt::view-transition-new(root) {
     var box = document.getElementById('exco-list'), tools = document.getElementById('exco-tools'); if (!box || !tools) return;
     box.textContent = ''; tools.textContent = '';
     var adm = canAdmin() && !auth.viewAsVisitor;
-    if (auth.account) excoRows.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (x, xi) {
+    var termRows = excoRows.filter(function (x) { return x && x.id !== 'founder'; });
+    if (auth.account) termRows.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).forEach(function (x, xi) {
       if (xi === 1) box.appendChild(el('h4', 'ex-older', 'Earlier committees'));
       var card = el('div', 'club-exco' + (xi === 0 ? ' ex-latest' : ' ex-older-one'));
       var tg = el('button', 'club-exco-toggle'); tg.type = 'button'; tg.setAttribute('aria-expanded', 'false');
@@ -21790,9 +21889,296 @@ html.theme-vt::view-transition-new(root) {
       box.appendChild(card);
       if (xi === 0) tg.click();
     });
-    if (excoRows.length === 1 && auth.account) box.appendChild(el('h4', 'ex-older', 'Earlier committees'));
+    if (termRows.length === 1 && auth.account) box.appendChild(el('h4', 'ex-older', 'Earlier committees'));
     tools.hidden = true;
     renderMyXb();
+    if (typeof renderExcoTree === 'function') renderExcoTree(false);
+  }
+  // ---- Interactive Club ExCo Org-Tree Noticeboard (Founder -> Terms -> Expand & Focus -> Auto-growing Hierarchy) ----
+  var exTreeFocus = null, exTreeInited = false, exPan = { x: 0, y: 0, s: 1 };
+  function exOrd(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function exApplyTransform(anim) {
+    var cv = document.getElementById('ext-canvas'), zf = document.getElementById('ext-zfit');
+    if (!cv) return;
+    cv.classList.toggle('is-anim', !!anim);
+    cv.style.transform = 'translate3d(' + exPan.x.toFixed(1) + 'px,' + exPan.y.toFixed(1) + 'px,0) scale(' + exPan.s.toFixed(3) + ')';
+    if (zf) zf.textContent = Math.round(exPan.s * 100) + '%';
+  }
+  function exFitEl(targetEl, anim, maxScale) {
+    var vp = document.getElementById('ext-viewport'), cv = document.getElementById('ext-canvas');
+    if (!vp || !cv) return;
+    var vw = vp.clientWidth, vh = vp.clientHeight;
+    if (!vw || !vh) return;
+    var prevT = cv.style.transform;
+    cv.classList.remove('is-anim');
+    cv.style.transform = 'translate3d(0,0,0) scale(1)';
+    var cvR = cv.getBoundingClientRect();
+    var tR = (targetEl || cv).getBoundingClientRect();
+    var rx = tR.left - cvR.left, ry = tR.top - cvR.top, rw = Math.max(120, tR.width), rh = Math.max(120, tR.height);
+    cv.style.transform = prevT;
+    void cv.offsetWidth;
+    var pad = 36;
+    var sc = Math.min((vw - pad * 2) / rw, (vh - pad * 2) / rh, maxScale || 1.05);
+    sc = Math.max(0.32, Math.min(1.6, sc));
+    exPan.s = sc;
+    exPan.x = (vw - rw * sc) / 2 - rx * sc;
+    exPan.y = Math.max(24, (vh - rh * sc) / 2 - ry * sc);
+    exApplyTransform(anim);
+  }
+  function exBuildMemberHierarchy(memList) {
+    var list = (memList || []).slice().sort(function (a, b) { return posRank(a.title) - posRank(b.title); });
+    if (!list.length) return [];
+    var byId = {}, nodes = [];
+    list.forEach(function (m) { var n = { m: m, children: [] }; byId[m.id] = n; nodes.push(n); });
+    var hasExplicit = list.some(function (m) { return m.parent && byId[m.parent] && m.parent !== m.id; });
+    var roots = [];
+    if (hasExplicit) {
+      nodes.forEach(function (n) {
+        var pid = n.m.parent;
+        if (pid && byId[pid] && pid !== n.m.id) byId[pid].children.push(n);
+        else roots.push(n);
+      });
+      return roots;
+    }
+    // Auto-infer clean multi-level org hierarchy from position ranks
+    var topNode = nodes[0];
+    roots.push(topNode);
+    var rest = nodes.slice(1);
+    if (!rest.length) return roots;
+    var tier1 = rest.filter(function (n) { return posRank(n.m.title) <= 4; });
+    var tier2 = rest.filter(function (n) { return posRank(n.m.title) > 4; });
+    if (tier1.length) {
+      tier1.forEach(function (n) { topNode.children.push(n); });
+      tier2.forEach(function (n, i) { tier1[i % tier1.length].children.push(n); });
+    } else {
+      rest.forEach(function (n) { topNode.children.push(n); });
+    }
+    return roots;
+  }
+  function exRenderMemNode(node) {
+    var m = node.m, li = el('li');
+    var isPres = /president/i.test(m.title || '') && !/vice/i.test(m.title || '');
+    var card = el('div', 'ext-node' + (isPres ? ' is-pres' : ''));
+    card.setAttribute('role', 'button'); card.tabIndex = 0;
+    var av = el('span', 'ac-avatar', (m.name || '?').charAt(0).toUpperCase());
+    if (m.id) memberPhoto(av, m.id);
+    card.appendChild(av);
+    card.appendChild(textDir(el('b', null, m.name || m.id || 'Member'), m.name || ''));
+    card.appendChild(el('span', 'ext-role', m.title || 'Committee Member'));
+    if (m.id) card.appendChild(el('small', null, 'ID ' + m.id));
+    card.addEventListener('click', function (ev) {
+      if (exPan._moved) return;
+      ev.stopPropagation();
+      if (m.id) openMemberProfile(m.id, m, card);
+    });
+    li.appendChild(card);
+    if (node.children && node.children.length) {
+      var ul = el('ul');
+      node.children.forEach(function (ch) { ul.appendChild(exRenderMemNode(ch)); });
+      li.appendChild(ul);
+    }
+    return li;
+  }
+  function initExcoTreeControls() {
+    if (exTreeInited) return;
+    exTreeInited = true;
+    var cs = document.getElementById('cs-exco'), vp = document.getElementById('ext-viewport');
+    var bTree = document.getElementById('ex-mode-tree'), bList = document.getElementById('ex-mode-list'), bFull = document.getElementById('ex-full-btn');
+    if (bTree && bList && cs) {
+      bTree.addEventListener('click', function () {
+        cs.classList.add('mode-tree'); bTree.setAttribute('aria-pressed', 'true'); bList.setAttribute('aria-pressed', 'false');
+        setTimeout(function () { renderExcoTree(true); }, 30);
+      });
+      bList.addEventListener('click', function () {
+        cs.classList.remove('mode-tree'); bTree.setAttribute('aria-pressed', 'false'); bList.setAttribute('aria-pressed', 'true');
+      });
+    }
+    if (bFull && cs) {
+      bFull.addEventListener('click', function () {
+        cs.classList.toggle('is-full');
+        setTimeout(function () { if (cs.classList.contains('mode-tree')) renderExcoTree(true); }, 260);
+      });
+    }
+    var zin = document.getElementById('ext-zin'), zout = document.getElementById('ext-zout'), zfit = document.getElementById('ext-zfit');
+    function zoomBy(factor) {
+      if (!vp) return;
+      var cx = vp.clientWidth / 2, cy = vp.clientHeight / 2;
+      var ns = Math.max(0.28, Math.min(2.2, exPan.s * factor));
+      exPan.x = cx - (cx - exPan.x) * (ns / exPan.s);
+      exPan.y = cy - (cy - exPan.y) * (ns / exPan.s);
+      exPan.s = ns;
+      exApplyTransform(true);
+    }
+    if (zin) zin.addEventListener('click', function () { zoomBy(1.22); });
+    if (zout) zout.addEventListener('click', function () { zoomBy(1 / 1.22); });
+    if (zfit) zfit.addEventListener('click', function () {
+      var target = exTreeFocus ? document.querySelector('#ext-canvas [data-term-branch="' + exTreeFocus + '"]') : document.querySelector('#ext-canvas .ext-tree');
+      exFitEl(target, true, 1.05);
+    });
+    if (vp) {
+      var pts = {}, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pinchD = 0, pinchS = 1, pinchMx = 0, pinchMy = 0, pinchOx = 0, pinchOy = 0;
+      vp.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.ext-zoom, .ext-node-adm')) return;
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        exPan._moved = false;
+        var ids = Object.keys(pts);
+        if (ids.length === 1) {
+          dragging = true; sx = e.clientX; sy = e.clientY; ox = exPan.x; oy = exPan.y;
+          vp.classList.add('is-drag');
+        } else if (ids.length === 2) {
+          dragging = false;
+          var p1 = pts[ids[0]], p2 = pts[ids[1]], r = vp.getBoundingClientRect();
+          pinchD = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+          pinchS = exPan.s; pinchOx = exPan.x; pinchOy = exPan.y;
+          pinchMx = (p1.x + p2.x) / 2 - r.left; pinchMy = (p1.y + p2.y) / 2 - r.top;
+        }
+      });
+      vp.addEventListener('pointermove', function (e) {
+        if (!pts[e.pointerId]) return;
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pts);
+        if (ids.length === 2) {
+          var p1 = pts[ids[0]], p2 = pts[ids[1]], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+          var ns = Math.max(0.28, Math.min(2.2, pinchS * (d / pinchD)));
+          exPan.s = ns;
+          exPan.x = pinchMx - (pinchMx - pinchOx) * (ns / pinchS);
+          exPan.y = pinchMy - (pinchMy - pinchOy) * (ns / pinchS);
+          exPan._moved = true;
+          exApplyTransform(false);
+        } else if (dragging) {
+          var dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) exPan._moved = true;
+          exPan.x = ox + dx; exPan.y = oy + dy;
+          exApplyTransform(false);
+        }
+      });
+      function endPtr(e) {
+        delete pts[e.pointerId];
+        if (!Object.keys(pts).length) { dragging = false; vp.classList.remove('is-drag'); setTimeout(function () { exPan._moved = false; }, 50); }
+      }
+      vp.addEventListener('pointerup', endPtr);
+      vp.addEventListener('pointercancel', endPtr);
+      vp.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var r = vp.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        var f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        var ns = Math.max(0.28, Math.min(2.2, exPan.s * f));
+        exPan.x = mx - (mx - exPan.x) * (ns / exPan.s);
+        exPan.y = my - (my - exPan.y) * (ns / exPan.s);
+        exPan.s = ns;
+        exApplyTransform(false);
+      }, { passive: false });
+    }
+  }
+  function renderExcoTree(doFit) {
+    initExcoTreeControls();
+    var bar = document.getElementById('ext-bar'), cv = document.getElementById('ext-canvas');
+    if (!bar || !cv) return;
+    var adm = canAdmin() && !auth.viewAsVisitor;
+    var founderDoc = excoRows.filter(function (x) { return x && x.id === 'founder'; })[0] || null;
+    var founderMem = founderDoc && founderDoc.members && founderDoc.members[0] ? founderDoc.members[0] : null;
+    var terms = excoRows.filter(function (x) { return x && x.id !== 'founder'; }).slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    if (exTreeFocus && !terms.some(function (t) { return t.id === exTreeFocus; })) exTreeFocus = null;
+    // Top quick-focus bar
+    bar.textContent = '';
+    var pAll = el('button', 'ext-pill' + (!exTreeFocus ? ' is-on' : ''), 'All Terms');
+    pAll.type = 'button';
+    pAll.addEventListener('click', function () { exTreeFocus = null; renderExcoTree(true); });
+    bar.appendChild(pAll);
+    terms.forEach(function (t, ti) {
+      var lbl = exOrd(ti + 1) + ' Term';
+      var b = el('button', 'ext-pill' + (exTreeFocus === t.id ? ' is-on' : ''), lbl);
+      b.type = 'button';
+      b.addEventListener('click', function () { exTreeFocus = (exTreeFocus === t.id ? null : t.id); renderExcoTree(true); });
+      bar.appendChild(b);
+    });
+    if (adm) {
+      bar.appendChild(el('span', 'ext-bar-sep'));
+      var bF = el('button', 'ext-pill is-adm', founderMem ? 'Edit Founder' : '+ Set Founder');
+      bF.type = 'button';
+      bF.addEventListener('click', function () { openFounderEdit(founderDoc, bF); });
+      bar.appendChild(bF);
+      var bT = el('button', 'ext-pill is-adm', '+ Add Term');
+      bT.type = 'button';
+      bT.addEventListener('click', function () { openExco(null, bT); });
+      bar.appendChild(bT);
+    }
+    // Build orthogonal tree DOM
+    cv.textContent = '';
+    var tree = el('div', 'ext-tree'), rootUl = el('ul'), rootLi = el('li');
+    // Level 0: Single Club Founder Node
+    var fCard = el('div', 'ext-node is-founder');
+    fCard.setAttribute('role', 'button'); fCard.tabIndex = 0;
+    var fAv = el('span', 'ac-avatar', founderMem ? (founderMem.name || 'F').charAt(0).toUpperCase() : 'N');
+    if (founderMem && founderMem.id) memberPhoto(fAv, founderMem.id);
+    fCard.appendChild(fAv);
+    fCard.appendChild(el('span', 'ext-role', 'Club Founder'));
+    fCard.appendChild(textDir(el('b', null, founderMem ? (founderMem.name || founderMem.id) : (adm ? 'Tap to set Club Founder' : clubName() + ' Founder')), founderMem ? (founderMem.name || '') : ''));
+    fCard.appendChild(el('small', null, founderDoc && founderDoc.date ? 'Est. ' + exDate(founderDoc.date) : (founderMem && founderMem.id ? 'ID ' + founderMem.id : 'Founding Leadership')));
+    fCard.addEventListener('click', function () {
+      if (exPan._moved) return;
+      if (founderMem && founderMem.id) openMemberProfile(founderMem.id, founderMem, fCard);
+      else if (adm) openFounderEdit(founderDoc, fCard);
+    });
+    if (adm) {
+      var fEd = el('button', 'ext-node-adm'); fEd.type = 'button'; fEd.title = 'Edit Club Founder'; fEd.setAttribute('aria-label', 'Edit Club Founder');
+      fEd.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      fEd.addEventListener('click', function (ev) { ev.stopPropagation(); openFounderEdit(founderDoc, fEd); });
+      fCard.appendChild(fEd);
+    }
+    rootLi.appendChild(fCard);
+    // Level 1: Terms (1st Term, 2nd Term, ...)
+    if (terms.length) {
+      var termUl = el('ul');
+      terms.forEach(function (t, ti) {
+        var isOpen = exTreeFocus === t.id;
+        var tLi = el('li', exTreeFocus && !isOpen ? 'is-dim' : '');
+        tLi.setAttribute('data-term-branch', t.id);
+        var tCard = el('div', 'ext-node is-term' + (isOpen ? ' is-open' : ''));
+        tCard.setAttribute('role', 'button'); tCard.tabIndex = 0;
+        tCard.appendChild(el('span', 'ext-term-tag', exOrd(ti + 1) + ' Term'));
+        tCard.appendChild(el('b', null, t.title || (exOrd(ti + 1) + ' Executive Committee')));
+        var mc = (t.members || []).length;
+        tCard.appendChild(el('small', null, (t.date ? exDate(t.date) + ' · ' : '') + mc + ' member' + (mc === 1 ? '' : 's')));
+        tCard.appendChild(el('span', 'ext-term-act', isOpen ? 'Focused · Tap to collapse' : 'Tap to expand & focus'));
+        tCard.addEventListener('click', function () {
+          if (exPan._moved) return;
+          exTreeFocus = isOpen ? null : t.id;
+          renderExcoTree(true);
+        });
+        if (adm) {
+          var tEd = el('button', 'ext-node-adm'); tEd.type = 'button'; tEd.title = 'Edit term & members'; tEd.setAttribute('aria-label', 'Edit term');
+          tEd.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          tEd.addEventListener('click', function (ev) { ev.stopPropagation(); openExco(t, tEd); });
+          tCard.appendChild(tEd);
+        }
+        tLi.appendChild(tCard);
+        if (isOpen && (t.members || []).length) {
+          var hier = exBuildMemberHierarchy(t.members);
+          if (hier.length) {
+            var mUl = el('ul');
+            hier.forEach(function (rn) { mUl.appendChild(exRenderMemNode(rn)); });
+            tLi.appendChild(mUl);
+          }
+        }
+        termUl.appendChild(tLi);
+      });
+      rootLi.appendChild(termUl);
+    } else {
+      var emptyUl = el('ul'), emptyLi = el('li'), emptyCard = el('div', 'ext-node is-term');
+      emptyCard.appendChild(el('span', 'ext-term-tag', '1st Term'));
+      emptyCard.appendChild(el('b', null, adm ? 'Add your first ExCo term' : 'Terms coming soon'));
+      emptyCard.appendChild(el('small', null, adm ? 'Tap + Add Term above to grow the tree' : 'Executive committees will appear here'));
+      if (adm) emptyCard.addEventListener('click', function () { openExco(null, emptyCard); });
+      emptyLi.appendChild(emptyCard); emptyUl.appendChild(emptyLi); rootLi.appendChild(emptyUl);
+    }
+    rootUl.appendChild(rootLi); tree.appendChild(rootUl); cv.appendChild(tree);
+    if (doFit) {
+      requestAnimationFrame(function () {
+        var target = exTreeFocus ? cv.querySelector('[data-term-branch="' + exTreeFocus + '"]') : tree;
+        exFitEl(target, true, exTreeFocus ? 1.05 : 0.98);
+      });
+    }
   }
   // ---- Committee badges: one metallic badge per ExCo position a member has held ----
   function xbPoly(n, r, rot) { var o = []; for (var i = 0; i < n; i++) { var a = (rot + i * 360 / n) * Math.PI / 180; o.push((100 + r * Math.cos(a)).toFixed(1) + ',' + (100 + r * Math.sin(a)).toFixed(1)); } return o.join(' '); }
@@ -21845,7 +22231,7 @@ html.theme-vt::view-transition-new(root) {
   }
   // Every position this member held: term runs from that ExCo's election year to the next ExCo's (or Present)
   function excoRolesOf(id) {
-    var rows = (excoRows || []).filter(function (x) { return /^\d{4}/.test(x.date || ''); }).sort(function (a, b) { return a.date.localeCompare(b.date); }), out = [];
+    var rows = (excoRows || []).filter(function (x) { return x && x.id !== 'founder' && /^\d{4}/.test(x.date || ''); }).sort(function (a, b) { return a.date.localeCompare(b.date); }), out = [];
     rows.forEach(function (x, i) {
       var nx = rows[i + 1], y0 = x.date.slice(0, 4), y1 = nx ? nx.date.slice(0, 4) : 'Present';
       (x.members || []).forEach(function (m) {
@@ -22016,8 +22402,30 @@ html.theme-vt::view-transition-new(root) {
     md.returnFocus = trigger || null; md.hidden = false;
     var sh = md.querySelector('.sheet'); if (sh) sh.scrollTop = 0;
   }
-  var excoModal = document.getElementById('exco-modal');
-  function exRow(m) {
+  var excoModal = document.getElementById('exco-modal'), exFounderMode = false;
+  function exRefreshParents() {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#ex-rows .ex-row'));
+    var chosen = rows.map(function (r) {
+      var s = r.querySelectorAll('select'), v = s[0] && s[0].value;
+      if (!v) return null;
+      var opt = s[0].options[s[0].selectedIndex];
+      return { id: v, label: (opt ? opt.textContent.split(' · ')[0] : v) + ' (' + ((s[1] && s[1].value) || '') + ')' };
+    }).filter(Boolean);
+    rows.forEach(function (r) {
+      var s = r.querySelectorAll('select'), myId = s[0] && s[0].value, par = r.querySelector('.ex-par');
+      if (!par) return;
+      var cur = par.value || par.getAttribute('data-init') || '';
+      par.textContent = '';
+      var o0 = el('option', null, 'Reports to: Auto'); o0.value = ''; par.appendChild(o0);
+      chosen.forEach(function (c) {
+        if (c.id === myId) return;
+        var o = el('option', null, 'Under: ' + c.label); o.value = c.id; par.appendChild(o);
+      });
+      par.value = cur;
+      par.removeAttribute('data-init');
+    });
+  }
+  function exRow(m, isFounder) {
     var row = el('div', 'ex-row');
     var ms = el('select'); ms.setAttribute('aria-label', 'Member');
     var o0 = el('option', null, 'Pick a member'); o0.value = ''; ms.appendChild(o0);
@@ -22026,38 +22434,69 @@ html.theme-vt::view-transition-new(root) {
     list.forEach(function (x) { var o = el('option', null, (x.name || x.id) + ' · ' + x.id); o.value = x.id; ms.appendChild(o); });
     ms.value = m && m.id || '';
     var ps = el('select'); ps.setAttribute('aria-label', 'Position');
-    var cur = m && m.title || '';
-    POSITIONS.concat(cur && POSITIONS.indexOf(cur) < 0 ? [cur] : []).forEach(function (t) { var o = el('option', null, t); o.value = t; ps.appendChild(o); });
-    ps.value = cur || 'Committee Member';
+    var cur = isFounder ? 'Club Founder' : (m && m.title || '');
+    var posList = isFounder ? ['Club Founder'] : POSITIONS.concat(cur && POSITIONS.indexOf(cur) < 0 ? [cur] : []);
+    posList.forEach(function (t) { var o = el('option', null, t); o.value = t; ps.appendChild(o); });
+    ps.value = cur || (isFounder ? 'Club Founder' : 'Committee Member');
+    if (isFounder) ps.disabled = true;
+    var par = el('select', 'ex-par'); par.setAttribute('aria-label', 'Reports to');
+    if (m && m.parent) par.setAttribute('data-init', m.parent);
+    if (isFounder) par.hidden = true;
+    ms.addEventListener('change', exRefreshParents);
+    ps.addEventListener('change', exRefreshParents);
     var del = el('button', 'cal-ib'); del.type = 'button'; del.setAttribute('aria-label', 'Remove'); del.appendChild(svgIcon('ic-close'));
-    del.addEventListener('click', function () { row.remove(); });
-    row.appendChild(ms); row.appendChild(ps); row.appendChild(del);
+    del.addEventListener('click', function () { row.remove(); exRefreshParents(); });
+    if (isFounder) del.hidden = true;
+    row.appendChild(ms); row.appendChild(ps); row.appendChild(par); row.appendChild(del);
     return row;
+  }
+  function openFounderEdit(x, trigger) {
+    if (!canAdmin()) return;
+    exFounderMode = true;
+    exEdit = x || { id: 'founder', title: 'Club Founder', date: '2024-03-07', members: [] };
+    exImg = null;
+    document.getElementById('ex-title').textContent = 'Club Founder';
+    document.getElementById('ex-name').value = (x && x.title) || 'Club Founder';
+    document.getElementById('ex-date').value = (x && x.date) || '2024-03-07';
+    document.getElementById('ex-file').value = '';
+    var pv = document.getElementById('ex-prev'); pv.hidden = !(x && x.thumb); if (x && x.thumb) pv.src = exFull[x.id] || x.thumb;
+    document.getElementById('ex-pick-t').textContent = x && x.thumb ? 'Change photo' : 'Choose a photo';
+    document.getElementById('ex-addrow').hidden = true;
+    document.getElementById('ex-fill').hidden = true;
+    var rows = document.getElementById('ex-rows'); rows.textContent = '';
+    rows.appendChild(exRow(x && x.members && x.members[0] || null, true));
+    document.getElementById('ex-err').hidden = true;
+    excoModal.returnFocus = trigger || null; excoModal.hidden = false;
   }
   function openExco(x, trigger) {
     if (!canAdmin()) return;
+    exFounderMode = false;
     exEdit = x || null; exImg = null;
-    document.getElementById('ex-title').textContent = x ? 'Edit ExCo' : 'New ExCo';
+    document.getElementById('ex-title').textContent = x ? 'Edit ExCo Term' : 'New ExCo Term';
     document.getElementById('ex-name').value = x ? x.title : '';
     document.getElementById('ex-date').value = x ? x.date || '' : '';
     document.getElementById('ex-file').value = '';
     var pv = document.getElementById('ex-prev'); pv.hidden = !(x && x.thumb); if (x && x.thumb) pv.src = exFull[x.id] || x.thumb;
     document.getElementById('ex-pick-t').textContent = x && x.thumb ? 'Change photo' : 'Choose a photo';
+    document.getElementById('ex-addrow').hidden = false;
+    document.getElementById('ex-fill').hidden = false;
     var rows = document.getElementById('ex-rows'); rows.textContent = '';
-    (x ? x.members || [] : []).forEach(function (m) { rows.appendChild(exRow(m)); });
-    if (!rows.children.length) rows.appendChild(exRow(null));
+    (x ? x.members || [] : []).forEach(function (m) { rows.appendChild(exRow(m, false)); });
+    if (!rows.children.length) rows.appendChild(exRow(null, false));
+    exRefreshParents();
     document.getElementById('ex-err').hidden = true;
     excoModal.returnFocus = trigger || null; excoModal.hidden = false;
     setTimeout(function () { document.getElementById('ex-name').focus(); }, 0);
   }
-  document.getElementById('ex-addrow').addEventListener('click', function () { var r = exRow(null); document.getElementById('ex-rows').appendChild(r); r.querySelector('select').focus(); });
+  document.getElementById('ex-addrow').addEventListener('click', function () { var r = exRow(null, false); document.getElementById('ex-rows').appendChild(r); exRefreshParents(); r.querySelector('select').focus(); });
   document.getElementById('ex-fill').addEventListener('click', function () {
     var rows = document.getElementById('ex-rows'), have = {};
     Array.prototype.forEach.call(rows.querySelectorAll('.ex-row'), function (r) { var v = r.querySelector('select').value; if (v) have[v] = true; else r.remove(); });
     var n = 0;
-    (members || []).filter(function (m) { return m.title && !have[m.id]; }).sort(function (a, b) { return posRank(a.title) - posRank(b.title); }).forEach(function (m) { rows.appendChild(exRow({ id: m.id, name: m.name, title: m.title })); n++; });
+    (members || []).filter(function (m) { return m.title && !have[m.id]; }).sort(function (a, b) { return posRank(a.title) - posRank(b.title); }).forEach(function (m) { rows.appendChild(exRow({ id: m.id, name: m.name, title: m.title }, false)); n++; });
     toast(n ? 'Added ' + n + (n === 1 ? ' member' : ' members') + ' with a position' : 'No more members with a position');
-    if (!rows.children.length) rows.appendChild(exRow(null));
+    if (!rows.children.length) rows.appendChild(exRow(null, false));
+    exRefreshParents();
   });
   document.getElementById('ex-file').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0]; if (!f) return;
@@ -22071,17 +22510,20 @@ html.theme-vt::view-transition-new(root) {
     function fail(m, id) { err.textContent = m; err.hidden = false; if (id) document.getElementById(id).focus(); }
     var title = document.getElementById('ex-name').value.trim(), date = document.getElementById('ex-date').value;
     if (!title) return fail('Type a name for this ExCo.', 'ex-name');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Pick the election date.', 'ex-date');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Pick the date.', 'ex-date');
     var seen = {}, mem = [];
     Array.prototype.forEach.call(document.querySelectorAll('#ex-rows .ex-row'), function (r) {
       var s = r.querySelectorAll('select'), id = s[0].value; if (!id || seen[id]) return; seen[id] = true;
       var m = (members || []).filter(function (x) { return x.id === id; })[0], old = exEdit && (exEdit.members || []).filter(function (x) { return x.id === id; })[0];
-      mem.push({ id: id, name: String((m && m.name) || (old && old.name) || id).slice(0, 60), title: String(s[1].value || 'Committee Member').slice(0, 40) });
+      var par = !exFounderMode && r.querySelector('.ex-par') ? r.querySelector('.ex-par').value : '';
+      var rec = { id: id, name: String((m && m.name) || (old && old.name) || id).slice(0, 60), title: String(exFounderMode ? 'Club Founder' : (s[1].value || 'Committee Member')).slice(0, 40) };
+      if (par && par !== id) rec.parent = par;
+      mem.push(rec);
     });
-    if (!mem.length) return fail('Add at least one member.');
-    if (!canAdmin() || !auth.account) return fail('Only admins can add an ExCo.');
-    var id = exEdit ? exEdit.id : uid();
-    var body = { title: title.slice(0, 80), date: date, thumb: exImg ? exImg.thumb : (exEdit && exEdit.thumb) || '', members: mem.slice(0, 40), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: Date.now() };
+    if (!mem.length) return fail(exFounderMode ? 'Pick the Club Founder.' : 'Add at least one member.');
+    if (!canAdmin() || !auth.account) return fail('Only admins can edit ExCo.');
+    var id = exFounderMode ? 'founder' : (exEdit ? exEdit.id : uid());
+    var body = { title: title.slice(0, 80), date: date, thumb: exImg ? exImg.thumb : (exEdit && exEdit.thumb) || '', members: exFounderMode ? mem.slice(0, 1) : mem.slice(0, 40), by: auth.account.id, byName: String(auth.account.name || '').slice(0, 80), at: Date.now() };
     var save = document.getElementById('ex-save'); save.disabled = true;
     var img = exImg;
     jrSetDoc('exco/' + id, body).then(function () { return img ? jrSetDoc('excoimg/' + id, { img: img.img }) : null; }).then(function () {
