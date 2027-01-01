@@ -2399,6 +2399,8 @@ function renderFund(){
     if(fgT&&fgT!=='__def'&&m.tier!==fgT)return false;
     return true;
   });
+  // paid members first for the month in focus (picked month, else this month), then slip waiting, then the rest
+  {const fk=per.m?fKey(per.m):cm,rk=m=>paidFor(m.id,fk)?0:slipFor(m.id,fk)?1:2,ix=new Map(gridMems.map((m,i)=>[m.id,i]));gridMems.sort((a,b)=>rk(a)-rk(b)||ix.get(a.id)-ix.get(b.id))}
   $('gridTitle').textContent='Payment grid · '+fundYr+(per.m?' ('+M[per.m-1]+')':'');
   if(!elig.length)$('fGrid').innerHTML='<div class="empty">Assign members to a fee category under Fee Categories &amp; Members to start tracking.</div>';
   else if(!gridMems.length)$('fGrid').innerHTML='<div class="empty">No members match this filter.</div>';
