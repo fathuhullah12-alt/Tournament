@@ -1204,7 +1204,7 @@ function normalise(){
   S.members.forEach(m=>{if(!m.from||m.from<FUND_START_YM)m.from=FUND_START_YM});
 }
 if(S)normalise();
-const save=()=>{if(CLOUD){if(!LIVE){toast('Still connecting. Try that again in a second.');return false}if(ROLE==='full')cloudSave();return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{if(CLOUD){if(REAL_ROLE==='full'&&!VISITOR_PREVIEW){cloudSave();return true}if(!LIVE){toast('Still connecting. Try that again in a second.');return false}return true}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const money=v=>{const n=Number(v)||0;return S.cur+' '+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})};
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',type:'expense',budget:0};
 
@@ -3204,28 +3204,62 @@ function fastBoot(){try{
   if(REAL_ROLE==='full'){slipCache=JSON.parse(localStorage.getItem('fund.slips.cache')||'[]');S.slips=slipCache;S.msgs=[];S.sample=false}
   $('brandSub').textContent=ROLE==='full'?'Organizer':'My payments';
   normalise();start();return true}catch(e){S=null;return false}}
-function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;db.doc(path).set(JSON.parse(j)).catch(()=>{delete sent[path]})}
-let cloudSaveDirty=false;
+function writeIfChanged(path,obj){const j=JSON.stringify(obj);if(sent[path]===j)return;sent[path]=j;return db.doc(path).set(JSON.parse(j)).catch(err=>{delete sent[path];console.warn('Fund write failed:',path,err&&err.code,err&&err.message)})}
+let cloudSaveDirty=false,saveInFlight=0,pendingBeforeLive=false;
+function showSaveErr(msg){
+  let b=$('fundSaveErr');
+  if(!msg){if(b)b.remove();return}
+  if(!b){
+    b=document.createElement('div');b.id='fundSaveErr';
+    b.style.cssText='position:sticky;top:0;z-index:90;background:#b91c1c;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.22)';
+    document.body.prepend(b);
+  }
+  b.innerHTML=`<span>${esc(msg)}</span><button type="button" style="background:#fff;color:#b91c1c;border:0;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer" id="fundRetrySave">Retry</button>`;
+  const rb=$('fundRetrySave');if(rb)rb.onclick=()=>{cloudSaveDirty=true;flushCloudSave()};
+}
+function sanitizeFundState(src){
+  const st={...src};delete st.slips;delete st.msgs;delete st.sample;delete st.memberDir;
+  st.club=String(st.club||'').slice(0,120);
+  st.cur=String(st.cur||'MVR').slice(0,12);
+  st.fee=Math.max(0,Math.min(1000000,Number(st.fee)||0));
+  st.bankAcc=String(st.bankAcc||'').slice(0,80);
+  st.bankName=String(st.bankName||'').slice(0,120);
+  st.bankBank=String(st.bankBank||'').slice(0,120);
+  st.apprLimit=Math.max(0,Number(st.apprLimit)||0);
+  return JSON.parse(JSON.stringify(st));
+}
 function flushCloudSave(){
-  if(!cloudSaveDirty||!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
-  cloudSaveDirty=false;clearTimeout(saveT);saveT=null;
-  const st={...S};delete st.slips;delete st.msgs;delete st.sample;
-  const stJson=JSON.stringify(st);
+  if(!cloudSaveDirty||!CLOUD||!db||REAL_ROLE!=='full'||VISITOR_PREVIEW||!S)return;
+  if(!LIVE){pendingBeforeLive=true;return}
+  cloudSaveDirty=false;pendingBeforeLive=false;clearTimeout(saveT);saveT=null;
+  const clean=sanitizeFundState(S);
+  const stJson=JSON.stringify(clean);
   try{localStorage.setItem('fund.state.cache',stJson)}catch(e){}
   lastState=stJson;
-  db.doc('fund/state').set(JSON.parse(stJson)).catch(err=>{
+  saveInFlight++;
+  db.doc('fund/state').set(clean).then(()=>{
+    saveInFlight=Math.max(0,saveInFlight-1);
+    showSaveErr('');
+    if(cloudSaveDirty)flushCloudSave();
+  }).catch(err=>{
+    saveInFlight=Math.max(0,saveInFlight-1);
     cloudSaveDirty=true;
     const code=err&&err.code?` (${err.code})`:'';
-    toast('Could not save Club Fund to database'+code+'. Check your internet.');
+    const hint=err&&err.code==='permission-denied'?' — Make sure your account has Fund access + an ExCo Title in Members, and latest Firestore rules are published.':' — Check your internet and tap Retry.';
+    showSaveErr('Could not save Club Fund to database'+code+hint);
+    toast('Save failed'+code);
   });
-  writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
+  writeIfChanged('fund/public',{club:clean.club,cur:clean.cur,fee:clean.fee,bankAcc:clean.bankAcc,bankName:clean.bankName,bankBank:clean.bankBank,notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});
   prunePaid();
-  S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:m.name,from:m.from||'',fee:memberFee(m),tier:m.tier||'',colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
+  S.members.forEach(m=>writeIfChanged('fundpaid/'+m.id,{name:String(m.name||'').slice(0,80),from:String(m.from||'').slice(0,10),fee:memberFee(m),tier:String(m.tier||'').slice(0,40),colls:collPaidIds(m.id),months:fundTx().filter(t=>t.member===m.id).map(t=>({k:t.month,a:+t.amt,d:t.date,to:t.to||''}))}));
 }
 function cloudSave(){
   cloudSaveDirty=true;
-  try{const st={...S};delete st.slips;delete st.msgs;delete st.sample;localStorage.setItem('fund.state.cache',JSON.stringify(st))}catch(e){}
-  clearTimeout(saveT);saveT=setTimeout(flushCloudSave,350);
+  try{const st=sanitizeFundState(S);localStorage.setItem('fund.state.cache',JSON.stringify(st))}catch(e){}
+  if(!LIVE){pendingBeforeLive=true;return}
+  clearTimeout(saveT);
+  if(saveInFlight>0){saveT=setTimeout(flushCloudSave,180);return}
+  flushCloudSave();
 }
 window.addEventListener('pagehide',flushCloudSave);
 window.addEventListener('beforeunload',flushCloudSave);
@@ -3293,6 +3327,11 @@ function followFull(){
   unsub.push(db.collection('fundslips').onSnapshot(q=>{slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;syncAutoConfirmedSlips();qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot(d=>{
     if(d.metadata.hasPendingWrites)return;
+    // Never overwrite unsaved local edits made during fastBoot or while a save is in flight
+    if(cloudSaveDirty||saveInFlight>0){
+      if(!LIVE){LIVE=true;if(pendingBeforeLive)flushCloudSave()}
+      return;
+    }
     const v=d.exists?d.data():blank();const j=JSON.stringify(v);if(booted&&j===lastState)return;lastState=j;
     try{localStorage.setItem('fund.state.cache',j)}catch(e){}
     S=v;S.slips=slipCache;S.msgs=[];S.sample=false;LIVE=true;normalise();syncClubMembers();syncAutoConfirmedSlips();start();
