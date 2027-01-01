@@ -181,8 +181,8 @@ select option{background:var(--card);color:var(--ink)}
 :root[data-theme=dark] .per select option{background:#102429;color:#ebf4f5}
 input:focus,select:focus,textarea:focus{background-color:var(--card);border-color:var(--aqua);outline:none;box-shadow:0 0 0 3px rgb(46 196 182/.25)}
 input[type=date],input[type=month],input[type=datetime-local],input[type=time]{color-scheme:light dark;color:var(--ink);background-color:var(--soft);border:1px solid var(--line);border-radius:12px;font-family:inherit;cursor:pointer}
-:root[data-theme=light] input[type=date],:root[data-theme=light] input[type=month],:root[data-theme=light] input[type=datetime-local],:root[data-theme=light] input[type=time]{color-scheme:light}
-:root[data-theme=dark] input[type=date],:root[data-theme=dark] input[type=month],:root[data-theme=dark] input[type=datetime-local],:root[data-theme=dark] input[type=time]{color-scheme:dark}
+:root[data-theme=light] input[type=date],:root[data-theme=light] input[type=month],:root[data-theme=light] input[type=datetime-local],:root[data-theme=light] input[type=time],:root[data-theme=light] select{color-scheme:light}
+:root[data-theme=dark] input[type=date],:root[data-theme=dark] input[type=month],:root[data-theme=dark] input[type=datetime-local],:root[data-theme=dark] input[type=time],:root[data-theme=dark] select{color-scheme:dark}
 .dp-ov{position:fixed;inset:0;z-index:80;background:rgb(4 18 22/.52);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
 .dp-ov.on{opacity:1;visibility:visible;pointer-events:auto}
 .dp-ov.is-closing{opacity:0;pointer-events:none;transition:opacity .16s ease,visibility .16s ease}
@@ -214,8 +214,30 @@ input[type=date],input[type=month],input[type=datetime-local],input[type=time]{c
 .dp-days button.is-tod{border-color:var(--aqua)}
 .dp-days button:disabled,.dp-months button:disabled{opacity:.3;cursor:not-allowed}
 .dp-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.dp-months button{height:44px;background:var(--soft)}
+.dp-months button{height:48px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dp-months button.is-paid{opacity:.58;background:color-mix(in srgb,var(--inc) 12%,var(--soft));border-color:color-mix(in srgb,var(--inc) 35%,transparent);color:var(--inc);cursor:not-allowed}
+.dp-months button.is-paid small{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1}
 .dp-ft{display:flex;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line)}
+/* Custom App-Themed Select Picker */
+.cs-ov{position:fixed;inset:0;z-index:85;background:rgb(4 18 22/.52);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+.cs-ov.on{opacity:1;visibility:visible;pointer-events:auto}
+.cs-ov.is-closing{opacity:0;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}
+.cs-box{width:min(380px,100%);max-height:78vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px rgb(0 0 0/.38);display:flex;flex-direction:column;gap:10px;opacity:0;transform:scale(.94) translate3d(0,14px,0);transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .24s cubic-bezier(.34,1.32,.64,1)}
+.cs-ov.on .cs-box{opacity:1;transform:none}
+.cs-ov.is-closing .cs-box{opacity:0;transform:scale(.95) translate3d(0,8px,0);transition:opacity .14s ease,transform .15s ease}
+.cs-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cs-hdr b{font-size:16px;font-weight:700;color:var(--ink)}
+.cs-x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.cs-srch{width:100%;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;outline:none}
+.cs-srch:focus{border-color:var(--sea2);background:var(--card)}
+.cs-list{overflow:auto;display:grid;gap:4px;max-height:52vh;padding-right:2px}
+.cs-opt{width:100%;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);font:500 14px/1.3 inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:background .12s,border-color .12s,transform .12s}
+.cs-opt:hover{background:var(--soft);border-color:var(--line)}
+.cs-opt:active{transform:scale(.98)}
+.cs-opt.is-sel{background:color-mix(in srgb,var(--sea2) 14%,var(--soft));border-color:color-mix(in srgb,var(--sea2) 45%,transparent);color:var(--sea2);font-weight:700}
+.cs-opt .cs-ck{width:18px;height:18px;flex:none;color:var(--sea2)}
+.cs-opt:disabled{opacity:.4;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.cs-ov,.cs-box,.cs-ov.is-closing,.cs-ov.is-closing .cs-box{transition:none!important}}
 input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator,input[type=datetime-local]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.72;padding:3px;border-radius:6px;transition:opacity .15s,background .15s}
 input[type=date]::-webkit-calendar-picker-indicator:hover,input[type=month]::-webkit-calendar-picker-indicator:hover,input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;background:color-mix(in srgb,var(--aqua) 18%,transparent)}
 :root[data-theme=dark] input[type=date]::-webkit-calendar-picker-indicator,:root[data-theme=dark] input[type=month]::-webkit-calendar-picker-indicator,:root[data-theme=dark] input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(.88) hue-rotate(140deg) saturate(1.2)}
@@ -2887,6 +2909,18 @@ $('slipForm').onsubmit=async e=>{e.preventDefault();
   const s={id:uid(),member:mem.id,to:$('sTo').value,from:$('sFrom').value,n:nVal,amt:amtVal,date:$('sDate').value,img:null,note:$('sNote').value.trim(),status:'pending',at:stamp()};
   if(cf){s.coll=cf.id;s.collName=cf.name;s.from=curYM();s.n=1}
   if(!s.from||!s.date||!(s.amt>0)){$('slipMsg').textContent='Fill in the month, date and amount.';return}
+  if(!cf){
+    const paidHit=[];
+    for(let i=0;i<s.n;i++){const mk=addMonths(s.from,i);if(paidFor(mem.id,mk))paidHit.push(ymLabel(mk))}
+    if(paidHit.length){
+      const nextU=nextUnpaidYM(mem.id);
+      if(nextU)$('sFrom').value=nextU;
+      slipTotal(true);
+      $('slipMsg').textContent=`${paidHit.join(', ')} already paid for ${mem.name}. Starting month moved to ${ymLabel(nextU||s.from)}.`;
+      toast('Already paid month cannot be selected');
+      return;
+    }
+  }
   const f=$('sImg').files[0];
   if(!f){$('slipMsg').textContent='Add the slip photo or screenshot first.';$('sImg').closest('.drop').classList.add('need');setTimeout(()=>$('sImg').closest('.drop').classList.remove('need'),1600);return}
   if(f){try{s.img=await shrink(f)}catch(err){$('slipMsg').textContent='That file could not be read as an image. Try a photo or screenshot (JPG or PNG).';return}}
@@ -3515,18 +3549,31 @@ if(CLOUD)cloudBoot();else start();
       setTimeout(apply,95);
     }else apply();
   }
+  function monthTargetMemberId(inp){
+    if(!inp)return '';
+    if(inp.id==='pFrom')return $('pMem')?$('pMem').value:'';
+    if(inp.id==='sFrom'){
+      if(CLOUD&&ME)return (forOther&&oId)?oId:ME.id;
+      return $('sMem')?$('sMem').value:'';
+    }
+    return '';
+  }
   function buildInner(){
     const min=target.getAttribute('min')||'',max=target.getAttribute('max')||'',cur=target.value||'',td=today();
     if(mode==='month'){
+      const mid=monthTargetMemberId(target);
+      const nextFree=mid?nextUnpaidYM(mid):(min&&defaultFundYM()<min?min:defaultFundYM());
       const cells=M.map((mn,i)=>{
-        const ym=vy+'-'+pad(i+1),dis=(min&&ym<min.slice(0,7))||(max&&ym>max.slice(0,7));
-        return `<button type="button" class="${cur===ym?'is-sel':''}" data-dpv="${ym}"${dis?' disabled':''}>${mn}</button>`;
+        const ym=vy+'-'+pad(i+1);
+        const isPaid=!!(mid&&paidFor(mid,ym));
+        const dis=isPaid||(min&&ym<min.slice(0,7))||(max&&ym>max.slice(0,7));
+        return `<button type="button" class="${!isPaid&&cur===ym?'is-sel':''}${isPaid?' is-paid':''}" data-dpv="${ym}"${dis?' disabled':''}><span>${mn}</span>${isPaid?'<small>Paid</small>':''}</button>`;
       }).join('');
       return {
         title:String(vy),
         nav:'<button type="button" data-dpy="-1" aria-label="Previous year">‹</button><button type="button" data-dpy="1" aria-label="Next year">›</button>',
         grid:`<div class="dp-months">${cells}</div>`,
-        foot:`<button type="button" class="btn sm" data-dpv="${min&&defaultFundYM()<min?min:defaultFundYM()}">Jan 2027 / Current</button><button type="button" class="btn sm" data-dpx>Close</button>`
+        foot:`<button type="button" class="btn sm" data-dpv="${nextFree}">${mid?'Next unpaid':'Jan 2027 / Current'}</button><button type="button" class="btn sm" data-dpx>Close</button>`
       };
     }
     const first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate();
@@ -3583,6 +3630,87 @@ if(CLOUD)cloudBoot();else start();
     if(!inp||inp.disabled||inp.readOnly)return;
     e.preventDefault();inp.blur();openFor(inp);
   });
+})();
+
+/* Custom App-Themed Select Picker (matches NPRC light & dark themes for all dropdowns) */
+(function(){
+  const ov=document.createElement('div');ov.className='cs-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.appendChild(ov);
+  let target=null,closeT=null,q='';
+  function close(){
+    if(!ov.classList.contains('on'))return;
+    ov.classList.add('is-closing');ov.classList.remove('on');
+    clearTimeout(closeT);closeT=setTimeout(()=>{ov.classList.remove('is-closing');target=null;q=''},170);
+  }
+  function titleFor(sel){
+    if(sel.getAttribute('aria-label'))return sel.getAttribute('aria-label');
+    const lbl=sel.closest('label');
+    if(lbl){
+      const txt=Array.from(lbl.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();
+      if(txt)return txt;
+    }
+    return 'Select option';
+  }
+  function draw(){
+    if(!target)return;
+    const opts=Array.from(target.options||[]);
+    const showSearch=opts.length>=7;
+    const s=q.trim().toLowerCase();
+    const filtered=opts.filter(o=>!s||String(o.textContent||'').toLowerCase().includes(s));
+    const listHtml=filtered.map(o=>{
+      const sel=o.value===target.value;
+      return `<button type="button" class="cs-opt${sel?' is-sel':''}" data-csv="${esc(o.value)}"${o.disabled?' disabled':''}><span>${esc(o.textContent)}</span>${sel?'<svg class="cs-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</button>`;
+    }).join('')||'<div class="empty" style="padding:18px">No matching options.</div>';
+    const existingList=ov.querySelector('.cs-list');
+    if(existingList&&ov.classList.contains('on')){
+      existingList.innerHTML=listHtml;
+      return;
+    }
+    ov.innerHTML=`<div class="cs-box">
+      <div class="cs-hdr"><b>${esc(titleFor(target))}</b><button type="button" class="cs-x" data-csx aria-label="Close">${ic('x')}</button></div>
+      ${showSearch?`<input type="search" class="cs-srch" id="csSrch" value="${esc(q)}" placeholder="Search…" autocomplete="off">`:''}
+      <div class="cs-list">${listHtml}</div>
+    </div>`;
+    const sr=ov.querySelector('#csSrch');
+    if(sr){sr.oninput=e=>{q=e.target.value;draw()};setTimeout(()=>sr.focus(),60)}
+  }
+  function openFor(sel){
+    if(!sel||sel.disabled||!sel.options||!sel.options.length)return;
+    clearTimeout(closeT);ov.classList.remove('is-closing');
+    target=sel;q='';draw();
+    requestAnimationFrame(()=>{
+      ov.classList.add('on');
+      const act=ov.querySelector('.cs-opt.is-sel');
+      if(act)try{act.scrollIntoView({block:'center'})}catch(_){}
+    });
+  }
+  ov.addEventListener('click',e=>{
+    if(e.target===ov||e.target.closest('[data-csx]')){close();return}
+    const opt=e.target.closest('.cs-opt');
+    if(opt&&!opt.disabled&&target){
+      const t=target,val=opt.dataset.csv;
+      t.value=val;
+      t.dispatchEvent(new Event('input',{bubbles:true}));
+      t.dispatchEvent(new Event('change',{bubbles:true}));
+      try{if(navigator.vibrate)navigator.vibrate(5)}catch(_){}
+      close();
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&ov.classList.contains('on')){close();return}
+    const sel=e.target&&e.target.tagName==='SELECT'?e.target:null;
+    if(sel&&(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')){e.preventDefault();openFor(sel)}
+  });
+  let lastOpenAt=0;
+  function handleSelectTrigger(e){
+    const sel=e.target.closest('select');
+    if(!sel||sel.disabled||sel.multiple)return;
+    e.preventDefault();sel.blur();
+    const now=Date.now();if(now-lastOpenAt<260)return;lastOpenAt=now;
+    openFor(sel);
+  }
+  document.addEventListener('mousedown',handleSelectTrigger);
+  document.addEventListener('click',handleSelectTrigger);
+  document.addEventListener('touchstart',handleSelectTrigger,{passive:false});
 })();
 }
 </script>
