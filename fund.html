@@ -1224,7 +1224,7 @@ function normalise(){
   for(const k of ['members','slips','msgs','colls','notices','pend','feeTiers'])if(!Array.isArray(S[k]))S[k]=[];
   if(S.apprLimit==null)S.apprLimit=0;
   if(!S.cats.some(c=>c.id==='coll'))S.cats.push({id:'coll',name:'One-off collections',type:'income',budget:0});
-  if(S.fee==null)S.fee=500;
+  if(S.fee==null)S.fee=500;if(!S.cur)S.cur='MVR';if(!S.club)S.club='Club';
   if(!S.cats.some(c=>c.id==='fund'))S.cats.unshift({id:'fund',name:'Monthly member fund',type:'income',budget:0});
   if(!S.cats.some(c=>c.type==='expense')){
     S.cats.push({id:'events',name:'Events',type:'expense',budget:0},{id:'equip',name:'Equipment',type:'expense',budget:0},{id:'venue',name:'Venue & facilities',type:'expense',budget:0},{id:'general',name:'General expenses',type:'expense',budget:0});
