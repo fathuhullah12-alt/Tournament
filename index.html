@@ -6587,7 +6587,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.120</span>
+    <span class="site-ver">Version 2.9.121</span>
   </div>
 </footer>
 
@@ -20197,7 +20197,7 @@ html.theme-vt::view-transition-new(root) {
   function sendJoinCode(x, old) {
     var code = old || newCode(), me = auth.account ? auth.account.name : '';
     var club = prefs.name || 'our club';
-    var text = 'Hello ' + (x.name || '').split(' ')[0] + ', this is ' + club + '. Your ' + (x.reset ? 'password reset' : 'sign-up') + ' code is ' + code + '. Type it on the site to finish (ID ' + x.id + '). Do not share this code.';
+    var text = 'Hello ' + String(x.name || 'Member').trim() + ', this is ' + club + '. Your ' + (x.reset ? 'password reset' : 'sign-up') + ' code is ' + code + '. Type it on the site to finish (ID ' + x.id + '). Do not share this code.';
     // Open WhatsApp straight from the tap so the phone does not block it
     window.open('https://wa.me/' + waDigits(x.phone) + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
     var jc = { code: code, at: new Date().toISOString(), by: me }; if (x.uid) jc.uid = x.uid; // the code only works for the login that asked
@@ -21184,7 +21184,7 @@ html.theme-vt::view-transition-new(root) {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
       fFr.setAttribute('allow', 'publickey-credentials-get *; publickey-credentials-create *');
-      fFr.src = 'fund.html?embed=1&v=59' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=61' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -23529,14 +23529,14 @@ html.theme-vt::view-transition-new(root) {
       if (bdays.some(function (b) { return b.id === auth.account.id; })) return;
       if (document.querySelector('.modal:not([hidden]), .ov.on, .fbp-card, .bdp-card')) return;
       bdPromptShown = true;
-      var first = String(auth.account.name || 'Member').trim().split(/\s+/)[0];
+      var fullName = String(auth.account.name || 'Member').trim();
       var card = document.createElement('div');
       card.className = 'fbp-card bdp-card';
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-label', 'Set your birthday');
       card.innerHTML = '<div class="fbp-top">'
         + '<span class="fbp-ic" aria-hidden="true">' + BDAY_CAKE_SVG + '</span>'
-        + '<div class="fbp-tx"><strong>' + esc("When's your birthday, " + first + '?') + '</strong>'
+        + '<div class="fbp-tx"><strong>' + esc("When's your birthday, " + fullName + '?') + '</strong>'
         + '<small>Add your day &amp; month so NPRC can celebrate you in the app and send you a birthday wish.</small></div>'
         + '<button type="button" class="fbp-x" data-bdp-no aria-label="Dismiss"><svg class="i" style="width:16px;height:16px"><use href="#ic-close"/></svg></button>'
         + '</div>'
@@ -24506,7 +24506,7 @@ html.theme-vt::view-transition-new(root) {
   function renderAdmin() {
     if (!isSiteAdmin()) return;
     adFollowFund();
-    var me = auth.account ? (auth.account.name || '').split(' ')[0] : '';
+    var me = auth.account ? String(auth.account.name || '').trim() : '';
     var d = new Date();
     document.getElementById('ad-date').textContent = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' · ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
     document.getElementById('ad-hi').textContent = (me ? 'Hi ' + me + '. ' : '') + 'Everything you look after, in one place.';
@@ -25060,7 +25060,7 @@ html.theme-vt::view-transition-new(root) {
         if (box.hidden) return;
         var wait = Math.max(0, 600 - (Date.now() - t0)); // let the ring turn at least once
         document.getElementById('wfx-name').textContent = prefs.name || 'Welcome';
-        document.getElementById('wfx-hi').textContent = hi || ('Welcome, ' + String(name || '').split(' ')[0]);
+        document.getElementById('wfx-hi').textContent = hi || ('Welcome, ' + String(name || '').trim());
         later(function () {
           box.classList.add('is-ok'); document.getElementById('wfx-msg').textContent = 'Done';
           later(function () { box.classList.add('is-waves'); }, 650);
@@ -25143,7 +25143,7 @@ html.theme-vt::view-transition-new(root) {
       return fbLoadAccount(fb.auth.currentUser).then(function () {
         btn.disabled = false; fb.busy = false; btn.classList.remove('is-busy');
         authModal.hidden = true;
-        wfx.done(auth.account.name, how === 'new' ? 'Welcome to the club, ' + auth.account.name.split(' ')[0] : how === 'in' ? 'Welcome back, ' + auth.account.name.split(' ')[0] : '');
+        wfx.done(auth.account.name, how === 'new' ? 'Welcome to the club, ' + String(auth.account.name || '').trim() : how === 'in' ? 'Welcome back, ' + String(auth.account.name || '').trim() : '');
         toast(how === 'owner' ? 'Your site is set up, and you are its admin.'
           : how === 'reset' ? 'New password saved. Signed in as ' + auth.account.name
           : 'Signed in as ' + auth.account.name);
@@ -25696,7 +25696,7 @@ html.theme-vt::view-transition-new(root) {
       var st = readState(), ym = curYm();
       if (st.lastSubmittedMonth === ym || st.lastMonth === ym) return;
       shownThisSession = true;
-      var firstName = String(auth.account.name || 'Member').trim().split(/\s+/)[0];
+      var firstName = String(auth.account.name || 'Member').trim();
       var moName = MO_NAMES[new Date().getMonth()] || 'this month';
       var title = reason === 'paid'
         ? ('Thanks for keeping up, ' + firstName + '!')

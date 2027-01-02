@@ -2297,8 +2297,8 @@ document.addEventListener('click',async e=>{
     if(!CLOUD||!firebase.auth().currentUser){toast('Sign in as Admin/Staff to send SMS.');return}
     const fee=memberFee(m),od=overdueData().byMem.find(x=>x.m.id===m.id),mk=s1.dataset.remm||'';
     const monthsTxt=od&&od.missed.length?od.missed.map(ymLabel).join(', '):(mk?ymLabel(mk):ymLabel(defaultFundYM()));
-    const dueAmt=od&&od.missed.length?od.amt:fee,first=String(m.name||'Member').split(' ')[0];
-    const msg=`Assalamu Alaikum ${first}, reminder from ${S.club||'NPRC'}: your Club Fund for ${monthsTxt} (${money(dueAmt)}) is due.${payToLine()}${showFundLink()?` Upload slip: ${location.origin}${location.pathname}`:' Please send your transfer slip once paid.'}`;
+    const dueAmt=od&&od.missed.length?od.amt:fee,fullName=String(m.name||'Member').trim();
+    const msg=`Assalamu Alaikum ${fullName}, reminder from ${S.club||'NPRC'}: your Club Fund for ${monthsTxt} (${money(dueAmt)}) is due.${payToLine()}${showFundLink()?` Upload slip: ${location.origin}${location.pathname}`:' Please send your transfer slip once paid.'}`;
     openSmsConfirm(m,num,msg,async(finalTxt)=>{
       const tok=await firebase.auth().currentUser.getIdToken();
       const res=await fetch('https://nprc-otp.alippalheys-moviebox.workers.dev/sms/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({recipients:[num],body:finalTxt})});
@@ -2316,9 +2316,9 @@ document.addEventListener('click',async e=>{
     const mk=r1.dataset.remm||'';
     const monthsTxt=od&&od.missed.length?od.missed.map(ymLabel).join(', '):(mk?ymLabel(mk):ymLabel(defaultFundYM()));
     const dueAmt=od&&od.missed.length?od.amt:fee;
-    const first=String(m.name||'Member').split(' ')[0];
+    const fullName=String(m.name||'Member').trim();
     const linkTxt=showFundLink()?`Please upload your BML/MIB transfer slip here: ${location.origin}${location.pathname}`:'Please send your BML/MIB transfer slip once transferred.';
-    const msg=`Assalamu Alaikum ${first},\n\nFriendly reminder from ${S.club||'Noonu Police Recreation Club'}: your Club Fund dues for ${monthsTxt} (${money(dueAmt)}) are overdue (due by the 8th of each month).${payToLine()}\n\n${linkTxt}\nThank you!`;
+    const msg=`Assalamu Alaikum ${fullName},\n\nFriendly reminder from ${S.club||'Noonu Police Recreation Club'}: your Club Fund dues for ${monthsTxt} (${money(dueAmt)}) are overdue (due by the 8th of each month).${payToLine()}\n\n${linkTxt}\nThank you!`;
     const ph=String(m.phone||'').replace(/\D/g,'');
     const waNum=ph?(ph.length===7?'960'+ph:ph):'';
     m.lastNotified={via:'WhatsApp',at:stamp(),by:ME?ME.name:''};
@@ -3361,7 +3361,7 @@ function renderMe(){
     $('meHero').innerHTML=`
       <div>
         <small>Member ID ${esc(ME.id)} · ${money(myFee)}/month · Due 8th of each month</small>
-        <h2>Hello, ${esc(ME.name.split(' ')[0])}</h2>
+        <h2>Hello, ${esc(String(ME.name||'Member').trim())}</h2>
         <small>${owe?owe+' month'+(owe===1?'':'s')+' due ('+money(owe*myFee)+')'+(isPastDueMonth(refM)?' · Past 8th due date':''):'All caught up · No overdue dues'}</small>
       </div>
       <div class="me-hero-stats">
