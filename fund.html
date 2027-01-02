@@ -409,7 +409,7 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-ed{border-radius:4px;padding:0 3px;cursor:text;transition:background .15s,outline-color .15s}
 .of-ed:hover{background:#fff8df;outline:1px dashed #c89b2b}
 .of-ed:focus{background:#fff4cc;outline:1.5px solid #2b4a86}
-.of-ul{list-style:none;margin:12px 0 18px;padding:0 18px;display:grid;gap:7px}
+.of-ul{list-style:none;margin:14px auto 20px;padding:0 12px;width:fit-content;max-width:100%;display:grid;gap:7px}
 .of-ul li{position:relative;padding-inline-start:18px;font-size:14.5px;color:#141b3a;line-height:1.75}
 .of-ul li::before{content:"";position:absolute;inset-inline-start:0;top:.72em;width:7px;height:7px;border-radius:50%;background:#141b3a;box-shadow:0 0 0 2px rgba(242,199,92,.65)}
 .of-ul .of-sn{color:#4a5d82;font-weight:500;margin-inline-start:4px}
@@ -2742,7 +2742,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
       <div class="of-title"><h2>${titleHtml}</h2></div>
       <p class="of-para">${introHtml}</p>
       ${unpaidList.length?`<ul class="of-ul">
-        ${unpaidList.map(mm=>`<li><b>${esc(dv?(mm.nameDv||mm.name):mm.name)}</b> <span class="of-sn">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
+        ${unpaidList.map(mm=>`<li><b>${esc(dv?(mm.nameDv||mm.name):mm.name)}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
       </ul>`:`<div class="of-closing"><span>${dv?`${edNum(y)} ${esc(moName)} މަހުގެ ޗަންދާ ހުރިހާ މެމްބަރުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${esc(moName)} ${edNum(y)}.`}</span></div>`}
       <p class="of-para">${closeHtml}</p>
       <div class="of-sigs one">
