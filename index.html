@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.setAttribute('data-theme',t);if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)r.classList.add('is-dark')}catch(e){}r.classList.add('booting');setTimeout(function(){r.classList.remove('booting')},2500)})();</script>
+<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.setAttribute('data-theme',t);if(t?(t==='dark'||t==='club'):matchMedia('(prefers-color-scheme: dark)').matches)r.classList.add('is-dark')}catch(e){}r.classList.add('booting');setTimeout(function(){r.classList.remove('booting')},2500)})();</script>
 <style>html.booting body{visibility:hidden}.rej-bn{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:12px;row-gap:10px;align-items:start;margin:0 0 14px;padding:12px 12px 12px 14px;border-radius:16px;background:#fdecea;border:1px solid #f3b8b1;color:#5c1a14}.rej-bn[hidden]{display:none}.rej-ic{width:34px;height:34px;border-radius:50%;background:#d0453a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}.rej-tx{display:flex;flex-direction:column;gap:3px;line-height:1.3;padding-top:2px}.rej-tx b{font-size:15px}.rej-tx small{font-size:13px;opacity:.85}.rej-go{grid-column:2;justify-self:start;background:#d0453a!important;border-color:#d0453a!important;color:#fff!important}.rej-x{grid-column:3;grid-row:1;border:0;background:none;color:inherit;font-size:22px;line-height:1;padding:2px 4px;cursor:pointer;opacity:.6}
 html.is-dark .rej-bn{background:#3a1714;border-color:#6e2a24;color:#ffd9d4}
 </style>
@@ -76,7 +76,7 @@ html.is-dark .rej-bn{background:#3a1714;border-color:#6e2a24;color:#ffd9d4}
 }
 /* Light theme: follows the device unless the viewer picks one with the toggle */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
+  :root:not([data-theme="dark"]):not([data-theme="club"]) {
     color-scheme: light;
     --brand-accent: #1f4f99;
   --bg: #e6effa;
@@ -157,6 +157,97 @@ html.is-dark .rej-bn{background:#3a1714;border-color:#6e2a24;color:#ffd9d4}
   --field: #f6f8f7;
   --teal-ring: rgba(47, 122, 121, .18);
 }
+/* NPRC Club theme: Midnight Police Navy, Ceremonial Gold & Noonu Ocean Wave */
+:root[data-theme="club"] {
+  color-scheme: dark;
+  --brand-accent: #f5d27a;
+  --bg: #121a38;
+  --bg-raised: #1a254d;
+  --card: #18234a;
+  --card-glow: rgba(245, 210, 122, .22);
+  --neon: #58acde;
+  --neon-line: rgba(88, 172, 222, .28);
+  --neon-head: #ffffff;
+  --neon-text: none;
+  --neon-line-hi: rgba(245, 210, 122, .52);
+  --neon-shadow: 0 10px 28px -16px rgba(6, 12, 34, .75);
+  --neon-shadow-hi: 0 14px 34px -14px rgba(88, 172, 222, .35);
+  --neon-wash: radial-gradient(120% 80% at 100% 0%, rgba(88, 172, 222, .12), transparent 58%);
+  --card-shadow: 0 4px 20px -10px rgba(6, 10, 28, .68);
+  --chip: #223263;
+  --seg-on: #2a3e7a;
+  --line: rgba(147, 197, 253, .18);
+  --line-soft: rgba(147, 197, 253, .11);
+  --line-hover: rgba(245, 210, 122, .45);
+  --fg: #f4f7ff;
+  --fg-muted: #adc2e6;
+  --fg-dim: #7f97c4;
+  --teal: #f2c75c;
+  --teal-hover: #ffe08a;
+  --on-teal: #141b3a;
+  --green-fg: #5dd389;
+  --green-bg: rgba(58, 163, 91, .2);
+  --amber-fg: #f5d27a;
+  --amber-bg: rgba(245, 210, 122, .16);
+  --blue-fg: #7cc8f5;
+  --blue-bg: rgba(88, 172, 222, .18);
+  --rose-fg: #ff9d8e;
+  --rose-bg: rgba(235, 95, 85, .18);
+  --live: #ff8a73;
+  --backdrop: rgba(8, 12, 28, .78);
+  --gold: #f5d27a;
+  --field: #0f1630;
+  --teal-ring: rgba(245, 210, 122, .35);
+}
+:root[data-theme="club"] body {
+  background:
+    radial-gradient(90% 55% at 0% 0%, rgba(88, 172, 222, .24) 0%, transparent 58%),
+    radial-gradient(70% 45% at 100% 100%, rgba(58, 163, 91, .14) 0%, transparent 56%),
+    linear-gradient(155deg, #0d132b 0%, #141b3a 42%, #1d2f61 100%);
+  background-attachment: fixed;
+}
+:root[data-theme="club"] .site-header {
+  background: rgba(16, 23, 52, .84);
+  border-bottom-color: rgba(245, 210, 122, .22);
+}
+:root[data-theme="club"] .bnav {
+  background: rgba(16, 23, 52, .9);
+  border-top-color: rgba(245, 210, 122, .22);
+}
+:root[data-theme="club"] .btn:not(.btn-ghost):not(.danger-btn):not(.rej-go) {
+  background: linear-gradient(180deg, #ffe08a, #f2c75c);
+  color: #141b3a;
+  font-weight: 700;
+  box-shadow: 0 6px 20px -6px rgba(242, 199, 92, .55), 0 0 0 1px rgba(88, 172, 222, .28);
+}
+:root[data-theme="club"] .btn:not(.btn-ghost):not(.danger-btn):not(.rej-go):hover {
+  background: linear-gradient(180deg, #ffeaad, #f5d27a);
+  box-shadow: 0 8px 24px -6px rgba(245, 210, 122, .7), 0 0 0 1px rgba(88, 172, 222, .45);
+}
+:root[data-theme="club"] .theme-btn#theme-btn {
+  border-color: rgba(245, 210, 122, .55);
+  color: #f5d27a;
+  background: rgba(245, 210, 122, .12);
+  box-shadow: 0 0 14px -4px rgba(245, 210, 122, .55);
+}
+.theme-btn.is-holding {
+  border-color: #f5d27a !important;
+  color: #f5d27a !important;
+  box-shadow: 0 0 0 4px rgba(245, 210, 122, .35) !important;
+  transform: scale(.93);
+  transition: transform .15s, box-shadow .18s, border-color .18s;
+}
+:root[data-theme="club"] .act-it.k-club .act-time { color: #f5d27a; }
+:root[data-theme="club"] .act-it.k-event .act-time { color: #7cc8f5; }
+:root[data-theme="club"] .ci-res.ok, :root[data-theme="club"] .mv-ok { color: #5dd389; }
+:root[data-theme="club"] .ci-res.warn { color: #f5d27a; }
+:root[data-theme="club"] .ci-res.bad, :root[data-theme="club"] .mv-bad { color: #ff9d8e; }
+:root[data-theme="club"] .lp-grid { --tca: var(--tca-d); }
+:root[data-theme="club"] .standings .st-pts b { color: #f5d27a; }
+:root[data-theme="club"] .yc-st.st-done, :root[data-theme="club"] .ph-done-pill { color: #5dd389; }
+:root[data-theme="club"] .skel-card { --sk-hi: color-mix(in oklab, var(--bg-raised) 74%, #58acde 26%); }
+:root[data-theme="club"] .ext-node.is-founder .ext-role { color: #f5d27a; }
+:root[data-theme="club"] select option { background: #141b3a; color: #f4f7ff; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -1124,7 +1215,7 @@ section.block { padding-block: 48px 8px; }
 .card-wm { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .card-wm svg.i { position: absolute; right: -34px; bottom: -34px; width: 190px; height: 190px; color: var(--fg); opacity: .055; stroke-width: 1.2; transform: rotate(-14deg); }
 :root[data-theme="light"] .card-wm svg.i { opacity: .07; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .card-wm svg.i { opacity: .07; } }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]):not([data-theme="club"]) .card-wm svg.i { opacity: .07; } }
 .field.hide-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
 .hide-row > div { display: grid; gap: 2px; }
 .hide-row .hint { margin: 0; }
@@ -5633,7 +5724,7 @@ html.theme-vt::view-transition-new(root) {
     <button class="btn hdr-new" type="button" data-new data-admin aria-label="New tournament" data-tip="New tournament"><svg class="i"><use href="#ic-plus"/></svg><span>New tournament</span></button>
     <button class="theme-btn hdr-search" type="button" id="search-btn" aria-label="Search" title="Search"><svg class="i"><use href="#ic-search"/></svg></button>
     <button class="account-btn signed-out" type="button" id="account-btn">Sign in</button>
-    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg></button>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode" title="Tap: Light/Dark · Hold: NPRC Club theme"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg></button>
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#ic-menu"/></svg></button>
   </div>
 </header>
@@ -6023,11 +6114,12 @@ html.theme-vt::view-transition-new(root) {
       <div class="pref-group">
         <h2><span class="pg-ic"><svg class="i" aria-hidden="true"><use href="#ic-sun"/></svg></span>Appearance</h2>
         <div class="pref-row">
-          <div><strong>Theme</strong><small>System follows your phone or computer setting.</small></div>
+          <div><strong>Theme</strong><small>System follows your device. Tip: press &amp; hold the header theme button anytime for NPRC Club.</small></div>
           <div class="segmented" role="group" aria-label="Theme" id="p-theme">
             <button type="button" data-theme-pick="system">System</button>
             <button type="button" data-theme-pick="light">Light</button>
             <button type="button" data-theme-pick="dark">Dark</button>
+            <button type="button" data-theme-pick="club">Club</button>
           </div>
         </div>
       </div>
@@ -6465,7 +6557,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.116</span>
+    <span class="site-ver">Version 2.9.117</span>
   </div>
 </footer>
 
@@ -8116,15 +8208,19 @@ html.theme-vt::view-transition-new(root) {
   try { var savedTheme = localStorage.getItem('theme'); if (savedTheme) root.setAttribute('data-theme', savedTheme); } catch (e) {}
   function isDark() {
     var t = root.getAttribute('data-theme');
-    return t ? t === 'dark' : darkQuery.matches;
+    return t ? (t === 'dark' || t === 'club') : darkQuery.matches;
   }
   function syncTheme() {
+    var t = root.getAttribute('data-theme') || '';
     var dark = isDark();
     root.classList.toggle('is-dark', dark);
-    themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    root.classList.toggle('is-club', t === 'club');
+    themeBtn.setAttribute('aria-label', t === 'club' ? 'NPRC Club theme active — tap for light mode' : (dark ? 'Switch to light mode (hold for Club theme)' : 'Switch to dark mode (hold for Club theme)'));
+    var metaTc = document.querySelector('meta[name="theme-color"]');
+    if (metaTc) metaTc.setAttribute('content', t === 'club' ? '#141b3a' : (dark ? '#121817' : '#e6effa'));
     // The club fund opens inside the site: switch its colours at the same moment
     var ff = document.getElementById('fund-frame');
-    if (ff && ff.contentWindow && ff.getAttribute('src')) try { ff.contentWindow.postMessage({ type: 'nprc-theme', theme: root.getAttribute('data-theme') || '' }, location.origin !== 'null' ? location.origin : '*'); } catch (e) {}
+    if (ff && ff.contentWindow && ff.getAttribute('src')) try { ff.contentWindow.postMessage({ type: 'nprc-theme', theme: t }, location.origin !== 'null' ? location.origin : '*'); } catch (e) {}
   }
   function runThemeTransition(ev, applyFn) {
     var flipBtn = function () {
@@ -8178,7 +8274,45 @@ html.theme-vt::view-transition-new(root) {
     else if (!thumb.classList.contains('is-ready')) thumb.classList.add('is-ready');
   }
   window.__syncSegThumb = syncSegThumb;
+  var themeHoldTimer = null, themeHoldFired = false, themeHoldSuppressClick = false;
+  function clearThemeHold() {
+    clearTimeout(themeHoldTimer);
+    themeHoldTimer = null;
+    themeBtn.classList.remove('is-holding');
+  }
+  themeBtn.addEventListener('pointerdown', function (ev) {
+    if (ev.button && ev.button !== 0) return;
+    themeHoldFired = false;
+    themeHoldSuppressClick = false;
+    themeBtn.classList.add('is-holding');
+    var cx = ev.clientX, cy = ev.clientY;
+    clearTimeout(themeHoldTimer);
+    themeHoldTimer = setTimeout(function () {
+      themeHoldTimer = null;
+      themeHoldFired = true;
+      themeHoldSuppressClick = true;
+      themeBtn.classList.remove('is-holding');
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
+      runThemeTransition({ clientX: cx, clientY: cy, currentTarget: themeBtn }, function () {
+        root.setAttribute('data-theme', 'club');
+        try { localStorage.setItem('theme', 'club'); } catch (e) {}
+        syncTheme();
+      });
+      if (typeof toast === 'function') toast('NPRC Club theme applied');
+      setTimeout(function () { themeHoldSuppressClick = false; }, 450);
+    }, 480);
+  });
+  themeBtn.addEventListener('pointerup', clearThemeHold);
+  themeBtn.addEventListener('pointercancel', clearThemeHold);
+  themeBtn.addEventListener('pointerleave', clearThemeHold);
+  themeBtn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   themeBtn.addEventListener('click', function (ev) {
+    if (themeHoldSuppressClick || themeHoldFired) {
+      themeHoldFired = false;
+      themeHoldSuppressClick = false;
+      ev.preventDefault();
+      return;
+    }
     var next = isDark() ? 'light' : 'dark';
     runThemeTransition(ev, function () {
       root.setAttribute('data-theme', next);
@@ -20713,7 +20847,7 @@ html.theme-vt::view-transition-new(root) {
     else {
       var L = 'color-mix(in srgb, ' + c + ' 72%, #fff)';
       tag.textContent = ':root:not(.is-dark){--teal:' + c + ';--teal-hover:color-mix(in srgb,' + c + ' 84%,#000);--teal-ring:color-mix(in srgb,' + c + ' 22%,transparent);--on-teal:#fff}' +
-        ':root.is-dark{--teal:' + L + ';--teal-hover:color-mix(in srgb,' + c + ' 60%,#fff);--teal-ring:color-mix(in srgb,' + c + ' 30%,transparent);--on-teal:#fff;--neon:' + L +
+        ':root.is-dark:not([data-theme="club"]){--teal:' + L + ';--teal-hover:color-mix(in srgb,' + c + ' 60%,#fff);--teal-ring:color-mix(in srgb,' + c + ' 30%,transparent);--on-teal:#fff;--neon:' + L +
         ';--neon-line:color-mix(in srgb,' + L + ' 30%,transparent);--neon-line-hi:color-mix(in srgb,' + L + ' 50%,transparent);--neon-shadow:0 8px 22px -16px color-mix(in srgb,' + L + ' 40%,transparent);--neon-shadow-hi:0 10px 26px -14px color-mix(in srgb,' + L + ' 50%,transparent);--neon-wash:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,' + L + ' 5%,transparent),transparent 55%)}';
     }
     var box = document.getElementById('p-accent');
@@ -21020,7 +21154,7 @@ html.theme-vt::view-transition-new(root) {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
       fFr.setAttribute('allow', 'publickey-credentials-get *; publickey-credentials-create *');
-      fFr.src = 'fund.html?embed=1&v=56' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=57' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
