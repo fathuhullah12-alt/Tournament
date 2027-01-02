@@ -474,12 +474,32 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-foot-ct span{display:inline-flex;align-items:center;gap:5px}
 .of-foot-ct svg{width:13px;height:13px;color:#2b4a86;flex:none}
 .of-foot-bar{height:4px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#f2c75c 0%,#2b4a86 45%,#141b3a 100%)}
-.of-opts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.of-opts label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mut);margin:0}
-.of-opts input[type=text]{width:175px;min-height:34px;padding:4px 10px;font-size:13px}
-.of-lang{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
-.of-lang button{border:0;background:transparent;color:var(--mut);padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+.of-opts{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.of-opts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;align-items:end}
+.of-f{display:grid;gap:4px;margin:0;min-width:0}
+.of-f>span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.of-f input,.of-f select{width:100%;min-height:36px;padding:5px 10px;font-size:13px;border-radius:10px}
+.of-f select{padding-right:28px}
+.of-opts-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:12px;color:var(--mut)}
+.of-opts-sub label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}
+.of-lang{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:10px;background:var(--soft);border:1px solid var(--line);min-height:36px;align-items:center}
+.of-lang button{border:0;background:transparent;color:var(--mut);padding:5px 10px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.1}
 .of-lang button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* Sleek Report Action Menus (Download / WhatsApp / Print) & Joined Month Stepper */
+.rp-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rp-dd{position:relative}
+.rp-dd-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:196px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 36px -10px rgba(8,16,32,.32);display:grid;gap:3px;z-index:45}
+.rp-dd-menu[hidden]{display:none}
+.rp-dd-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 13px/1.2 inherit;text-align:left;cursor:pointer}
+.rp-dd-menu button:hover{background:var(--soft)}
+.rp-dd-menu button small{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:1px}
+.rp-dd-menu button .ic{width:16px;height:16px;color:var(--sea2);flex:none}
+.rp-wa-btn{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}
+.rp-wa-btn:hover{background:#15803d!important;border-color:#15803d!important}
+.rp-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:2px;gap:2px}
+.rp-step button{border:0;background:transparent;color:var(--ink);min-height:34px;min-width:34px;padding:0 8px;border-radius:9px;cursor:pointer;font-weight:700;font-size:15px}
+.rp-step button:hover{background:var(--card)}
+.rp-step input[type=month]{border:0!important;background:var(--card)!important;min-height:34px!important;padding:4px 10px!important;border-radius:9px!important;font-weight:600;font-size:13.5px;width:auto!important;box-shadow:none!important}
 .rp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .rp-paper{max-width:980px;margin:0 auto;padding:24px 28px}
 @media(max-width:600px){.rp-paper{padding:16px}}
@@ -1223,21 +1243,31 @@ html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:no
 </section>
 <section class="view" id="v-report">
   <div class="vh noprint">
-    <div><h2>Monthly Report</h2><p>Official bilingual Club Fund Statement, Unpaid Members Notice, or internal breakdown — download or share directly as A4 PDF or PNG image.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn pri sm" data-rpexp="pdf-dl"><svg class="ic"><use href="#i-doc"/></svg>Download PDF</button>
-      <button type="button" class="btn sm" data-rpexp="img-dl"><svg class="ic"><use href="#i-down"/></svg>Download Image</button>
-      <button type="button" class="btn sm" data-rpexp="img-wa" style="background:#16a34a;color:#fff;border-color:#16a34a"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp Image</button>
-      <button type="button" class="btn sm" data-rpexp="pdf-wa" style="background:#0f766e;color:#fff;border-color:#0f766e"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp PDF</button>
-      <button type="button" class="btn sm" data-rpp title="Browser print dialog"><svg class="ic"><use href="#i-doc"/></svg>Print</button>
+    <div><h2>Monthly Report</h2><p>Official bilingual Club Fund Statement, Unpaid Members Notice, or internal breakdown — A4 portrait ready.</p></div>
+    <div class="rp-acts">
+      <div class="rp-dd">
+        <button type="button" class="btn pri sm" data-rpdd="dl" aria-expanded="false"><svg class="ic"><use href="#i-down"/></svg>Download ▾</button>
+        <div class="rp-dd-menu" id="rpMenuDl" hidden>
+          <button type="button" data-rpexp="pdf-dl"><svg class="ic"><use href="#i-doc"/></svg><span><b>Download PDF</b><small>A4 portrait · header &amp; footer on all pages</small></span></button>
+          <button type="button" data-rpexp="img-dl"><svg class="ic"><use href="#i-down"/></svg><span><b>Download Image (PNG)</b><small>High-resolution A4 portrait image</small></span></button>
+        </div>
+      </div>
+      <div class="rp-dd">
+        <button type="button" class="btn sm rp-wa-btn" data-rpdd="wa" aria-expanded="false"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp ▾</button>
+        <div class="rp-dd-menu" id="rpMenuWa" hidden>
+          <button type="button" data-rpexp="img-wa"><svg class="ic" style="color:#16a34a"><use href="#i-wa"/></svg><span><b>Share Image to WhatsApp</b><small>Best for quick viewing in groups</small></span></button>
+          <button type="button" data-rpexp="pdf-wa"><svg class="ic" style="color:#0f766e"><use href="#i-doc"/></svg><span><b>Share PDF to WhatsApp</b><small>Official A4 document file</small></span></button>
+        </div>
+      </div>
+      <button type="button" class="btn sm" data-rpp title="Print A4 portrait"><svg class="ic"><use href="#i-doc"/></svg>Print</button>
     </div>
   </div>
-  <div class="card noprint" style="padding:12px 16px;margin-bottom:16px">
+  <div class="card noprint" style="padding:14px 16px;margin-bottom:16px">
     <div class="rp-bar" style="margin:0">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn sm" data-rpm="-1" aria-label="Previous month">‹ Prev</button>
-        <input type="month" id="rpMonthPick" style="width:auto;min-height:38px;padding:6px 10px" aria-label="Select report month">
-        <button type="button" class="btn sm" data-rpm="1" aria-label="Next month">Next ›</button>
+      <div class="rp-step">
+        <button type="button" data-rpm="-1" aria-label="Previous month">‹</button>
+        <input type="month" id="rpMonthPick" aria-label="Select report month">
+        <button type="button" data-rpm="1" aria-label="Next month">›</button>
       </div>
       <div class="rp-mode" style="margin:0;min-width:0;grid-template-columns:repeat(5,auto);overflow-x:auto" role="group" aria-label="Report type">
         <button type="button" data-rpmode="statement" aria-pressed="true">Official Statement</button>
@@ -1248,17 +1278,24 @@ html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:no
       </div>
     </div>
     <div class="of-opts" id="rpOfOpts">
-      <div class="of-lang" role="group" aria-label="Report language">
-        <button type="button" data-rplang="en" aria-pressed="true">English</button>
-        <button type="button" data-rplang="dv" aria-pressed="false">ދިވެހި</button>
+      <div class="of-opts-grid">
+        <div class="of-f">
+          <span>Language</span>
+          <div class="of-lang" role="group" aria-label="Report language">
+            <button type="button" data-rplang="en" aria-pressed="true">English</button>
+            <button type="button" data-rplang="dv" aria-pressed="false">ދިވެހި</button>
+          </div>
+        </div>
+        <label class="of-f"><span>Ref / Report No.</span><input type="text" id="rpRefNo" placeholder="NPRC/CH/2027/01"></label>
+        <label class="of-f"><span>Issue Date</span><input type="date" id="rpIssueDate"></label>
+        <label class="of-f" id="rpSig1Wrap"><span id="rpSig1Lbl">Signed by</span><select id="rpSig1"></select></label>
+        <label class="of-f" id="rpSig2Wrap"><span>2nd Signatory</span><select id="rpSig2"></select></label>
       </div>
-      <label>Ref / Report No.<input type="text" id="rpRefNo" placeholder="NPRC/CH/2027/01"></label>
-      <label>Issue Date<input type="date" id="rpIssueDate" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"></label>
-      <label id="rpSig1Wrap"><span id="rpSig1Lbl">Signed by</span><select id="rpSig1" style="width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:13px"></select></label>
-      <label id="rpSig2Wrap"><span>2nd Signatory</span><select id="rpSig2" style="width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:13px"></select></label>
-      <label id="rpGrpWrap" style="cursor:pointer"><input type="checkbox" id="rpGrpDues" checked style="width:auto;min-height:0"> Group member dues into 1 row</label>
-      <small class="muted" id="rpTrNote" hidden style="color:var(--sea2);font-weight:600"></small>
-      <small class="muted" style="margin-inline-start:auto">Tap any date, number, or text on the report to edit</small>
+      <div class="of-opts-sub">
+        <label id="rpGrpWrap"><input type="checkbox" id="rpGrpDues" checked style="width:auto;min-height:0"> Group member dues into 1 row</label>
+        <span id="rpTrNote" hidden style="color:var(--sea2);font-weight:600"></span>
+        <span style="margin-inline-start:auto">Tap any date, number, or name on the report to edit</span>
+      </div>
     </div>
   </div>
   <div class="card rp-paper" id="rpViewBody"></div>
@@ -3057,8 +3094,20 @@ document.addEventListener('click',e=>{
   const lg=e.target.closest('[data-rplang]');if(lg){rpLang=lg.dataset.rplang;renderReportView();return}
   const rpg=e.target.closest('[data-rpg]');if(rpg){const d=$('rpDet'+rpg.dataset.rpg);if(d){d.hidden=!d.hidden;rpg.classList.toggle('open',!d.hidden)}return}
   const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);rpRefCustom='';renderReportView();return}
+  const ddBtn=e.target.closest('[data-rpdd]');
+  if(ddBtn){
+    const id=ddBtn.dataset.rpdd==='wa'?'rpMenuWa':'rpMenuDl';
+    const other=ddBtn.dataset.rpdd==='wa'?'rpMenuDl':'rpMenuWa';
+    if($(other))$(other).hidden=true;
+    const m=$(id);if(m){m.hidden=!m.hidden;ddBtn.setAttribute('aria-expanded',String(!m.hidden))}
+    return;
+  }
+  if(!e.target.closest('.rp-dd')){
+    ['rpMenuDl','rpMenuWa'].forEach(id=>{if($(id))$(id).hidden=true});
+    document.querySelectorAll('[data-rpdd]').forEach(b=>b.setAttribute('aria-expanded','false'));
+  }
   const prBtn=e.target.closest('[data-rpp]');if(prBtn){exportReportAsset('print',prBtn);return}
-  const exBtn=e.target.closest('[data-rpexp]');if(exBtn){exportReportAsset(exBtn.dataset.rpexp,exBtn);return}
+  const exBtn=e.target.closest('[data-rpexp]');if(exBtn){['rpMenuDl','rpMenuWa'].forEach(id=>{if($(id))$(id).hidden=true});exportReportAsset(exBtn.dataset.rpexp,exBtn);return}
   if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody')?.innerText||'').replace(/\n{2,}/g,'\n'));return}});
 let _h2cProm=null,_jspdfProm=null;
 function loadScriptOnce(src,check){
