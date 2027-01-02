@@ -3210,6 +3210,7 @@ async function renderReportPages(){
   }
   return pages;
 }
+function repLog(how){try{const k=rpM||defaultFundYM();fundLog('report',(how+' '+(rpMode==='unpaid'?'Unpaid Members Notice':'Club Fund Statement')+' · '+ymLabel(k)+' ('+String(rpLang||'').toUpperCase()+')').slice(0,200))}catch(e){}}
 async function exportReportAsset(kind,btn){
   const isPrint=kind==='print';
   const needPdf=kind.startsWith('pdf');
@@ -3225,6 +3226,7 @@ async function exportReportAsset(kind,btn){
       box.innerHTML=pages.map(c=>`<img class="rp-pimg" src="${c.toDataURL('image/jpeg',0.95)}" alt="">`).join('');
       await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?Promise.resolve():new Promise(ok=>{im.onload=ok;im.onerror=ok})));
       document.body.classList.add('printing');
+      repLog('Printed');
       window.print();
       setTimeout(()=>document.body.classList.remove('printing'),600);
       return;
@@ -3233,6 +3235,7 @@ async function exportReportAsset(kind,btn){
     const slug=rpMode==='unpaid'?'Unpaid_Notice':rpMode==='statement'?'Club_Fund_Statement':'Report';
     const base=`NPRC_${slug}_${k}_${rpLang.toUpperCase()}`;
     const caption=`${S.club||'Noonu Police Recreation Club'} — ${rpMode==='unpaid'?'Unpaid Members Notice':'Club Fund Statement'} (${ymLabel(k)})`;
+    repLog(forWa?(needPdf?'Shared PDF on WhatsApp:':'Shared image on WhatsApp:'):(needPdf?'Downloaded PDF:':'Downloaded image:'));
     if(needPdf){
       const {jsPDF}=window.jspdf;
       const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
@@ -4338,15 +4341,35 @@ let cloudSaveDirty=false,saveInFlight=0,serverMemCount=0,serverTxCount=0,recover
 // Ids of payments/members as last seen on the server: anything on the server that is not here and not in these sets was added by another organizer since, so a save merges it in instead of overwriting it
 let baseTx=null,baseMem=null,dailyBakDone=false;
 // Activity log: every change goes to fundlog (the rules let nobody edit or delete it)
-let prevTxMap=null,prevMemIds=null;const slipSeen={};
-const txMap=a=>new Map((a||[]).filter(t=>t&&t.id).map(t=>[t.id,t]));
+let prevTxMap=null,prevMemIds=null,prevMemMap=null,prevSet=null,restoreSkip=false;const slipSeen={};
+// settings keys (everything in fund/state except the ledger itself) and how they read in the log
+const SET_SKIP=new Set(['tx','members','slips','msgs','sample','memberDir','pend','myColls']);
+const SET_LBL={club:'Club name',cur:'Currency',fee:'Monthly fee',feeTiers:'Fee levels',bankAcc:'Bank account number',bankName:'Bank account name',bankBank:'Bank',apprLimit:'Approval limit',startYm:'Fund start month',cats:'Categories',colls:'Collections',notices:'Notices'};
+const REP_LBL={sigs:'Report signatures',presSig:'President signature',treasSig:'Treasurer signature',transDv:'Dhivehi report wording',namesDv:'Dhivehi names on reports'};
+const MEM_LBL={name:'name',phone:'phone',nameDv:'Dhivehi name',fee:'fee',acc:'account',accName:'account name',collector:'collector',exempt:'exempt',title:'title',joined:'join date',left:'left date'};
+function setSnap(st){const o={};Object.keys(st||{}).forEach(k=>{if(SET_SKIP.has(k))return;if(k==='rep'&&st.rep&&typeof st.rep==='object'){Object.keys(st.rep).forEach(r=>o['rep.'+r]=JSON.stringify(st.rep[r]))}else o[k]=JSON.stringify(st[k])});return o}
+const memSnap=a=>new Map(JSON.parse(JSON.stringify((a||[]).filter(m=>m&&m.id))).map(m=>[m.id,m]));
+function logSetDiff(before,after){
+  if(!before)return;const keys=new Set([...Object.keys(before),...Object.keys(after)]);let n=0;
+  keys.forEach(k=>{if(n>=10||before[k]===after[k])return;n++;
+    if(k.startsWith('rep.')){const r=k.slice(4);fundLog('settings',(REP_LBL[r]||'Report details ('+r+')')+' changed');return}
+    if(k==='colls'){const o=memSnap(before[k]?JSON.parse(before[k]):[]),v=memSnap(after[k]?JSON.parse(after[k]):[]);let m=0;
+      v.forEach((c,id)=>{const x=o.get(id);if(!x){fundLog('settings','New fund collection: '+(c.name||id)+(c.amt?' · '+money(c.amt):''),+c.amt||null,id);m++}else if(JSON.stringify(x)!==JSON.stringify(c)){fundLog('settings','Fund collection edited: '+(c.name||id)+(+x.amt!==+c.amt?' ('+money(x.amt)+' → '+money(c.amt)+')':''),+c.amt||null,id);m++}});
+      o.forEach((c,id)=>{if(!v.has(id)){fundLog('settings','Fund collection removed: '+(c.name||id),null,id);m++}});
+      if(!m)fundLog('settings','Collections changed');return}
+    const lb=SET_LBL[k]||'Fund setting "'+k+'"';
+    if(k==='fee'||k==='apprLimit'){const o=before[k]?JSON.parse(before[k]):0,v=after[k]?JSON.parse(after[k]):0;fundLog('settings',lb+' changed from '+money(o)+' to '+money(v),v)}
+    else if(['club','cur','bankAcc','bankName','bankBank','startYm'].includes(k)){const o=before[k]?JSON.parse(before[k]):'',v=after[k]?JSON.parse(after[k]):'';fundLog('settings',(lb+' changed: '+(o||'(empty)')+' → '+(v||'(empty)')).slice(0,200))}
+    else fundLog('settings',lb+' changed')});
+}
+const txMap=a=>new Map(JSON.parse(JSON.stringify((a||[]).filter(t=>t&&t.id))).map(t=>[t.id,t]));
 function fundLog(act,desc,amt,ref){
   if(!CLOUD||!db||!LIVE||REAL_ROLE!=='full'||VISITOR_PREVIEW||!ME)return;
   const d={at:firebase.firestore.FieldValue.serverTimestamp(),by:String(ME.name||ME.id||'').slice(0,80),byId:String(ME.id||'').slice(0,40),act:String(act).slice(0,20),desc:String(desc||'').slice(0,200)};
   if(amt!=null&&isFinite(+amt))d.amt=Math.round(+amt*100)/100;if(ref)d.ref=String(ref).slice(0,80);
   db.collection('fundlog').add(d).catch(()=>{});
 }
-const txLabel=t=>(t.type==='expense'?'Expense':t.cat==='fund'?'Monthly fund':'Income')+': '+(t.cat==='fund'&&t.member?memName(t.member)+(t.month?' · '+ymLabel(t.month):''):(t.desc||'')+(t.who?' · '+t.who:''));
+const txLabel=t=>(t.type==='expense'?'Expense':t.cat==='fund'?'Monthly fund':t.cat==='coll'?'Collection payment':'Income')+': '+(t.cat==='fund'&&t.member?memName(t.member)+(t.month?' · '+ymLabel(t.month):''):(t.desc||'')+(t.who?' · '+t.who:''));
 function logTxDiff(before,after,skip){
   if(!before)return;const a=txMap(after);let n=0;
   a.forEach((t,id)=>{if(n>=25||skip.has(id))return;const o=before.get(id);
@@ -4358,6 +4381,10 @@ function logMemDiff(before,after,skip){
   if(!before)return;const a=new Map((after||[]).filter(m=>m&&m.id).map(m=>[m.id,m]));
   a.forEach((m,id)=>{if(!before.has(id)&&!skip.has(id))fundLog('member','Added member '+(m.name||id),null,id)});
   before.forEach(id=>{if(!a.has(id))fundLog('member','Removed member '+memName(id),null,id)});
+  if(prevMemMap){let n=0;a.forEach((m,id)=>{const o=prevMemMap.get(id);if(!o||n>=25)return;
+    const ch=[...new Set([...Object.keys(o),...Object.keys(m)])].filter(k=>JSON.stringify(o[k])!==JSON.stringify(m[k]));
+    if(!ch.length)return;n++;const nm=ch.includes('name')&&o.name?o.name+' → '+m.name:(m.name||id);
+    fundLog('member',('Edited member '+nm+' ('+ch.map(k=>MEM_LBL[k]||k).join(', ')+')').slice(0,200),null,id)})}
 }
 const idSet=a=>new Set((a||[]).map(x=>x&&x.id).filter(Boolean));
 function showSaveErr(msg){
@@ -4492,7 +4519,7 @@ let logUnsub=null,logLim=30;
 function followLog(){
   if(logUnsub||!CLOUD||!db||REAL_ROLE!=='full'||VISITOR_PREVIEW||!$('logList'))return;
   logUnsub=db.collection('fundlog').orderBy('at','desc').limit(logLim).onSnapshot(q=>{
-    const ic={add:'plus',del:'trash',edit:'edit',slip:'slip',slipdel:'trash',member:'users'};
+    const ic={add:'plus',del:'trash',edit:'edit',slip:'slip',slipdel:'trash',member:'users',settings:'set',restore:'up',report:'doc'};
     const rows=q.docs.map(d=>d.data());
     $('logList').innerHTML=rows.length?rows.map(r=>{const dt=r.at&&r.at.toDate?r.at.toDate():null;
       const when=dt?dt.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+dt.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'just now';
@@ -4541,8 +4568,8 @@ function flushCloudSave(){
     })).then(()=>{
       saveInFlight=Math.max(0,saveInFlight-1);
       serverMemCount=(out.members||[]).length;serverTxCount=(out.tx||[]).length;baseTx=idSet(out.tx);baseMem=idSet(out.members);
-      try{logTxDiff(prevTxMap,out.tx,idSet(addT));logMemDiff(prevMemIds,out.members,idSet(addM))}catch(e){}
-      prevTxMap=txMap(out.tx);prevMemIds=idSet(out.members);
+      try{if(!restoreSkip){logTxDiff(prevTxMap,out.tx,idSet(addT));logMemDiff(prevMemIds,out.members,idSet(addM))}logSetDiff(prevSet,setSnap(out))}catch(e){}
+      restoreSkip=false;prevTxMap=txMap(out.tx);prevMemIds=idSet(out.members);prevMemMap=memSnap(out.members);prevSet=setSnap(out);
       if(addT.length||addM.length){
         const hT=idSet(S.tx),hM=idSet(S.members);
         addT.forEach(t=>{if(!hT.has(t.id))S.tx.push(t)});addM.forEach(m=>{if(!hM.has(m.id))S.members.push(m)});
@@ -4673,6 +4700,7 @@ async function recoverFundData(opts){
     }
     if(apply){
       if(addMems||addTx){
+        fundLog('restore',`Restored ${addTx} payment${addTx===1?'':'s'} and ${addMems} member${addMems===1?'':'s'} from backup`);restoreSkip=true;
         normalise();save();fillPeriod();render();showRecoveryBanner(null);
         const msg=`Recovered ${addTx} payment${addTx===1?'':'s'} and ${addMems} member${addMems===1?'':'s'} from backup ledger.`;
         if($('setMsg'))$('setMsg').textContent=msg;
@@ -4733,12 +4761,14 @@ function syncClubMembers(){
     const hit=S.members.find(x=>String(x.id).toLowerCase()===mid.toLowerCase());
     // The fund list is kept by the organizers: club members are not added to it by themselves (only names are kept up to date)
     if(!hit)return;
+    // automatic sync from the member's own profile: not an organizer edit, so keep it out of the activity log
+    const pm=prevMemMap&&prevMemMap.get(hit.id);
     if(m.name&&hit.name!==m.name){
-      hit.name=m.name;changed=true;
+      hit.name=m.name;changed=true;if(pm)pm.name=m.name;
     }
     const cleanPh=String(m.phone||'').trim();
     if(cleanPh&&hit.phone!==cleanPh){
-      hit.phone=cleanPh;changed=true;
+      hit.phone=cleanPh;changed=true;if(pm)pm.phone=cleanPh;
     }
   });
   if(changed){
@@ -4772,7 +4802,7 @@ function followFull(){
     // Only mark LIVE after a real server snapshot arrives — never write from a stale IndexedDB cache!
     if(!d.metadata.fromCache)LIVE=true;
     normalise();
-    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;baseTx=idSet(S.tx);baseMem=idSet(S.members);prevTxMap=txMap(S.tx);prevMemIds=idSet(S.members);dailyFundBackup();followLog()}
+    if(!d.metadata.fromCache){serverMemCount=(S.members||[]).length;serverTxCount=(S.tx||[]).length;baseTx=idSet(S.tx);baseMem=idSet(S.members);prevTxMap=txMap(S.tx);prevMemIds=idSet(S.members);prevMemMap=memSnap(S.members);prevSet=setSnap(sanitizeFundState(S));dailyFundBackup();followLog()}
     if(LIVE){syncClubMembers();syncAutoConfirmedSlips()}
     start();
     if(LIVE)writeIfChanged('fund/public',{club:S.club,cur:S.cur,fee:+S.fee||0,bankAcc:S.bankAcc||'',bankName:S.bankName||'',bankBank:S.bankBank||'',notices:(S.notices||[]).slice(-6),colls:(S.colls||[]).filter(c=>!c.closed).map(c=>({id:c.id,name:c.name,amt:+c.amt||0,due:c.due||'',note:c.note||''})),collectors:S.members.filter(colOk).map(m=>({id:m.id,name:m.name,acc:m.acc||'',accName:m.accName||''})),memberDir:S.members.map(m=>({id:m.id,name:m.name,fee:memberFee(m)}))});

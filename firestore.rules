@@ -1120,7 +1120,7 @@ service cloud.firestore {
                        request.resource.data.at == request.time &&
                        request.resource.data.byId == myId() &&
                        request.resource.data.by is string && request.resource.data.by.size() <= 80 &&
-                       request.resource.data.act in ['add', 'del', 'edit', 'slip', 'slipdel', 'member'] &&
+                       request.resource.data.act in ['add', 'del', 'edit', 'slip', 'slipdel', 'member', 'settings', 'restore', 'report'] &&
                        request.resource.data.desc is string && request.resource.data.desc.size() <= 200 &&
                        (!('amt' in request.resource.data) || request.resource.data.amt is number) &&
                        (!('ref' in request.resource.data) || (request.resource.data.ref is string && request.resource.data.ref.size() <= 80));
