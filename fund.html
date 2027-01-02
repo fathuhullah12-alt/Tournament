@@ -414,7 +414,8 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-ul li::before{content:"";position:absolute;inset-inline-start:0;top:.72em;width:7px;height:7px;border-radius:50%;background:#141b3a;box-shadow:0 0 0 2px rgba(242,199,92,.65)}
 .of-ul .of-sn{color:#4a5d82;font-weight:500;margin-inline-start:4px}
 .of-accent{height:5px;border-radius:99px;background:linear-gradient(90deg,#141b3a 0%,#2b4a86 58%,#f2c75c 100%);margin-bottom:14px}
-.of-bism{text-align:center;font-family:"Amiri","Traditional Arabic",serif;font-size:24px;font-weight:700;color:#141b3a;margin:0 0 6px;line-height:1.45;direction:rtl}
+.of-bism{display:flex;justify-content:center;align-items:center;margin:0 0 6px}
+.of-bism img{height:48px;width:auto;max-width:190px;object-fit:contain;display:block}
 .of-crest{display:flex;justify-content:center;margin-bottom:8px}
 .of-crest img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #f2c75c;background:#fff;box-shadow:0 4px 12px rgba(20,27,58,.15)}
 .of-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:12px;border-bottom:2px solid #141b3a;direction:ltr}
@@ -455,7 +456,15 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-sig-line{width:170px;height:1px;background:#9aa8c2;margin:0 auto 6px}
 .of-sig b{display:block;font-size:13px;font-weight:700;color:#141b3a}
 .of-sig small{display:block;font-size:11.5px;color:#4a5d82}
-.of-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:26px;padding-top:10px;border-top:1px solid #cfd9ea;font-size:11px;color:#526488;direction:ltr}
+.of-foot-wrap{margin-top:26px;break-inside:avoid}
+.of-foot-wave{display:block;width:100%;height:14px;margin-bottom:-1px}
+.of-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#f4f7fc 0%,#edf2fa 100%);border:1px solid #d5dfef;border-bottom:0;border-radius:10px 10px 0 0;font-size:11.5px;color:#1e274e;direction:ltr}
+.of-foot-pg{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;background:#141b3a;color:#f5d27a;font-weight:700;font-size:10.5px;letter-spacing:.04em}
+.of-foot-motto{font-size:11px;font-style:italic;color:#526488;font-weight:500;letter-spacing:.03em}
+.of-foot-ct{display:inline-flex;align-items:center;flex-wrap:wrap;gap:12px;font-weight:600;color:#141b3a}
+.of-foot-ct span{display:inline-flex;align-items:center;gap:5px}
+.of-foot-ct svg{width:13px;height:13px;color:#2b4a86;flex:none}
+.of-foot-bar{height:4px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#f2c75c 0%,#2b4a86 45%,#141b3a 100%)}
 .of-opts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .of-opts label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mut);margin:0}
 .of-opts input[type=text]{width:175px;min-height:34px;padding:4px 10px;font-size:13px}
@@ -1299,7 +1308,7 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
         <label>Treasurer name (English)<input id="rTreasEn" placeholder="Ahmed Shifau"></label>
         <label>Treasurer name (Dhivehi)<input id="rTreasDv" dir="rtl" placeholder="އަޙްމަދު ޝިފާޢު"></label>
         <label>Club email (footer)<input id="rEmail" type="email" placeholder="noonu.prc@gmail.com"></label>
-        <label>Club phone (footer)<input id="rPhone" placeholder="(+960) 9742424"></label>
+        <label>Club phone (footer, President)<input id="rPhone" placeholder="9742424"></label>
       </div>
       <div class="btns" style="margin-top:12px;align-items:center">
         <label class="btn sm" style="cursor:pointer"><input type="file" id="rPresSig" accept="image/*" hidden><svg class="ic"><use href="#i-upload"/></svg>President signature</label>
@@ -2472,6 +2481,15 @@ document.addEventListener('click',e=>{
 const M_DV=['ޖެނުއަރީ','ފެބްރުއަރީ','މާރިޗު','އޭޕްރީލް','މޭ','ޖޫން','ޖުލައި','އޯގަސްޓް','ސެޕްޓެމްބަރު','އޮކްޓޯބަރު','ނޮވެމްބަރު','ޑިސެމްބަރު'];
 const M_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let excoCache=[];
+function strip960(p){
+  const s=String(p||'').trim();
+  if(!s)return '';
+  const d=s.replace(/\D/g,'');
+  if(/^00960[79]\d{6}$/.test(d))return d.slice(5);
+  if(/^960[79]\d{6}$/.test(d))return d.slice(3);
+  if(/^[79]\d{6}$/.test(d))return d;
+  return s.replace(/^\+?960[\s-]*/,'').trim();
+}
 function currentExcoOfficers(){
   let pres=null,treas=null;
   // 1. Prefer the latest term from the Club ExCo collection (highest date)
@@ -2491,9 +2509,19 @@ function currentExcoOfficers(){
     const m=(S&&Array.isArray(S.members))?S.members.find(x=>(o.id&&String(x.id)===String(o.id))||(o.name&&String(x.name||'').toLowerCase()===String(o.name||'').toLowerCase())):null;
     return (m&&m.nameDv)||o.name||'';
   };
+  const phoneOf=o=>{
+    if(!o)return '';
+    const id=o.id?String(o.id):'';
+    if(id&&phoneCache&&phoneCache[id])return strip960(phoneCache[id]);
+    const cm=Array.isArray(clubMembersCache)?clubMembersCache.find(x=>(id&&String(x.id)===id)||(o.name&&String(x.name||'').toLowerCase()===String(o.name||'').toLowerCase())):null;
+    if(cm&&cm.phone)return strip960(cm.phone);
+    const fm=(S&&Array.isArray(S.members))?S.members.find(x=>(id&&String(x.id)===id)||(o.name&&String(x.name||'').toLowerCase()===String(o.name||'').toLowerCase())):null;
+    return fm&&fm.phone?strip960(fm.phone):'';
+  };
   return {
     presEn:pres&&pres.name?String(pres.name).trim():'',
     presDv:dvOf(pres),
+    presPhone:phoneOf(pres),
     treasEn:treas&&treas.name?String(treas.name).trim():'',
     treasDv:dvOf(treas)
   };
@@ -2507,7 +2535,7 @@ function repDefaults(){
     treasEn:r.treasEn||ex.treasEn||'Ahmed Shifau',
     treasDv:r.treasDv||ex.treasDv||ex.treasEn||'އަޙްމަދު ޝިފާޢު',
     email:r.email||'noonu.prc@gmail.com',
-    phone:r.phone||'(+960) 9742424',
+    phone:strip960(r.phone||ex.presPhone||'9742424'),
     presSig:r.presSig||'',
     treasSig:r.treasSig||''
   };
@@ -2533,7 +2561,7 @@ function officialHeader(lang,refNo,issueDate){
   const refLbl=dv?(rpMode==='unpaid'?'ނަންބަރު':'ރިޕޯޓު ނަންބަރު'):(rpMode==='unpaid'?'Ref No':'Report Number');
   const dtLbl=dv?'ތާރީޚް':'Date';
   return `<div class="of-accent"></div>
-    ${dv?'<div class="of-bism">بسم الله الرحمن الرحيم</div>':''}
+    <div class="of-bism"><img src="icons/bismi.png" alt="بسم الله الرحمن الرحيم"></div>
     <div class="of-crest"><img src="${esc(clubLogo)}" alt="NPRC"></div>
     <div class="of-hdr">
       <div class="of-hdr-en"><b>Noonu Police Recreation Club</b><small>N. Atoll</small></div>
@@ -2546,9 +2574,22 @@ function officialHeader(lang,refNo,issueDate){
 }
 function officialFooter(lang,rep){
   const dv=lang==='dv';
-  return `<div class="of-foot">
-    <span>1 / 1</span>
-    <span>${dv?`އީމެއިލް: ${esc(rep.email)} &nbsp;|&nbsp; ފޯނު: ${esc(rep.phone)}`:`Email: ${esc(rep.email)} &nbsp;|&nbsp; Tel: ${esc(rep.phone)}`}</span>
+  const mailSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+  const phoneSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  return `<div class="of-foot-wrap">
+    <svg class="of-foot-wave" viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 14 Q150 2 300 10 T600 6 L600 18 L0 18 Z" fill="#edf2fa"/>
+      <path d="M0 14 Q150 2 300 10 T600 6" fill="none" stroke="#f2c75c" stroke-width="1.4"/>
+    </svg>
+    <div class="of-foot">
+      <span class="of-foot-pg">${edNum('1 / 1')}</span>
+      <span class="of-foot-motto">Together We Achieve More</span>
+      <div class="of-foot-ct">
+        <span>${mailSvg}${edTxt(rep.email)}</span>
+        <span>${phoneSvg}${dv?'ފޯނު: ':''}${edNum(rep.phone)}</span>
+      </div>
+    </div>
+    <div class="of-foot-bar"></div>
   </div>`;
 }
 function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
