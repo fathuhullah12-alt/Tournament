@@ -3140,7 +3140,14 @@ async function captureSubBlock(docEl,subEl,pageText){
   wrap.appendChild(shell);
   document.body.appendChild(wrap);
   try{
-    return await window.html2canvas(wrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:738});
+    // where each line of text / picture sits, so pages can break between lines instead of through them
+    const lines=[];const top0=wrap.getBoundingClientRect().top;
+    const add=r=>{if(r.height>0&&r.width>0)lines.push([(r.top-top0)*2.2,(r.bottom-top0)*2.2])};
+    const tw=document.createTreeWalker(cl,NodeFilter.SHOW_TEXT);let tn;
+    while((tn=tw.nextNode())){if(!tn.nodeValue.trim())continue;const rg=document.createRange();rg.selectNodeContents(tn);[...rg.getClientRects()].forEach(add)}
+    cl.querySelectorAll('img,canvas,svg').forEach(n=>add(n.getBoundingClientRect()));
+    const c=await window.html2canvas(wrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:738});
+    c._lines=lines;return c;
   }finally{wrap.remove()}
 }
 // Unified A4 Portrait Page Composer — guarantees 100% identical output across Download PDF, Download Image, WhatsApp Image, WhatsApp PDF, and Print!
@@ -3176,12 +3183,23 @@ async function renderReportPages(){
     }
     const scaleToPage=CW/bodyC.width;
     const sliceSrcH=Math.floor(availH/scaleToPage);
-    const totalPages=Math.ceil(bodyC.height/sliceSrcH);
+    // cut each page just above the last line that fits whole, never through a line
+    const ln=bodyC._lines||[],cuts=[];let at=0;
+    while(at<bodyC.height){
+      let end=at+sliceSrcH;
+      if(end<bodyC.height){
+        let best=0;
+        ln.forEach(([t])=>{const y=Math.floor(t)-4;if(y>at+sliceSrcH*0.4&&y<=end&&y>best&&!ln.some(([a,b])=>a<y&&b>y))best=y});
+        if(best)end=best;
+      }else end=bodyC.height;
+      cuts.push([at,end]);at=end;
+    }
+    const totalPages=cuts.length;
     const pages=[];
     for(let p=0;p<totalPages;p++){
       const pg=makePage(),ctx=pg.getContext('2d');
-      const sy=p*sliceSrcH;
-      const sh=Math.min(sliceSrcH,bodyC.height-sy);
+      const sy=cuts[p][0];
+      const sh=cuts[p][1]-sy;
       const dh=Math.round(sh*scaleToPage);
       const footCp=await captureSubBlock(el,footEl,`${p+1} / ${totalPages}`);
       ctx.drawImage(headC,MX,MTOP,CW,headH);
