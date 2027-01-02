@@ -319,8 +319,8 @@ async function runBirthdaySmsJob(env, opts = {}) {
       summary.noPhone.push(m.memberId);
       continue;
     }
-    const firstName = m.name.split(/\s+/)[0] || 'Member';
-    const smsText = `Happy Birthday, ${firstName}! Wishing you a wonderful year ahead filled with health, happiness and success. — ${clubName}`;
+    const fullName = m.name || 'Member';
+    const smsText = `Happy Birthday, ${fullName}! Wishing you a wonderful year ahead filled with health, happiness and success. — ${clubName}`;
     if (dryRun) {
       summary.sent.push({ memberId: m.memberId, masked: maskPhone(phone), body: smsText });
       continue;
