@@ -393,14 +393,19 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
   body.printing #v-report{display:block!important}
   body.printing .rp-paper{box-shadow:none!important;border:0!important;padding:0!important;max-width:none!important;background:#fff!important}
   body.printing .rp-k div{border:1px solid #ddd}
-  body.printing .of-doc{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+  body.printing .of-doc{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;min-height:279mm!important;display:flex!important;flex-direction:column!important}
+  body.printing .of-body-block{flex:1 0 auto!important}
+  body.printing .of-foot-wrap{margin-top:auto!important;padding-top:10px!important}
   body.printing .of-ed{outline:none!important;background:transparent!important;border-bottom:0!important}
   body.printing .of-tbl tr,body.printing .of-sigs,body.printing .of-closing,body.printing .of-ul li,body.printing .of-foot-wrap{break-inside:avoid}
 }
 /* Official NPRC A4 Report Paper (English & Dhivehi — Faruma & A_Waheed) */
 @font-face{font-family:"Faruma";src:url("fonts/Faruma.ttf") format("truetype");font-display:swap}
 @font-face{font-family:"A_Waheed";src:url("fonts/A_Waheed.otf") format("opentype");font-display:swap}
-.of-doc{background:#fff;color:#141b3a;border-radius:16px;padding:24px 28px 20px;border:1px solid #dce4f0;box-shadow:0 8px 28px -16px rgba(14,22,52,.22);font-family:"Inter",system-ui,sans-serif;line-height:1.55}
+.of-doc{background:#fff;color:#141b3a;border-radius:16px;padding:24px 28px 20px;border:1px solid #dce4f0;box-shadow:0 8px 28px -16px rgba(14,22,52,.22);font-family:"Inter",system-ui,sans-serif;line-height:1.55;display:flex;flex-direction:column;min-height:min(1080px,136vw)}
+.of-head-block{flex:none}
+.of-body-block{flex:1 0 auto}
+.of-foot-wrap{flex:none;margin-top:auto;padding-top:14px;break-inside:avoid}
 .of-doc.dv{font-family:"Faruma","Noto Sans Thaana","Inter",system-ui,sans-serif;direction:rtl;text-align:right;line-height:2.05;font-size:15px}
 .of-doc.dv .of-title h2,.of-doc.dv .of-tbl thead th,.of-doc.dv .of-sig b,.of-hdr-dv b{font-family:"A_Waheed","Faruma","Noto Sans Thaana",sans-serif;font-weight:400;letter-spacing:0}
 .of-doc.dv .of-title h2{font-size:19px;line-height:1.7}
@@ -458,7 +463,6 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-sig-line{width:160px;height:1px;background:#9aa8c2;margin:0 auto 5px}
 .of-sig b{display:block;font-size:12.5px;font-weight:700;color:#141b3a;line-height:1.4}
 .of-sig small{display:block;font-size:11px;color:#4a5d82;line-height:1.35}
-.of-foot-wrap{margin-top:16px;break-inside:avoid}
 .of-foot-wave{display:block;width:100%;height:11px;margin-bottom:-1px}
 .of-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 12px;background:linear-gradient(135deg,#f4f7fc 0%,#edf2fa 100%);border:1px solid #d5dfef;border-bottom:0;border-radius:9px 9px 0 0;font-size:11px;color:#1e274e;direction:ltr;line-height:1.35}
 .of-foot-pg{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;background:#141b3a;color:#f5d27a;font-weight:700;font-size:10.5px;letter-spacing:.04em}
@@ -2731,7 +2735,8 @@ function officialHeader(lang,refNo,issueDate){
   const clubLogo=(prefs&&prefs().logo)||'icons/icon-192.png?v=2';
   const refLbl=dv?(rpMode==='unpaid'?'ނަންބަރު':'ރިޕޯޓު ނަންބަރު'):(rpMode==='unpaid'?'Ref No':'Report Number');
   const dtLbl=dv?'ތާރީޚް':'Date';
-  return `<div class="of-accent"></div>
+  return `<div class="of-head-block">
+    <div class="of-accent"></div>
     <div class="of-bism"><img src="icons/bismi.png" alt="بسم الله الرحمن الرحيم"></div>
     <div class="of-crest"><img src="${esc(clubLogo)}" alt="NPRC"></div>
     <div class="of-hdr">
@@ -2741,7 +2746,8 @@ function officialHeader(lang,refNo,issueDate){
     <div class="of-meta">
       <span>${esc(refLbl)}: <b class="of-ed of-num" contenteditable="true" spellcheck="false">${esc(refNo)}</b></span>
       <span>${esc(dtLbl)}: <b class="of-ed of-num" contenteditable="true" spellcheck="false">${esc(issueDate)}</b></span>
-    </div>`;
+    </div>
+  </div>`;
 }
 function officialFooter(lang,rep){
   const dv=lang==='dv';
@@ -2837,6 +2843,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     const closeLblHtml=dv?`${edNum(issueDate)} ގެ ނިޔަލަށް ހުރި ފައިސާގެ ޖުމްލަ`:`Account Balance as of ${edNum(issueDate)}`;
     return `<div class="of-doc${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
+      <div class="of-body-block">
       <div class="of-title"><h2>${titleHtml}</h2></div>
       <div class="of-kpis">
         <div class="of-kpi"><small>${dv?'ކުރީ މަހުގެ ބާކީ':'Opening Balance (B/F)'}</small><b>MVR ${edNum(fmtNum(openBal))}</b></div>
@@ -2889,6 +2896,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
           <small>${esc(dv?s2.titleDv:s2.titleEn)}</small>
         </div>`;})()}
       </div>
+      </div>
       ${officialFooter(rpLang,rep)}
     </div>`;
   }
@@ -2911,6 +2919,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
       :`This notice is issued for the information of all club members. If any member who has already paid their ${esc(moName)} ${edNum(y)} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${edTxt(rep.treasEn)}.`;
     return `<div class="of-doc${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
+      <div class="of-body-block">
       <div class="of-title"><h2>${titleHtml}</h2></div>
       <div class="of-notice-body">
         <p class="of-para">${introHtml}</p>
@@ -2927,6 +2936,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
           <b>${edTxt(dv?dvShow(s1.nameDv,true):s1.nameEn)}</b>
           <small>${esc(dv?s1.titleDv:s1.titleEn)}</small>
         </div>`;})()}
+      </div>
       </div>
       ${officialFooter(rpLang,rep)}
     </div>`;
@@ -3058,24 +3068,35 @@ function ensureExportLibs(needPdf){
   if(needPdf&&!_jspdfProm)_jspdfProm=loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   return Promise.all(needPdf?[_h2cProm,_jspdfProm]:[_h2cProm]);
 }
-async function renderReportCanvas(){
-  const el=$('rpBody');
-  if(!el)throw new Error('No report visible');
-  await ensureExportLibs(false);
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  // Temporarily blur any focused contenteditable & remove screen box-shadow for razor-sharp A4 capture
-  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  const cloneWrap=document.createElement('div');
-  cloneWrap.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;padding:24px 28px;z-index:-1;pointer-events:none';
-  const clone=el.cloneNode(true);
-  clone.style.boxShadow='none';clone.style.border='0';clone.style.margin='0';clone.style.padding='0';clone.style.background='#ffffff';
+async function captureNodeA4(node,a4MinHeight){
+  const wrap=document.createElement('div');
+  wrap.style.cssText=`position:fixed;left:-9999px;top:0;width:794px;${a4MinHeight?'min-height:1123px;display:flex;flex-direction:column;':''}background:#ffffff;padding:${a4MinHeight?'24px 28px 20px':'0'};box-sizing:border-box;z-index:-1;pointer-events:none`;
+  const clone=node.cloneNode(true);
+  clone.style.boxShadow='none';clone.style.border='0';clone.style.margin='0';
+  if(a4MinHeight){clone.style.padding='0';clone.style.minHeight='1079px';clone.style.flex='1';clone.style.display='flex';clone.style.flexDirection='column'}
   clone.querySelectorAll('.of-ed').forEach(n=>{n.style.outline='none';n.style.background='transparent'});
-  cloneWrap.appendChild(clone);
-  document.body.appendChild(cloneWrap);
+  wrap.appendChild(clone);
+  document.body.appendChild(wrap);
   try{
-    const canvas=await window.html2canvas(cloneWrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:794});
-    return canvas;
-  }finally{cloneWrap.remove()}
+    return await window.html2canvas(wrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:794});
+  }finally{wrap.remove()}
+}
+async function captureSubBlock(docEl,subEl,pageText){
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:fixed;left:-9999px;top:0;width:738px;background:#ffffff;padding:0;box-sizing:border-box;z-index:-1;pointer-events:none';
+  const shell=document.createElement('div');
+  shell.className=docEl.className;
+  shell.style.cssText='box-shadow:none;border:0;margin:0;padding:0;min-height:0;border-radius:0;background:#ffffff';
+  const cl=subEl.cloneNode(true);
+  cl.style.marginTop='0';cl.style.paddingTop='0';
+  if(pageText){const pg=cl.querySelector('.of-foot-pg');if(pg)pg.textContent=pageText}
+  cl.querySelectorAll('.of-ed').forEach(n=>{n.style.outline='none';n.style.background='transparent'});
+  shell.appendChild(cl);
+  wrap.appendChild(shell);
+  document.body.appendChild(wrap);
+  try{
+    return await window.html2canvas(wrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:738});
+  }finally{wrap.remove()}
 }
 async function exportReportAsset(kind,btn){
   const needPdf=kind.startsWith('pdf');
@@ -3084,39 +3105,83 @@ async function exportReportAsset(kind,btn){
   if(btn){btn.disabled=true;btn.textContent='Preparing…'}
   try{
     await ensureExportLibs(needPdf);
-    const canvas=await renderReportCanvas();
+    const el=$('rpBody');
+    if(!el)throw new Error('No report visible');
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     const k=rpM||defaultFundYM();
     const slug=rpMode==='unpaid'?'Unpaid_Notice':rpMode==='statement'?'Club_Fund_Statement':'Report';
     const base=`NPRC_${slug}_${k}_${rpLang.toUpperCase()}`;
     let blob,fileName,mime;
+    const headEl=el.querySelector('.of-head-block');
+    const bodyEl=el.querySelector('.of-body-block');
+    const footEl=el.querySelector('.of-foot-wrap');
     if(needPdf){
       const {jsPDF}=window.jspdf;
       const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-      const pageW=210,pageH=297,mX=8,mY=8;
-      const maxW=pageW-mX*2,maxH=pageH-mY*2;
-      const imgData=canvas.toDataURL('image/jpeg',0.95);
-      const ratio=canvas.height/canvas.width;
-      let drawW=maxW,drawH=maxW*ratio;
-      // Fit cleanly onto 1 single A4 page (never push footer onto a blank page 2!)
-      if(drawH<=maxH*1.38){
-        if(drawH>maxH){const sc=maxH/drawH;drawH=maxH;drawW=maxW*sc}
-        pdf.addImage(imgData,'JPEG',(pageW-drawW)/2,mY,drawW,drawH,undefined,'FAST');
+      const pageW=210,pageH=297,mX=10,mTop=9,mBot=9;
+      const contentW=pageW-mX*2;
+      if(headEl&&bodyEl&&footEl){
+        // Official report: A4 portrait with Header pinned at top & Footer pinned at bottom on EVERY page
+        const headC=await captureSubBlock(el,headEl);
+        const bodyC=await captureSubBlock(el,bodyEl);
+        const footC1=await captureSubBlock(el,footEl,'1 / 1');
+        const headH=contentW*(headC.height/headC.width);
+        const footH=contentW*(footC1.height/footC1.width);
+        const gapTop=3,gapBot=4;
+        const availH=pageH-mTop-mBot-headH-footH-gapTop-gapBot;
+        const bodyFullH=contentW*(bodyC.height/bodyC.width);
+        const headImg=headC.toDataURL('image/jpeg',0.95);
+        if(bodyFullH<=availH*1.12){
+          // Clean single A4 portrait page (header top, body middle, footer pinned at exact bottom)
+          let drawW=contentW,drawH=bodyFullH;
+          if(drawH>availH){const sc=availH/drawH;drawH=availH;drawW=contentW*sc}
+          pdf.addImage(headImg,'JPEG',mX,mTop,contentW,headH,undefined,'FAST');
+          pdf.addImage(bodyC.toDataURL('image/jpeg',0.95),'JPEG',(pageW-drawW)/2,mTop+headH+gapTop,drawW,drawH,undefined,'FAST');
+          pdf.addImage(footC1.toDataURL('image/jpeg',0.95),'JPEG',mX,pageH-mBot-footH,contentW,footH,undefined,'FAST');
+        }else{
+          // Multi-page A4 portrait: EVERY page gets Header at top & Footer pinned at bottom with Page X / N
+          const pxPerMm=bodyC.width/contentW;
+          const slicePx=Math.floor(availH*pxPerMm);
+          const totalPages=Math.ceil(bodyC.height/slicePx);
+          for(let p=0;p<totalPages;p++){
+            if(p>0)pdf.addPage('a4','portrait');
+            const yOff=p*slicePx;
+            const hPx=Math.min(slicePx,bodyC.height-yOff);
+            const sub=document.createElement('canvas');sub.width=bodyC.width;sub.height=hPx;
+            sub.getContext('2d').drawImage(bodyC,0,yOff,bodyC.width,hPx,0,0,bodyC.width,hPx);
+            const footCp=await captureSubBlock(el,footEl,`${p+1} / ${totalPages}`);
+            pdf.addImage(headImg,'JPEG',mX,mTop,contentW,headH,undefined,'FAST');
+            pdf.addImage(sub.toDataURL('image/jpeg',0.95),'JPEG',mX,mTop+headH+gapTop,contentW,hPx/pxPerMm,undefined,'FAST');
+            pdf.addImage(footCp.toDataURL('image/jpeg',0.95),'JPEG',mX,pageH-mBot-footH,contentW,footH,undefined,'FAST');
+          }
+        }
       }else{
-        // Multi-page only for genuinely long ledgers (>1.38 pages)
-        let yOff=0,page=0;
-        const pxPerMm=canvas.width/maxW,slicePx=Math.floor(maxH*pxPerMm);
-        while(yOff<canvas.height){
-          if(page>0)pdf.addPage();
-          const hPx=Math.min(slicePx,canvas.height-yOff);
-          const sub=document.createElement('canvas');sub.width=canvas.width;sub.height=hPx;
-          sub.getContext('2d').drawImage(canvas,0,yOff,canvas.width,hPx,0,0,canvas.width,hPx);
-          pdf.addImage(sub.toDataURL('image/jpeg',0.95),'JPEG',mX,mY,maxW,hPx/pxPerMm,undefined,'FAST');
-          yOff+=hPx;page++;
+        // Fallback for non-official summary/detailed reports: A4 portrait
+        const canvas=await captureNodeA4(el,true);
+        const maxH=pageH-mTop-mBot;
+        let drawW=contentW,drawH=contentW*(canvas.height/canvas.width);
+        if(drawH<=maxH*1.25){
+          if(drawH>maxH){const sc=maxH/drawH;drawH=maxH;drawW=contentW*sc}
+          pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',(pageW-drawW)/2,mTop,drawW,drawH,undefined,'FAST');
+        }else{
+          const pxPerMm=canvas.width/contentW,slicePx=Math.floor(maxH*pxPerMm);
+          let yOff=0,pg=0;
+          while(yOff<canvas.height){
+            if(pg>0)pdf.addPage('a4','portrait');
+            const hPx=Math.min(slicePx,canvas.height-yOff);
+            const sub=document.createElement('canvas');sub.width=canvas.width;sub.height=hPx;
+            sub.getContext('2d').drawImage(canvas,0,yOff,canvas.width,hPx,0,0,canvas.width,hPx);
+            pdf.addImage(sub.toDataURL('image/jpeg',0.95),'JPEG',mX,mTop,contentW,hPx/pxPerMm,undefined,'FAST');
+            yOff+=hPx;pg++;
+          }
         }
       }
       blob=pdf.output('blob');
       fileName=base+'.pdf';mime='application/pdf';
     }else{
+      // Crisp A4 portrait PNG image (header at top, footer pinned at bottom)
+      const canvas=await captureNodeA4(el,true);
       blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
       fileName=base+'.png';mime='image/png';
     }
@@ -3126,7 +3191,6 @@ async function exportReportAsset(kind,btn){
       try{await navigator.share({files:[file],title:caption,text:caption});toast('Shared '+fileName);return}
       catch(err){if(err&&err.name==='AbortError')return}
     }
-    // Direct download (and on desktop WhatsApp button, also open WhatsApp Web ready to attach!)
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
