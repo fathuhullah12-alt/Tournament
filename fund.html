@@ -1244,6 +1244,8 @@ html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:no
       </div>
       <label>Ref / Report No.<input type="text" id="rpRefNo" placeholder="NPRC/CH/2027/01"></label>
       <label>Issue Date<input type="date" id="rpIssueDate" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"></label>
+      <label id="rpSig1Wrap"><span id="rpSig1Lbl">Signed by</span><select id="rpSig1" style="width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:13px"></select></label>
+      <label id="rpSig2Wrap"><span>2nd Signatory</span><select id="rpSig2" style="width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:13px"></select></label>
       <label id="rpGrpWrap" style="cursor:pointer"><input type="checkbox" id="rpGrpDues" checked style="width:auto;min-height:0"> Group member dues into 1 row</label>
       <small class="muted" style="margin-inline-start:auto">Tap any date or number on the report to edit</small>
     </div>
@@ -1302,23 +1304,13 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
         <label>Bank name (optional)<input id="sBankBank" placeholder="e.g. Bank of Maldives (BML)"></label>
       </div>
     </div>
-    <div class="card s12"><h3><svg class="ic"><use href="#i-doc"/></svg>Official reports &amp; signatories</h3>
-      <p class="muted" style="margin-top:-6px">Used on the official bilingual Club Fund Statement and Unpaid Members Notice PDFs.</p>
-      <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-        <label>President name (English)<input id="rPresEn" placeholder="Mohamed Sahubaan Ibrahim"></label>
-        <label>President name (Dhivehi)<input id="rPresDv" dir="rtl" placeholder="ސާޖަންޓް މުޙައްމަދު ސަޙުބާން އިބްރާހީމް"></label>
-        <label>Treasurer name (English)<input id="rTreasEn" placeholder="Ahmed Shifau"></label>
-        <label>Treasurer name (Dhivehi)<input id="rTreasDv" dir="rtl" placeholder="އަޙްމަދު ޝިފާޢު"></label>
+    <div class="card s12"><h3><svg class="ic"><use href="#i-doc"/></svg>Official reports &amp; ExCo signatories</h3>
+      <p class="muted" style="margin-top:-6px">Upload transparent PNG/JPG signatures for any current-term ExCo member (President, Vice President, General Secretary, Treasurer, etc.) and edit footer contact details.</p>
+      <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px">
         <label>Club email (footer)<input id="rEmail" type="email" placeholder="noonu.prc@gmail.com"></label>
         <label>Club phone (footer, President)<input id="rPhone" placeholder="9742424"></label>
       </div>
-      <div class="btns" style="margin-top:12px;align-items:center">
-        <label class="btn sm" style="cursor:pointer"><input type="file" id="rPresSig" accept="image/*" hidden><svg class="ic"><use href="#i-upload"/></svg>President signature</label>
-        <button type="button" class="btn sm" id="rPresSigClr" hidden>Clear</button>
-        <label class="btn sm" style="cursor:pointer"><input type="file" id="rTreasSig" accept="image/*" hidden><svg class="ic"><use href="#i-upload"/></svg>Treasurer signature</label>
-        <button type="button" class="btn sm" id="rTreasSigClr" hidden>Clear</button>
-        <small class="muted" id="rSigNote"></small>
-      </div>
+      <div id="excoSigList" style="display:grid;gap:10px"></div>
     </div>
     <div class="card s12"><h3><svg class="ic"><use href="#i-check"/></svg>Expense approval</h3>
       <p class="muted" style="margin-top:-6px">Expenses at or above this amount need a second organizer to approve them before they count. Set 0 to turn off.</p>
@@ -2542,7 +2534,62 @@ function repDefaults(){
     treasSig:r.treasSig||''
   };
 }
-let rpM=null,rpMode='statement',rpLang='en',rpRefCustom='',rpIssueCustom='',rpGroupDues=true;
+function dvRoleTitle(role){
+  const s=String(role||'').trim();
+  if(/^president$/i.test(s))return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ރައީސް)';
+  if(/vice\s*president/i.test(s))return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ނައިބު ރައީސް)';
+  if(/secretary/i.test(s))return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޖެނެރަލް ސެކްރެޓަރީ)';
+  if(/treasurer/i.test(s))return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު)';
+  if(/event/i.test(s))return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ އިވެންޓް ކޯޑިނޭޓަރ)';
+  if(/media/i.test(s))return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ މީޑިއާ ކޯޑިނޭޓަރ)';
+  return '(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ އެގްޒެކެޓިވް ކޮމިޓީ މެމްބަރު)';
+}
+function excoSignatories(){
+  const r=(S&&S.rep&&typeof S.rep==='object')?S.rep:{};
+  const sigs=(r.sigs&&typeof r.sigs==='object')?r.sigs:{};
+  const namesDv=(r.namesDv&&typeof r.namesDv==='object')?r.namesDv:{};
+  const terms=(excoCache||[]).filter(t=>t&&Array.isArray(t.members)&&t.members.length).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  let list=[];
+  if(terms.length){
+    list=terms[0].members.map((x,idx)=>{
+      const role=String(x.role||x.title||'Committee Member').trim();
+      const id=String(x.id||'').trim();
+      const key=id||('role_'+role.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+idx);
+      return {key,id,role,nameEn:String(x.name||role).trim()};
+    });
+  }else if(Array.isArray(clubMembersCache)&&clubMembersCache.some(x=>x.title)){
+    list=clubMembersCache.filter(x=>x.title).map(x=>({key:String(x.id),id:String(x.id),role:String(x.title).trim(),nameEn:String(x.name||x.id).trim()}));
+  }else{
+    list=[
+      {key:'role_president',id:'',role:'President',nameEn:r.presEn||'Mohamed Sahubaan Ibrahim'},
+      {key:'role_vice_president',id:'',role:'Vice President',nameEn:'Vice President'},
+      {key:'role_general_secretary',id:'',role:'General Secretary',nameEn:'General Secretary'},
+      {key:'role_treasurer',id:'',role:'Treasurer',nameEn:r.treasEn||'Ahmed Shifau'}
+    ];
+  }
+  return list.map(o=>{
+    const fm=(S&&Array.isArray(S.members))?S.members.find(x=>(o.id&&String(x.id)===o.id)||(o.nameEn&&String(x.name||'').toLowerCase()===o.nameEn.toLowerCase())):null;
+    const isPres=/^president$/i.test(o.role),isTreas=/treasurer/i.test(o.role);
+    const sig=sigs[o.key]||(isPres&&r.presSig)||(isTreas&&r.treasSig)||'';
+    const nameDv=namesDv[o.key]||(fm&&fm.nameDv)||(isPres&&r.presDv)||(isTreas&&r.treasDv)||o.nameEn;
+    return {
+      key:o.key,id:o.id,role:o.role,
+      nameEn:o.nameEn,
+      nameDv,
+      titleEn:`${o.role}, Noonu Police Recreation Club`,
+      titleDv:dvRoleTitle(o.role),
+      sig
+    };
+  });
+}
+function pickSignatory(prefKey,roleRe){
+  const all=excoSignatories();
+  if(!all.length)return {key:'',role:'President',nameEn:'President',nameDv:'ރައީސް',titleEn:'President, Noonu Police Recreation Club',titleDv:dvRoleTitle('President'),sig:''};
+  if(prefKey){const f=all.find(x=>x.key===prefKey);if(f)return f}
+  const byRole=all.find(x=>roleRe.test(x.role));
+  return byRole||all[0];
+}
+let rpM=null,rpMode='statement',rpLang='en',rpRefCustom='',rpIssueCustom='',rpGroupDues=true,rpSig1Key='',rpSig2Key='';
 const edNum=v=>`<span class="of-ed of-num" contenteditable="true" spellcheck="false">${esc(v)}</span>`;
 const edTxt=v=>`<span class="of-ed" contenteditable="true" spellcheck="false">${esc(v)}</span>`;
 function defaultRefNo(k,mode){
@@ -2706,18 +2753,19 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
         <b>MVR ${edNum(fmtNum(closeBal))}</b>
       </div>
       <div class="of-sigs">
+        ${(()=>{const s1=pickSignatory(rpSig1Key,/treasurer/i),s2=pickSignatory(rpSig2Key,/^president$/i);return `
         <div class="of-sig">
-          <div class="of-sig-img">${rep.treasSig?`<img src="${rep.treasSig}" alt="">`:''}</div>
+          <div class="of-sig-img">${s1.sig?`<img src="${s1.sig}" alt="">`:''}</div>
           <div class="of-sig-line"></div>
-          <b>${esc(dv?rep.treasDv:rep.treasEn)}</b>
-          <small>${dv?'(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު)':'Treasurer, Noonu Police Recreation Club'}</small>
+          <b>${esc(dv?s1.nameDv:s1.nameEn)}</b>
+          <small>${esc(dv?s1.titleDv:s1.titleEn)}</small>
         </div>
         <div class="of-sig">
-          <div class="of-sig-img">${rep.presSig?`<img src="${rep.presSig}" alt="">`:''}</div>
+          <div class="of-sig-img">${s2.sig?`<img src="${s2.sig}" alt="">`:''}</div>
           <div class="of-sig-line"></div>
-          <b>${esc(dv?rep.presDv:rep.presEn)}</b>
-          <small>${dv?'(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ރައީސް)':'President, Noonu Police Recreation Club'}</small>
-        </div>
+          <b>${esc(dv?s2.nameDv:s2.nameEn)}</b>
+          <small>${esc(dv?s2.titleDv:s2.titleEn)}</small>
+        </div>`;})()}
       </div>
       ${officialFooter(rpLang,rep)}
     </div>`;
@@ -2750,12 +2798,13 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
         <p class="of-para">${closeHtml}</p>
       </div>
       <div class="of-sigs one">
+        ${(()=>{const s1=pickSignatory(rpSig1Key,/^president$/i);return `
         <div class="of-sig">
-          <div class="of-sig-img">${rep.presSig?`<img src="${rep.presSig}" alt="">`:''}</div>
+          <div class="of-sig-img">${s1.sig?`<img src="${s1.sig}" alt="">`:''}</div>
           <div class="of-sig-line"></div>
-          <b>${esc(dv?rep.presDv:rep.presEn)}</b>
-          <small>${dv?'(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ރައީސް)':'President, Noonu Police Recreation Club'}</small>
-        </div>
+          <b>${esc(dv?s1.nameDv:s1.nameEn)}</b>
+          <small>${esc(dv?s1.titleDv:s1.titleEn)}</small>
+        </div>`;})()}
       </div>
       ${officialFooter(rpLang,rep)}
     </div>`;
@@ -2840,6 +2889,23 @@ function renderReportView(){
     if(document.activeElement!==$('rpRefNo'))$('rpRefNo').value=rpRefCustom;
   }
   if($('rpIssueDate')&&document.activeElement!==$('rpIssueDate'))$('rpIssueDate').value=rpIssueCustom||today();
+  if(isOfficial){
+    const sigs=excoSignatories();
+    const opts=sigs.map(s=>`<option value="${esc(s.key)}">${esc(s.role)} — ${esc(s.nameEn)}${s.sig?' ✓':''}</option>`).join('');
+    const s1El=$('rpSig1'),s2El=$('rpSig2');
+    if(s1El){
+      s1El.innerHTML=opts;
+      const def1=rpMode==='unpaid'?pickSignatory(rpSig1Key,/^president$/i):pickSignatory(rpSig1Key,/treasurer/i);
+      s1El.value=def1.key;
+    }
+    if($('rpSig1Lbl'))$('rpSig1Lbl').textContent=rpMode==='unpaid'?'Signed by':'Signatory 1';
+    if($('rpSig2Wrap'))$('rpSig2Wrap').hidden=rpMode!=='statement';
+    if(s2El&&rpMode==='statement'){
+      s2El.innerHTML=opts;
+      const def2=pickSignatory(rpSig2Key,/^president$/i);
+      s2El.value=def2.key;
+    }
+  }
   if($('rpViewBody'))$('rpViewBody').innerHTML=reportHTML(rpM,rpMode);
 }
 function openReport(){
@@ -2849,7 +2915,7 @@ function openReport(){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-report]')){openReport();return}
-  const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;rpRefCustom='';renderReportView();return}
+  const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;rpRefCustom='';rpSig1Key='';rpSig2Key='';renderReportView();return}
   const lg=e.target.closest('[data-rplang]');if(lg){rpLang=lg.dataset.rplang;renderReportView();return}
   const rpg=e.target.closest('[data-rpg]');if(rpg){const d=$('rpDet'+rpg.dataset.rpg);if(d){d.hidden=!d.hidden;rpg.classList.toggle('open',!d.hidden)}return}
   const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);rpRefCustom='';renderReportView();return}
@@ -2858,6 +2924,8 @@ document.addEventListener('click',e=>{
 if($('rpMonthPick'))$('rpMonthPick').addEventListener('change',e=>{if(e.target.value){rpM=e.target.value;rpRefCustom='';renderReportView()}});
 if($('rpRefNo'))$('rpRefNo').addEventListener('input',e=>{rpRefCustom=e.target.value;if($('rpViewBody'))$('rpViewBody').innerHTML=reportHTML(rpM||defaultFundYM(),rpMode)});
 if($('rpIssueDate'))$('rpIssueDate').addEventListener('change',e=>{rpIssueCustom=e.target.value;renderReportView()});
+if($('rpSig1'))$('rpSig1').addEventListener('change',e=>{rpSig1Key=e.target.value;renderReportView()});
+if($('rpSig2'))$('rpSig2').addEventListener('change',e=>{rpSig2Key=e.target.value;renderReportView()});
 if($('rpGrpDues'))$('rpGrpDues').addEventListener('change',e=>{rpGroupDues=e.target.checked;renderReportView()});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
@@ -3628,12 +3696,28 @@ function renderSetup(){
   if($('sBankName')&&document.activeElement!==$('sBankName'))$('sBankName').value=S.bankName||'';
   if($('sBankBank')&&document.activeElement!==$('sBankBank'))$('sBankBank').value=S.bankBank||'';
   const rep=repDefaults();
-  [['rPresEn','presEn'],['rPresDv','presDv'],['rTreasEn','treasEn'],['rTreasDv','treasDv'],['rEmail','email'],['rPhone','phone']].forEach(([id,k])=>{
+  [['rEmail','email'],['rPhone','phone']].forEach(([id,k])=>{
     const el=$(id);if(el&&document.activeElement!==el)el.value=rep[k]||'';
   });
-  if($('rPresSigClr'))$('rPresSigClr').hidden=!rep.presSig;
-  if($('rTreasSigClr'))$('rTreasSigClr').hidden=!rep.treasSig;
-  if($('rSigNote'))$('rSigNote').textContent=(rep.presSig||rep.treasSig)?('Saved: '+[rep.presSig?'President':'',rep.treasSig?'Treasurer':''].filter(Boolean).join(' & ')):'Optional transparent PNG/JPG signatures';
+  const sigList=$('excoSigList');
+  if(sigList){
+    const all=excoSignatories();
+    sigList.innerHTML=all.map(o=>`<div class="ex-sig-row" data-skey="${esc(o.key)}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)">
+      <div style="display:grid;gap:6px;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--sea2)">${esc(o.role)}</span>
+          <b style="font-size:14px">${esc(o.nameEn)}</b>
+          ${o.id?`<small style="color:var(--mut)">ID ${esc(o.id)}</small>`:''}
+        </div>
+        <input data-sdv="${esc(o.key)}" dir="rtl" value="${esc(o.nameDv)}" placeholder="Dhivehi name (reports only)" style="min-height:36px;padding:4px 10px;font-size:13.5px;background:var(--card)">
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        ${o.sig?`<img src="${o.sig}" alt="" style="height:36px;max-width:92px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 4px">`:''}
+        <label class="btn sm" style="cursor:pointer;min-height:34px;padding:0 11px"><input type="file" data-sup="${esc(o.key)}" accept="image/*" hidden>${ic('upload')}${o.sig?'Replace':'Upload PNG'}</label>
+        ${o.sig?`<button type="button" class="btn sm" data-sclr="${esc(o.key)}" style="min-height:34px;padding:0 10px;color:var(--exp)">Clear</button>`:''}
+      </div>
+    </div>`).join('');
+  }
   if($('apLim')&&document.activeElement!==$('apLim'))$('apLim').value=+S.apprLimit||0;
   $('catRows').innerHTML=S.cats.map(c=>c.id==='fund'?`<div class="row" data-id="fund"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<input value="Income" disabled></label><label>Yearly target<input value="${esc(money(fundExpected(true)))}" disabled></label><span class="muted" style="min-height:46px;align-content:center">From Fee Tiers</span></div>`:`<div class="row" data-id="${esc(c.id)}"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<select data-f="type"><option value="expense"${c.type==='expense'?' selected':''}>Expense</option><option value="income"${c.type==='income'?' selected':''}>Income</option></select></label><label>Yearly ${c.type==='income'?'target':'budget'}<input data-f="budget" type="number" min="0" step="1" inputmode="decimal" value="${esc(c.budget)}"></label><button class="btn icn" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${ic('trash')}</button></div>`).join('');
 }
@@ -3641,9 +3725,9 @@ function renderSetup(){
   const el=$(id);if(!el)return;
   el.addEventListener('change',()=>{S[key]=el.value.trim();save();render();toast('Club bank account updated')});
 });
-[['rPresEn','presEn'],['rPresDv','presDv'],['rTreasEn','treasEn'],['rTreasDv','treasDv'],['rEmail','email'],['rPhone','phone']].forEach(([id,key])=>{
+[['rEmail','email'],['rPhone','phone']].forEach(([id,key])=>{
   const el=$(id);if(!el)return;
-  el.addEventListener('change',()=>{if(!S.rep||typeof S.rep!=='object')S.rep={};S.rep[key]=el.value.trim();save();toast('Report settings updated')});
+  el.addEventListener('change',()=>{if(!S.rep||typeof S.rep!=='object')S.rep={};S.rep[key]=key==='phone'?strip960(el.value):el.value.trim();save();toast('Report settings updated')});
 });
 async function shrinkSig(file){
   const url=URL.createObjectURL(file),img=new Image();
@@ -3654,15 +3738,38 @@ async function shrinkSig(file){
   URL.revokeObjectURL(url);
   return c.toDataURL('image/png');
 }
-[['rPresSig','rPresSigClr','presSig','President'],['rTreasSig','rTreasSigClr','treasSig','Treasurer']].forEach(([inpId,clrId,key,lbl])=>{
-  const inp=$(inpId),clr=$(clrId);
-  if(inp)inp.addEventListener('change',async()=>{
-    const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-    try{const data=await shrinkSig(f);if(!S.rep||typeof S.rep!=='object')S.rep={};S.rep[key]=data;save();renderSetup();toast(lbl+' signature saved')}
-    catch(_){toast('Could not read signature image.')}
+if($('excoSigList')){
+  $('excoSigList').addEventListener('change',async e=>{
+    const dvInp=e.target.closest('[data-sdv]');
+    if(dvInp){
+      const k=dvInp.dataset.sdv;
+      if(!S.rep||typeof S.rep!=='object')S.rep={};
+      if(!S.rep.namesDv||typeof S.rep.namesDv!=='object')S.rep.namesDv={};
+      S.rep.namesDv[k]=dvInp.value.trim();
+      save();toast('Dhivehi signatory name saved');
+      return;
+    }
+    const up=e.target.closest('[data-sup]');
+    if(up){
+      const k=up.dataset.sup,f=up.files&&up.files[0];up.value='';if(!f)return;
+      try{
+        const data=await shrinkSig(f);
+        if(!S.rep||typeof S.rep!=='object')S.rep={};
+        if(!S.rep.sigs||typeof S.rep.sigs!=='object')S.rep.sigs={};
+        S.rep.sigs[k]=data;
+        save();renderSetup();toast('Signature PNG saved');
+      }catch(_){toast('Could not read signature image.')}
+    }
   });
-  if(clr)clr.addEventListener('click',()=>{if(S.rep){delete S.rep[key];save();renderSetup();toast(lbl+' signature cleared')}});
-});
+  $('excoSigList').addEventListener('click',e=>{
+    const clr=e.target.closest('[data-sclr]');if(!clr)return;
+    const k=clr.dataset.sclr;
+    if(S.rep&&S.rep.sigs)delete S.rep.sigs[k];
+    if(S.rep&&k==='role_president')delete S.rep.presSig;
+    if(S.rep&&k==='role_treasurer')delete S.rep.treasSig;
+    save();renderSetup();toast('Signature cleared');
+  });
+}
 $('catRows').addEventListener('change',e=>{const r=e.target.closest('.row'),f=e.target.dataset.f;if(!r||!f)return;const c=S.cats.find(x=>x.id===r.dataset.id);if(!c)return;
   c[f]=f==='budget'?Math.max(0,+e.target.value||0):e.target.value;save();if(f==='type')renderSetup();fillCats()});
 $('catRows').onclick=e=>{const b=e.target.closest('button');const id=b?.dataset.rm;if(!id)return;const n=S.tx.filter(t=>t.cat===id).length;
