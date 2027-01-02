@@ -2644,6 +2644,7 @@ function quickDv(text,isName){
   const mfM=src.match(/^Monthly\s+fund\s*[–-]\s*([A-Za-z]{3})\s+(\d{4})$/i);
   if(mfM){const mi=M.findIndex(x=>x.toLowerCase()===mfM[1].toLowerCase());if(mi>=0)return `${mfM[2]} ${M_DV[mi]} މަހު ޗަންދާ`}
   const lo=src.toLowerCase();
+  if(!isName&&S&&S.rep&&S.rep.transDv&&S.rep.transDv[src])return S.rep.transDv[src];
   if(!isName&&DV_EXACT[lo])return DV_EXACT[lo];
   const ck=(isName?'n:':'t:')+src;
   if(dvCache[ck])return dvCache[ck];
@@ -3257,7 +3258,14 @@ if($('rpViewBody'))$('rpViewBody').addEventListener('focusout',e=>{
     save();
     toast('Saved Dhivehi name for '+savedLabel);
   }else if(src){
-    if(dvCache['t:'+src]!==val){dvCache['t:'+src]=val;saveDvCache()}
+    if(!S.rep||typeof S.rep!=='object')S.rep={};
+    if(!S.rep.transDv||typeof S.rep.transDv!=='object')S.rep.transDv={};
+    if(S.rep.transDv[src]!==val){
+      S.rep.transDv[src]=val;
+      dvCache['t:'+src]=val;saveDvCache();
+      save();
+      toast('Saved Dhivehi translation');
+    }
   }
 });
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
