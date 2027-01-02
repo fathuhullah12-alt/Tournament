@@ -419,10 +419,10 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-ed:focus{background:#fff4cc;outline:1.5px solid #2b4a86}
 .of-notice-body{padding-inline:clamp(12px,5vw,48px)}
 @media print{body.printing .of-notice-body{padding-inline:10mm}}
-.of-ul{list-style:none;margin:14px 0 20px;padding:0;padding-inline-start:clamp(28px,11vw,92px);display:grid;gap:7px}
-.of-ul li{position:relative;padding-inline-start:18px;font-size:14.5px;color:#141b3a;line-height:1.75}
-.of-ul li::before{content:"";position:absolute;inset-inline-start:0;top:.72em;width:7px;height:7px;border-radius:50%;background:#141b3a;box-shadow:0 0 0 2px rgba(242,199,92,.65)}
-.of-ul .of-sn{color:#4a5d82;font-weight:500;margin-inline-start:4px}
+.of-ul{list-style:none;margin:16px 0 22px;padding:0;padding-inline-start:clamp(28px,11vw,92px);display:grid;gap:8px}
+.of-ul li{position:relative;padding-inline-start:0;font-size:15px;color:#141b3a;line-height:1.8;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.of-ul .of-idx{font-weight:700;color:#141b3a;min-width:30px}
+.of-ul .of-sn{color:#4a5d82;font-weight:500;margin-inline-start:2px}
 .of-accent{height:4px;border-radius:99px;background:linear-gradient(90deg,#141b3a 0%,#2b4a86 58%,#f2c75c 100%);margin-bottom:8px}
 .of-bism{display:flex;justify-content:center;align-items:center;margin:0 0 4px}
 .of-bism img{height:38px;width:auto;max-width:170px;object-fit:contain;display:block}
@@ -1286,7 +1286,7 @@ html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:no
             <button type="button" data-rplang="dv" aria-pressed="false">ދިވެހި</button>
           </div>
         </div>
-        <label class="of-f"><span>Ref / Report No.</span><input type="text" id="rpRefNo" placeholder="NPRC/CH/2027/01"></label>
+        <label class="of-f"><span>Ref / Report No.</span><input type="text" id="rpRefNo" placeholder="NPRC/FR/2027/01"></label>
         <label class="of-f"><span>Issue Date</span><input type="date" id="rpIssueDate"></label>
         <label class="of-f" id="rpSig1Wrap"><span id="rpSig1Lbl">Signed by</span><select id="rpSig1"></select></label>
         <label class="of-f" id="rpSig2Wrap"><span>2nd Signatory</span><select id="rpSig2"></select></label>
@@ -2761,7 +2761,7 @@ const edNum=v=>`<span class="of-ed of-num" contenteditable="true" spellcheck="fa
 const edTxt=(v,attrs='')=>`<span class="of-ed" contenteditable="true" spellcheck="false"${attrs?' '+attrs:''}>${esc(v)}</span>`;
 function defaultRefNo(k,mode){
   const [y,m]=k.split('-');
-  return mode==='unpaid'?`NPRC/IUL/${y}/${m}`:`NPRC/CH/${y}/${m}`;
+  return mode==='unpaid'?`NPRC/FNS/${y}/${m}`:`NPRC/FR/${y}/${m}`;
 }
 function fmtDMY(iso){
   if(!iso||!/^\d{4}-\d{2}-\d{2}/.test(iso))return iso||'';
@@ -2774,7 +2774,7 @@ function fmtNum(n){
 function officialHeader(lang,refNo,issueDate){
   const dv=lang==='dv';
   const clubLogo=(prefs&&prefs().logo)||'icons/icon-192.png?v=2';
-  const refLbl=dv?(rpMode==='unpaid'?'ނަންބަރު':'ރިޕޯޓު ނަންބަރު'):(rpMode==='unpaid'?'Ref No':'Report Number');
+  const refLbl=dv?(rpMode==='unpaid'?'ނަމްބަރު':'ރިޕޯޓު ނަންބަރު'):(rpMode==='unpaid'?'Ref No':'Report Number');
   const dtLbl=dv?'ތާރީޚް':'Date';
   return `<div class="of-head-block">
     <div class="of-accent"></div>
@@ -2942,7 +2942,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     </div>`;
   }
 
-  // ===== Official Bilingual Unpaid Members Notice (NPRC/IUL/YYYY/MM) =====
+  // ===== Official Bilingual Unpaid Members Notice (NPRC/FNS/YYYY/MM) =====
   if(mode==='unpaid'){
     const dv=rpLang==='dv',rep=repDefaults();
     const refNo=(rpRefCustom||'').trim()||defaultRefNo(k,'unpaid');
@@ -2950,25 +2950,20 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     const issueDate=fmtDMY(rpIssueCustom||today());
     const unpaidList=np.slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
     const titleHtml=dv
-      ?`ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގުމުގެ ޤަވާޢިދުގެ ${edNum('05')} ވަނަ މާއްދާގައި ބަޔާންކޮށްފައިވާ ޗަންދާއާއިމެދު އުޒުރުވެރިވެފައިވާ ފަރާތްތަކާއި ގުޅޭ`
-      :`Notice Regarding Unpaid Monthly Club Fund Dues — ${esc(moName)} ${edNum(y)}`;
+      ?`${edNum(y)} ${edTxt(moName)} މަހުގެ ޗަންދާ ނުދައްކާ މުވައްޒަފުންގެ ލިސްޓު ޢާންމުކުރުމާ ގުޅޭ`
+      :`Publication of Unpaid Club Fund Subscription List — ${edTxt(moName)} ${edNum(y)}`;
     const introHtml=dv
-      ?`ތިރީގައިވާ ލިސްޓުގައި ހިމެނޭ މެމްބަރުންނަކީ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގުމުގެ ޤަވާޢިދުގެ ${edNum('05')} ވަނަ މާއްދާގައި، ކްލަބްގެ ކޮންމެ މެމްބަރެއް އަތުން ނެގުމަށް ބަޔާންކޮށްފައިވާ ޗަންދާގެ ތެރެއިން ${edNum(y)} ${esc(moName)} މަހުގެ ޗަންދާ ދައްކަވާފައިނުވާ މެމްބަރުންގެ ލިސްޓެވެ. އަދި ${edNum('2025')} ޖެނުއަރީ ${edNum('16')} ވަނަ ދުވަހު ބޭއްވުނު އެގްޒެކެޓިވް ކޮމިޓީގެ ${edNum('01')} ވަނަ ޖަލްސާ (އިޢުލާން ނަންބަރު: ${edNum('NPRC/EMR/2025/01')}) ގައި ޗަންދާ ނުދޭ މެމްބަރުންނާއި ދޭތެރޭ ޢަމަލުކުރުމަށް ނިންމަވާފައިވާގޮތަށް މިމެމްބަރުންނާއި ދޭތެރޭ ޢަމަލުކުރެވޭނެ ވާހަކަވެސް ދަންނަވަމެވެ.`
-      :`The members listed below have not paid their monthly Club Fund subscription for ${esc(moName)} ${edNum(y)}, as required from every club member under Article ${edNum('05')} of the Noonu Police Recreation Club Constitution. Please note that action will be taken regarding unpaid dues in accordance with the decision of the ${edNum('1st')} Executive Committee Meeting held on ${edTxt('16 January 2025')} (Announcement No: ${edNum('NPRC/EMR/2025/01')}).`;
-    const treasSig=pickSignatory('',/treasurer/i);
-    const closeHtml=dv
-      ?`ވީމާ، މިކަން ހުރިހާ މެމްބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${esc(moName)} މަހުގެ ޗަންދާ ފައިސާ ދައްކަވާފައިވާ މެމްބަރެއްގެ ނަން ލިސްޓުގައި ހިމެނިފައިވާނަމަ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު ${edTxt(dvShow(treasSig.nameDv||rep.treasDv,true),`data-dv-sig="${esc(treasSig.key||'')}" data-dv-mem="${esc(treasSig.id||'')}"`)} އަށް އަންގަވައިދެއްވުން އެދެމެވެ.`
-      :`This notice is issued for the information of all club members. If any member who has already paid their ${esc(moName)} ${edNum(y)} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${edTxt(treasSig.nameEn||rep.treasEn)}.`;
+      ?`ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބުގެ ހިންގާ ޤަވާއިދުގެ ${edNum('6')} ވަނަ މާއްދާގެ (${edTxt('ރ')}) ގައި ބަޔާންކޮށްފައިވާ ގޮތުގެ މަތިން، ${edNum(y)} ވަނަ އަހަރުގެ ${edTxt(moName)} މަހުގެ ޗަންދާ ދައްކަވާފައިނުވާ މުވައްޒަފުންގެ ލިސްޓު ޢާންމުކޮށްފައިވާ ވާހަކަ ދެންނެވީމެވެ.`
+      :`In accordance with Article ${edNum('6')}(d) of the Noonu Police Recreation Club Constitution, the list of staff members who have not paid their Club Fund subscription for ${edTxt(moName)} ${edNum(y)} is hereby published.`;
     return `<div class="of-doc${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
       <div class="of-body-block">
       <div class="of-title"><h2>${titleHtml}</h2></div>
       <div class="of-notice-body">
         <p class="of-para">${introHtml}</p>
-        ${unpaidList.length?`<ul class="of-ul">
-          ${unpaidList.map(mm=>`<li><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name,dv?`data-dv-mem="${esc(mm.id)}"`:'')}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
-        </ul>`:`<div class="of-closing"><span>${dv?`${edNum(y)} ${esc(moName)} މަހުގެ ޗަންދާ ހުރިހާ މެމްބަރުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${esc(moName)} ${edNum(y)}.`}</span></div>`}
-        <p class="of-para">${closeHtml}</p>
+        ${unpaidList.length?`<ol class="of-ul">
+          ${unpaidList.map((mm,idx)=>`<li><span class="of-idx">${edNum(pad(idx+1)+'-')}</span><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name,dv?`data-dv-mem="${esc(mm.id)}"`:'')}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
+        </ol>`:`<div class="of-closing"><span>${dv?`${edNum(y)} ${edTxt(moName)} މަހުގެ ޗަންދާ ހުރިހާ މުވައްޒަފުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${edTxt(moName)} ${edNum(y)}.`}</span></div>`}
       </div>
       <div class="of-sigs one">
         ${(()=>{const s1=pickSignatory(rpSig1Key,/^president$/i);return `
