@@ -2957,6 +2957,10 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     const introHtml=dv
       ?`ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބުގެ ހިންގާ ޤަވާއިދުގެ ${edNum('6')} ވަނަ މާއްދާގެ (${edTxt('ރ')}) ގައި ބަޔާންކޮށްފައިވާ ގޮތުގެ މަތިން، ${edNum(y)} ވަނަ އަހަރުގެ ${edTxt(moName)} މަހުގެ ޗަންދާ ދައްކަވާފައިނުވާ މުވައްޒަފުންގެ ލިސްޓު ޢާންމުކޮށްފައިވާ ވާހަކަ ދެންނެވީމެވެ.`
       :`In accordance with Article ${edNum('6')}(d) of the Noonu Police Recreation Club Constitution, the list of staff members who have not paid their Club Fund subscription for ${edTxt(moName)} ${edNum(y)} is hereby published.`;
+    const treasSig=pickSignatory('',/treasurer/i);
+    const closeHtml=dv
+      ?`ވީމާ، މިކަން ހުރިހާ މެމްބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${edTxt(moName)} މަހު ޗަންދާ ފައިސާދީފައިވާ މެމްބަރެއްގެ ނަން ލިސްޓުގައި ހިމެނިފައިވާނަމަ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކުލަބުގެ ހަޒާންދާރު ${edTxt(dvShow(treasSig.nameDv||rep.treasDv,true),`data-dv-sig="${esc(treasSig.key||'')}" data-dv-mem="${esc(treasSig.id||'')}"`)}އަށް އަންގައިދެއްވުން އެދެމެވެ.`
+      :`This notice is issued for the information of all club members. If any member who has already paid their ${edTxt(moName)} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${edTxt(treasSig.nameEn||rep.treasEn)}.`;
     return `<div class="of-doc${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
       <div class="of-body-block">
@@ -2966,6 +2970,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
         ${unpaidList.length?`<ol class="of-ul">
           ${unpaidList.map((mm,idx)=>`<li><span class="of-idx">${edNum(pad(idx+1)+'-')}</span><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name,dv?`data-dv-mem="${esc(mm.id)}"`:'')}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
         </ol>`:`<div class="of-closing"><span>${dv?`${edNum(y)} ${edTxt(moName)} މަހުގެ ޗަންދާ ހުރިހާ މުވައްޒަފުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${edTxt(moName)} ${edNum(y)}.`}</span></div>`}
+        <p class="of-para">${closeHtml}</p>
       </div>
       <div class="of-sigs one">
         ${(()=>{const s1=pickSignatory(rpSig1Key,/^president$/i);return `
