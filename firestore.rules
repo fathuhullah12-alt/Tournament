@@ -191,6 +191,11 @@ rules_version = '2';
 //   Document ID: Member ID
 //   Fields: { md: string (MM-DD), name: string (0..80), at: number }
 //
+// Collection: bdaysms (Automated daily birthday SMS dedup — Admin & SMS worker only)
+//   Document ID: Member ID
+//   Fields: { year: int (2025..2100), md: string (MM-DD),
+//             phone: string (960[79]XXXXXX), at: timestamp (request.time) }
+//
 // Collection: photos
 //   Document ID: Member ID
 //   Fields: { img: string (1..150000, data:image/jpeg;base64,...) }
@@ -878,6 +883,15 @@ service cloud.firestore {
              data.at is number && data.at > 0;
     }
 
+    function isValidBdaySms(data) {
+      return data.keys().hasOnly(['year', 'md', 'phone', 'at']) &&
+             data.keys().hasAll(['year', 'md', 'phone', 'at']) &&
+             data.year is int && data.year >= 2025 && data.year <= 2100 &&
+             data.md is string && data.md.matches('^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+             data.phone is string && data.phone.matches('^960[79][0-9]{6}$') &&
+             data.at == request.time;
+    }
+
     function isValidProfilePhoto(data) {
       return data.keys().hasOnly(['img']) &&
              data.keys().hasAll(['img']) &&
@@ -1528,10 +1542,17 @@ service cloud.firestore {
     }
 
     match /birthdays/{memberId} {
-      allow read: if isLinkedMember();
+      allow read: if isLinkedMember() || isOtpBot();
       allow create, update: if isValidBirthday(request.resource.data) &&
                                ((isLinkedMember() && myId() == memberId) || isAdmin());
       allow delete: if (isLinkedMember() && myId() == memberId) || isAdmin();
+    }
+
+    // Automated daily birthday SMS deduplication records (SMS worker & Admin only)
+    match /bdaysms/{memberId} {
+      allow read: if isAdmin() || isOtpBot();
+      allow create, update: if isOtpBot() && isValidBdaySms(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     match /photos/{memberId} {

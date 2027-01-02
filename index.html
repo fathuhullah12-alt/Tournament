@@ -737,14 +737,26 @@ section.block { padding-block: 48px 8px; }
 /* ---- Birthday wall ---- */
 .club-bday { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
 .club-bday[hidden] { display: none; }
-.bdy-today { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, #e84f8a 15%, var(--bg-raised)), color-mix(in srgb, #e0b21a 15%, var(--bg-raised))); border: 1px solid color-mix(in srgb, #e84f8a 35%, var(--line)); color: var(--fg); }
-.bdy-today .lb-av { width: 46px; height: 46px; font-size: 20px; flex: none; border-width: 2px; }
-.bdy-today > span:not(.lb-av):not(.bdy-cake) { flex: 1; min-width: 0; }
-.bdy-today strong { display: block; font-size: 15.5px; line-height: 1.3; }
-.bdy-today small { display: block; color: var(--fg-muted); font-size: 12.5px; }
-.bdy-cake { flex: none; font-size: 26px; line-height: 1; animation: bdyHop 1.6s ease-in-out infinite; }
-@keyframes bdyHop { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) rotate(-8deg); } }
-@media (prefers-reduced-motion: reduce) { .bdy-cake { animation: none; } }
+.bdy-today { position: relative; overflow: hidden; display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: radial-gradient(85% 90% at 100% 0%, rgba(245, 210, 122, .22) 0%, transparent 62%), radial-gradient(70% 80% at 0% 100%, rgba(88, 172, 222, .22) 0%, transparent 60%), linear-gradient(135deg, #141b3a 0%, #1e274e 52%, #29467e 100%); border: 1px solid rgba(245, 210, 122, .38); color: #fff; box-shadow: 0 10px 26px -12px rgba(14, 21, 52, .55); }
+.bdy-today-main { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.bdy-today .lb-av { width: 46px; height: 46px; font-size: 19px; flex: none; border: 2px solid rgba(245, 210, 122, .75); box-shadow: 0 4px 12px rgba(0, 0, 0, .28); }
+.bdy-avs { display: flex; align-items: center; flex: none; }
+.bdy-avs .lb-av { width: 40px; height: 40px; font-size: 16px; margin-left: -10px; }
+.bdy-avs .lb-av:first-child { margin-left: 0; }
+.bdy-avs-more { width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; background: rgba(245, 210, 122, .22); border: 1.5px solid rgba(245, 210, 122, .65); color: #f5d27a; font: 800 12px var(--font-body); }
+.bdy-tx { flex: 1; min-width: 0; }
+.bdy-kicker { display: inline-flex; align-items: center; gap: 5px; font: 800 10.5px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: #f5d27a; margin-bottom: 4px; }
+.bdy-kicker svg { width: 12px; height: 12px; flex: none; }
+.bdy-today strong { display: block; font-size: 16px; line-height: 1.28; color: #fff; font-weight: 800; }
+.bdy-today small { display: block; color: rgba(255, 255, 255, .8); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+.bdy-emblem { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(180deg, rgba(255, 224, 138, .22), rgba(242, 199, 92, .1)); border: 1px solid rgba(245, 210, 122, .42); color: #f5d27a; animation: bdyHop 2.2s ease-in-out infinite; }
+.bdy-emblem svg { width: 22px; height: 22px; }
+.bdy-pills { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 1; padding-top: 2px; }
+.bdy-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 99px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); font-size: 12.5px; font-weight: 700; color: #fff; }
+.bdy-pill .lb-av { width: 22px; height: 22px; font-size: 11px; border-width: 1.5px; box-shadow: none; }
+@keyframes bdyHop { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .bdy-emblem { animation: none; } }
+.fbp-card.bdp-card .fbp-ic { background: linear-gradient(135deg, #1e274e, #2b4a86); color: #f5d27a; border: 1px solid rgba(245, 210, 122, .45); }
 .bdy-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .bdy-list li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft, var(--line)); }
 .bdy-list li:last-child { border-bottom: 0; }
@@ -5649,7 +5661,7 @@ html.theme-vt::view-transition-new(root) {
         </div>
       </div>
       <div class="pred-nudge" id="pred-nudge" role="status" hidden></div>
-      <a class="bday-home" id="bday-today" href="#club" hidden></a>
+      <div class="bday-home" id="bday-today" role="region" aria-label="Birthday celebration" hidden></div>
 <div class="news-board" id="news-board" hidden></div>
       <div class="todo-list" id="todo-list" hidden></div>
       <div class="tsong-bar" id="tsong-bar" role="region" aria-label="Tournament Official Song" hidden>
@@ -6453,7 +6465,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.115</span>
+    <span class="site-ver">Version 2.9.116</span>
   </div>
 </footer>
 
@@ -21008,7 +21020,7 @@ html.theme-vt::view-transition-new(root) {
       if (fFr.getAttribute('src')) return;
       fundPrewarmed = true;
       fFr.setAttribute('allow', 'publickey-credentials-get *; publickey-credentials-create *');
-      fFr.src = 'fund.html?embed=1&v=55' + (auth.viewAsVisitor ? '&visitor=1' : '');
+      fFr.src = 'fund.html?embed=1&v=56' + (auth.viewAsVisitor ? '&visitor=1' : '');
     };
     if (immediate) kick();
     else if (!fundPrewarmed) { fundPrewarmed = true; setTimeout(kick, 350); }
@@ -23217,17 +23229,19 @@ html.theme-vt::view-transition-new(root) {
   }
 
   // ---- Birthday wall: members add their own day and month ----
-  var bdays = [], bdOn = false, bdUnsub = null;
+  var bdays = [], bdOn = false, bdLoaded = false, bdUnsub = null;
   function followBdays() {
     var st = jrStore();
-    if (!st) { var o = jrLocal('jr.birthdays'); bdays = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.md; }); renderBdays(); return; }
+    if (!st) { var o = jrLocal('jr.birthdays'); bdays = Object.keys(o).map(function (k) { return Object.assign({ id: k }, o[k]); }).filter(function (x) { return x && x.md; }); bdLoaded = true; renderBdays(); maybePromptBirthday(); return; }
     if (bdOn) return;
     if (FB_MODE && !auth.account) return;
     if (bdUnsub) { bdUnsub(); bdUnsub = null; }
     bdOn = true;
     bdUnsub = st.collection('birthdays').onSnapshot(function (snap) {
       bdays = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x && /^\d\d-\d\d$/.test(x.md || ''); });
+      bdLoaded = true;
       renderBdays();
+      maybePromptBirthday();
     }, function () { bdOn = false; bdUnsub = null; });
   }
   // Days until the next birthday, 0 = today (29 Feb counts as 1 Mar in other years)
@@ -23241,20 +23255,63 @@ html.theme-vt::view-transition-new(root) {
   function bdLabel(md) { return +md.slice(3, 5) + ' ' + MONTHS[+md.slice(0, 2) - 1]; }
   function bdName(b) { var m = memberById(b.id); return (m && m.name) || b.name || 'Member'; }
   function bdAv(b, cls) { return memberPhoto(el('span', 'lb-av ' + (cls || 'sm'), bdName(b).trim().charAt(0).toUpperCase()), b.id); }
-  function bdNames(list) { var n = list.map(function (x) { return bdName(x.b).split(' ')[0]; }); return n.length < 3 ? n.join(' and ') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
+  function bdNames(list) { var n = list.map(function (x) { return bdName(x.b); }); return n.length < 3 ? n.join(' & ') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }
+  var BDAY_CAKE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>';
+  var BDAY_SPARK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.2L20 10l-5.8 1.8L12 18l-2.2-6.2L4 10l5.8-1.8L12 2z"/></svg>';
   function renderBdays() {
     var list = bdays.map(function (b) { return { b: b, n: bdNext(b.md) }; })
       .sort(function (a, b) { return a.n - b.n || bdName(a.b).localeCompare(bdName(b.b)); });
     var today = list.filter(function (x) { return x.n === 0; }), soon = list.filter(function (x) { return x.n > 0 && x.n <= 30; });
     var mine = auth.account ? bdays.filter(function (b) { return b.id === auth.account.id; })[0] : null;
+    function makeEmblem() {
+      var em = el('span', 'bdy-emblem');
+      em.setAttribute('aria-hidden', 'true');
+      em.innerHTML = BDAY_CAKE_SVG;
+      return em;
+    }
+    function makeKicker(txt) {
+      var k = el('span', 'bdy-kicker');
+      k.innerHTML = BDAY_SPARK_SVG;
+      k.appendChild(document.createTextNode(txt));
+      return k;
+    }
     function todayCard(x) {
-      var c = el('div', 'bdy-today');
-      c.appendChild(bdAv(x.b, ''));
-      var tx = el('span');
+      var c = el('div', 'bdy-today'), main = el('div', 'bdy-today-main');
+      main.appendChild(bdAv(x.b, ''));
+      var tx = el('div', 'bdy-tx');
       var me = auth.account && x.b.id === auth.account.id;
-      tx.appendChild(el('strong', null, me ? 'Happy birthday, ' + bdName(x.b).split(' ')[0] + '! 🎉' : 'Happy birthday, ' + bdName(x.b) + '!'));
-      tx.appendChild(el('small', null, me ? 'The whole club is wishing you a great day.' : "It's their birthday today. Send them a wish!"));
-      c.appendChild(tx); c.appendChild(el('span', 'bdy-cake', '🎂'));
+      var club = clubName() || 'Noonu Police Recreation Club';
+      tx.appendChild(makeKicker(me ? 'Your Special Day' : 'Birthday Celebration'));
+      tx.appendChild(el('strong', null, me ? 'Happy Birthday, ' + bdName(x.b).split(' ')[0] + '!' : 'Happy Birthday, ' + bdName(x.b) + '!'));
+      tx.appendChild(el('small', null, me ? ('Warmest wishes from everyone at ' + club + '.') : ('Wishing them a wonderful year ahead from everyone at ' + club + '.')));
+      main.appendChild(tx); main.appendChild(makeEmblem());
+      c.appendChild(main);
+      return c;
+    }
+    function multiTodayCard(items) {
+      var c = el('div', 'bdy-today'), main = el('div', 'bdy-today-main');
+      var avs = el('div', 'bdy-avs');
+      items.slice(0, 4).forEach(function (x) { avs.appendChild(bdAv(x.b, '')); });
+      if (items.length > 4) avs.appendChild(el('span', 'bdy-avs-more', '+' + (items.length - 4)));
+      main.appendChild(avs);
+      var tx = el('div', 'bdy-tx');
+      var hasMe = auth.account && items.some(function (x) { return x.b.id === auth.account.id; });
+      var club = clubName() || 'Noonu Police Recreation Club';
+      tx.appendChild(makeKicker(items.length + ' Birthdays Today'));
+      tx.appendChild(el('strong', null, 'Happy Birthday, ' + bdNames(items) + '!'));
+      tx.appendChild(el('small', null, hasMe
+        ? ('Celebrating you and ' + (items.length - 1) + ' fellow club ' + (items.length === 2 ? 'member' : 'members') + ' today — warmest wishes from ' + club + '.')
+        : ('Celebrating ' + items.length + ' club members today — wishing them a wonderful year ahead from ' + club + '.')));
+      main.appendChild(tx); main.appendChild(makeEmblem());
+      c.appendChild(main);
+      var pills = el('div', 'bdy-pills');
+      items.forEach(function (x) {
+        var p = el('span', 'bdy-pill');
+        p.appendChild(bdAv(x.b, 'sm'));
+        p.appendChild(document.createTextNode(bdName(x.b)));
+        pills.appendChild(p);
+      });
+      c.appendChild(pills);
       return c;
     }
     // Home page: only on the day
@@ -23264,12 +23321,7 @@ html.theme-vt::view-transition-new(root) {
       home.hidden = !auth.account || !today.length;
       if (!home.hidden) {
         if (today.length === 1) home.appendChild(todayCard(today[0]));
-        else {
-          var c = el('div', 'bdy-today'), tx = el('span');
-          tx.appendChild(el('strong', null, 'Birthdays today: ' + bdNames(today) + ' 🎉'));
-          tx.appendChild(el('small', null, 'Tap to see the birthday wall'));
-          c.appendChild(tx); c.appendChild(el('span', 'bdy-cake', '🎂')); home.appendChild(c);
-        }
+        else home.appendChild(multiTodayCard(today));
       }
     }
     var box = document.getElementById('club-bday'); if (!box) return;
@@ -23278,7 +23330,7 @@ html.theme-vt::view-transition-new(root) {
     box.hidden = true;
     if (box.hidden) return;
     var head = el('div', 'pl-head'); head.appendChild(el('h2', null, 'Birthdays'));
-    var mb = el('button', 'btn btn-ghost btn-sm'); mb.type = 'button'; mb.textContent = mine ? '🎂 ' + bdLabel(mine.md) : '🎂 Add mine';
+    var mb = el('button', 'btn btn-ghost btn-sm'); mb.type = 'button'; mb.textContent = mine ? bdLabel(mine.md) : 'Add mine';
     mb.setAttribute('aria-label', mine ? 'Change my birthday' : 'Add my birthday');
     mb.addEventListener('click', function () { openBday(mb); });
     head.appendChild(mb); box.appendChild(head);
@@ -23295,6 +23347,50 @@ html.theme-vt::view-transition-new(root) {
       box.appendChild(ul);
     } else if (!today.length) box.appendChild(el('p', 'bdy-hint', bdays.length ? 'No birthdays in the next 30 days.' : 'No birthdays added yet.'));
     if (!mine) box.appendChild(el('p', 'bdy-hint', 'Add your birthday so the club can wish you on the day. Only the day and month are shown.'));
+  }
+
+  // Monthly "Set Your Birthday" gentle prompt (once per calendar month if not yet set)
+  var bdPromptShown = false, bdPromptTimer = null;
+  function maybePromptBirthday() {
+    if (bdPromptShown || !bdLoaded || !auth || !auth.account) return;
+    var acc = auth.account;
+    if (acc.role === 'referee' || /^demo/i.test(String(acc.id || ''))) return;
+    if (bdays.some(function (b) { return b.id === acc.id; })) return;
+    var KEY = 'nprc_bday_prompt_v1';
+    var d = new Date(), ym = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    try { if (localStorage.getItem(KEY) === ym) return; } catch (e) {}
+    clearTimeout(bdPromptTimer);
+    bdPromptTimer = setTimeout(function () {
+      if (bdPromptShown || !auth || !auth.account) return;
+      if (bdays.some(function (b) { return b.id === auth.account.id; })) return;
+      if (document.querySelector('.modal:not([hidden]), .ov.on, .fbp-card, .bdp-card')) return;
+      bdPromptShown = true;
+      var first = String(auth.account.name || 'Member').trim().split(/\s+/)[0];
+      var card = document.createElement('div');
+      card.className = 'fbp-card bdp-card';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', 'Set your birthday');
+      card.innerHTML = '<div class="fbp-top">'
+        + '<span class="fbp-ic" aria-hidden="true">' + BDAY_CAKE_SVG + '</span>'
+        + '<div class="fbp-tx"><strong>' + esc("When's your birthday, " + first + '?') + '</strong>'
+        + '<small>Add your day &amp; month so NPRC can celebrate you in the app and send you a birthday wish.</small></div>'
+        + '<button type="button" class="fbp-x" data-bdp-no aria-label="Dismiss"><svg class="i" style="width:16px;height:16px"><use href="#ic-close"/></svg></button>'
+        + '</div>'
+        + '<div class="fbp-acts">'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-bdp-no>Later</button>'
+        + '<button type="button" class="btn btn-sm" data-bdp-go>Set Birthday</button>'
+        + '</div>';
+      function markSeen() { try { localStorage.setItem(KEY, ym); } catch (e) {} }
+      var autoT = null;
+      function dismiss() { clearTimeout(autoT); if (card.parentNode) card.remove(); markSeen(); }
+      card.querySelectorAll('[data-bdp-no]').forEach(function (b) { b.addEventListener('click', dismiss); });
+      card.querySelector('[data-bdp-go]').addEventListener('click', function () {
+        clearTimeout(autoT); if (card.parentNode) card.remove(); markSeen();
+        openBday();
+      });
+      document.body.appendChild(card);
+      autoT = setTimeout(dismiss, 24000);
+    }, 6500);
   }
   var bdModal = document.getElementById('bd-modal');
   (function () {

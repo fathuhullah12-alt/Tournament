@@ -22,6 +22,8 @@
  *   POST /otp/resend  { member_id, purpose, id, phone?, idToken? }
  *   POST /otp/verify  { member_id, purpose, code, idToken, phone? }
  *   POST /sms/send    (Admin / Fund staff only, Firebase token in Authorization)
+ *   POST /cron/birthdays (Admin / Fund staff manual trigger; optional { dryRun: true })
+ *   CRON 30 3 * * *   (08:30 MVT daily — automated club birthday wishes via MsgOwl REST SMS)
  */
 
 const MSGOWL_OTP_BASE = 'https://otp.msgowl.com';
@@ -115,6 +117,21 @@ async function fsGet(path, token) {
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`read ${path.split('/')[0]} failed (${r.status})`);
   return (await r.json()).fields || {};
+}
+async function fsList(col, token) {
+  const out = [];
+  let pageToken = '';
+  for (let guard = 0; guard < 20; guard++) {
+    const qs = `?pageSize=300${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+    const r = await fetch(`${FS_BASE}/${col}${qs}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (r.status === 404) break;
+    if (!r.ok) throw new Error(`list ${col} failed (${r.status})`);
+    const d = await r.json();
+    if (Array.isArray(d.documents)) out.push(...d.documents);
+    if (!d.nextPageToken) break;
+    pageToken = d.nextPageToken;
+  }
+  return out;
 }
 const sv = (f, k) => (f && f[k] && (f[k].stringValue ?? f[k].booleanValue ?? f[k].integerValue)) ?? null;
 
@@ -238,7 +255,112 @@ async function checkCode(phone, code, keys) {
   return true;
 }
 
+// ---------- Daily Automated Birthday SMS (08:30 MVT / 03:30 UTC) ----------
+function todayMvt() {
+  const mvt = new Date(Date.now() + 5 * 3600 * 1000);
+  const year = mvt.getUTCFullYear();
+  const mo = String(mvt.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(mvt.getUTCDate()).padStart(2, '0');
+  const md = `${mo}-${day}`;
+  const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+  const matchMds = (md === '03-01' && !isLeap) ? [md, '02-29'] : [md];
+  return { year, md, matchMds };
+}
+
+async function runBirthdaySmsJob(env, opts = {}) {
+  const dryRun = !!opts.dryRun;
+  const restKey = env.MSGOWL_REST_API_KEY || env.MSGOWL_API_KEY || '';
+  if (!restKey) throw new Error('Missing MSGOWL_REST_API_KEY secret for birthday SMS.');
+  const bot = await botLogin(env);
+  const { year, md, matchMds } = todayMvt();
+  const senderId = String(env.MSGOWL_SENDER_ID || 'NPRC').trim().slice(0, 11);
+
+  let clubName = 'Noonu Police Recreation Club';
+  try {
+    const settings = await fsGet('site/settings', bot.token);
+    const nm = sv(settings, 'name');
+    if (nm) clubName = String(nm).trim();
+  } catch {}
+
+  const docs = await fsList('birthdays', bot.token);
+  const matches = [];
+  for (const doc of docs) {
+    const fields = doc.fields || {};
+    const bMd = String(sv(fields, 'md') || '');
+    if (!matchMds.includes(bMd)) continue;
+    const memberId = String(doc.name || '').split('/').pop();
+    if (!cleanMemberId(memberId)) continue;
+    const name = String(sv(fields, 'name') || 'Member').trim();
+    matches.push({ memberId, name, md: bMd });
+  }
+
+  const summary = {
+    ok: true,
+    dryRun,
+    dateMvt: `${year}-${md}`,
+    matched: matches.length,
+    sent: [],
+    alreadySent: [],
+    noPhone: [],
+    failed: [],
+  };
+
+  for (const m of matches) {
+    // 1. Deduplicate: check bdaysms/{memberId} for current year
+    const prev = await fsGet(`bdaysms/${m.memberId}`, bot.token).catch(() => null);
+    if (prev && Number(sv(prev, 'year')) === year) {
+      summary.alreadySent.push(m.memberId);
+      continue;
+    }
+    // 2. Lookup verified mobile number in phones/{memberId}
+    const phDoc = await fsGet(`phones/${m.memberId}`, bot.token).catch(() => null);
+    const phone = normalizeMaldivesPhone(sv(phDoc, 'phone'));
+    if (!phone) {
+      summary.noPhone.push(m.memberId);
+      continue;
+    }
+    const firstName = m.name.split(/\s+/)[0] || 'Member';
+    const smsText = `Happy Birthday, ${firstName}! Wishing you a wonderful year ahead filled with health, happiness and success. — ${clubName}`;
+    if (dryRun) {
+      summary.sent.push({ memberId: m.memberId, masked: maskPhone(phone), body: smsText });
+      continue;
+    }
+    // 3. Send SMS via MsgOwl REST API under club sender ID
+    const res = await msgOwl(MSGOWL_REST_BASE, '/messages', {
+      recipients: phone,
+      sender_id: senderId,
+      body: smsText.slice(0, 900),
+    }, restKey);
+    if (!res.ok) {
+      summary.failed.push({ memberId: m.memberId, status: res.status, error: (res.data && res.data.message) || 'MsgOwl error' });
+      continue;
+    }
+    // 4. Record yearly dedup marker so this member is never texted twice this year
+    await botWrite(env, [{
+      update: {
+        name: docName(`bdaysms/${m.memberId}`),
+        fields: {
+          year: { integerValue: String(year) },
+          md: { stringValue: md },
+          phone: { stringValue: phone },
+        },
+      },
+      updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+    }]);
+    summary.sent.push({ memberId: m.memberId, masked: maskPhone(phone) });
+  }
+  return summary;
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      runBirthdaySmsJob(env).catch((err) => {
+        console.error('[nprc-bday-cron] failed:', err && err.message ? err.message : err);
+      })
+    );
+  },
+
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
@@ -279,6 +401,16 @@ export default {
         const out = await msgOwl(MSGOWL_REST_BASE, '/messages', { recipients: recips.length === 1 ? recips[0] : recips, sender_id: senderId, body: msgBody.slice(0, 900) }, keys.rest);
         if (!out.ok) return json({ ok: false, error: (out.data && out.data.message) || `MsgOwl SMS failed (${out.status})`, details: out.data }, out.status, origin);
         return json({ ok: true, sent: recips.length, recipients: recips, data: out.data }, 200, origin);
+      }
+
+      // Manual trigger or dry-run of daily Birthday SMS job (Admin / Fund staff only)
+      if (path === '/cron/birthdays') {
+        const authHdr = request.headers.get('Authorization') || '';
+        if (!authHdr.startsWith('Bearer ') || authHdr.length < 40) return json({ ok: false, error: 'Admin authentication required.' }, 401, origin);
+        const staff = await verifyStaff(authHdr).catch(() => null);
+        if (!staff) return json({ ok: false, error: 'Only Admins and Fund staff can trigger birthday SMS.' }, 403, origin);
+        const result = await runBirthdaySmsJob(env, { dryRun: !!body.dryRun });
+        return json(result, 200, origin);
       }
 
       if (!keys.otp) return json({ ok: false, error: 'SMS codes are not set up yet (missing MsgOwl key).' }, 503, origin);
