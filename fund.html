@@ -396,9 +396,16 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
   body.printing .of-doc{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
   body.printing .of-tbl tr,body.printing .of-sigs,body.printing .of-closing{break-inside:avoid}
 }
-/* Official NPRC A4 Report Paper (English & Dhivehi) */
+/* Official NPRC A4 Report Paper (English & Dhivehi — Faruma & A_Waheed) */
+@font-face{font-family:"Faruma";src:url("fonts/Faruma.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"A_Waheed";src:url("fonts/A_Waheed.otf") format("opentype");font-display:swap}
 .of-doc{background:#fff;color:#141b3a;border-radius:16px;padding:24px 28px 20px;border:1px solid #dce4f0;box-shadow:0 8px 28px -16px rgba(14,22,52,.22);font-family:"Inter",system-ui,sans-serif;line-height:1.55}
-.of-doc.dv{font-family:"Noto Sans Thaana","Mv Amaan XP","Inter",system-ui,sans-serif;direction:rtl;text-align:right;line-height:1.95}
+.of-doc.dv{font-family:"Faruma","Noto Sans Thaana","Inter",system-ui,sans-serif;direction:rtl;text-align:right;line-height:2.05;font-size:15px}
+.of-doc.dv .of-title h2,.of-doc.dv .of-tbl thead th,.of-doc.dv .of-sig b,.of-hdr-dv b{font-family:"A_Waheed","Faruma","Noto Sans Thaana",sans-serif;font-weight:400;letter-spacing:0}
+.of-doc.dv .of-title h2{font-size:19px;line-height:1.7}
+.of-doc.dv .of-para{font-size:15px;line-height:2.1}
+.of-tbl.is-compact{width:auto;min-width:min(100%,380px);max-width:520px;margin:0 auto}
+.of-tbl.is-compact th,.of-tbl.is-compact td{padding:7px 14px}
 .of-accent{height:5px;border-radius:99px;background:linear-gradient(90deg,#141b3a 0%,#2b4a86 58%,#f2c75c 100%);margin-bottom:14px}
 .of-bism{text-align:center;font-size:15px;font-weight:600;color:#1e274e;margin-bottom:6px;letter-spacing:.02em}
 .of-crest{display:flex;justify-content:center;margin-bottom:8px}
@@ -407,7 +414,7 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-hdr-en{text-align:left}
 .of-hdr-en b{display:block;font-size:15.5px;font-weight:700;color:#141b3a;letter-spacing:-.01em}
 .of-hdr-en small{display:block;font-size:12px;color:#4a5d82;font-weight:500}
-.of-hdr-dv{text-align:right;direction:rtl;font-family:"Noto Sans Thaana","Inter",sans-serif}
+.of-hdr-dv{text-align:right;direction:rtl;font-family:"Faruma","Noto Sans Thaana","Inter",sans-serif}
 .of-hdr-dv b{display:block;font-size:15.5px;font-weight:700;color:#141b3a}
 .of-hdr-dv small{display:block;font-size:12px;color:#4a5d82}
 .of-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px;padding:7px 12px;border-radius:10px;background:#f3f6fb;border:1px solid #e1e8f3;font-size:12.5px;color:#1e274e;font-weight:600}
@@ -2455,13 +2462,41 @@ document.addEventListener('click',e=>{
 /* monthly report (Official Bilingual Statement, Unpaid Notice, Summary, Event & Detailed + PDF) */
 const M_DV=['ޖެނުއަރީ','ފެބްރުއަރީ','މާރިޗު','އޭޕްރީލް','މޭ','ޖޫން','ޖުލައި','އޯގަސްޓް','ސެޕްޓެމްބަރު','އޮކްޓޯބަރު','ނޮވެމްބަރު','ޑިސެމްބަރު'];
 const M_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let excoCache=[];
+function currentExcoOfficers(){
+  let pres=null,treas=null;
+  // 1. Prefer the latest term from the Club ExCo collection (highest date)
+  const terms=(excoCache||[]).filter(t=>t&&Array.isArray(t.members)&&t.members.length).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(terms.length){
+    const ms=terms[0].members;
+    pres=ms.find(x=>/^\s*president\s*$/i.test(String(x.role||x.title||'')))||null;
+    treas=ms.find(x=>/treasurer/i.test(String(x.role||x.title||'')))||null;
+  }
+  // 2. Fallback to active member titles in clubMembersCache
+  if((!pres||!treas)&&Array.isArray(clubMembersCache)){
+    if(!pres)pres=clubMembersCache.find(x=>/^\s*president\s*$/i.test(String(x.title||'')))||null;
+    if(!treas)treas=clubMembersCache.find(x=>/treasurer/i.test(String(x.title||'')))||null;
+  }
+  const dvOf=o=>{
+    if(!o)return '';
+    const m=(S&&Array.isArray(S.members))?S.members.find(x=>(o.id&&String(x.id)===String(o.id))||(o.name&&String(x.name||'').toLowerCase()===String(o.name||'').toLowerCase())):null;
+    return (m&&m.nameDv)||o.name||'';
+  };
+  return {
+    presEn:pres&&pres.name?String(pres.name).trim():'',
+    presDv:dvOf(pres),
+    treasEn:treas&&treas.name?String(treas.name).trim():'',
+    treasDv:dvOf(treas)
+  };
+}
 function repDefaults(){
   const r=(S&&S.rep&&typeof S.rep==='object')?S.rep:{};
+  const ex=currentExcoOfficers();
   return {
-    presEn:r.presEn||'Mohamed Sahubaan Ibrahim',
-    presDv:r.presDv||'ސާޖަންޓް މުޙައްމަދު ސަޙުބާން އިބްރާހީމް',
-    treasEn:r.treasEn||'Ahmed Shifau',
-    treasDv:r.treasDv||'އަޙްމަދު ޝިފާޢު',
+    presEn:r.presEn||ex.presEn||'Mohamed Sahubaan Ibrahim',
+    presDv:r.presDv||ex.presDv||ex.presEn||'ސާޖަންޓް މުޙައްމަދު ސަޙުބާން އިބްރާހީމް',
+    treasEn:r.treasEn||ex.treasEn||'Ahmed Shifau',
+    treasDv:r.treasDv||ex.treasDv||ex.treasEn||'އަޙްމަދު ޝިފާޢު',
     email:r.email||'noonu.prc@gmail.com',
     phone:r.phone||'(+960) 9742424',
     presSig:r.presSig||'',
@@ -2641,42 +2676,35 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     const moName=dv?M_DV[m-1]:M_FULL[m-1];
     const issueDate=fmtDMY(today());
     const unpaidList=np.slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
-    const totDue=unpaidList.reduce((s1,mm)=>s1+memberFee(mm),0);
     const titleTxt=dv
-      ?`ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ${y} ${moName} މަހުގެ ފަންޑަށް ފައިސާ ނުދައްކަވާ މެންބަރުންގެ ލިސްޓު`
-      :`Notice of Unpaid Club Fund Dues — ${moName} ${y}`;
+      ?'ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގުމުގެ ޤަވާޢިދުގެ 05 ވަނަ މާއްދާގައި ބަޔާންކޮށްފައިވާ ޗަންދާއާއިމެދު އުޒުރުވެރިވެފައިވާ ފަރާތްތަކާއި ގުޅޭ'
+      :`Notice Regarding Unpaid Monthly Club Fund Dues — ${moName} ${y}`;
     const introTxt=dv
-      ?`ތިރީގައިވާ ލިސްޓުގައި ހިމެނޭ މެންބަރުންނަކީ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގާ ޤަވާޢިދުގެ ދަށުން ކޮންމެ މަހެއްގެ 08 ވަނަ ދުވަހުގެ ކުރިން ދައްކަންޖެހޭ ${y} ${moName} މަހުގެ ކްލަބް ފަންޑު ފައިސާ މިހާތަނަށް ދައްކަވާފައިނުވާ މެންބަރުންގެ ލިސްޓެވެ.`
-      :`The members listed below have not yet settled their monthly Club Fund contribution for ${moName} ${y} (due by the 8th of each month) in accordance with the Noonu Police Recreation Club guidelines.`;
+      ?`ތިރީގައިވާ ލިސްޓުގައި ހިމެނޭ މެމްބަރުންނަކީ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގުމުގެ ޤަވާޢިދުގެ 05 ވަނަ މާއްދާގައި، ކްލަބްގެ ކޮންމެ މެމްބަރެއް އަތުން ނެގުމަށް ބަޔާންކޮށްފައިވާ ޗަންދާގެ ތެރެއިން ${y} ${moName} މަހުގެ ޗަންދާ ދައްކަވާފައިނުވާ މެމްބަރުންގެ ލިސްޓެވެ. އަދި 2025 ޖެނުއަރީ 16 ވަނަ ދުވަހު ބޭއްވުނު އެގްޒެކެޓިވް ކޮމިޓީގެ 01 ވަނަ ޖަލްސާ (އިޢުލާން ނަންބަރު: NPRC/EMR/2025/01) ގައި ޗަންދާ ނުދޭ މެމްބަރުންނާއި ދޭތެރޭ ޢަމަލުކުރުމަށް ނިންމަވާފައިވާގޮތަށް މިމެމްބަރުންނާއި ދޭތެރޭ ޢަމަލުކުރެވޭނެ ވާހަކަވެސް ދަންނަވަމެވެ.`
+      :`The members listed below have not paid their monthly Club Fund subscription for ${moName} ${y}, as required from every club member under Article 05 of the Noonu Police Recreation Club Constitution. Please note that action will be taken regarding unpaid dues in accordance with the decision of the 1st Executive Committee Meeting held on 16 January 2025 (Announcement No: NPRC/EMR/2025/01).`;
     const closeTxt=dv
-      ?`ވީމާ، މިކަން ހުރިހާ މެންބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${moName} މަހުގެ ފަންޑު ފައިސާ ނުދައްކަވާ މެންބަރުން، ކްލަބްގެ އެކައުންޓަށް ފައިސާ ޖަމާކުރެއްވުމަށްފަހު ޚަޒާންދާރަށް ނުވަތަ ކްލަބް އެޕް މެދުވެރިކޮށް ސްލިޕް ފޮނުއްވައިދެއްވުން އެދެމެވެ.`
-      :`All listed members are kindly requested to transfer their overdue dues to the Club Fund account and submit the transfer slip to the Treasurer or upload it via the NPRC App at your earliest convenience.`;
+      ?`ވީމާ، މިކަން ހުރިހާ މެމްބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${moName} މަހުގެ ޗަންދާ ފައިސާ ދައްކަވާފައިވާ މެމްބަރެއްގެ ނަން ލިސްޓުގައި ހިމެނިފައިވާނަމަ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު ${rep.treasDv} އަށް އަންގަވައިދެއްވުން އެދެމެވެ.`
+      :`This notice is issued for the information of all club members. If any member who has already paid their ${moName} ${y} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${rep.treasEn}.`;
     return `<div class="of-doc${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
       <div class="of-title"><h2>${esc(titleTxt)}</h2></div>
       <p class="of-para">${esc(introTxt)}</p>
       ${unpaidList.length?`<div class="of-tbl-wrap">
-        <table class="of-tbl">
+        <table class="of-tbl is-compact">
           <thead><tr>
-            <th style="width:9%;text-align:center">#</th>
-            <th>${dv?'މެންބަރުގެ ނަން':'Member Name'}</th>
-            <th style="width:22%">${dv?'ސަރވިސް ނަންބަރު':'Service No.'}</th>
-            <th class="num" style="width:22%">${dv?'ދައްކަންޖެހޭ ޢަދަދު':'Amount Due'}</th>
+            <th style="width:48px;text-align:center">#</th>
+            <th>${dv?'މެމްބަރުގެ ނަން':'Member Name'}</th>
+            <th style="width:120px;text-align:center">${dv?'ސަރވިސް ނަންބަރު':'Service No.'}</th>
           </tr></thead>
           <tbody>
             ${unpaidList.map((mm,i)=>`<tr>
               <td style="text-align:center;font-weight:600">${pad(i+1)}</td>
               <td><b>${esc(dv?(mm.nameDv||mm.name):mm.name)}</b></td>
-              <td style="direction:ltr;white-space:nowrap">${esc(mm.id)}</td>
-              <td class="num c-out">MVR ${fmtNum(memberFee(mm))}</td>
+              <td style="direction:ltr;text-align:center;white-space:nowrap">${esc(mm.id)}</td>
             </tr>`).join('')}
           </tbody>
-          <tfoot><tr>
-            <td colspan="3">${dv?`ޖުމްލަ (${unpaidList.length} މެންބަރުން)`:`Total Unpaid (${unpaidList.length} member${unpaidList.length===1?'':'s'})`}</td>
-            <td class="num c-out">MVR ${fmtNum(totDue)}</td>
-          </tr></tfoot>
         </table>
-      </div>`:`<div class="of-closing"><span>${dv?`${y} ${moName} މަހުގެ ފަންޑު ހުރިހާ މެންބަރުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${moName} ${y}.`}</span><b>MVR 0.00</b></div>`}
+      </div>`:`<div class="of-closing"><span>${dv?`${y} ${moName} މަހުގެ ޗަންދާ ހުރިހާ މެމްބަރުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${moName} ${y}.`}</span></div>`}
       <p class="of-para">${esc(closeTxt)}</p>
       <div class="of-sigs one">
         <div class="of-sig">
@@ -4176,7 +4204,8 @@ function followFull(){
   try{const cached=JSON.parse(localStorage.getItem('fund.state.cache')||'null');if(cached){keepLocalBackup(cached);if(!booted){S=cached;S.slips=slipCache;S.msgs=[];S.sample=false;normalise();start()}}}catch(e){}
   // Mobile numbers come from the private phone list (fund staff can read it)
   unsub.push(db.collection('phones').onSnapshot(q=>{phoneCache={};q.docs.forEach(d=>{const x=d.data()||{};if(x.phone)phoneCache[d.id]=x.phone});clubMembersCache=(clubMembersCache||[]).map(c=>({...c,phone:phoneCache[c.id]||c.phone||''}));if(LIVE&&S&&syncClubMembers())qRender()},()=>{}));
-  unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||''}});if(LIVE&&S){syncClubMembers();qRender()}},()=>{}));
+  unsub.push(db.collection('members').onSnapshot(q=>{clubMembersCache=q.docs.map(d=>{const x=d.data()||{};return {id:x.id||d.id,name:x.name||d.id,phone:phoneCache[x.id||d.id]||x.phone||'',role:x.role||'',title:x.title||''}});if(LIVE&&S){syncClubMembers();qRender()}},()=>{}));
+  unsub.push(db.collection('exco').onSnapshot(q=>{excoCache=q.docs.map(d=>d.data()).filter(Boolean);if(booted&&location.hash==='#report')renderReportView();if(booted&&location.hash==='#setup')renderSetup()},()=>{}));
   unsub.push(db.collection('fundslips').onSnapshot(q=>{q.docs.forEach(d=>{const x=d.data();if(x&&x.id)slipSeen[x.id]=x.status});slipCache=q.docs.map(d=>d.data()).filter(x=>!(x&&typeof x.coll==='string'&&/^(sadaqat|photo):/.test(x.coll)));try{localStorage.setItem('fund.slips.cache',JSON.stringify(slim(slipCache)))}catch(e){}if(S){S.slips=slipCache;if(LIVE)syncAutoConfirmedSlips();qRender()}},()=>{}));
   unsub.push(db.doc('fund/state').onSnapshot({includeMetadataChanges:true},d=>{
     if(d.metadata.hasPendingWrites)return;
