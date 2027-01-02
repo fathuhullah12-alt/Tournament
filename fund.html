@@ -2712,7 +2712,7 @@ function dvShow(text,isName){
 }
 let rpM=null,rpMode='statement',rpLang='en',rpRefCustom='',rpIssueCustom='',rpGroupDues=true,rpSig1Key='',rpSig2Key='';
 const edNum=v=>`<span class="of-ed of-num" contenteditable="true" spellcheck="false">${esc(v)}</span>`;
-const edTxt=v=>`<span class="of-ed" contenteditable="true" spellcheck="false">${esc(v)}</span>`;
+const edTxt=(v,attrs='')=>`<span class="of-ed" contenteditable="true" spellcheck="false"${attrs?' '+attrs:''}>${esc(v)}</span>`;
 function defaultRefNo(k,mode){
   const [y,m]=k.split('-');
   return mode==='unpaid'?`NPRC/IUL/${y}/${m}`:`NPRC/CH/${y}/${m}`;
@@ -2818,7 +2818,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
       const amt=+t.amt||0;
       if(t.type==='income')runBal+=amt;else runBal-=amt;
       const lbl=t.desc||(t.event&&t.event.trim())||cat(t.cat).name;
-      rows.push({date:fmtDMY(t.date),descHtml:edTxt(dv?dvShow(lbl,false):lbl),inc:t.type==='income'?amt:0,exp:t.type==='expense'?amt:0,bal:runBal});
+      rows.push({date:fmtDMY(t.date),descHtml:edTxt(dv?dvShow(lbl,false):lbl,dv?`data-dv-src="${esc(lbl)}"`:''),inc:t.type==='income'?amt:0,exp:t.type==='expense'?amt:0,bal:runBal});
     });
     if(rpGroupDues&&fundRows.length){
       const fSum=sum(fundRows);
@@ -2881,13 +2881,13 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
         <div class="of-sig">
           <div class="of-sig-img">${s1.sig?`<img src="${s1.sig}" alt="">`:''}</div>
           <div class="of-sig-line"></div>
-          <b>${edTxt(dv?dvShow(s1.nameDv,true):s1.nameEn)}</b>
+          <b>${edTxt(dv?dvShow(s1.nameDv,true):s1.nameEn,dv?`data-dv-sig="${esc(s1.key)}" data-dv-mem="${esc(s1.id||'')}"`:'')}</b>
           <small>${esc(dv?s1.titleDv:s1.titleEn)}</small>
         </div>
         <div class="of-sig">
           <div class="of-sig-img">${s2.sig?`<img src="${s2.sig}" alt="">`:''}</div>
           <div class="of-sig-line"></div>
-          <b>${edTxt(dv?dvShow(s2.nameDv,true):s2.nameEn)}</b>
+          <b>${edTxt(dv?dvShow(s2.nameDv,true):s2.nameEn,dv?`data-dv-sig="${esc(s2.key)}" data-dv-mem="${esc(s2.id||'')}"`:'')}</b>
           <small>${esc(dv?s2.titleDv:s2.titleEn)}</small>
         </div>`;})()}
       </div>
@@ -2909,9 +2909,10 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     const introHtml=dv
       ?`ތިރީގައިވާ ލިސްޓުގައި ހިމެނޭ މެމްބަރުންނަކީ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގުމުގެ ޤަވާޢިދުގެ ${edNum('05')} ވަނަ މާއްދާގައި، ކްލަބްގެ ކޮންމެ މެމްބަރެއް އަތުން ނެގުމަށް ބަޔާންކޮށްފައިވާ ޗަންދާގެ ތެރެއިން ${edNum(y)} ${esc(moName)} މަހުގެ ޗަންދާ ދައްކަވާފައިނުވާ މެމްބަރުންގެ ލިސްޓެވެ. އަދި ${edNum('2025')} ޖެނުއަރީ ${edNum('16')} ވަނަ ދުވަހު ބޭއްވުނު އެގްޒެކެޓިވް ކޮމިޓީގެ ${edNum('01')} ވަނަ ޖަލްސާ (އިޢުލާން ނަންބަރު: ${edNum('NPRC/EMR/2025/01')}) ގައި ޗަންދާ ނުދޭ މެމްބަރުންނާއި ދޭތެރޭ ޢަމަލުކުރުމަށް ނިންމަވާފައިވާގޮތަށް މިމެމްބަރުންނާއި ދޭތެރޭ ޢަމަލުކުރެވޭނެ ވާހަކަވެސް ދަންނަވަމެވެ.`
       :`The members listed below have not paid their monthly Club Fund subscription for ${esc(moName)} ${edNum(y)}, as required from every club member under Article ${edNum('05')} of the Noonu Police Recreation Club Constitution. Please note that action will be taken regarding unpaid dues in accordance with the decision of the ${edNum('1st')} Executive Committee Meeting held on ${edTxt('16 January 2025')} (Announcement No: ${edNum('NPRC/EMR/2025/01')}).`;
+    const treasSig=pickSignatory('',/treasurer/i);
     const closeHtml=dv
-      ?`ވީމާ، މިކަން ހުރިހާ މެމްބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${esc(moName)} މަހުގެ ޗަންދާ ފައިސާ ދައްކަވާފައިވާ މެމްބަރެއްގެ ނަން ލިސްޓުގައި ހިމެނިފައިވާނަމަ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު ${edTxt(dvShow(rep.treasDv,true))} އަށް އަންގަވައިދެއްވުން އެދެމެވެ.`
-      :`This notice is issued for the information of all club members. If any member who has already paid their ${esc(moName)} ${edNum(y)} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${edTxt(rep.treasEn)}.`;
+      ?`ވީމާ، މިކަން ހުރިހާ މެމްބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${esc(moName)} މަހުގެ ޗަންދާ ފައިސާ ދައްކަވާފައިވާ މެމްބަރެއްގެ ނަން ލިސްޓުގައި ހިމެނިފައިވާނަމަ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު ${edTxt(dvShow(treasSig.nameDv||rep.treasDv,true),`data-dv-sig="${esc(treasSig.key||'')}" data-dv-mem="${esc(treasSig.id||'')}"`)} އަށް އަންގަވައިދެއްވުން އެދެމެވެ.`
+      :`This notice is issued for the information of all club members. If any member who has already paid their ${esc(moName)} ${edNum(y)} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${edTxt(treasSig.nameEn||rep.treasEn)}.`;
     return `<div class="of-doc${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
       <div class="of-body-block">
@@ -2919,7 +2920,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
       <div class="of-notice-body">
         <p class="of-para">${introHtml}</p>
         ${unpaidList.length?`<ul class="of-ul">
-          ${unpaidList.map(mm=>`<li><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name)}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
+          ${unpaidList.map(mm=>`<li><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name,dv?`data-dv-mem="${esc(mm.id)}"`:'')}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
         </ul>`:`<div class="of-closing"><span>${dv?`${edNum(y)} ${esc(moName)} މަހުގެ ޗަންދާ ހުރިހާ މެމްބަރުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${esc(moName)} ${edNum(y)}.`}</span></div>`}
         <p class="of-para">${closeHtml}</p>
       </div>
@@ -2928,7 +2929,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
         <div class="of-sig">
           <div class="of-sig-img">${s1.sig?`<img src="${s1.sig}" alt="">`:''}</div>
           <div class="of-sig-line"></div>
-          <b>${edTxt(dv?dvShow(s1.nameDv,true):s1.nameEn)}</b>
+          <b>${edTxt(dv?dvShow(s1.nameDv,true):s1.nameEn,dv?`data-dv-sig="${esc(s1.key)}" data-dv-mem="${esc(s1.id||'')}"`:'')}</b>
           <small>${esc(dv?s1.titleDv:s1.titleEn)}</small>
         </div>`;})()}
       </div>
@@ -3218,6 +3219,39 @@ if($('rpIssueDate'))$('rpIssueDate').addEventListener('change',e=>{rpIssueCustom
 if($('rpSig1'))$('rpSig1').addEventListener('change',e=>{rpSig1Key=e.target.value;renderReportView()});
 if($('rpSig2'))$('rpSig2').addEventListener('change',e=>{rpSig2Key=e.target.value;renderReportView()});
 if($('rpGrpDues'))$('rpGrpDues').addEventListener('change',e=>{rpGroupDues=e.target.checked;renderReportView()});
+// Auto-save inline Dhivehi edits on reports back to member.nameDv / ExCo signatory namesDv / translation cache
+if($('rpViewBody'))$('rpViewBody').addEventListener('focusout',e=>{
+  const ed=e.target.closest('.of-ed');
+  if(!ed)return;
+  const val=String(ed.textContent||'').trim();
+  if(!val)return;
+  const mid=ed.dataset.dvMem||'';
+  const skey=ed.dataset.dvSig||'';
+  const src=ed.dataset.dvSrc||'';
+  let savedLabel='';
+  if(mid&&Array.isArray(S.members)){
+    const m=S.members.find(x=>String(x.id)===mid);
+    if(m&&m.nameDv!==val){
+      m.nameDv=val;
+      if(m.name){dvCache['n:'+m.name]=val;saveDvCache()}
+      savedLabel=m.name||mid;
+    }
+  }
+  if(skey){
+    if(!S.rep||typeof S.rep!=='object')S.rep={};
+    if(!S.rep.namesDv||typeof S.rep.namesDv!=='object')S.rep.namesDv={};
+    if(S.rep.namesDv[skey]!==val){
+      S.rep.namesDv[skey]=val;
+      if(!savedLabel)savedLabel='signatory';
+    }
+  }
+  if(savedLabel){
+    save();
+    toast('Saved Dhivehi name for '+savedLabel);
+  }else if(src){
+    if(dvCache['t:'+src]!==val){dvCache['t:'+src]=val;saveDvCache()}
+  }
+});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
 document.querySelector('.brand-t').addEventListener('click',()=>document.querySelector('.top .back').click());
