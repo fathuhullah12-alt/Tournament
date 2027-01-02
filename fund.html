@@ -418,6 +418,8 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-ed:hover{background:#fff8df;outline:1px dashed #c89b2b}
 .of-ed:focus{background:#fff4cc;outline:1.5px solid #2b4a86}
 .of-notice-body{padding-inline:clamp(12px,5vw,48px)}
+.of-unpaid .of-title{margin:28px 0 22px}
+.of-unpaid .of-para{text-indent:2.4em;margin:0 0 16px}
 @media print{body.printing .of-notice-body{padding-inline:10mm}}
 .of-ul{list-style:none;margin:16px 0 22px;padding:0;padding-inline-start:clamp(28px,11vw,92px);display:grid;gap:8px}
 .of-ul li{position:relative;padding-inline-start:0;font-size:15px;color:#141b3a;line-height:1.8;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -2961,7 +2963,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
     const closeHtml=dv
       ?`ވީމާ، މިކަން ހުރިހާ މެމްބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${edTxt(moName)} މަހު ޗަންދާ ފައިސާދީފައިވާ މެމްބަރެއްގެ ނަން ލިސްޓުގައި ހިމެނިފައިވާނަމަ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކުލަބުގެ ހަޒާންދާރު ${edTxt(dvShow(treasSig.nameDv||rep.treasDv,true),`data-dv-sig="${esc(treasSig.key||'')}" data-dv-mem="${esc(treasSig.id||'')}"`)}އަށް އަންގައިދެއްވުން އެދެމެވެ.`
       :`This notice is issued for the information of all club members. If any member who has already paid their ${edTxt(moName)} subscription is included in this list, please inform the Treasurer of Noonu Police Recreation Club, ${edTxt(treasSig.nameEn||rep.treasEn)}.`;
-    return `<div class="of-doc${dv?' dv':''}" id="rpBody">
+    return `<div class="of-doc of-unpaid${dv?' dv':''}" id="rpBody">
       ${officialHeader(rpLang,refNo,issueDate)}
       <div class="of-body-block">
       <div class="of-title"><h2>${titleHtml}</h2></div>
