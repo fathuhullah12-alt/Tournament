@@ -4423,6 +4423,13 @@ function dailyFundBackup(){
   const b64=b=>btoa(String.fromCharCode.apply(null,Array.from(new Uint8Array(b)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const unb64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const rnd=()=>crypto.getRandomValues(new Uint8Array(32));
+  // name the lock the way this device calls it
+  const LK=(()=>{const u=navigator.userAgent||'',mac=/Macintosh/.test(u)&&!(navigator.maxTouchPoints>1);
+    if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return {n:'Face ID',alt:'Face ID (or your phone passcode)'};
+    if(mac)return {n:'Touch ID',alt:'Touch ID (or your Mac password)'};
+    if(/Windows/.test(u))return {n:'Windows Hello',alt:'Windows Hello (face, fingerprint or PIN)'};
+    if(/Android/.test(u))return {n:'fingerprint',alt:'your fingerprint (or screen lock)'};
+    return {n:'device lock',alt:'your device lock'};})();
   const on=()=>CLOUD&&LIVE&&REAL_ROLE==='full'&&!VISITOR_PREVIEW&&!!ME;
   const bump=()=>{if(!locked)last=Date.now()};
   ['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,bump,{passive:true,capture:true}));
@@ -4441,8 +4448,8 @@ function dailyFundBackup(){
   function lock(){
     if(locked||!on())return;if(!box)build();locked=true;
     const has=!!localStorage.getItem(K),pk=canPK();
-    $('lkP').textContent=pk?(has?'For safety the fund locks after 5 minutes without use. Unlock to carry on.':'For safety the fund locks after 5 minutes without use. Turn on Face ID (or your phone passcode) to unlock quickly from now on.'):'For safety the fund locks after 5 minutes without use. Enter your password to carry on.';
-    $('lkGo').textContent=has?'Unlock with Face ID':'Set up Face ID and unlock';$('lkGo').hidden=!pk;
+    $('lkP').textContent=pk?(has?'For safety the fund locks after 5 minutes without use. Unlock to carry on.':'For safety the fund locks after 5 minutes without use. Turn on '+LK.alt+' to unlock quickly from now on.'):'For safety the fund locks after 5 minutes without use. Enter your password to carry on.';
+    $('lkGo').textContent=has?'Unlock with '+LK.n:'Set up '+LK.n+' and unlock';$('lkGo').hidden=!pk;
     $('lkPw').hidden=pk;$('lkAlt').hidden=!pk;$('lkErr').textContent='';$('lkPass').value='';
     box.hidden=false;document.documentElement.classList.add('f-locked');try{document.activeElement&&document.activeElement.blur()}catch(_){}
   }
@@ -4453,8 +4460,8 @@ function dailyFundBackup(){
       if(id){const c=await navigator.credentials.get({publicKey:{challenge:rnd(),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});if(c)unlock();}
       else{const uidB=new TextEncoder().encode(String(ME.id).slice(0,60));
         const c=await navigator.credentials.create({publicKey:{challenge:rnd(),rp:{name:'Club fund'},user:{id:uidB,name:String(ME.id),displayName:String(ME.name||ME.id)},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
-        if(c){localStorage.setItem(K,b64(c.rawId));unlock();toast('Face ID lock is on for this phone')}}
-    }catch(e){$('lkErr').textContent=e&&e.name==='NotAllowedError'?'Not unlocked. Try again, or use your password.':'Face ID is not available here. Use your password.';$('lkPw').hidden=false;$('lkAlt').hidden=true;if(id&&e&&e.name==='InvalidStateError')localStorage.removeItem(K)}
+        if(c){localStorage.setItem(K,b64(c.rawId));unlock();toast(LK.n.charAt(0).toUpperCase()+LK.n.slice(1)+' lock is on for this device')}}
+    }catch(e){$('lkErr').textContent=e&&e.name==='NotAllowedError'?'Not unlocked. Try again, or use your password.':LK.n.charAt(0).toUpperCase()+LK.n.slice(1)+' is not available here. Use your password.';$('lkPw').hidden=false;$('lkAlt').hidden=true;if(id&&e&&e.name==='InvalidStateError')localStorage.removeItem(K)}
   }
   async function unlockPw(){
     const pw=$('lkPass').value;if(!pw){$('lkErr').textContent='Enter your password.';return}
