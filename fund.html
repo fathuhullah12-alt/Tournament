@@ -386,19 +386,14 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .rp h3{font-size:14px;margin:16px 0 6px;color:var(--sea2)}.rp-r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.rp-r em{font-style:normal;color:var(--mut);font-size:12px;display:block}.rp-r b{font-weight:500;white-space:nowrap}
 .rp-names{font-size:13.5px;line-height:1.5;margin:0}.rp-a{display:flex;gap:8px;margin-top:16px}.rp-a .btn{flex:1;justify-content:center}
 @media print{
-  @page{size:A4 portrait;margin:8mm 10mm}
-  html,body{background:#fff!important;color:#141b3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body.printing .top,body.printing .qnav,body.printing .noprint,body.printing .view:not(#v-report){display:none!important}
-  body.printing main{padding:0!important;max-width:none!important}
-  body.printing #v-report{display:block!important}
-  body.printing .rp-paper{box-shadow:none!important;border:0!important;padding:0!important;max-width:none!important;background:#fff!important}
-  body.printing .rp-k div{border:1px solid #ddd}
-  body.printing .of-doc{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;min-height:279mm!important;display:flex!important;flex-direction:column!important}
-  body.printing .of-body-block{flex:1 0 auto!important}
-  body.printing .of-foot-wrap{margin-top:auto!important;padding-top:10px!important}
-  body.printing .of-ed{outline:none!important;background:transparent!important;border-bottom:0!important}
-  body.printing .of-tbl tr,body.printing .of-sigs,body.printing .of-closing,body.printing .of-ul li,body.printing .of-foot-wrap{break-inside:avoid}
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important;color:#141b3a!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing .top,body.printing .qnav,body.printing .noprint,body.printing main,body.printing .toast,body.printing .wsh,body.printing .ov{display:none!important}
+  body.printing #rpPrintPages{display:block!important}
+  #rpPrintPages .rp-pimg{display:block;width:210mm;height:297mm;object-fit:contain;page-break-after:always;break-after:page;margin:0;padding:0}
+  #rpPrintPages .rp-pimg:last-child{page-break-after:auto;break-after:auto}
 }
+#rpPrintPages{display:none}
 /* Official NPRC A4 Report Paper (English & Dhivehi — Faruma & A_Waheed) */
 @font-face{font-family:"Faruma";src:url("fonts/Faruma.ttf") format("truetype");font-display:swap}
 @font-face{font-family:"A_Waheed";src:url("fonts/A_Waheed.otf") format("opentype");font-display:swap}
@@ -3052,7 +3047,7 @@ document.addEventListener('click',e=>{
   const lg=e.target.closest('[data-rplang]');if(lg){rpLang=lg.dataset.rplang;renderReportView();return}
   const rpg=e.target.closest('[data-rpg]');if(rpg){const d=$('rpDet'+rpg.dataset.rpg);if(d){d.hidden=!d.hidden;rpg.classList.toggle('open',!d.hidden)}return}
   const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);rpRefCustom='';renderReportView();return}
-  if(e.target.closest('[data-rpp]')){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500);return}
+  const prBtn=e.target.closest('[data-rpp]');if(prBtn){exportReportAsset('print',prBtn);return}
   const exBtn=e.target.closest('[data-rpexp]');if(exBtn){exportReportAsset(exBtn.dataset.rpexp,exBtn);return}
   if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody')?.innerText||'').replace(/\n{2,}/g,'\n'));return}});
 let _h2cProm=null,_jspdfProm=null;
@@ -3068,25 +3063,12 @@ function ensureExportLibs(needPdf){
   if(needPdf&&!_jspdfProm)_jspdfProm=loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   return Promise.all(needPdf?[_h2cProm,_jspdfProm]:[_h2cProm]);
 }
-async function captureNodeA4(node,a4MinHeight){
-  const wrap=document.createElement('div');
-  wrap.style.cssText=`position:fixed;left:-9999px;top:0;width:794px;${a4MinHeight?'min-height:1123px;display:flex;flex-direction:column;':''}background:#ffffff;padding:${a4MinHeight?'24px 28px 20px':'0'};box-sizing:border-box;z-index:-1;pointer-events:none`;
-  const clone=node.cloneNode(true);
-  clone.style.boxShadow='none';clone.style.border='0';clone.style.margin='0';
-  if(a4MinHeight){clone.style.padding='0';clone.style.minHeight='1079px';clone.style.flex='1';clone.style.display='flex';clone.style.flexDirection='column'}
-  clone.querySelectorAll('.of-ed').forEach(n=>{n.style.outline='none';n.style.background='transparent'});
-  wrap.appendChild(clone);
-  document.body.appendChild(wrap);
-  try{
-    return await window.html2canvas(wrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:794});
-  }finally{wrap.remove()}
-}
 async function captureSubBlock(docEl,subEl,pageText){
   const wrap=document.createElement('div');
   wrap.style.cssText='position:fixed;left:-9999px;top:0;width:738px;background:#ffffff;padding:0;box-sizing:border-box;z-index:-1;pointer-events:none';
   const shell=document.createElement('div');
   shell.className=docEl.className;
-  shell.style.cssText='box-shadow:none;border:0;margin:0;padding:0;min-height:0;border-radius:0;background:#ffffff';
+  shell.style.cssText='box-shadow:none;border:0;margin:0;padding:0;min-height:0;border-radius:0;background:#ffffff;display:block';
   const cl=subEl.cloneNode(true);
   cl.style.marginTop='0';cl.style.paddingTop='0';
   if(pageText){const pg=cl.querySelector('.of-foot-pg');if(pg)pg.textContent=pageText}
@@ -3098,110 +3080,134 @@ async function captureSubBlock(docEl,subEl,pageText){
     return await window.html2canvas(wrap,{scale:2.2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,windowWidth:738});
   }finally{wrap.remove()}
 }
+// Unified A4 Portrait Page Composer — guarantees 100% identical output across Download PDF, Download Image, WhatsApp Image, WhatsApp PDF, and Print!
+async function renderReportPages(){
+  const el=$('rpBody');
+  if(!el)throw new Error('No report visible');
+  await ensureExportLibs(false);
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  // Exact A4 Portrait canvas dimensions (210mm x 297mm @ ~200 DPI -> 1654 x 2339 px)
+  const PW=1654,PH=2339,MX=78,MTOP=70,MBOT=70,CW=PW-MX*2;
+  const makePage=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,PW,PH);return c};
+  const headEl=el.querySelector('.of-head-block');
+  const bodyEl=el.querySelector('.of-body-block');
+  const footEl=el.querySelector('.of-foot-wrap');
+  if(headEl&&bodyEl&&footEl){
+    const headC=await captureSubBlock(el,headEl);
+    const bodyC=await captureSubBlock(el,bodyEl);
+    const footC1=await captureSubBlock(el,footEl,'1 / 1');
+    const headH=Math.round(CW*(headC.height/headC.width));
+    const footH=Math.round(CW*(footC1.height/footC1.width));
+    const gapTop=24,gapBot=30;
+    const availH=PH-MTOP-MBOT-headH-footH-gapTop-gapBot;
+    const bodyFullH=Math.round(CW*(bodyC.height/bodyC.width));
+    if(bodyFullH<=availH*1.12){
+      const pg=makePage(),ctx=pg.getContext('2d');
+      let drawW=CW,drawH=bodyFullH;
+      if(drawH>availH){const sc=availH/drawH;drawH=availH;drawW=Math.round(CW*sc)}
+      ctx.drawImage(headC,MX,MTOP,CW,headH);
+      ctx.drawImage(bodyC,Math.round((PW-drawW)/2),MTOP+headH+gapTop,drawW,drawH);
+      ctx.drawImage(footC1,MX,PH-MBOT-footH,CW,footH);
+      return [pg];
+    }
+    const scaleToPage=CW/bodyC.width;
+    const sliceSrcH=Math.floor(availH/scaleToPage);
+    const totalPages=Math.ceil(bodyC.height/sliceSrcH);
+    const pages=[];
+    for(let p=0;p<totalPages;p++){
+      const pg=makePage(),ctx=pg.getContext('2d');
+      const sy=p*sliceSrcH;
+      const sh=Math.min(sliceSrcH,bodyC.height-sy);
+      const dh=Math.round(sh*scaleToPage);
+      const footCp=await captureSubBlock(el,footEl,`${p+1} / ${totalPages}`);
+      ctx.drawImage(headC,MX,MTOP,CW,headH);
+      ctx.drawImage(bodyC,0,sy,bodyC.width,sh,MX,MTOP+headH+gapTop,CW,dh);
+      ctx.drawImage(footCp,MX,PH-MBOT-footH,CW,footH);
+      pages.push(pg);
+    }
+    return pages;
+  }
+  // Non-official internal reports (Summary / By Event / Detailed)
+  const fullC=await captureSubBlock(el,el);
+  const availH=PH-MTOP-MBOT;
+  const fullH=Math.round(CW*(fullC.height/fullC.width));
+  if(fullH<=availH*1.2){
+    const pg=makePage(),ctx=pg.getContext('2d');
+    let drawW=CW,drawH=fullH;
+    if(drawH>availH){const sc=availH/drawH;drawH=availH;drawW=Math.round(CW*sc)}
+    ctx.drawImage(fullC,Math.round((PW-drawW)/2),MTOP,drawW,drawH);
+    return [pg];
+  }
+  const scaleToPage=CW/fullC.width,sliceSrcH=Math.floor(availH/scaleToPage);
+  const pages=[];
+  for(let sy=0;sy<fullC.height;sy+=sliceSrcH){
+    const pg=makePage(),ctx=pg.getContext('2d');
+    const sh=Math.min(sliceSrcH,fullC.height-sy);
+    ctx.drawImage(fullC,0,sy,fullC.width,sh,MX,MTOP,CW,Math.round(sh*scaleToPage));
+    pages.push(pg);
+  }
+  return pages;
+}
 async function exportReportAsset(kind,btn){
+  const isPrint=kind==='print';
   const needPdf=kind.startsWith('pdf');
   const forWa=kind.endsWith('-wa');
   const orig=btn?btn.innerHTML:'';
   if(btn){btn.disabled=true;btn.textContent='Preparing…'}
   try{
     await ensureExportLibs(needPdf);
-    const el=$('rpBody');
-    if(!el)throw new Error('No report visible');
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    const pages=await renderReportPages();
+    if(isPrint){
+      let box=$('rpPrintPages');
+      if(!box){box=document.createElement('div');box.id='rpPrintPages';document.body.appendChild(box)}
+      box.innerHTML=pages.map(c=>`<img class="rp-pimg" src="${c.toDataURL('image/jpeg',0.95)}" alt="">`).join('');
+      await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?Promise.resolve():new Promise(ok=>{im.onload=ok;im.onerror=ok})));
+      document.body.classList.add('printing');
+      window.print();
+      setTimeout(()=>document.body.classList.remove('printing'),600);
+      return;
+    }
     const k=rpM||defaultFundYM();
     const slug=rpMode==='unpaid'?'Unpaid_Notice':rpMode==='statement'?'Club_Fund_Statement':'Report';
     const base=`NPRC_${slug}_${k}_${rpLang.toUpperCase()}`;
-    let blob,fileName,mime;
-    const headEl=el.querySelector('.of-head-block');
-    const bodyEl=el.querySelector('.of-body-block');
-    const footEl=el.querySelector('.of-foot-wrap');
+    const caption=`${S.club||'Noonu Police Recreation Club'} — ${rpMode==='unpaid'?'Unpaid Members Notice':'Club Fund Statement'} (${ymLabel(k)})`;
     if(needPdf){
       const {jsPDF}=window.jspdf;
       const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-      const pageW=210,pageH=297,mX=10,mTop=9,mBot=9;
-      const contentW=pageW-mX*2;
-      if(headEl&&bodyEl&&footEl){
-        // Official report: A4 portrait with Header pinned at top & Footer pinned at bottom on EVERY page
-        const headC=await captureSubBlock(el,headEl);
-        const bodyC=await captureSubBlock(el,bodyEl);
-        const footC1=await captureSubBlock(el,footEl,'1 / 1');
-        const headH=contentW*(headC.height/headC.width);
-        const footH=contentW*(footC1.height/footC1.width);
-        const gapTop=3,gapBot=4;
-        const availH=pageH-mTop-mBot-headH-footH-gapTop-gapBot;
-        const bodyFullH=contentW*(bodyC.height/bodyC.width);
-        const headImg=headC.toDataURL('image/jpeg',0.95);
-        if(bodyFullH<=availH*1.12){
-          // Clean single A4 portrait page (header top, body middle, footer pinned at exact bottom)
-          let drawW=contentW,drawH=bodyFullH;
-          if(drawH>availH){const sc=availH/drawH;drawH=availH;drawW=contentW*sc}
-          pdf.addImage(headImg,'JPEG',mX,mTop,contentW,headH,undefined,'FAST');
-          pdf.addImage(bodyC.toDataURL('image/jpeg',0.95),'JPEG',(pageW-drawW)/2,mTop+headH+gapTop,drawW,drawH,undefined,'FAST');
-          pdf.addImage(footC1.toDataURL('image/jpeg',0.95),'JPEG',mX,pageH-mBot-footH,contentW,footH,undefined,'FAST');
-        }else{
-          // Multi-page A4 portrait: EVERY page gets Header at top & Footer pinned at bottom with Page X / N
-          const pxPerMm=bodyC.width/contentW;
-          const slicePx=Math.floor(availH*pxPerMm);
-          const totalPages=Math.ceil(bodyC.height/slicePx);
-          for(let p=0;p<totalPages;p++){
-            if(p>0)pdf.addPage('a4','portrait');
-            const yOff=p*slicePx;
-            const hPx=Math.min(slicePx,bodyC.height-yOff);
-            const sub=document.createElement('canvas');sub.width=bodyC.width;sub.height=hPx;
-            sub.getContext('2d').drawImage(bodyC,0,yOff,bodyC.width,hPx,0,0,bodyC.width,hPx);
-            const footCp=await captureSubBlock(el,footEl,`${p+1} / ${totalPages}`);
-            pdf.addImage(headImg,'JPEG',mX,mTop,contentW,headH,undefined,'FAST');
-            pdf.addImage(sub.toDataURL('image/jpeg',0.95),'JPEG',mX,mTop+headH+gapTop,contentW,hPx/pxPerMm,undefined,'FAST');
-            pdf.addImage(footCp.toDataURL('image/jpeg',0.95),'JPEG',mX,pageH-mBot-footH,contentW,footH,undefined,'FAST');
-          }
-        }
-      }else{
-        // Fallback for non-official summary/detailed reports: A4 portrait
-        const canvas=await captureNodeA4(el,true);
-        const maxH=pageH-mTop-mBot;
-        let drawW=contentW,drawH=contentW*(canvas.height/canvas.width);
-        if(drawH<=maxH*1.25){
-          if(drawH>maxH){const sc=maxH/drawH;drawH=maxH;drawW=contentW*sc}
-          pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',(pageW-drawW)/2,mTop,drawW,drawH,undefined,'FAST');
-        }else{
-          const pxPerMm=canvas.width/contentW,slicePx=Math.floor(maxH*pxPerMm);
-          let yOff=0,pg=0;
-          while(yOff<canvas.height){
-            if(pg>0)pdf.addPage('a4','portrait');
-            const hPx=Math.min(slicePx,canvas.height-yOff);
-            const sub=document.createElement('canvas');sub.width=canvas.width;sub.height=hPx;
-            sub.getContext('2d').drawImage(canvas,0,yOff,canvas.width,hPx,0,0,canvas.width,hPx);
-            pdf.addImage(sub.toDataURL('image/jpeg',0.95),'JPEG',mX,mTop,contentW,hPx/pxPerMm,undefined,'FAST');
-            yOff+=hPx;pg++;
-          }
-        }
+      pages.forEach((c,idx)=>{
+        if(idx>0)pdf.addPage('a4','portrait');
+        pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297,undefined,'FAST');
+      });
+      const blob=pdf.output('blob');
+      const fileName=base+'.pdf';
+      const file=new File([blob],fileName,{type:'application/pdf'});
+      if(forWa&&navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:caption,text:caption});toast('Shared '+fileName);return}
+        catch(err){if(err&&err.name==='AbortError')return}
       }
-      blob=pdf.output('blob');
-      fileName=base+'.pdf';mime='application/pdf';
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      if(forWa){toast(`Downloaded ${fileName} — attach it in WhatsApp!`);window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener')}
+      else toast('Downloaded '+fileName);
     }else{
-      // Crisp A4 portrait PNG image (header at top, footer pinned at bottom)
-      const canvas=await captureNodeA4(el,true);
-      blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
-      fileName=base+'.png';mime='image/png';
-    }
-    const file=new File([blob],fileName,{type:mime});
-    const caption=`${S.club||'Noonu Police Recreation Club'} — ${rpMode==='unpaid'?'Unpaid Members Notice':'Club Fund Statement'} (${ymLabel(k)})`;
-    if(forWa&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:caption,text:caption});toast('Shared '+fileName);return}
-      catch(err){if(err&&err.name==='AbortError')return}
-    }
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);
-    if(forWa){
-      toast(`Downloaded ${fileName} — attach it in WhatsApp!`);
-      window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener');
-    }else{
-      toast('Downloaded '+fileName);
+      const blobs=await Promise.all(pages.map(c=>new Promise(ok=>c.toBlob(ok,'image/png'))));
+      const files=blobs.map((b,i)=>new File([b],pages.length>1?`${base}_p${i+1}.png`:`${base}.png`,{type:'image/png'}));
+      if(forWa&&navigator.canShare&&navigator.canShare({files})){
+        try{await navigator.share({files,title:caption,text:caption});toast('Shared '+(files.length>1?files.length+' pages':files[0].name));return}
+        catch(err){if(err&&err.name==='AbortError')return}
+      }
+      blobs.forEach((b,i)=>{
+        const fn=files[i].name,url=URL.createObjectURL(b);
+        const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),4000);
+      });
+      if(forWa){toast(`Downloaded ${files[0].name} — attach in WhatsApp!`);window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener')}
+      else toast('Downloaded '+(files.length>1?`${files.length} A4 PNG pages`:files[0].name));
     }
   }catch(err){
-    toast('Could not generate '+(needPdf?'PDF':'image')+'. Check your internet connection.');
+    toast('Could not prepare report. Check your internet connection.');
   }finally{
     if(btn){btn.disabled=false;btn.innerHTML=orig}
   }
