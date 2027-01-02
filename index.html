@@ -350,8 +350,9 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .btn-ghost:hover { background: var(--card); }
 .theme-btn { background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 10px; padding: 8px; cursor: pointer; display: inline-flex; }
 .theme-btn:hover { background: var(--card); }
-.theme-btn .ic-moon, :root.is-dark .theme-btn .ic-sun { display: none; }
-:root.is-dark .theme-btn .ic-moon { display: block; }
+.theme-btn .ic-moon, .theme-btn .ic-club, :root.is-dark .theme-btn .ic-sun { display: none; }
+:root.is-dark:not([data-theme="club"]) .theme-btn .ic-moon { display: block; }
+:root[data-theme="club"] .theme-btn .ic-club { display: block; }
 .push-cta { background: var(--teal) !important; color: var(--on-teal) !important; border: 1px solid var(--teal) !important; }
 .push-cta:hover { background: var(--teal-hover) !important; }
 .push-cta.is-on { background: transparent !important; color: var(--teal) !important; border: 1px solid var(--teal) !important; }
@@ -5588,6 +5589,7 @@ html.theme-vt::view-transition-new(root) {
     <symbol id="ic-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
     <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
     <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="ic-club-theme" viewBox="0 0 24 24"><path d="M12 2.5L4.5 5.6v5.7c0 4.9 3.2 8.7 7.5 10.2 4.3-1.5 7.5-5.3 7.5-10.2V5.6L12 2.5Z"/><path d="M12 6.6l1.1 2.5 2.5 1.1-2.5 1.1L12 13.8l-1.1-2.5-2.5-1.1 2.5-1.1L12 6.6Z" fill="currentColor" stroke="none"/><path d="M7.6 15.8c1.5-.9 2.9-.9 4.4 0s2.9.9 4.4 0"/></symbol>
     <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.7 3.6M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></symbol>
@@ -5724,7 +5726,7 @@ html.theme-vt::view-transition-new(root) {
     <button class="btn hdr-new" type="button" data-new data-admin aria-label="New tournament" data-tip="New tournament"><svg class="i"><use href="#ic-plus"/></svg><span>New tournament</span></button>
     <button class="theme-btn hdr-search" type="button" id="search-btn" aria-label="Search" title="Search"><svg class="i"><use href="#ic-search"/></svg></button>
     <button class="account-btn signed-out" type="button" id="account-btn">Sign in</button>
-    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode" title="Tap: Light/Dark · Hold: NPRC Club theme"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg></button>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode" title="Tap: Light/Dark · Hold: NPRC Club theme"><svg class="i ic-sun"><use href="#ic-sun"/></svg><svg class="i ic-moon"><use href="#ic-moon"/></svg><svg class="i ic-club"><use href="#ic-club-theme"/></svg></button>
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#ic-menu"/></svg></button>
   </div>
 </header>
@@ -6557,7 +6559,7 @@ html.theme-vt::view-transition-new(root) {
     </span>
     <span>© <span id="copy-year">2027</span> <span data-brand>Brandname</span>. All rights reserved.</span>
     <span class="crafted">Crafted with <span class="heart" aria-label="love" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6h2C14 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21Z"/></svg><i></i></span> by <b>F A</b></span>
-    <span class="site-ver">Version 2.9.117</span>
+    <span class="site-ver">Version 2.9.118</span>
   </div>
 </footer>
 
