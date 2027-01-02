@@ -11,8 +11,8 @@
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <meta name="claude:search" content="A budget management portal for a club. Track income and expenses, yearly budgets per category, a monthly member fund with a paid and due grid, and transfer slips that members upload and collectors confirm with a Fund received message. App-like design with a deep teal ocean header, white cards, member avatars and a bottom tab bar on phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thaana:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thaana:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: friendly, polished club app; money stated plainly.
    IDEA: an island club's treasury — a lagoon-teal header band with a wave, white cards floating on calm water.
@@ -386,12 +386,68 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .rp h3{font-size:14px;margin:16px 0 6px;color:var(--sea2)}.rp-r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.rp-r em{font-style:normal;color:var(--mut);font-size:12px;display:block}.rp-r b{font-weight:500;white-space:nowrap}
 .rp-names{font-size:13.5px;line-height:1.5;margin:0}.rp-a{display:flex;gap:8px;margin-top:16px}.rp-a .btn{flex:1;justify-content:center}
 @media print{
+  @page{size:A4 portrait;margin:11mm 12mm}
+  html,body{background:#fff!important;color:#141b3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.printing .top,body.printing .qnav,body.printing .noprint,body.printing .view:not(#v-report){display:none!important}
   body.printing main{padding:0!important;max-width:none!important}
   body.printing #v-report{display:block!important}
-  body.printing .rp-paper{box-shadow:none!important;border:0!important;padding:0!important;max-width:none!important}
+  body.printing .rp-paper{box-shadow:none!important;border:0!important;padding:0!important;max-width:none!important;background:#fff!important}
   body.printing .rp-k div{border:1px solid #ddd}
+  body.printing .of-doc{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+  body.printing .of-tbl tr,body.printing .of-sigs,body.printing .of-closing{break-inside:avoid}
 }
+/* Official NPRC A4 Report Paper (English & Dhivehi) */
+.of-doc{background:#fff;color:#141b3a;border-radius:16px;padding:24px 28px 20px;border:1px solid #dce4f0;box-shadow:0 8px 28px -16px rgba(14,22,52,.22);font-family:"Inter",system-ui,sans-serif;line-height:1.55}
+.of-doc.dv{font-family:"Noto Sans Thaana","Mv Amaan XP","Inter",system-ui,sans-serif;direction:rtl;text-align:right;line-height:1.95}
+.of-accent{height:5px;border-radius:99px;background:linear-gradient(90deg,#141b3a 0%,#2b4a86 58%,#f2c75c 100%);margin-bottom:14px}
+.of-bism{text-align:center;font-size:15px;font-weight:600;color:#1e274e;margin-bottom:6px;letter-spacing:.02em}
+.of-crest{display:flex;justify-content:center;margin-bottom:8px}
+.of-crest img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #f2c75c;background:#fff;box-shadow:0 4px 12px rgba(20,27,58,.15)}
+.of-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:12px;border-bottom:2px solid #141b3a;direction:ltr}
+.of-hdr-en{text-align:left}
+.of-hdr-en b{display:block;font-size:15.5px;font-weight:700;color:#141b3a;letter-spacing:-.01em}
+.of-hdr-en small{display:block;font-size:12px;color:#4a5d82;font-weight:500}
+.of-hdr-dv{text-align:right;direction:rtl;font-family:"Noto Sans Thaana","Inter",sans-serif}
+.of-hdr-dv b{display:block;font-size:15.5px;font-weight:700;color:#141b3a}
+.of-hdr-dv small{display:block;font-size:12px;color:#4a5d82}
+.of-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px;padding:7px 12px;border-radius:10px;background:#f3f6fb;border:1px solid #e1e8f3;font-size:12.5px;color:#1e274e;font-weight:600}
+.of-title{text-align:center;margin:6px 0 16px}
+.of-title h2{display:inline-block;margin:0;padding:0 8px 6px;font-size:18px;font-weight:700;color:#141b3a;border-bottom:2.5px solid #f2c75c}
+.of-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(max-width:680px){.of-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.of-kpi{padding:10px 12px;border-radius:12px;background:#f7f9fd;border:1px solid #e1e8f3}
+.of-kpi small{display:block;font-size:11px;color:#526488;font-weight:600;margin-bottom:2px}
+.of-kpi b{display:block;font-size:16px;font-weight:700;color:#141b3a;font-variant-numeric:tabular-nums}
+.of-kpi.k-in b{color:#0c8a56}.of-kpi.k-out b{color:#c93b32}.of-kpi.k-bal{background:#141b3a;border-color:#141b3a}.of-kpi.k-bal small{color:#f5d27a}.of-kpi.k-bal b{color:#fff}
+.of-tbl-wrap{overflow-x:auto;margin:10px 0 14px}
+.of-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.of-tbl thead th{background:#141b3a;color:#fff;padding:9px 10px;font-weight:600;border:1px solid #141b3a;white-space:nowrap}
+.of-tbl tbody td{padding:8px 10px;border:1px solid #d6dfee;color:#1a2442;vertical-align:top}
+.of-tbl tbody tr:nth-child(even){background:#f8fafd}
+.of-tbl tfoot td{padding:9px 10px;border:1.5px solid #141b3a;background:#eef3fa;font-weight:700;color:#141b3a}
+.of-tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.of-doc.dv .of-tbl .num{text-align:left}
+.of-tbl .c-in{color:#0c8a56;font-weight:600}.of-tbl .c-out{color:#c93b32;font-weight:600}.of-tbl .c-bal{font-weight:700;color:#141b3a}
+.of-closing{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0 22px;padding:12px 16px;border-radius:12px;background:#f3f6fb;border:1px solid #d6dfee}
+.of-closing span{font-size:13px;font-weight:600;color:#1e274e}
+.of-closing b{font-size:17px;font-weight:700;color:#141b3a;padding:2px 6px;border-bottom:4px double #141b3a;font-variant-numeric:tabular-nums}
+.of-para{margin:0 0 14px;font-size:13.5px;color:#1a2442;text-align:justify}
+.of-sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:30px;padding-top:10px}
+.of-sigs.one{grid-template-columns:1fr;justify-items:end}
+.of-doc.dv .of-sigs.one{justify-items:start}
+.of-sig{text-align:center;min-width:180px}
+.of-sig-img{height:52px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px}
+.of-sig-img img{max-height:50px;max-width:160px;object-fit:contain}
+.of-sig-line{width:170px;height:1px;background:#9aa8c2;margin:0 auto 6px}
+.of-sig b{display:block;font-size:13px;font-weight:700;color:#141b3a}
+.of-sig small{display:block;font-size:11.5px;color:#4a5d82}
+.of-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:26px;padding-top:10px;border-top:1px solid #cfd9ea;font-size:11px;color:#526488;direction:ltr}
+.of-opts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.of-opts label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mut);margin:0}
+.of-opts input[type=text]{width:175px;min-height:34px;padding:4px 10px;font-size:13px}
+.of-lang{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.of-lang button{border:0;background:transparent;color:var(--mut);padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+.of-lang button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .rp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .rp-paper{max-width:980px;margin:0 auto;padding:24px 28px}
 @media(max-width:600px){.rp-paper{padding:16px}}
@@ -1135,7 +1191,7 @@ html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:no
 </section>
 <section class="view" id="v-report">
   <div class="vh noprint">
-    <div><h2>Monthly Report</h2><p>Switch between Executive Summary and Detailed Audit Report, then download PDF.</p></div>
+    <div><h2>Monthly Report</h2><p>Official bilingual Club Fund Statement, Unpaid Members Notice, or internal breakdown — export cleanly as A4 PDF.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="btn pri sm" data-rpp><svg class="ic"><use href="#i-doc"/></svg>Save / Print PDF</button>
       <button type="button" class="btn sm" data-rps><svg class="ic"><use href="#i-send"/></svg>Share</button>
@@ -1148,11 +1204,21 @@ html.f-locked body>*:not(#fLock):not(.toast){filter:blur(14px);pointer-events:no
         <input type="month" id="rpMonthPick" style="width:auto;min-height:38px;padding:6px 10px" aria-label="Select report month">
         <button type="button" class="btn sm" data-rpm="1" aria-label="Next month">Next ›</button>
       </div>
-      <div class="rp-mode" style="margin:0;min-width:320px;grid-template-columns:repeat(3,1fr)" role="group" aria-label="Report detail level">
-        <button type="button" data-rpmode="summary" aria-pressed="true">Summary report</button>
-        <button type="button" data-rpmode="sources" aria-pressed="false">By Event &amp; Source</button>
-        <button type="button" data-rpmode="detailed" aria-pressed="false">Detailed report</button>
+      <div class="rp-mode" style="margin:0;min-width:0;grid-template-columns:repeat(5,auto);overflow-x:auto" role="group" aria-label="Report type">
+        <button type="button" data-rpmode="statement" aria-pressed="true">Official Statement</button>
+        <button type="button" data-rpmode="unpaid" aria-pressed="false">Unpaid Notice</button>
+        <button type="button" data-rpmode="summary" aria-pressed="false">Summary</button>
+        <button type="button" data-rpmode="sources" aria-pressed="false">By Event</button>
+        <button type="button" data-rpmode="detailed" aria-pressed="false">Detailed</button>
       </div>
+    </div>
+    <div class="of-opts" id="rpOfOpts">
+      <div class="of-lang" role="group" aria-label="Report language">
+        <button type="button" data-rplang="en" aria-pressed="true">English</button>
+        <button type="button" data-rplang="dv" aria-pressed="false">ދިވެހި</button>
+      </div>
+      <label>Ref / Report No.<input type="text" id="rpRefNo" placeholder="NPRC/CH/2027/01"></label>
+      <label id="rpGrpWrap" style="cursor:pointer"><input type="checkbox" id="rpGrpDues" checked style="width:auto;min-height:0"> Group member dues into 1 row</label>
     </div>
   </div>
   <div class="card rp-paper" id="rpViewBody"></div>
@@ -1207,6 +1273,24 @@ textarea{min-height:110px;font:14px/1.4 ui-monospace,monospace}
         <label>Account number<input id="sBankAcc" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label>
         <label>Account name<input id="sBankName" placeholder="e.g. Noonu Police Recreation Club"></label>
         <label>Bank name (optional)<input id="sBankBank" placeholder="e.g. Bank of Maldives (BML)"></label>
+      </div>
+    </div>
+    <div class="card s12"><h3><svg class="ic"><use href="#i-doc"/></svg>Official reports &amp; signatories</h3>
+      <p class="muted" style="margin-top:-6px">Used on the official bilingual Club Fund Statement and Unpaid Members Notice PDFs.</p>
+      <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        <label>President name (English)<input id="rPresEn" placeholder="Mohamed Sahubaan Ibrahim"></label>
+        <label>President name (Dhivehi)<input id="rPresDv" dir="rtl" placeholder="ސާޖަންޓް މުޙައްމަދު ސަޙުބާން އިބްރާހީމް"></label>
+        <label>Treasurer name (English)<input id="rTreasEn" placeholder="Ahmed Shifau"></label>
+        <label>Treasurer name (Dhivehi)<input id="rTreasDv" dir="rtl" placeholder="އަޙްމަދު ޝިފާޢު"></label>
+        <label>Club email (footer)<input id="rEmail" type="email" placeholder="noonu.prc@gmail.com"></label>
+        <label>Club phone (footer)<input id="rPhone" placeholder="(+960) 9742424"></label>
+      </div>
+      <div class="btns" style="margin-top:12px;align-items:center">
+        <label class="btn sm" style="cursor:pointer"><input type="file" id="rPresSig" accept="image/*" hidden><svg class="ic"><use href="#i-upload"/></svg>President signature</label>
+        <button type="button" class="btn sm" id="rPresSigClr" hidden>Clear</button>
+        <label class="btn sm" style="cursor:pointer"><input type="file" id="rTreasSig" accept="image/*" hidden><svg class="ic"><use href="#i-upload"/></svg>Treasurer signature</label>
+        <button type="button" class="btn sm" id="rTreasSigClr" hidden>Clear</button>
+        <small class="muted" id="rSigNote"></small>
       </div>
     </div>
     <div class="card s12"><h3><svg class="ic"><use href="#i-check"/></svg>Expense approval</h3>
@@ -2368,8 +2452,59 @@ document.addEventListener('click',e=>{
   const rc=e.target.closest('[data-rcpt]');if(rc){const [mid,k]=rc.dataset.rcpt.split('|');showReceipt(receiptData(mid,k));return}
   for(const id of ['rcSheet','rpSheet']){const sh=$(id);if(sh&&sh.classList.contains('on')&&(e.target===sh||e.target.closest('[data-rcx]'))){sh.classList.remove('on');if(!document.querySelector('.wsh.on'))document.body.style.overflow='';return}}});
 
-/* monthly report (Summary & Detailed modes + PDF) */
-let rpM=null,rpMode='summary';
+/* monthly report (Official Bilingual Statement, Unpaid Notice, Summary, Event & Detailed + PDF) */
+const M_DV=['ޖެނުއަރީ','ފެބްރުއަރީ','މާރިޗު','އޭޕްރީލް','މޭ','ޖޫން','ޖުލައި','އޯގަސްޓް','ސެޕްޓެމްބަރު','އޮކްޓޯބަރު','ނޮވެމްބަރު','ޑިސެމްބަރު'];
+const M_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function repDefaults(){
+  const r=(S&&S.rep&&typeof S.rep==='object')?S.rep:{};
+  return {
+    presEn:r.presEn||'Mohamed Sahubaan Ibrahim',
+    presDv:r.presDv||'ސާޖަންޓް މުޙައްމަދު ސަޙުބާން އިބްރާހީމް',
+    treasEn:r.treasEn||'Ahmed Shifau',
+    treasDv:r.treasDv||'އަޙްމަދު ޝިފާޢު',
+    email:r.email||'noonu.prc@gmail.com',
+    phone:r.phone||'(+960) 9742424',
+    presSig:r.presSig||'',
+    treasSig:r.treasSig||''
+  };
+}
+let rpM=null,rpMode='statement',rpLang='en',rpRefCustom='',rpGroupDues=true;
+function defaultRefNo(k,mode){
+  const [y,m]=k.split('-');
+  return mode==='unpaid'?`NPRC/IUL/${y}/${m}`:`NPRC/CH/${y}/${m}`;
+}
+function fmtDMY(iso){
+  if(!iso||!/^\d{4}-\d{2}-\d{2}/.test(iso))return iso||'';
+  const [y,m,d]=iso.slice(0,10).split('-').map(Number);
+  return `${d}/${m}/${y}`;
+}
+function fmtNum(n){
+  return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function officialHeader(lang,refNo,issueDate){
+  const dv=lang==='dv';
+  const clubLogo=(prefs&&prefs().logo)||'icons/icon-192.png?v=2';
+  const refLbl=dv?(rpMode==='unpaid'?'ނަންބަރު':'ރިޕޯޓު ނަންބަރު'):(rpMode==='unpaid'?'Ref No':'Report Number');
+  const dtLbl=dv?'ތާރީޚް':'Date';
+  return `<div class="of-accent"></div>
+    ${dv?'<div class="of-bism">بسم الله الرحمن الرحيم</div>':''}
+    <div class="of-crest"><img src="${esc(clubLogo)}" alt="NPRC"></div>
+    <div class="of-hdr">
+      <div class="of-hdr-en"><b>Noonu Police Recreation Club</b><small>N. Atoll</small></div>
+      <div class="of-hdr-dv"><b>ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބް</b><small>ނ. އަތޮޅު</small></div>
+    </div>
+    <div class="of-meta">
+      <span>${esc(refLbl)}: <b style="direction:ltr;display:inline-block">${esc(refNo)}</b></span>
+      <span>${esc(dtLbl)}: <b style="direction:ltr;display:inline-block">${esc(issueDate)}</b></span>
+    </div>`;
+}
+function officialFooter(lang,rep){
+  const dv=lang==='dv';
+  return `<div class="of-foot">
+    <span>1 / 1</span>
+    <span>${dv?`އީމެއިލް: ${esc(rep.email)} &nbsp;|&nbsp; ފޯނު: ${esc(rep.phone)}`:`Email: ${esc(rep.email)} &nbsp;|&nbsp; Tel: ${esc(rep.phone)}`}</span>
+  </div>`;
+}
 function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
   // Effective report month for each transaction:
   // - Non-fund transactions: actual transaction date month (t.date)
@@ -2393,10 +2528,167 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
   const inM=t=>txReportYM(t)===k;
   const inc=S.tx.filter(t=>t.type==='income'&&inM(t)),exp=S.tx.filter(t=>t.type==='expense'&&inM(t));
   const sum=a=>a.reduce((s1,t)=>s1+ +t.amt,0),tot=totals(S.tx.filter(t=>{const ry=txReportYM(t);return ry&&ry<=k}));
+  const prevTot=totals(S.tx.filter(t=>{const ry=txReportYM(t);return ry&&ry<k}));
+  const openBal=prevTot.i-prevTot.e;
   const due=eligibleMembers().filter(mm=>effFrom(mm.from)<=k),pd=due.filter(mm=>paidFor(mm.id,k)),np=due.filter(mm=>!paidFor(mm.id,k));
   const byCat=(L)=>{const o={};L.forEach(t=>{const n=t.cat==='fund'?'Monthly Member Fund':(t.event&&t.event.trim())?t.event.trim():cat(t.cat).name;o[n]=(o[n]||0)+ +t.amt});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
   const pct=due.length?Math.round(pd.length/due.length*100):0,netM=sum(inc)-sum(exp);
   const detailed=mode==='detailed',bySource=mode==='sources';
+
+  // ===== Official Bilingual Club Fund Statement (NPRC/CH/YYYY/MM) =====
+  if(mode==='statement'){
+    const dv=rpLang==='dv',rep=repDefaults();
+    const refNo=(rpRefCustom||'').trim()||defaultRefNo(k,'statement');
+    const prevK=addMonths(k,-1),prevRef=defaultRefNo(prevK,'statement');
+    const moName=dv?M_DV[m-1]:M_FULL[m-1];
+    const issueDate=fmtDMY(today());
+    const rows=[];
+    let runBal=openBal;
+    rows.push({
+      date:fmtDMY(k+'-01'),
+      desc:dv?`ރިޕޯޓު ނަންބަރު: ${prevRef} ގެ ޖުމްލަ`:`Balance brought forward (${prevRef})`,
+      inc:openBal>0?openBal:0,
+      exp:openBal<0?Math.abs(openBal):0,
+      bal:runBal,
+      isBf:true
+    });
+    const monthAll=S.tx.filter(inM).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+    const fundRows=monthAll.filter(t=>t.cat==='fund'&&t.type==='income');
+    const otherRows=rpGroupDues?monthAll.filter(t=>!(t.cat==='fund'&&t.type==='income')):monthAll;
+    otherRows.forEach(t=>{
+      const amt=+t.amt||0;
+      if(t.type==='income')runBal+=amt;else runBal-=amt;
+      const lbl=t.desc||(t.event&&t.event.trim())||cat(t.cat).name;
+      rows.push({date:fmtDMY(t.date),desc:lbl,inc:t.type==='income'?amt:0,exp:t.type==='expense'?amt:0,bal:runBal});
+    });
+    if(rpGroupDues&&fundRows.length){
+      const fSum=sum(fundRows);
+      const uniqMems=new Set(fundRows.map(t=>t.member).filter(Boolean)).size;
+      const lastDate=fundRows[fundRows.length-1].date||k+'-01';
+      runBal+=fSum;
+      rows.push({
+        date:fmtDMY(lastDate),
+        desc:dv?`${y} ${moName} މަހު މެންބަރުންގެ އަތުން ލިބުނު ޖުމްލަ ޢަދަދު (${uniqMems} މެންބަރުން)`:`Club Fund dues received — ${moName} ${y} (${uniqMems} member${uniqMems===1?'':'s'})`,
+        inc:fSum,exp:0,bal:runBal
+      });
+    }
+    const totInc=sum(inc),totExp=sum(exp),closeBal=openBal+totInc-totExp;
+    const totalInWithBf=(openBal>0?openBal:0)+totInc;
+    const totalOutWithBf=(openBal<0?Math.abs(openBal):0)+totExp;
+    const titleTxt=dv?'ކްލަބްގެ އެކައުންޓުގައި ހުރި ފައިސާގެ ހިސާބު':`Club Fund Account Statement — ${moName} ${y}`;
+    const closeLbl=dv?`${issueDate} ގެ ނިޔަލަށް ހުރި ފައިސާގެ ޖުމްލަ`:`Account Balance as of ${issueDate}`;
+    return `<div class="of-doc${dv?' dv':''}" id="rpBody">
+      ${officialHeader(rpLang,refNo,issueDate)}
+      <div class="of-title"><h2>${esc(titleTxt)}</h2></div>
+      <div class="of-kpis">
+        <div class="of-kpi"><small>${dv?'ކުރީ މަހުގެ ބާކީ':'Opening Balance (B/F)'}</small><b>MVR ${fmtNum(openBal)}</b></div>
+        <div class="of-kpi k-in"><small>${dv?'މި މަހު ލިބުނު':'Total Income'}</small><b>MVR ${fmtNum(totInc)}</b></div>
+        <div class="of-kpi k-out"><small>${dv?'މި މަހު ޚަރަދުކުރި':'Total Expense'}</small><b>MVR ${fmtNum(totExp)}</b></div>
+        <div class="of-kpi k-bal"><small>${dv?'ޖުމްލަ ބާކީ':'Closing Balance'}</small><b>MVR ${fmtNum(closeBal)}</b></div>
+      </div>
+      <div class="of-tbl-wrap">
+        <table class="of-tbl">
+          <thead><tr>
+            <th style="width:13%">${dv?'ތާރީޚް':'Date'}</th>
+            <th>${dv?'ތަފްޞީލް':'Description'}</th>
+            <th class="num" style="width:15%">${dv?'ލިބުނު':'Income'}</th>
+            <th class="num" style="width:15%">${dv?'ޚަރަދުކުރި':'Expense'}</th>
+            <th class="num" style="width:16%">${dv?'ބާކީ':'Balance'}</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(r=>`<tr>
+              <td style="white-space:nowrap;direction:ltr">${esc(r.date)}</td>
+              <td>${esc(r.desc)}</td>
+              <td class="num c-in">${r.inc?fmtNum(r.inc):'—'}</td>
+              <td class="num c-out">${r.exp?fmtNum(r.exp):'—'}</td>
+              <td class="num c-bal">${fmtNum(r.bal)}</td>
+            </tr>`).join('')}
+          </tbody>
+          <tfoot><tr>
+            <td colspan="2">${dv?'ޖުމްލަ':'Totals'}</td>
+            <td class="num c-in">${fmtNum(totalInWithBf)}</td>
+            <td class="num c-out">${fmtNum(totalOutWithBf)}</td>
+            <td class="num c-bal">${fmtNum(closeBal)}</td>
+          </tr></tfoot>
+        </table>
+      </div>
+      <div class="of-closing">
+        <span>${esc(closeLbl)}</span>
+        <b>MVR ${fmtNum(closeBal)}</b>
+      </div>
+      <div class="of-sigs">
+        <div class="of-sig">
+          <div class="of-sig-img">${rep.treasSig?`<img src="${rep.treasSig}" alt="">`:''}</div>
+          <div class="of-sig-line"></div>
+          <b>${esc(dv?rep.treasDv:rep.treasEn)}</b>
+          <small>${dv?'(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ޚަޒާންދާރު)':'Treasurer, Noonu Police Recreation Club'}</small>
+        </div>
+        <div class="of-sig">
+          <div class="of-sig-img">${rep.presSig?`<img src="${rep.presSig}" alt="">`:''}</div>
+          <div class="of-sig-line"></div>
+          <b>${esc(dv?rep.presDv:rep.presEn)}</b>
+          <small>${dv?'(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ރައީސް)':'President, Noonu Police Recreation Club'}</small>
+        </div>
+      </div>
+      ${officialFooter(rpLang,rep)}
+    </div>`;
+  }
+
+  // ===== Official Bilingual Unpaid Members Notice (NPRC/IUL/YYYY/MM) =====
+  if(mode==='unpaid'){
+    const dv=rpLang==='dv',rep=repDefaults();
+    const refNo=(rpRefCustom||'').trim()||defaultRefNo(k,'unpaid');
+    const moName=dv?M_DV[m-1]:M_FULL[m-1];
+    const issueDate=fmtDMY(today());
+    const unpaidList=np.slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
+    const totDue=unpaidList.reduce((s1,mm)=>s1+memberFee(mm),0);
+    const titleTxt=dv
+      ?`ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ${y} ${moName} މަހުގެ ފަންޑަށް ފައިސާ ނުދައްކަވާ މެންބަރުންގެ ލިސްޓު`
+      :`Notice of Unpaid Club Fund Dues — ${moName} ${y}`;
+    const introTxt=dv
+      ?`ތިރީގައިވާ ލިސްޓުގައި ހިމެނޭ މެންބަރުންނަކީ ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ހިންގާ ޤަވާޢިދުގެ ދަށުން ކޮންމެ މަހެއްގެ 08 ވަނަ ދުވަހުގެ ކުރިން ދައްކަންޖެހޭ ${y} ${moName} މަހުގެ ކްލަބް ފަންޑު ފައިސާ މިހާތަނަށް ދައްކަވާފައިނުވާ މެންބަރުންގެ ލިސްޓެވެ.`
+      :`The members listed below have not yet settled their monthly Club Fund contribution for ${moName} ${y} (due by the 8th of each month) in accordance with the Noonu Police Recreation Club guidelines.`;
+    const closeTxt=dv
+      ?`ވީމާ، މިކަން ހުރިހާ މެންބަރުންގެ މަޢުލޫމާތަށްޓަކައި ދެންނެވީމެވެ. އަދި ${moName} މަހުގެ ފަންޑު ފައިސާ ނުދައްކަވާ މެންބަރުން، ކްލަބްގެ އެކައުންޓަށް ފައިސާ ޖަމާކުރެއްވުމަށްފަހު ޚަޒާންދާރަށް ނުވަތަ ކްލަބް އެޕް މެދުވެރިކޮށް ސްލިޕް ފޮނުއްވައިދެއްވުން އެދެމެވެ.`
+      :`All listed members are kindly requested to transfer their overdue dues to the Club Fund account and submit the transfer slip to the Treasurer or upload it via the NPRC App at your earliest convenience.`;
+    return `<div class="of-doc${dv?' dv':''}" id="rpBody">
+      ${officialHeader(rpLang,refNo,issueDate)}
+      <div class="of-title"><h2>${esc(titleTxt)}</h2></div>
+      <p class="of-para">${esc(introTxt)}</p>
+      ${unpaidList.length?`<div class="of-tbl-wrap">
+        <table class="of-tbl">
+          <thead><tr>
+            <th style="width:9%;text-align:center">#</th>
+            <th>${dv?'މެންބަރުގެ ނަން':'Member Name'}</th>
+            <th style="width:22%">${dv?'ސަރވިސް ނަންބަރު':'Service No.'}</th>
+            <th class="num" style="width:22%">${dv?'ދައްކަންޖެހޭ ޢަދަދު':'Amount Due'}</th>
+          </tr></thead>
+          <tbody>
+            ${unpaidList.map((mm,i)=>`<tr>
+              <td style="text-align:center;font-weight:600">${pad(i+1)}</td>
+              <td><b>${esc(dv?(mm.nameDv||mm.name):mm.name)}</b></td>
+              <td style="direction:ltr;white-space:nowrap">${esc(mm.id)}</td>
+              <td class="num c-out">MVR ${fmtNum(memberFee(mm))}</td>
+            </tr>`).join('')}
+          </tbody>
+          <tfoot><tr>
+            <td colspan="3">${dv?`ޖުމްލަ (${unpaidList.length} މެންބަރުން)`:`Total Unpaid (${unpaidList.length} member${unpaidList.length===1?'':'s'})`}</td>
+            <td class="num c-out">MVR ${fmtNum(totDue)}</td>
+          </tr></tfoot>
+        </table>
+      </div>`:`<div class="of-closing"><span>${dv?`${y} ${moName} މަހުގެ ފަންޑު ހުރިހާ މެންބަރުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${moName} ${y}.`}</span><b>MVR 0.00</b></div>`}
+      <p class="of-para">${esc(closeTxt)}</p>
+      <div class="of-sigs one">
+        <div class="of-sig">
+          <div class="of-sig-img">${rep.presSig?`<img src="${rep.presSig}" alt="">`:''}</div>
+          <div class="of-sig-line"></div>
+          <b>${esc(dv?rep.presDv:rep.presEn)}</b>
+          <small>${dv?'(ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބްގެ ރައީސް)':'President, Noonu Police Recreation Club'}</small>
+        </div>
+      </div>
+      ${officialFooter(rpLang,rep)}
+    </div>`;
+  }
   // Cash-basis split of Monthly Member Fund counted in month k (current vs advance vs arrears)
   const fundIncM=inc.filter(t=>t.cat==='fund');
   const fCurAmt=sum(fundIncM.filter(t=>t.month===k)),fAdvAmt=sum(fundIncM.filter(t=>t.month&&t.month>k)),fArrAmt=sum(fundIncM.filter(t=>t.month&&t.month<k));
@@ -2468,6 +2760,14 @@ function renderReportView(){
   if(!rpM)rpM=defaultFundYM();
   if($('rpMonthPick'))$('rpMonthPick').value=rpM;
   document.querySelectorAll('#v-report [data-rpmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rpmode===rpMode)));
+  document.querySelectorAll('#v-report [data-rplang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rplang===rpLang)));
+  const isOfficial=rpMode==='statement'||rpMode==='unpaid';
+  if($('rpOfOpts'))$('rpOfOpts').hidden=!isOfficial;
+  if($('rpGrpWrap'))$('rpGrpWrap').hidden=rpMode!=='statement';
+  if($('rpRefNo')){
+    $('rpRefNo').placeholder=defaultRefNo(rpM,rpMode);
+    if(document.activeElement!==$('rpRefNo'))$('rpRefNo').value=rpRefCustom;
+  }
   if($('rpViewBody'))$('rpViewBody').innerHTML=reportHTML(rpM,rpMode);
 }
 function openReport(){
@@ -2477,12 +2777,15 @@ function openReport(){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-report]')){openReport();return}
-  const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;renderReportView();return}
+  const md=e.target.closest('[data-rpmode]');if(md){rpMode=md.dataset.rpmode;rpRefCustom='';renderReportView();return}
+  const lg=e.target.closest('[data-rplang]');if(lg){rpLang=lg.dataset.rplang;renderReportView();return}
   const rpg=e.target.closest('[data-rpg]');if(rpg){const d=$('rpDet'+rpg.dataset.rpg);if(d){d.hidden=!d.hidden;rpg.classList.toggle('open',!d.hidden)}return}
-  const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);renderReportView();return}
+  const mv=e.target.closest('[data-rpm]');if(mv){rpM=addMonths(rpM||defaultFundYM(),+mv.dataset.rpm);rpRefCustom='';renderReportView();return}
   if(e.target.closest('[data-rpp]')){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500);return}
   if(e.target.closest('[data-rps]')){shareText('Monthly report',($('rpBody')?.innerText||'').replace(/\n{2,}/g,'\n'));return}});
-if($('rpMonthPick'))$('rpMonthPick').addEventListener('change',e=>{if(e.target.value){rpM=e.target.value;renderReportView()}});
+if($('rpMonthPick'))$('rpMonthPick').addEventListener('change',e=>{if(e.target.value){rpM=e.target.value;rpRefCustom='';renderReportView()}});
+if($('rpRefNo'))$('rpRefNo').addEventListener('input',e=>{rpRefCustom=e.target.value;if($('rpViewBody'))$('rpViewBody').innerHTML=reportHTML(rpM||defaultFundYM(),rpMode)});
+if($('rpGrpDues'))$('rpGrpDues').addEventListener('change',e=>{rpGroupDues=e.target.checked;renderReportView()});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
 document.querySelector('.brand-t').addEventListener('click',()=>document.querySelector('.top .back').click());
@@ -2572,7 +2875,7 @@ function renderFund(){
   const mq=($('memSrch')?$('memSrch').value:'').trim().toLowerCase();
   const dirMems=S.members.filter(m=>!mq||String(m.name||'').toLowerCase().includes(mq)||String(m.id||'').toLowerCase().includes(mq));
   const tierOpts=cur=>`<option value="">${(S.feeTiers||[]).length?'Not assigned (exempt)':'Default ('+money(S.fee)+'/mo)'}</option>`+(S.feeTiers||[]).map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)} (${money(t.amt)}/mo)</option>`).join('');
-  $('memList').innerHTML=dirMems.map(m=>{const tr=tierOf(m);return `<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',tr?esc(tr.name)+' ('+money(tr.amt)+'/mo)':(+m.fee>0?money(m.fee)+'/mo':''),m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Fee category<select data-f="tier">${tierOpts(m.tier||'')}</select></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`}).join('')||'<div class="empty">No matching members.</div>';
+  $('memList').innerHTML=dirMems.map(m=>{const tr=tierOf(m);return `<div class="mem${m.collector?' is-col':''}${memOpen.has(m.id)?' open':''}" data-id="${esc(m.id)}"><div class="mem-h" data-open="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${memOpen.has(m.id)}">${av(m.name)}<div class="mem-n"><b>${esc(m.name)}</b><small>${[CLOUD&&m.collector&&staffOf[m.id]===false?'<em class="warn">No Fund access</em>':'',CLOUD?'ID '+esc(m.id):'',tr?esc(tr.name)+' ('+money(tr.amt)+'/mo)':(+m.fee>0?money(m.fee)+'/mo':''),m.collector&&m.acc?'Acc '+esc(m.acc):'',m.from?'from '+esc(ymLabel(effFrom(m.from))):'',esc(m.phone||'')].filter(Boolean).join(' · ')}</small></div>${!canSetCol()?(m.collector?'<span class="mem-chip" title="Only an admin can choose collectors"><input type="checkbox" checked disabled tabindex="-1"><span>Collector</span></span>':''):canCollect(m.id)||m.collector?`<label class="mem-chip" title="Collector: can receive fund transfers"><input type="checkbox" data-f="collector"${m.collector?' checked':''}><span>Collector</span></label>`:''}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="mem-f"><label>Name<input data-f="name" value="${esc(m.name)}"></label><label>Dhivehi name (reports only)<input data-f="nameDv" dir="rtl" value="${esc(m.nameDv||'')}" placeholder="މިސާލު: ސާޖަންޓް ..."></label><label>Phone<input data-f="phone" type="tel" value="${esc(m.phone)}" inputmode="tel"></label><label>Fee category<select data-f="tier">${tierOpts(m.tier||'')}</select></label><label>Pays from<input data-f="from" type="month" min="${FUND_START_YM}" value="${esc(effFrom(m.from))}"></label>${m.collector?(ownAcc(m.id)?`<label>Account number<input data-f="acc" value="${esc(m.acc||'')}" inputmode="numeric" autocomplete="off" placeholder="e.g. 7730000123456"></label><label>Account name<input data-f="accName" value="${esc(m.accName||'')}" placeholder="Name on the account"></label>`:`<p class="acc-ro">Account ${esc(m.acc||'not added yet')}${m.accName?' · '+esc(m.accName):''}<br><small>Only ${esc(m.name)} or an admin can change this.</small></p>`):''}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri" data-mdet="${esc(m.id)}">${ic('doc')}History &amp; slips</button><button class="btn sm mem-x" data-rmm="${esc(m.id)}">${ic('trash')}Remove</button></div></div></div>`}).join('')||'<div class="empty">No matching members.</div>';
   renderNoFundList(mq);
   setFundTab(fundTab);
   // pay form
@@ -3251,12 +3554,41 @@ function renderSetup(){
   if($('sBankAcc')&&document.activeElement!==$('sBankAcc'))$('sBankAcc').value=S.bankAcc||'';
   if($('sBankName')&&document.activeElement!==$('sBankName'))$('sBankName').value=S.bankName||'';
   if($('sBankBank')&&document.activeElement!==$('sBankBank'))$('sBankBank').value=S.bankBank||'';
+  const rep=repDefaults();
+  [['rPresEn','presEn'],['rPresDv','presDv'],['rTreasEn','treasEn'],['rTreasDv','treasDv'],['rEmail','email'],['rPhone','phone']].forEach(([id,k])=>{
+    const el=$(id);if(el&&document.activeElement!==el)el.value=rep[k]||'';
+  });
+  if($('rPresSigClr'))$('rPresSigClr').hidden=!rep.presSig;
+  if($('rTreasSigClr'))$('rTreasSigClr').hidden=!rep.treasSig;
+  if($('rSigNote'))$('rSigNote').textContent=(rep.presSig||rep.treasSig)?('Saved: '+[rep.presSig?'President':'',rep.treasSig?'Treasurer':''].filter(Boolean).join(' & ')):'Optional transparent PNG/JPG signatures';
   if($('apLim')&&document.activeElement!==$('apLim'))$('apLim').value=+S.apprLimit||0;
   $('catRows').innerHTML=S.cats.map(c=>c.id==='fund'?`<div class="row" data-id="fund"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<input value="Income" disabled></label><label>Yearly target<input value="${esc(money(fundExpected(true)))}" disabled></label><span class="muted" style="min-height:46px;align-content:center">From Fee Tiers</span></div>`:`<div class="row" data-id="${esc(c.id)}"><label>Name<input data-f="name" value="${esc(c.name)}"></label><label>Type<select data-f="type"><option value="expense"${c.type==='expense'?' selected':''}>Expense</option><option value="income"${c.type==='income'?' selected':''}>Income</option></select></label><label>Yearly ${c.type==='income'?'target':'budget'}<input data-f="budget" type="number" min="0" step="1" inputmode="decimal" value="${esc(c.budget)}"></label><button class="btn icn" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${ic('trash')}</button></div>`).join('');
 }
 [['sBankAcc','bankAcc'],['sBankName','bankName'],['sBankBank','bankBank']].forEach(([id,key])=>{
   const el=$(id);if(!el)return;
   el.addEventListener('change',()=>{S[key]=el.value.trim();save();render();toast('Club bank account updated')});
+});
+[['rPresEn','presEn'],['rPresDv','presDv'],['rTreasEn','treasEn'],['rTreasDv','treasDv'],['rEmail','email'],['rPhone','phone']].forEach(([id,key])=>{
+  const el=$(id);if(!el)return;
+  el.addEventListener('change',()=>{if(!S.rep||typeof S.rep!=='object')S.rep={};S.rep[key]=el.value.trim();save();toast('Report settings updated')});
+});
+async function shrinkSig(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  await new Promise((ok,bad)=>{img.onload=ok;img.onerror=bad;img.src=url});
+  const sc=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);
+  return c.toDataURL('image/png');
+}
+[['rPresSig','rPresSigClr','presSig','President'],['rTreasSig','rTreasSigClr','treasSig','Treasurer']].forEach(([inpId,clrId,key,lbl])=>{
+  const inp=$(inpId),clr=$(clrId);
+  if(inp)inp.addEventListener('change',async()=>{
+    const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+    try{const data=await shrinkSig(f);if(!S.rep||typeof S.rep!=='object')S.rep={};S.rep[key]=data;save();renderSetup();toast(lbl+' signature saved')}
+    catch(_){toast('Could not read signature image.')}
+  });
+  if(clr)clr.addEventListener('click',()=>{if(S.rep){delete S.rep[key];save();renderSetup();toast(lbl+' signature cleared')}});
 });
 $('catRows').addEventListener('change',e=>{const r=e.target.closest('.row'),f=e.target.dataset.f;if(!r||!f)return;const c=S.cats.find(x=>x.id===r.dataset.id);if(!c)return;
   c[f]=f==='budget'?Math.max(0,+e.target.value||0):e.target.value;save();if(f==='type')renderSetup();fillCats()});
