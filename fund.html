@@ -434,6 +434,7 @@ html.is-embed #rcSheet .wsh-b{max-height:calc(100dvh - 112px);padding-bottom:18p
 .of-crest img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #f2c75c;background:#fff;box-shadow:0 3px 10px rgba(20,27,58,.15)}
 .of-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:8px;border-bottom:2px solid #141b3a;direction:ltr}
 .of-hdr-en{text-align:left}
+.of-doc.dv .of-hdr-en{font-family:"Inter",system-ui,sans-serif;direction:ltr}
 .of-hdr-en b{display:block;font-size:14.5px;font-weight:700;color:#141b3a;letter-spacing:-.01em}
 .of-hdr-en small{display:block;font-size:11.5px;color:#4a5d82;font-weight:500}
 .of-hdr-dv{text-align:right;direction:rtl;font-family:"Faruma","Noto Sans Thaana","Inter",sans-serif}
@@ -2785,8 +2786,8 @@ function officialHeader(lang,refNo,issueDate){
     <div class="of-bism"><img src="icons/bismi.png" alt="بسم الله الرحمن الرحيم"></div>
     <div class="of-crest"><img src="${esc(clubLogo)}" alt="NPRC"></div>
     <div class="of-hdr">
-      <div class="of-hdr-en"><b>Noonu Police Recreation Club</b><small>N. Atoll</small></div>
-      <div class="of-hdr-dv"><b>ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބް</b><small>ނ. އަތޮޅު</small></div>
+      <div class="of-hdr-en"><b>Noonu Police Recreation Club</b><small>N.Atoll</small></div>
+      <div class="of-hdr-dv"><b>ނޫނު ޕޮލިސް ރެކްރިއޭޝަން ކްލަބް</b><small>ނ.އަތޮޅު</small></div>
     </div>
     <div class="of-meta">
       <span>${esc(refLbl)}: <b class="of-ed of-num" contenteditable="true" spellcheck="false">${esc(refNo)}</b></span>
