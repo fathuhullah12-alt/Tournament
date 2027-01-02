@@ -78,6 +78,10 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </svg>
 
 <style>
+.fund-sticky{position:sticky;top:0;z-index:40}
+.qnav-dock{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(10,20,36,.32)}
+.qnav-dock .qnav{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px)}
+body.member .qnav-dock,body.gated .qnav-dock{display:none!important}
 .top{background:linear-gradient(135deg,#0a3a43,#0f5860 60%,#127079);color:#fff;position:relative}
 .top .in{max-width:1240px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left));display:grid;grid-template-columns:auto 1fr auto;gap:12px 24px;align-items:center}
 .brand{display:flex;gap:16px;align-items:center;min-width:0}@media(min-width:700px){.brand{gap:20px}.brand .back{margin-left:0;width:44px;height:44px}}.brand>div{min-width:0}
@@ -146,6 +150,7 @@ body:not(.at-transactions):not(.at-budgets) .per{display:none}
 .sfd-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut);flex:none}.sfd-i.ok{background:color-mix(in srgb,#1f9a6e 16%,transparent);color:#1f9a6e}
 .sfd-i svg{width:20px;height:20px}.sfd-t{flex:1 1 160px;display:grid;gap:2px}.sfd-t small{color:var(--mut);font-size:13px}
 </style>
+<div class="fund-sticky noprint">
 <header class="top"><div class="in">
   <div class="brand"><a class="back" href="./#preferences" aria-label="Back to the club site"><svg class="ic"><use href="#i-back"/></svg></a><span class="logo" id="logo" hidden>C</span><div class="brand-t" role="link" tabindex="0" style="cursor:pointer"><h1 id="clubName">Club fund</h1><small id="brandSub"></small></div></div>
   <div class="per"><select id="pYear" aria-label="Year"></select><select id="pMonth" aria-label="Month"></select></div>
@@ -158,6 +163,17 @@ body:not(.at-transactions):not(.at-budgets) .per{display:none}
     <a href="#setup"><svg class="ic"><use href="#i-set"/></svg><span>Setup</span></a>
   </nav>
 </div></header>
+<div class="qnav-dock">
+<nav class="qnav" id="qnav" aria-label="Club Fund sections">
+  <a href="#overview"><svg class="ic" style="width:15px;height:15px"><use href="#i-home"/></svg>Home</a>
+  <a href="#fund"><svg class="ic" style="width:15px;height:15px"><use href="#i-users"/></svg>Members &amp; Dues</a>
+  <a href="#transactions"><svg class="ic" style="width:15px;height:15px"><use href="#i-list"/></svg>Income &amp; Expenses</a>
+  <a href="#slips"><svg class="ic" style="width:15px;height:15px"><use href="#i-slip"/></svg>Monthly Slips<span class="qnb" id="qSlipBdg" hidden></span></a>
+  <a href="#report"><svg class="ic" style="width:15px;height:15px"><use href="#i-doc"/></svg>Monthly Report</a>
+  <a href="#setup"><svg class="ic" style="width:15px;height:15px"><use href="#i-set"/></svg>Settings</a>
+</nav>
+</div>
+</div>
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
@@ -313,14 +329,6 @@ label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
 @media (forced-colors:active){.f-skel-wrap{--sk-tone:GrayText;--sk-hi:GrayText}.f-skel-bar{forced-color-adjust:none}}
 </style>
 <main>
-<nav class="qnav" id="qnav" aria-label="Club Fund sections">
-  <a href="#overview"><svg class="ic" style="width:15px;height:15px"><use href="#i-home"/></svg>Home</a>
-  <a href="#fund"><svg class="ic" style="width:15px;height:15px"><use href="#i-users"/></svg>Members &amp; Dues</a>
-  <a href="#transactions"><svg class="ic" style="width:15px;height:15px"><use href="#i-list"/></svg>Income &amp; Expenses</a>
-  <a href="#slips"><svg class="ic" style="width:15px;height:15px"><use href="#i-slip"/></svg>Monthly Slips<span class="qnb" id="qSlipBdg" hidden></span></a>
-  <a href="#report"><svg class="ic" style="width:15px;height:15px"><use href="#i-doc"/></svg>Monthly Report</a>
-  <a href="#setup"><svg class="ic" style="width:15px;height:15px"><use href="#i-set"/></svg>Settings</a>
-</nav>
 
 <style>
 .hero{grid-column:span 6;position:relative;overflow:hidden;border-radius:24px;padding:24px;color:#fff;background:linear-gradient(140deg,#0b4650,#11707a 55%,#1b938f);box-shadow:var(--sh);min-height:200px;display:flex;flex-direction:column;justify-content:space-between}
