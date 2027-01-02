@@ -2970,7 +2970,7 @@ function reportHTML(k,mode){const [y,m]=k.split('-').map(Number);
       <div class="of-notice-body">
         <p class="of-para">${introHtml}</p>
         ${unpaidList.length?`<ol class="of-ul">
-          ${unpaidList.map((mm,idx)=>`<li><span class="of-idx">${edNum(pad(idx+1)+'-')}</span><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name,dv?`data-dv-mem="${esc(mm.id)}"`:'')}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
+          ${unpaidList.map((mm,idx)=>`<li><span class="of-idx">${edNum(dv?'-'+pad(idx+1):pad(idx+1)+'-')}</span><b>${edTxt(dv?(mm.nameDv||dvShow(mm.name,true)):mm.name,dv?`data-dv-mem="${esc(mm.id)}"`:'')}</b> <span class="of-sn" dir="${dv?'rtl':'ltr'}">(${dv?`ސ.ނ: ${edNum(mm.id)}`:`Service No: ${edNum(mm.id)}`})</span></li>`).join('')}
         </ol>`:`<div class="of-closing"><span>${dv?`${edNum(y)} ${edTxt(moName)} މަހުގެ ޗަންދާ ހުރިހާ މުވައްޒަފުން ވަނީ ދައްކަވާފައެވެ.`:`All eligible members have paid their Club Fund dues for ${edTxt(moName)} ${edNum(y)}.`}</span></div>`}
         <p class="of-para">${closeHtml}</p>
       </div>
